@@ -867,6 +867,18 @@ Adımlar:
 8. ✅ Belgeler: "Nasıl oynanır" (bütçe, kaynaklar, ticaret, geçitler, tazminat, Ticaret modu),
    TASARIM 9-9e ve yol haritası (7c), STIL (Ticaret modu), TEST_LISTESI 39-49.
 
+## Paket: diplomasi ve deniz kuvvetleri (2026-11-22)
+
+İstek: "diplomasi ve deniz kuvvetlerini ayarla". Tasarım TASARIM.md 8a ve 8b'de.
+
+Adımlar:
+1. ✅ Tasarım (TASARIM 8a, 8b; yol haritasında 7d).
+2. ⏳ Diplomasi simülasyonu ve yapay zekâ (pakt, ittifak, yakınlık, otomatik savaşa giriş) + sınamalar.
+3. ⏳ Diplomasi arayüzü (Diplomasi paneli, teklif kartları, Diplomasi haritasında müttefik/pakt).
+4. ⏳ Donanma simülasyonu ve yapay zekâ (filo, deniz yolu, deniz muharebesi, abluka) + sınamalar.
+5. ⏳ Donanma arayüzü (filo kartları, seçme/emir, Filo seçeneği, filo paneli).
+6. ⏳ Denge (uzun koşu 3 tohum), belgeler, ekran görüntüleri.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

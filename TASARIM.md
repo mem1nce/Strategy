@@ -433,6 +433,74 @@ savaş varsa her iki yönde de `savasta_mi()` doğru döner.
   gelecek), yapay zekâ henüz yok — barış kabulü basit bir kurala (kaybetme/süre) dayanıyor,
   gerçek bir karar değil.
 
+## 8a. Diplomasi
+
+`sim/diplomasi.gd`; sayılar data/balance.json → "diplomasi". İki anlaşma türü vardır; ikisi de
+iki ülke arasındadır ve savaştaki ülkeler arasında yapılamaz.
+
+- **Saldırmazlık paktı:** `pakt_suresi_gun` (720 gün = 2 yıl) sürer. Süresince taraflar
+  birbirine savaş ilan edemez (ne oyuncu ne yapay zekâ). Bozulamaz; süresi dolunca kendiliğinden
+  biter.
+- **İttifak (savunma ittifakı):** süresizdir; taraflardan biri "İttifaktan çık" diyene kadar
+  sürer. Bir ülkeye savaş ilan edilince onun bütün müttefikleri de saldırgana karşı
+  kendiliğinden savaşa girer (komşu olmasalar da). Müttefik, saldırganla saldırmazlık paktı
+  varsa girmez. Müttefikler birbirine savaş ilan edemez. Bir ülkenin en çok `azami_muttefik`
+  (3) müttefiki olur. Müttefik tümenleri birbirinin toprağına giremez (askerî geçiş yok).
+- **Yakınlık** (−100…+100, her istekte hesaplanır, saklanmaz): ticaret anlaşması +25, pakt
+  +20, ittifak +40, ortak düşman (ikisinin de savaştığı bir ülke) başına +30, ambargo (iki
+  yönden biri) −40, son `savas_hafizasi_gun` (365) gün içinde aralarında savaş bitmişse −40,
+  komşu ve karşı taraf iki kattan güçlüyse (tehdit) −15. Diplomasi panelinde gerekçeleriyle
+  yazar; yapay zekâ kararlarında kullanılır.
+- **Kabul (yapay zekâ):** pakt teklifini yakınlık ≥ `pakt_esigi` (−10) ise; ittifak teklifini
+  yakınlık ≥ `ittifak_esigi` (35) ise ve müttefik sınırı dolmamışsa ve teklif eden kendi
+  ittifaklarıyla savaştığı birinin müttefiki değilse kabul eder.
+- **Yapay zekâ teklif eder:** her düşünmede `yz_teklif_olasiligi` (%3) zarla: yakınlığı en
+  yüksek (eşiği geçen) ülkeye ittifak, yoksa kendisinden güçlü bir komşusuna pakt. Oyuncuya
+  teklif bildirim kartıyla (Kabul / Reddet) gelir; ticaret tekliflerindeki gibi aynı anda en
+  çok 2 teklif bekler, reddedilen ülke 90 gün yeniden teklif etmez.
+- **Savaş kararına etkisi:** yapay zekâ paktı ya da ittifakı olan ülkeye savaş açamaz;
+  hedefin gücüne, hedefin (savaşa girecek) müttefiklerinin gücünün yarısı eklenir.
+- **Diplomasi paneli:** yabancı bir bölgenin panelindeki "Diplomasi" düğmesiyle açılır: ülkenin
+  bayrağı ve adı, durum rozetleri (Müttefik / Pakt · N gün / Ticaret / Ambargo / Savaşta),
+  yakınlık çubuğu ve gerekçeleri, düğmeler: İttifak teklif et / İttifaktan çık, Saldırmazlık
+  paktı teklif et, Ticaret teklif et / Anlaşmayı bitir, Ambargo uygula / kaldır. (Ticaret ve
+  ambargo düğmeleri bölge panelinden buraya taşınır.)
+- **Harita:** Diplomasi modunda müttefikler mavi, pakt yapılanlar açık mavi.
+
+## 8b. Deniz kuvvetleri
+
+`sim/filo.gd` (filo verisi), `Oyun.filolar`; sayılar data/balance.json → "donanma".
+
+- **Filo:** tümen gibi bir birliktir ama karada değil, bir kıyı bölgesinin açığında durur
+  (`Filo.bolge_id` bir kıyı bölgesidir). Gücü 0-100. Fiyat 120, süre 10 gün, bakım 1,2/gün
+  (bütçede ordu bakımına eklenir), inşa sırasında maden tüketir (`piyasa.insaat_basina_maden.filo`).
+- **Kurma:** limanı (seviye ≥ 1) olan kendi kıyı bölgende, inşa kuyruğunda. "Tümen kur" düğmesinin
+  açtığı tür seçiminde bölgenin limanı varsa dördüncü seçenek "Filo" çıkar.
+- **Hareket:** ticaret rotalarının deniz ağında (havzalar ve geçitler, bkz. 9c), kıyı bölgeden
+  kıyı bölgeye. Süre: rota uzunluğu × `deniz_saat_birim_basi`. Savaşta olduğu ülkenin tuttuğu
+  geçitten geçemez (olayla kapanan geçitten de). Filolar her denizde dolaşabilir (barıştaki ülke
+  kıyısında da).
+- **Deniz muharebesi:** aynı kıyı bölgesinin açığında birbiriyle savaşta olan iki ülkenin
+  filosu varsa her saat çarpışırlar: her taraf karşının toplam gücünün `saatlik_kayip_orani`
+  kadarını kayıp alır; zayıf taraf karşının `cekilme_esigi`'nin (×0,25) altına düşünce en yakın
+  kendi limanına çekilir (yoksa batar). Savunan avantajı ve tahkimat yoktur.
+- **Deniz hakimiyeti:** bir kıyı bölgesinin açığında, X ile savaştaki bir ülkenin filoları
+  X'inkilerden güçlüyse o bölge X için **ablukadadır**:
+  - X'in tümenleri o bölgeden ya da o bölgeye deniz yoluyla geçemez (çıkarma ve deniz aşırı
+    yürüyüş engellenir; yol dolanır ya da bulunamaz).
+  - X'in ticaret rotaları o bölgenin denizinden geçemez ve oradaki liman X için çalışmaz
+    (rota başka limandan kurulur ya da kesilir). Abluka değişince rotalar gün başında yeniden
+    hesaplanır.
+- **Harita:** filolar bölge adının altında, tümen kartına benzer kartla (bayrak, gemi simgesi,
+  filo sayısı, güç çubuğu) çizilir; yürürken yol çizgisi deniz yolunu izler; deniz muharebesinde
+  kırmızı işaret. Ablukadaki oyuncu kıyısı kesik kırmızı çerçeveyle işaretlenir.
+- **Seçme ve emir:** kendi filo kartına dokununca filo paneli açılır (sayı, güç, "Yarısını
+  ayır", "Terhis et"); açıkken bir kıyı bölgesine dokunmak oraya gitme emridir.
+- **Yapay zekâ:** kıyısı ve limanı olan ülke, savaştığı ülkelerden birinin filosu ya da kıyısı
+  varsa filo kurar (en çok `yz_azami_filo` 4, bütçe kuralları geçerli; barışta zayıf olasılıkla
+  1 filoya kadar). Savaşta filolarını, düşman filolarından güçlüyse düşmanın en iyi limanına
+  (abluka), değilse kendi en iyi limanına gönderir.
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -896,10 +964,11 @@ istenen aşama yapılır.
 | 7 | ✅ | **Kayıt** | Oyunu kaydetme ve yükleme |
 | 7a | ✅ | **Birlik türleri, teknoloji, tahkimat** | Piyade/zırhlı/topçu ve üstünlük üçgeni, 4 dal × 3 seviye araştırma, 3 seviye tahkimat, YZ'nin üçünü de kullanması |
 | 7b | ✅ | **Görsel yenileme** | Stil kılavuzu (STIL.md) ve ortak tema, kabartmalı harita, harita modları, bayraklı tümen kartları, yeni arayüz; kurallar değişmedi |
+| 7d | ⏳ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
-Kapsam dışı (istenmedikçe eklenmez): hava ve deniz kuvvetleri, diplomasi, odak ağacı,
+Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,
 çok oyunculu oyun.
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
