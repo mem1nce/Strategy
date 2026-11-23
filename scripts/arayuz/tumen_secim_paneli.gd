@@ -1,17 +1,21 @@
 class_name TumenSecimPaneli
 extends PanelContainer
 ## "Tümen kur"a basınca ortada açılan tür seçimi: piyade, zırhlı ve topçu için birer büyük
-## düğme (fiyat, süre, neye karşı güçlü olduğu) ve "Vazgeç". Sayılar data/balance.json'dan
+## düğme (fiyat, süre, neye karşı güçlü olduğu), bölgenin limanı varsa "Filo" (bkz. Donanma) ve
+## "Vazgeç". Sayılar data/balance.json'dan
 ## (BirlikTurleri) okunur; oyuncunun ülke bonusuyla değişen fiyatlar fiyatlari_ayarla() ile yazılır.
 
-## Oyuncu bir türe dokunduğunda yayılır; panel kendini kapatır.
+## Oyuncu bir türe dokunduğunda yayılır ("filo" dahil); panel kendini kapatır.
 signal tur_secildi(tur: String)
 
-const SECENEK_BOYUTU: Vector2 = Vector2(500.0, 300.0)
+## Seçim panelindeki filo seçeneğinin anahtarı.
+const FILO: String = "filo"
+const SECENEK_BOYUTU: Vector2 = Vector2(240.0, 320.0)
 const SECENEK_YAZI_BOYUTU: int = ArayuzTemasi.YAZI_KUCUK
 const VAZGEC_BOYUTU: Vector2 = Vector2(300.0, 104.0)
 
 var _dugmeler: Dictionary[String, Button] = {}
+var _filo: Button = null
 
 
 func _ready() -> void:
@@ -30,9 +34,19 @@ func _ready() -> void:
 		dugme.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		dugme.add_theme_constant_override("icon_max_width", 64)
 		dugme.add_theme_font_size_override("font_size", SECENEK_YAZI_BOYUTU)
+		dugme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		dugme.pressed.connect(_secildi.bind(tur))
 		sira.add_child(dugme)
 		_dugmeler[tur] = dugme
+	_filo = Bilesenler.ikincil_dugme("", "gemi", SECENEK_BOYUTU)
+	_filo.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_filo.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	_filo.add_theme_constant_override("icon_max_width", 64)
+	_filo.add_theme_font_size_override("font_size", SECENEK_YAZI_BOYUTU)
+	_filo.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_filo.pressed.connect(_secildi.bind(FILO))
+	_filo.hide()
+	sira.add_child(_filo)
 	fiyatlari_ayarla({})
 
 	var vazgec: Button = Bilesenler.ikincil_dugme("Vazgeç", "kapat", VAZGEC_BOYUTU)
@@ -49,6 +63,12 @@ func fiyatlari_ayarla(fiyatlar: Dictionary) -> void:
 		var fiyat: float = float(fiyatlar.get(tur, BirlikTurleri.maliyet(tur)))
 		_dugmeler[tur].text = "%s\nFiyat: %d\nSüre: %s\n%s" % [BirlikTurleri.ad(tur), roundi(fiyat),
 				_sure_metni(BirlikTurleri.sure_saat(tur)), BirlikTurleri.guclu_oldugu_metin(tur)]
+
+
+## Filo seçeneğini gösterir (seçili bölge limanlı kıyıysa) ya da gizler.
+func filo_secenegini_ayarla(gorunur: bool, maliyet: float, sure_saat: int) -> void:
+	_filo.visible = gorunur
+	_filo.text = "Filo\nFiyat: %d\nSüre: %s\nDenizde savaşır, abluka kurar" % [roundi(maliyet), _sure_metni(sure_saat)]
 
 
 func _secildi(tur: String) -> void:

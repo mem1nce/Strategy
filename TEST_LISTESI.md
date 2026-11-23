@@ -261,3 +261,36 @@ kaydırma, tekerlek = yakınlaştırma.
 
 49. **Sıralama: Ekonomi** — "Sıralama" → "Ekonomi" sekmesi → günlük gelire göre ilk 10 ülke,
     yanında ⇄ simgesiyle ticaret geliri; senin satırın altın çerçeveli.
+
+50. **Diplomasi paneli** — Yabancı bir bölgeye dokun → altta "Diplomasi" düğmesi (ticaret ve
+    ambargo düğmeleri artık burada). Bas → ortada ülkenin paneli: rozetler (Tarafsız / Ticaret
+    ortağı / Müttefik / Pakt · N gün / Ambargo / Savaşta), "Sana yakınlığı" çubuğu ve
+    gerekçeleri (ör. "Ticaret anlaşması +25"), müttefikleri ve dört düğme.
+
+51. **Pakt** — Yakınlığı +15 ve üstü bir ülkeye "Saldırmazlık paktı teklif et" → kabul edilmeli,
+    rozet "Saldırmazlık paktı · 365 gün" olmalı; o ülkenin bölgesinde "Savaş ilan et" düğmesi
+    görünmemeli. Yakınlığı düşük ülke reddetmeli ("… reddetti (yakınlık +0)").
+
+52. **İttifak** — Yakınlığı +50 ve üstü bir ülkeyle (ör. ticaret ortağı ve ortak düşman)
+    "İttifak teklif et" → kabul. Diplomasi haritasında müttefik mavi, paktlı ülke açık mavi
+    olmalı. Bir ülke müttefikine saldırınca "Müttefikin … saldırıya uğradı: sen de … ile
+    savaştasın" bildirimi gelmeli. "İttifaktan çık" (kırmızı) ittifakı bozmalı.
+
+53. **Diplomasi teklifi** — Oyunu akıt → bazen "… saldırmazlık paktı öneriyor" ya da "… ittifak
+    öneriyor" kartı (Kabul / Reddet) gelmeli.
+
+54. **Filo kurma** — Limanı olan kendi kıyı bölgene dokun → "Tümen kur" → dört seçenek, sonuncusu
+    "Filo · Fiyat 120 · Süre 10 gün". Limanı olmayan bölgede Filo seçeneği çıkmamalı. Bitince
+    bölge adının altında bayraklı, gemi simgeli filo kartı görünmeli.
+
+55. **Filo yürütme** — Filo kartına dokun → altta "… açıkları · 1 filo" kartı. Başka bir kıyı
+    bölgesine dokun → filo deniz yolunda kayarak gitmeli, kalan yolu soluk altın çizgi olmalı.
+    İç bölgeye dokununca "Filolar yalnızca kıyı bölgelerine gidebilir" uyarısı gelmeli.
+
+56. **Deniz muharebesi ve abluka** — Savaştığın ülkenin limanına daha güçlü filo gönder → "…
+    açıklarında deniz muharebesi başladı", kartın yanında kırmızı işaret; zayıf taraf çekilmeli ya
+    da batmalı. Düşman filosu senin kıyında güçlüyse o kıyıda kırmızı halkalı abluka işareti
+    çıkmalı ve oradan denizden tümen yürütülememeli.
+
+57. **Geçit ve filo** — Türkiye olarak Rusya ile savaştayken, bir Rus filosu İstanbul Boğazı'ndan
+    Akdeniz'e geçememeli (yalnızca gözlem; YZ filoları dolanır ya da gidemez).

@@ -50,6 +50,10 @@ signal ticaret_degisti
 signal ticaret_teklifi_geldi(kimden: String)
 ## Pakt ya da ittifak kuruldu, bozuldu ya da süresi doldu (bkz. Diplomasi).
 signal diplomasi_degisti
+## Filolar kuruldu, yürüdü, vardı, çarpıştı ya da battı (bkz. Donanma).
+signal filolar_degisti
+## Bir kıyının açığında yeni bir deniz muharebesi başladı.
+signal deniz_muharebesi_basladi(bolge_id: String)
 ## Yapay zekâ oyuncuya pakt ya da ittifak teklif etti (`tur`: Diplomasi.PAKT / ITTIFAK).
 signal diplomasi_teklifi_geldi(kimden: String, tur: String)
 
@@ -183,6 +187,8 @@ var ekonomi: Ekonomi = Ekonomi.new()
 var ticaret: Ticaret = Ticaret.new()
 ## Paktlar, ittifaklar ve diplomasi teklifleri (bkz. Diplomasi).
 var diplomasi: Diplomasi = Diplomasi.new()
+## Filolar, deniz muharebesi ve abluka (bkz. Donanma).
+var donanma: Donanma = Donanma.new()
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
 var _yz_muttefik_gucu_payi: float = 0.5
 ## Ülke id'si -> o ülkenin inşa kuyruğu (Array[InsaIsi], en fazla AZAMI_KUYRUK_UZUNLUGU).
@@ -335,6 +341,10 @@ func _gecitleri_gozeterek_yol(ulke_id: String, kaynak_bolge_id: String, hedef_bo
 				bolgeler.append(bolge_id)
 		for kenar: Array in (ticaret.gecit_kenarlari.get(gecit["id"], []) as Array):
 			ciftler.append(dunya.yol_bulucu.bolge_cifti(kenar[0], kenar[1]))
+	# Deniz hakimiyeti: düşman filosunun üstün olduğu kıyıdan ya da kıyıya denizden geçilemez.
+	for bolge_id: String in donanma.abluka_bolgeleri(self, ulke_id):
+		for komsu_id: String in dunya.bolgeler[bolge_id].deniz_gecisleri:
+			ciftler.append(dunya.yol_bulucu.bolge_cifti(bolge_id, komsu_id))
 	if bolgeler.is_empty() and ciftler.is_empty():
 		return dunya.yol_bulucu.en_kisa_yol(kaynak_bolge_id, hedef_bolge_id)
 	var kayit: Dictionary = dunya.yol_bulucu.gecici_kapat(bolgeler, ciftler)
@@ -393,6 +403,7 @@ func saat_ilerledi(su_anki_saat: int) -> void:
 		_saat_dizini_saati = su_anki_saat
 	_insa_islerini_isle()
 	_arastirmalari_isle()
+	donanma.saati_isle(self, su_anki_saat)
 	_yapay_zekayi_isle(su_anki_saat)
 
 
@@ -663,6 +674,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 
 	ticaret.ulke_yok_oldu(self, ulke_id)
 	diplomasi.ulke_yok_oldu(self, ulke_id)
+	donanma.ulke_yok_oldu(self, ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -867,6 +879,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 ## Zaman.toplam_saat değeridir.
 func gun_basladi(su_anki_saat: int) -> void:
 	diplomasi.gunu_isle(self, su_anki_saat)
+	donanma.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
 	_ulke_birlik_bolgelerini_hesapla()
 	hazine_degisti.emit()
@@ -940,6 +953,13 @@ func tahkimat_azami_seviye() -> int:
 
 ## Verilen ülkenin, verilen (kendi) bölgesinde fabrika sıralar; tamamlanınca bölgenin
 ## sanayisini kalıcı olarak artırır.
+## Verilen ülkenin, limanı olan kendi kıyı bölgesinde filo sıralar (bkz. Donanma).
+func filo_sirala(ulke_id: String, bolge_id: String) -> bool:
+	if not donanma.filo_kurulabilir_mi(self, ulke_id, bolge_id):
+		return false
+	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.FILO, donanma.maliyet, donanma.sure_saat)
+
+
 func fabrika_sirala(ulke_id: String, bolge_id: String) -> bool:
 	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.FABRIKA, fabrika_maliyeti(ulke_id), _fabrika_suresi_saat)
 
@@ -1072,6 +1092,13 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				bolge.tahkimat = mini(_tahkimat_azami, bolge.tahkimat + 1)
 				tahkimat_degisti.emit(bolge.id)
 			ne = "Tahkimat"
+		InsaIsi.Tur.FILO:
+			# Bölge bu arada el değiştirdiyse filo doğmaz.
+			if bolge == null or bolge.sahip != is_.sahip:
+				return
+			donanma.filo_ekle(is_.sahip, bolge.id)
+			filolar_degisti.emit()
+			ne = "Filo"
 		InsaIsi.Tur.LIMAN:
 			if bolge != null and bolge.sahip == is_.sahip:
 				bolge.liman = mini(3, bolge.liman + 1)
@@ -1235,6 +1262,7 @@ func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) 
 	ticaret.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf(), _rng.randf())
 	diplomasi.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf())
 	_yz_baris_dusun(ulke_id, su_anki_saat)
+	donanma.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf())
 	_savas_ilanini_degerlendir(ulke_id, su_anki_saat)
 	_yz_arastirma_dusun(ulke_id)
 	_yz_tahkimat_dusun(ulke_id)
@@ -1662,6 +1690,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"oyuncu_ulkesi": oyuncu_ulkesi,
 		"bolgeler": bolgeler,
 		"birlikler": birlik_verisi,
+		"filolar": donanma.kayit_verisi(),
 		"savaslar": savas_verisi,
 		"savas_kayiplari": savas_kayiplari,
 		"hazineler": hazineler,
@@ -1762,6 +1791,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	ekonomi.kayittan_yukle(veri.get("ekonomi", {}), oyuncu_ulkesi)
 	ticaret.kayittan_yukle(self, veri.get("ticaret", {}))
 	diplomasi.kayittan_yukle(veri.get("diplomasi", {}))
+	donanma.kayittan_yukle(self, veri.get("filolar", []))
 	_ulke_birlik_bolgelerini_hesapla()
 
 

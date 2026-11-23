@@ -291,16 +291,13 @@ func _acik_bolgeler(oyun: Oyun, ulke_a: String, ulke_b: String) -> Array[String]
 	return sonuc
 
 
-## Ülke -> kara komşusu ülkeler; bölge sahiplikleri değişince (Bolge.sahiplik_surumu) temizlenir.
+## Ülke -> kara komşusu ülkeler; gün başında temizlenir (savaşta bölgeler her saat el
+## değiştirebilir; yapay zekâ kararları için günlük görüntü yeterlidir).
 var _kara_komsu_onbellegi: Dictionary[String, Array] = {}
-var _kara_komsu_surumu: int = -1
 
 
-## Ülkenin kara komşusu ülkeleri (sahiplik değişmedikçe önbellekten; dönen dizi değiştirilmemeli).
+## Ülkenin kara komşusu ülkeleri (günlük önbellekten; dönen dizi değiştirilmemeli).
 func _kara_komsulari(oyun: Oyun, ulke_id: String) -> Array[String]:
-	if _kara_komsu_surumu != Bolge.sahiplik_surumu:
-		_kara_komsu_surumu = Bolge.sahiplik_surumu
-		_kara_komsu_onbellegi = {}
 	if _kara_komsu_onbellegi.has(ulke_id):
 		return _kara_komsu_onbellegi[ulke_id]
 	var sonuc: Array[String] = []
@@ -350,8 +347,13 @@ func deger_tahmini(oyun: Oyun, ulke_a: String, ulke_b: String, sanayiler: Dictio
 func rota_hesapla(oyun: Oyun, anlasma_: Dictionary, su_anki_saat: int = -1) -> void:
 	var a: String = anlasma_["a"]
 	var b: String = anlasma_["b"]
+	# Tarafların ablukadaki kıyılarının denizinden geçilemez (bkz. Donanma).
+	var ablukali: Array[String] = []
+	for taraf: String in [a, b]:
+		for bolge_id: Variant in (oyun.donanma.ablukalar.get(taraf, {}) as Dictionary):
+			ablukali.append(str(bolge_id))
 	anlasma_["rota"] = ag.rota_bul(en_iyi_liman(oyun, a), en_iyi_liman(oyun, b), _acik_bolgeler(oyun, a, b),
-			rotaya_kapali_gecitler(oyun, a, b, su_anki_saat))
+			rotaya_kapali_gecitler(oyun, a, b, su_anki_saat), ablukali)
 	anlasma_["kirli"] = false
 
 
@@ -604,6 +606,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary, carpan: flo
 	_sanayi_onbellegi = sanayiler
 	_liman_onbellegi = {}
 	_kapasite_onbellegi = {}
+	_kara_komsu_onbellegi = {}
 	_buyuk_ekonomiler = []
 	_siralanmis = []
 	gecit_geliri = {}

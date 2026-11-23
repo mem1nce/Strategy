@@ -225,6 +225,7 @@ var _ag: ArrayMesh = null
 var _vurgu_agi: ArrayMesh = null
 var _ust_katman: Node2D = null
 var _ticaret_katmani: TicaretKatmani = null
+var _filo_katmani: FiloKatmani = null
 var _deniz: Node2D = null
 var _ulke_bandi: MeshInstance2D = null
 var _secim_parlamasi: MeshInstance2D = null
@@ -328,6 +329,12 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	add_child(_ust_katman)
 	_ust_katman.draw.connect(_ust_katmani_ciz)
 
+	# Filolar adların ve tümen kartlarının üstünde çizilir (bkz. FiloKatmani).
+	_filo_katmani = FiloKatmani.new()
+	_filo_katmani.name = "FiloKatmani"
+	add_child(_filo_katmani)
+	_filo_katmani.kur(_dunya, _oyun)
+
 	yenile()
 
 
@@ -343,8 +350,9 @@ func gorunumu_ayarla(merkez: Vector2, yakinlik: float, ekran: Vector2) -> void:
 		(_deniz.material as ShaderMaterial).set_shader_parameter("yakinlik", _yakinlik)
 	if _ticaret_katmani != null:
 		var olcek: float = 1.0 / _yakinlik
-		_ticaret_katmani.gorunumu_ayarla(Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek),
-				_yakinlik)
+		var gorunen: Rect2 = Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
+		_ticaret_katmani.gorunumu_ayarla(gorunen, _yakinlik)
+		_filo_katmani.gorunumu_ayarla(gorunen, _yakinlik)
 	_ust_katmani_yenile()
 
 
@@ -368,6 +376,7 @@ func birlik_secimini_ayarla(bolge_id: String) -> void:
 func oyuncuyu_ayarla(ulke_id: String) -> void:
 	_oyuncu = ulke_id
 	_ticaret_katmani.oyuncuyu_ayarla(ulke_id)
+	_filo_katmani.oyuncuyu_ayarla(ulke_id)
 	_cerceveleri_guncelle()
 	if _mod != HaritaPaleti.Mod.SIYASI:
 		_modu_yenile()
@@ -384,6 +393,7 @@ func komsulari_goster(acik: bool) -> void:
 ## Oyuncunun gördüğü bölgeler değişince (Oyun.gorunurluk_degisti) çağrılır: karartma ağı
 ## yeniden kurulur, görünmeyen bölgelerdeki yabancı tümenler çizilmez olur.
 func sisi_yenile() -> void:
+	_filo_katmani.yenile()
 	_dolgu_agini_kur()
 	queue_redraw()
 	_ust_katmani_yenile()
@@ -592,6 +602,21 @@ func modu_ayarla(mod: HaritaPaleti.Mod) -> void:
 
 func mod() -> HaritaPaleti.Mod:
 	return _mod
+
+
+## Filolar değişince (kuruldu, yürüdü, çarpıştı) çağrılır.
+func filolari_yenile() -> void:
+	_filo_katmani.yenile()
+
+
+## Filo kartı açık olan kıyı bölgesi (kartı altın halkayla çizilir); seçim yoksa boş.
+func filo_secimini_ayarla(bolge_id: String) -> void:
+	_filo_katmani.secimi_ayarla(bolge_id)
+
+
+## Dokunulan noktadaki oyuncu filo kartının bölgesi (bkz. FiloKatmani.filo_bul); yoksa boş.
+func filo_bul(nokta: Vector2) -> String:
+	return _filo_katmani.filo_bul(nokta)
 
 
 ## Paktlar ya da ittifaklar değişince çağrılır: Diplomasi modundaysa renkler yenilenir.

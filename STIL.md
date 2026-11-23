@@ -107,8 +107,13 @@ Sayılar kısaltılır (`Bicim`): 1 250 → "1,2 B", 3 400 000 → "3,4 Mn", 2,7
   saldıranın (sağ) renginde üstünlük çubuğu.
 - Bölge simgeleri koyu yuvarlak zemin üstünde: tahkimat (gri, yanında seviye), fabrika
   (altın), başkent (altın halkalı yıldız).
-- Harita modları sol kenarda dikey sekmelerdir: Siyasi, Diplomasi (sen / savaştığın /
-  tarafsız; ittifak olmadığı için müttefik rengi yok), Ekonomi (bölge sanayisi, logaritmik
+- Filo kartı tümen kartının eşidir (koyu yüzey, köşe 8, sahibinin renginde kenar, bayrak, gemi
+  simgesi, sayı, güç çubuğu) ama bölge adının altında durur; aynı kıyıdaki ülkelerin kartları yan
+  yana dizilir. Yürüyen filo deniz yolunda kayar, oyuncununkinin kalan yolu soluk altın çizgidir.
+  Deniz muharebesi kartın sağında kırmızı daire; oyuncunun ablukadaki kıyısı kırmızı halkalı
+  abluka simgesi.
+- Harita modları sol kenarda dikey sekmelerdir: Siyasi, Diplomasi (sen yeşil / müttefik mavi /
+  saldırmazlık paktı açık mavi / savaştığın kırmızı / tarafsız gri), Ekonomi (bölge sanayisi, logaritmik
   merdiven), Ticaret (soluk ülke renkleri üstünde rotalar, limanlar, geçitler, kaynaklar ve
   gemi/kamyon simgeleri; oyuncunun rotaları altın). Siyasi dışındaki modlarda renklerin ve
   simgelerin anlamı küçük bir kartta yazar.

@@ -69,8 +69,17 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"dolanır ya da kesilir.\n" +
 		"Barışta daha çok bölge kaybeden taraf 180 gün tazminat öder. Teslim olan ülkenin " +
 		"hazinesi başkentini alana geçer.\n" +
-		"Sol kenardaki düğmeler haritayı değiştirir: siyasi, diplomasi (sen / savaştığın / " +
-		"tarafsız), ekonomi (bölgelerin sanayisi) ve ticaret (rotalar, limanlar, geçitler; " +
+		"Diplomasi: yabancı bir bölgede \"Diplomasi\" düğmesine bas. Saldırmazlık paktı bir yıl " +
+		"boyunca iki ülkenin birbirine savaş açmasını engeller. İttifakta müttefikine saldıran, " +
+		"seninle de savaşa girer (sana saldırana da müttefiklerin girer). Kabul için yakınlık " +
+		"gerekir: ticaret, ortak düşman ve pakt yakınlığı artırır; ambargo ve yakın zamandaki " +
+		"savaş azaltır.\n" +
+		"Donanma: limanı olan kıyı bölgende \"Tümen kur\"dan Filo seç. Filo kartına dokunup bir " +
+		"kıyı bölgesine dokunarak onu gönder. Düşman filolarıyla aynı kıyıda çarpışır. Düşmanın " +
+		"kıyısında ondan güçlü filon varsa orası ablukadadır: oradan denizden asker geçemez, " +
+		"ticaret rotası geçemez. Savaştığın ülkenin geçidinden filon da geçemez.\n" +
+		"Sol kenardaki düğmeler haritayı değiştirir: siyasi, diplomasi (sen / müttefik / pakt / " +
+		"savaştığın / tarafsız), ekonomi (bölgelerin sanayisi) ve ticaret (rotalar, limanlar, geçitler; " +
 		"geçide dokununca bilgisi açılır).\n" +
 		"Amaç: kıtandaki bölgelerin %%%d'ı ya da daha fazlasını ele geçirmek ya da " +
 		"ülkeni teslim olmaktan korumak.")

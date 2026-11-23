@@ -193,4 +193,37 @@ func _calistir() -> void:
 	(modlar.get_child(0).get_child(1) as Button).button_pressed = true
 	await _cek("30_diplomasi_harita")
 	(modlar.get_child(0).get_child(0) as Button).button_pressed = true
+
+	# Donanma: Ege'de Türk ve Yunan filoları çarpışıyor; Türk filosunun kartı açık.
+	var ege: String = ""
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
+		if (oyun.ticaret.bolge_havzalari.get(bolge.id, []) as Array).has("Akdeniz") and bolge.liman > 0:
+			ege = bolge.id
+			break
+	oyun.donanma.filo_ekle("TUR", ege)
+	oyun.donanma.filo_ekle("TUR", ege)
+	oyun.donanma.filo_ekle("GRC", ege)
+	oyun.donanma.saati_isle(oyun, zaman.toplam_saat)
+	await _odaklan(ege, Vector2(260, 130))
+	_ana.call("_filoyu_sec", ege)
+	await _cek("31_filo_karti")
+	# Yürüyen filo: biri İtalya'ya gönderilir, yolun ortasında çekilir.
+	var giden: Filo = oyun.donanma.filo_ekle("TUR", oyun.donanma.en_iyi_us(oyun, "TUR"))
+	var italya: String = ""
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("ITA"):
+		if (oyun.ticaret.bolge_havzalari.get(bolge.id, []) as Array).has("Akdeniz"):
+			italya = bolge.id
+			break
+	_ana.call("_bolgeyi_sec", "")
+	oyun.donanma.filolari_yurut(oyun, [giden], italya, zaman.toplam_saat)
+	var yari: int = zaman.toplam_saat + (giden.varis_saati - zaman.toplam_saat) / 2
+	while zaman.toplam_saat < yari:
+		zaman.bir_saat_ilerle()
+	await _odaklan("GRC_1", Vector2(700, 350))
+	await _cek("32_filo_yuruyus")
+	# Limanlı kıyıda "Tümen kur": dördüncü seçenek Filo.
+	_ana.call("_bolgeyi_sec", oyun.donanma.en_iyi_us(oyun, "TUR"))
+	arayuz.call("_insa_basildi", "tumen")
+	await _cek("33_filo_secenegi")
+	arayuz.get("_tumen_secim_paneli").hide()
 	quit(0)

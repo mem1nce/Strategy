@@ -41,6 +41,8 @@ var _secili_bolge_id: String = ""
 var _oyuncu_ortaklari: Array[String] = []
 ## Alt panelde gösterilen geçidin id'si (Ticaret modunda geçide dokununca); yoksa boş.
 var _secili_gecit: String = ""
+## Filo kartı açıkken kartta gösterilen (ve bir sonraki kıyı seçiminde yürütülecek) oyuncu filoları.
+var _secili_filolar: Array[Filo] = []
 
 
 func _ready() -> void:
@@ -111,6 +113,8 @@ func _ready() -> void:
 	_oyun.ticaret_degisti.connect(_harita.ticareti_yenile)
 	_oyun.ticaret_teklifi_geldi.connect(_ticaret_teklifi_geldi)
 	_oyun.diplomasi_teklifi_geldi.connect(_diplomasi_teklifi_geldi)
+	_oyun.filolar_degisti.connect(_filolar_degisti)
+	_oyun.deniz_muharebesi_basladi.connect(_deniz_muharebesi_basladi)
 
 	_kamera = HaritaKamerasi.new()
 	_kamera.name = "Kamera"
@@ -141,6 +145,8 @@ func _ready() -> void:
 		if _oyun.oyuncu_secildi_mi() and _oyun.dunya.ulkeler.has(ulke_id):
 			_arayuz.diplomasiyi_goster(_diplomasi_ozeti(ulke_id)))
 	_arayuz.diplomasi_eylemi.connect(_diplomasi_eylemi)
+	_arayuz.filo_ayir_istendi.connect(_filo_ayir_istendi)
+	_arayuz.filo_terhis_istendi.connect(_filo_terhis_istendi)
 	_arayuz.diplomasi_teklifi_yanitlandi.connect(_diplomasi_teklifi_yanitlandi)
 	_arayuz.tumen_istendi.connect(_tumen_istendi)
 	InsaDugmeleri.maliyetleri_ayarla(_oyun.fabrika_maliyeti(), _oyun.tahkimat_azami_seviye())
@@ -244,7 +250,7 @@ func _geri_istendi() -> void:
 		return
 	if _arayuz.acik_paneli_kapat():
 		return
-	if _secili_bolge_id != "" or not _secili_birlikler.is_empty() or _secili_gecit != "":
+	if _secili_bolge_id != "" or not _secili_birlikler.is_empty() or _secili_gecit != "" or not _secili_filolar.is_empty():
 		_bolgeyi_sec("")
 		return
 	_arayuz.menuye_donus_sor()
@@ -305,6 +311,19 @@ func _gorunum_degisti() -> void:
 ## Dokunulan bölgeyi seçer. Tam o noktada bölge yoksa yakındaki en yakın bölgeye bakılır
 ## (küçük bölgeler ve adalar için). O da yoksa seçim kalkar.
 func _haritaya_dokunuldu(dunya_konumu: Vector2) -> void:
+	# Oyuncunun filo kartına dokunmak filo kartını açar (birlik kartı açıkken değil).
+	if _oyun.oyuncu_secildi_mi() and _secili_birlikler.is_empty():
+		var filo_bolgesi: String = _harita.filo_bul(dunya_konumu)
+		if filo_bolgesi != "":
+			_filoyu_sec(filo_bolgesi)
+			return
+	# Filo kartı açıkken bir kıyı bölgesine dokunmak gitme emridir.
+	if not _secili_filolar.is_empty():
+		var hedef_cokgen: Cokgen = _oyun.dunya.noktadaki_cokgen(dunya_konumu)
+		if hedef_cokgen == null:
+			hedef_cokgen = _oyun.dunya.en_yakin_cokgen(dunya_konumu, YAKIN_DOKUNMA_YARICAPI / _kamera.zoom.x)
+		if hedef_cokgen != null and _filolari_yurut(hedef_cokgen.bolge_id):
+			return
 	# Ticaret modunda geçide dokunmak geçit panelini açar (birlik kartı açıkken değil: o zaman
 	# dokunuş yürüyüş emridir).
 	var gecit: String = _harita.gecit_bul(dunya_konumu)
@@ -339,6 +358,8 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	var bolge: Bolge = _oyun.dunya.bolgeler.get(bolge_id)
 	_secili_bolge_id = bolge_id if bolge != null else ""
 	_secili_gecit = ""
+	_secili_filolar = []
+	_harita.filo_secimini_ayarla("")
 	_harita.secimi_ayarla(bolge_id)
 	_tahkimat_dugmesini_guncelle()
 	var kendi_bolgen: bool = bolge != null and _oyun.oyuncu_secildi_mi() and bolge.sahip == _oyun.oyuncu_ulkesi
@@ -431,6 +452,9 @@ func _insa_istendi(tur: String) -> void:
 func _tumen_istendi(birlik_turu: String) -> void:
 	if _secili_bolge_id == "" or not _oyun.oyuncu_secildi_mi():
 		return
+	if birlik_turu == TumenSecimPaneli.FILO:
+		_siralama_sonucunu_bildir(_oyun.filo_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Filo", _oyun.donanma.maliyet)
+		return
 	_siralama_sonucunu_bildir(_oyun.tumen_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id, birlik_turu),
 			"%s tümen" % BirlikTurleri.ad(birlik_turu), _oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
 
@@ -456,6 +480,8 @@ func _tahkimat_dugmesini_guncelle() -> void:
 	var liman: int = _oyun.sonraki_liman_seviyesi(_oyun.oyuncu_ulkesi, _secili_bolge_id)
 	InsaDugmeleri.liman_durumunu_ayarla(_oyun.ticaret.kiyi_bolgeleri.has(_secili_bolge_id), bolge.liman,
 			_oyun.ticaret.liman_maliyeti(liman) if liman > 0 else 0.0)
+	_arayuz.filo_secenegini_ayarla(_oyun.donanma.filo_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi, _secili_bolge_id),
+			_oyun.donanma.maliyet, _oyun.donanma.sure_saat)
 
 
 ## Bir bölgenin tahkimatı yükseldi: harita işaretini ve (o bölge gösteriliyorsa) paneli yeniler.
@@ -718,6 +744,99 @@ func _ambargo_istendi(ulke_id: String, uygula: bool) -> void:
 	elif not uygula and _oyun.ticaret.ambargo_kaldir(_oyun, _oyun.oyuncu_ulkesi, ulke_id):
 		_arayuz.bildirim_goster("%s'a uygulanan ambargo kaldırıldı." % ad, "")
 	_ses.cal("onay")
+
+
+## Oyuncunun bir kıyıdaki filolarını seçer: filo kartı açılır, kart haritada halkayla çizilir.
+func _filoyu_sec(bolge_id: String) -> void:
+	_bolgeyi_sec("")
+	var filolar: Array[Filo] = []
+	for filo: Filo in _oyun.donanma.bolgedeki_filolar(bolge_id):
+		if filo.sahip == _oyun.oyuncu_ulkesi:
+			filolar.append(filo)
+	if filolar.is_empty():
+		return
+	_secili_filolar = filolar
+	_harita.filo_secimini_ayarla(bolge_id)
+	_filo_kartini_goster()
+
+
+func _filo_kartini_goster() -> void:
+	if _secili_filolar.is_empty():
+		return
+	var bolge: Bolge = _oyun.dunya.bolgeler[_secili_filolar[0].bolge_id]
+	var durum: String = ""
+	if _oyun.donanma.muharebeler.has(bolge.id):
+		durum = "Deniz muharebesi sürüyor."
+	elif _oyun.donanma.abluka_bolgeleri(_oyun, bolge.sahip).has(bolge.id) and bolge.sahip != _oyun.oyuncu_ulkesi:
+		durum = "%s kıyısı senin ablukanda." % _oyun.dunya.ulkeler[bolge.sahip].ad
+	_arayuz.filoyu_goster(bolge, _secili_filolar, _oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi], durum)
+
+
+## Seçili filoları verilen kıyı bölgesine yürütür; olmazsa (kıyı değil, yol yok) nedeni bildirilir.
+func _filolari_yurut(bolge_id: String) -> bool:
+	if bolge_id == _secili_filolar[0].bolge_id:
+		return false
+	if not _oyun.ticaret.kiyi_bolgeleri.has(bolge_id):
+		_ses.cal("hata")
+		_arayuz.bildirim_goster("Filolar yalnızca kıyı bölgelerine gidebilir.", "")
+		return true
+	if not _oyun.donanma.filolari_yurut(_oyun, _secili_filolar, bolge_id, Zaman.toplam_saat):
+		_ses.cal("hata")
+		_arayuz.bildirim_goster("Deniz yolu yok: savaştığın bir ülkenin geçidi kapalı olabilir.", "")
+		return true
+	_ses.cal("emir")
+	_bolgeyi_sec("")
+	return true
+
+
+func _filolar_degisti() -> void:
+	_harita.filolari_yenile()
+	if _secili_filolar.is_empty():
+		return
+	# Seçili filolar battıysa ya da yürüdüyse kart kapanır; değilse yenilenir.
+	var kalanlar: Array[Filo] = []
+	for filo: Filo in _secili_filolar:
+		if _oyun.donanma.filolar.has(filo) and not filo.yuruyor_mu():
+			kalanlar.append(filo)
+	if kalanlar.is_empty():
+		_bolgeyi_sec("")
+		return
+	_secili_filolar = kalanlar
+	_filo_kartini_goster()
+
+
+## Yeni bir deniz muharebesi: oyuncunun filosu oradaysa ya da kıyı oyuncununsa bildirim ve ses.
+func _deniz_muharebesi_basladi(bolge_id: String) -> void:
+	if not _oyun.oyuncu_secildi_mi():
+		return
+	var ilgili: bool = _oyun.dunya.bolgeler[bolge_id].sahip == _oyun.oyuncu_ulkesi
+	for filo: Filo in _oyun.donanma.bolgedeki_filolar(bolge_id):
+		if filo.sahip == _oyun.oyuncu_ulkesi:
+			ilgili = true
+	if ilgili:
+		_ses.cal("muharebe")
+		_arayuz.bildirim_goster("%s açıklarında deniz muharebesi başladı." % _oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
+
+
+func _filo_ayir_istendi() -> void:
+	if _secili_filolar.is_empty():
+		return
+	var ayrilan: Array[Filo] = _oyun.donanma.yariya_ayir(_secili_filolar)
+	if ayrilan.is_empty():
+		return
+	_secili_filolar = ayrilan
+	_harita.filolari_yenile()
+	_filo_kartini_goster()
+
+
+func _filo_terhis_istendi() -> void:
+	if _secili_filolar.is_empty():
+		return
+	var sayi: int = _oyun.donanma.terhis_et(_oyun, _secili_filolar)
+	_ses.cal("onay")
+	_arayuz.bildirim_goster("%d filo terhis edildi." % sayi, "")
+	_bolgeyi_sec("")
+	_kaynaklari_guncelle()
 
 
 ## Diplomasi panelinin verisi (bkz. DiplomasiPaneli.goster).

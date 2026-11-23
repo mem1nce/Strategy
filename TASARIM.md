@@ -504,9 +504,11 @@ iki ülke arasındadır ve savaştaki ülkeler arasında yapılamaz.
 - **Seçme ve emir:** kendi filo kartına dokununca filo paneli açılır (sayı, güç, "Yarısını
   ayır", "Terhis et"); açıkken bir kıyı bölgesine dokunmak oraya gitme emridir.
 - **Yapay zekâ:** kıyısı ve limanı olan ülke, savaştığı ülkelerden birinin filosu ya da kıyısı
-  varsa filo kurar (en çok `yz_azami_filo` 4, bütçe kuralları geçerli; barışta zayıf olasılıkla
-  1 filoya kadar). Savaşta filolarını, düşman filolarından güçlüyse düşmanın en iyi limanına
-  (abluka), değilse kendi en iyi limanına gönderir.
+  varsa her düşünmede `yz_savas_filo_olasiligi` (%15) zarla filo kurar (en çok `yz_azami_filo`
+  3; bütçe kuralları geçerli). Barışta filo kurmaz (`yz_baris_filo_olasiligi` 0) ve birden
+  fazla filosu varsa fazlasını terhis eder. Savaşta filolarını, oradaki düşman filolarından
+  `yz_saldiri_esigi` (×1,2) kat güçlüyse düşmanın en iyi limanına (abluka), değilse kendi en iyi
+  limanına hep birlikte gönderir.
 
 ## 9. Ekonomi
 
@@ -971,7 +973,7 @@ istenen aşama yapılır.
 | 7 | ✅ | **Kayıt** | Oyunu kaydetme ve yükleme |
 | 7a | ✅ | **Birlik türleri, teknoloji, tahkimat** | Piyade/zırhlı/topçu ve üstünlük üçgeni, 4 dal × 3 seviye araştırma, 3 seviye tahkimat, YZ'nin üçünü de kullanması |
 | 7b | ✅ | **Görsel yenileme** | Stil kılavuzu (STIL.md) ve ortak tema, kabartmalı harita, harita modları, bayraklı tümen kartları, yeni arayüz; kurallar değişmedi |
-| 7d | ⏳ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
+| 7d | ✅ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 

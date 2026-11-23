@@ -895,9 +895,32 @@ Adımlar:
    ittifak / pakt / ticaret / ambargo düğmeleri); pakt ve ittifak teklifleri Kabul / Reddet
    kartıyla; Diplomasi haritasında müttefik mavi, pakt açık mavi; yeni simge "ittifak". Pakt ya
    da ittifak varken "Savaş ilan et" görünmez.
-4. ⏳ Donanma simülasyonu ve yapay zekâ (filo, deniz yolu, deniz muharebesi, abluka) + sınamalar.
-5. ⏳ Donanma arayüzü (filo kartları, seçme/emir, Filo seçeneği, filo paneli).
-6. ⏳ Denge (uzun koşu 3 tohum), belgeler, ekran görüntüleri.
+4. ✅ Donanma simülasyonu ve yapay zekâ (`sim/filo.gd`, `sim/donanma.gd`; TASARIM 8b): filo
+   kurma (InsaIsi FILO, maden tüketir), ticaret deniz ağında yürüme (savaştığı ülkenin geçidi
+   kapalı), saatlik deniz muharebesi ve çekilme, abluka (tümenlerin deniz geçişi kapanır; günlük
+   abluka görüntüsü ticaret rotalarında o kıyıların denizini kapatır: `RotaAgi.rota_bul`
+   kapali_denizler), bakım (bütçede ordu bakımına eklenir), teslimde filolar batar, kayıt.
+   `tests/sim/donanma_testi.gd` (7 sınama). Toplam 206/206.
+   - İlk ayarla 5 yılda ~270 filo ve ~90 ablukadaki ülke oldu; barışta filo kurma kapatıldı,
+     savaşta en çok 3 filo (%15 zar), barışa dönen fazla filoyu terhis eder.
+   - Hız: abluka bölgeleri saatlik önbellekte; en iyi üs ve kara komşuları günlük önbellekte
+     (önceden her bölge el değiştirişinde, yani savaşta neredeyse her saat temizleniyordu).
+5. ✅ Donanma arayüzü: `gorsel/filo_katmani.gd` (bölge adının altında bayraklı filo kartları,
+   aynı kıyıda yan yana; yürüyen filo yolda kayar, oyuncununkinin kalan yolu çizilir; deniz
+   muharebesi işareti; oyuncunun ablukadaki kıyılarında abluka işareti); `arayuz/filo_paneli.gd`
+   (Yarısını ayır, Terhis et); "Tümen kur" seçiminde limanlı kıyıda dördüncü seçenek "Filo"
+   (tür seçim paneli dört seçeneğe sığsın diye daraldı ve orta alana taşındı); kart açıkken kıyıya
+   dokunmak gitme emri; deniz muharebesi bildirimi ve sesi.
+6. ✅ Denge ve belgeler: "Nasıl oynanır" (diplomasi, donanma), TASARIM 8a/8b ve yol haritası 7d,
+   STIL (filo kartı, Diplomasi renkleri), TEST_LISTESI 50-57; görsel çekim 28-33 (16:9 ve 20:9).
+   - Son uzun koşu (P-çekirdekte; tohum 1/2/3): teslim 21/27/20, ittifak 45/38/44, pakt
+     20/28/32, filo 230/212/205, deniz muharebesi 163/238/184, iflas 9/6/3, petrol 0,8-3,0,
+     maden 0,5-2,4, ticaret payı %17,7/%18,3/%19,0, anlaşma 2,04/2,10/2,15, en büyük ülke
+     %3,5-4,5, tür payları ≥ %20. **Süre 171/190/177 sn: 120 sn hedefi tutmuyor.**
+   - 2 yıllık ölçüm (~54 sn): donanma ~5 sn, diplomasi ~2 sn; kalanı mevcut sistemler (yapay
+     zekâ ~25 sn, ekonomi günlük işi ~11 sn, saatlik birlik dizini ~10 sn). Sonraki iş olarak
+     ayrı bir hız paketi öneriliyor (ör. yapay zekâ kararlarını seyreltmek, ekonomi döngülerini
+     ülke başına önbelleğe almak, birlik dizinini artımlı tutmak).
 
 ## Kararlar
 

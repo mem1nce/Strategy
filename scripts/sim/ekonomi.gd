@@ -88,6 +88,9 @@ func ulke_bakimi(oyun: Oyun, ulke_id: String) -> float:
 	for birlik: Birlik in oyun.birlikler:
 		if birlik.sahip == ulke_id:
 			toplam += BirlikTurleri.bakim(birlik.tur) * bakim_carpani(oyun, birlik, barista)
+	for filo: Filo in oyun.donanma.filolar:
+		if filo.sahip == ulke_id:
+			toplam += oyun.donanma.bakim * (bakim_baris_kendi if barista else 1.0)
 	return toplam * (1.0 - UlkeBonuslari.deger(ulke_id, "bakim_indirimi"))
 
 
@@ -183,6 +186,12 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		elif barista[sahip]:
 			carpan = bakim_baris_kendi
 		bakimlar[sahip] = bakimlar.get(sahip, 0.0) + tur_bakimi[birlik.tur] * carpan
+	# Filolar: barışta `bakim_baris_kendi` kadarı, savaşta tamı.
+	for filo: Filo in oyun.donanma.filolar:
+		if not barista.has(filo.sahip):
+			barista[filo.sahip] = not oyun._ulkenin_savasta_mi(filo.sahip)
+		bakimlar[filo.sahip] = bakimlar.get(filo.sahip, 0.0) \
+				+ oyun.donanma.bakim * (bakim_baris_kendi if barista[filo.sahip] else 1.0)
 
 	for ulke: Ulke in dunya.ulke_listesi:
 		var ulke_id: String = ulke.id

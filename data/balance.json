@@ -52,7 +52,7 @@
 		"taban_fiyat": {"petrol": 1.0, "maden": 1.0},
 		"sanayi_basina_petrol": 0.09,
 		"zirhli_basina_petrol": 0.05,
-		"insaat_basina_maden": {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0},
+		"insaat_basina_maden": {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0, "filo": 3.0},
 		"baslangic_arz_orani": 1.05,
 		"maden_beklenen_insaat_orani": 0.8,
 		"fiyat_esnekligi": 4.0,
@@ -90,6 +90,20 @@
 		"yz_aday_sayisi": 40,
 		"yz_degisim_esigi": 1.2,
 		"yz_liman_olasiligi": 0.03
+	},
+	"donanma": {
+		"maliyet": 120,
+		"sure_saat": 240,
+		"bakim": 1.2,
+		"baslangic_gucu": 100,
+		"saat_birim_basi": 0.25,
+		"saatlik_kayip_orani": 0.05,
+		"cekilme_esigi": 0.25,
+		"asgari_guc": 5,
+		"yz_azami_filo": 3,
+		"yz_savas_filo_olasiligi": 0.15,
+		"yz_baris_filo_olasiligi": 0.0,
+		"yz_saldiri_esigi": 1.2
 	},
 	"diplomasi": {
 		"pakt_suresi_gun": 365,

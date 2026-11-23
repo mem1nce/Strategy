@@ -110,6 +110,8 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 			tur_adi = "Tahkimat"
 		InsaIsi.Tur.LIMAN:
 			tur_adi = "Liman"
+		InsaIsi.Tur.FILO:
+			tur_adi = "Filo"
 	var metin: String = "%s · %d sa" % [tur_adi, is_.kalan_saat]
 	if kuyrukta_baska > 1:
 		metin += "  +%d sırada" % (kuyrukta_baska - 1)

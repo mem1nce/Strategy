@@ -17,6 +17,8 @@ extends AStar2D
 var _kara: Dictionary[String, int] = {}
 var _deniz: Dictionary[String, int] = {}
 var _gecit_dugumu: Dictionary[String, int] = {}
+## Kıyı bölgesi -> deniz düğümleri (abluka için; bkz. rota_bul).
+var _bolge_deniz: Dictionary[String, Array] = {}
 ## Düğüm -> {"bolge": id, "tur": "kara"|"deniz"|"gecit", "gecit": id}
 var _dugum_bilgisi: Dictionary[int, Dictionary] = {}
 var _sonraki: int = 0
@@ -41,6 +43,9 @@ static func kur(dunya: Dunya, veri: Dictionary, kara_carpani: float, buz_carpani
 			var d: int = ag._dugum_ekle(bolge.etiket, buz_carpani if buzlu.has(bolge_id) else 1.0,
 					{"bolge": bolge_id, "tur": "deniz"})
 			ag._deniz[_anahtar(bolge_id, havza)] = d
+			if not ag._bolge_deniz.has(bolge_id):
+				ag._bolge_deniz[bolge_id] = []
+			ag._bolge_deniz[bolge_id].append(d)
 			ag.connect_points(ag._kara[bolge_id], d)
 	for bolge: Bolge in dunya.bolge_listesi:
 		for komsu_id: String in bolge.kara_komsulari:
@@ -77,13 +82,26 @@ func _dugum_ekle(konum: Vector2, agirlik: float, bilgi: Dictionary) -> int:
 
 
 ## İki bölge arasında rota bulur. `acik_bolgeler`: kara düğümü açılacak bölgeler;
-## `kapali_gecitler`: bu rotaya kapalı geçitler. Sonuç: {"yol": Array[Vector2] (çizim için
+## `kapali_gecitler`: bu rotaya kapalı geçitler; `kapali_denizler`: denizinden geçilemeyecek
+## (ablukadaki) kıyı bölgeleri. Sonuç: {"yol": Array[Vector2] (çizim için
 ## noktalar), "deniz": Array[bool] (her parçanın denizde mi olduğu), "gecitler": Array[String],
 ## "bolgeler": Array[String] (geçilen bölgeler, sırayla), "kara_bolgeleri": Array[String]
 ## (karadan geçilenler), "uzunluk": float}; rota yoksa boş.
-func rota_bul(baslangic: String, bitis: String, acik_bolgeler: Array[String], kapali_gecitler: Array[String]) -> Dictionary:
+func rota_bul(baslangic: String, bitis: String, acik_bolgeler: Array[String], kapali_gecitler: Array[String],
+		kapali_denizler: Array[String] = []) -> Dictionary:
 	if not _kara.has(baslangic) or not _kara.has(bitis):
 		return {}
+	for bolge_id: String in kapali_denizler:
+		for d: Variant in (_bolge_deniz.get(bolge_id, []) as Array):
+			set_point_disabled(int(d), true)
+	var sonuc: Dictionary = _rota_bul(baslangic, bitis, acik_bolgeler, kapali_gecitler)
+	for bolge_id: String in kapali_denizler:
+		for d: Variant in (_bolge_deniz.get(bolge_id, []) as Array):
+			set_point_disabled(int(d), false)
+	return sonuc
+
+
+func _rota_bul(baslangic: String, bitis: String, acik_bolgeler: Array[String], kapali_gecitler: Array[String]) -> Dictionary:
 	for bolge_id: String in acik_bolgeler:
 		if _kara.has(bolge_id):
 			set_point_disabled(_kara[bolge_id], false)

@@ -50,6 +50,9 @@ signal ticaret_teklifi_yanitlandi(ulke_id: String, kabul: bool)
 signal diplomasi_istendi(ulke_id: String)
 ## Diplomasi panelinde bir düğme basıldı (bkz. DiplomasiPaneli.eylem_istendi).
 signal diplomasi_eylemi(ulke_id: String, eylem: String)
+## Filo kartında "Yarısını ayır" basıldı / "Terhis et" onaylandı.
+signal filo_ayir_istendi
+signal filo_terhis_istendi
 ## Oyuncu gelen bir pakt ya da ittifak teklifini yanıtladı (`tur`: Diplomasi.PAKT / ITTIFAK).
 signal diplomasi_teklifi_yanitlandi(ulke_id: String, tur: String, kabul: bool)
 ## Oyuncu bir ülkeye ambargo uygulamak (`uygula` true) ya da kaldırmak (false) istedi.
@@ -76,6 +79,7 @@ var _ust_cubuk: UstCubuk = null
 var _bolge_paneli: BolgePaneli = null
 var _birlik_paneli: BirlikPaneli = null
 var _gecit_paneli: GecitPaneli = null
+var _filo_paneli: FiloPaneli = null
 var _sonuc_paneli: SonucPaneli = null
 var _siralama_paneli: SiralamaPaneli = null
 var _bildirim_kutusu: BildirimKutusu = null
@@ -162,6 +166,11 @@ func kur(dunya: Dunya) -> void:
 	_gecit_paneli = GecitPaneli.new()
 	dikey.add_child(_gecit_paneli)
 
+	_filo_paneli = FiloPaneli.new()
+	dikey.add_child(_filo_paneli)
+	_filo_paneli.yarisini_ayir_basildi.connect(func() -> void: filo_ayir_istendi.emit())
+	_filo_paneli.terhis_onaylandi.connect(func() -> void: filo_terhis_istendi.emit())
+
 	var sonuc_ortalayici: CenterContainer = CenterContainer.new()
 	sonuc_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sonuc_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -240,6 +249,9 @@ func kur(dunya: Dunya) -> void:
 	var tumen_ortalayici: CenterContainer = CenterContainer.new()
 	tumen_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tumen_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Dört seçenekle (filo dahil) geniştir: bildirim sütununa binmesin diye orta alanda durur.
+	tumen_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
+	tumen_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
 	kok.add_child(tumen_ortalayici)
 	_tumen_secim_paneli = TumenSecimPaneli.new()
 	tumen_ortalayici.add_child(_tumen_secim_paneli)
@@ -351,6 +363,7 @@ func bolgeyi_goster(bolge: Bolge, oyna_dugmesi_gorunur: bool,
 		_teknoloji_panelini_kapat()
 	_birlik_paneli.hide()
 	_gecit_paneli.hide()
+	_filo_paneli.hide()
 	_bolge_paneli.goster(bolge, _dunya, oyna_dugmesi_gorunur, savas_dugmesi_gorunur, baris_dugmesi_gorunur,
 			insa_dugmeleri_gorunur, ulke_ozeti)
 
@@ -365,6 +378,7 @@ func birligi_goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
 	_teknoloji_panelini_kapat()
 	_bolge_paneli.hide()
 	_gecit_paneli.hide()
+	_filo_paneli.hide()
 	_birlik_paneli.goster(bolge, birlikler, ulke)
 
 
@@ -373,7 +387,26 @@ func gecidi_goster(ozet: Dictionary) -> void:
 	_teknoloji_panelini_kapat()
 	_bolge_paneli.hide()
 	_birlik_paneli.hide()
+	_filo_paneli.hide()
 	_gecit_paneli.goster(ozet)
+
+
+## Alt panelde oyuncunun bir kıyıdaki filolarını gösterir (bkz. FiloPaneli.goster).
+func filoyu_goster(bolge: Bolge, filolar: Array[Filo], ulke: Ulke, durum: String) -> void:
+	_teknoloji_panelini_kapat()
+	_bolge_paneli.hide()
+	_birlik_paneli.hide()
+	_gecit_paneli.hide()
+	_filo_paneli.goster(bolge, filolar, ulke, durum)
+
+
+func filo_paneli_acik_mi() -> bool:
+	return _filo_paneli.visible
+
+
+## Tümen seçim panelindeki "Filo" seçeneği (seçili bölge limanlı kendi kıyın ise).
+func filo_secenegini_ayarla(gorunur: bool, maliyet: float, sure_saat: int) -> void:
+	_tumen_secim_paneli.filo_secenegini_ayarla(gorunur, maliyet, sure_saat)
 
 
 ## Oyuncunun ülkesini üst çubuğa yazar.
@@ -500,7 +533,8 @@ static func _bildirim_turu(metin: String) -> Array:
 			["ticaret anlaşması yapıldı", "ticaret", ArayuzTemasi.BASARI], ["ticaret anlaşması bitti", "ticaret", ArayuzTemasi.TEHLIKE],
 			["ambargo", "ambargo", ArayuzTemasi.VURGU], ["hazinesi", "para", ArayuzTemasi.BASARI],
 			["müttefik", "ittifak", ArayuzTemasi.TEHLIKE], ["ittifak", "ittifak", ArayuzTemasi.VURGU],
-			["pakt", "baris", ArayuzTemasi.VURGU],
+			["pakt", "baris", ArayuzTemasi.VURGU], ["deniz muharebesi", "gemi", ArayuzTemasi.TEHLIKE],
+			["filo", "gemi", ArayuzTemasi.IKINCIL_YAZI],
 			["savaş ilan", "savas", ArayuzTemasi.TEHLIKE], ["muharebe", "muharebe", ArayuzTemasi.TEHLIKE],
 			["kaybett", "savas", ArayuzTemasi.TEHLIKE], ["teslim", "baris", ArayuzTemasi.VURGU],
 			["barış", "baris", ArayuzTemasi.BASARI], ["ele geçir", "ordu", ArayuzTemasi.BASARI],

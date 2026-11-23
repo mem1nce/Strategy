@@ -18,13 +18,13 @@ const KAYNAK_ADLARI: Dictionary[String, String] = {"petrol": "Petrol", "maden": 
 ## İnşa işi türü -> maden tüketimindeki adı.
 const IS_ADLARI: Dictionary[int, String] = {
 	InsaIsi.Tur.TUMEN: "tumen", InsaIsi.Tur.FABRIKA: "fabrika", InsaIsi.Tur.TAHKIMAT: "tahkimat",
-	InsaIsi.Tur.LIMAN: "liman",
+	InsaIsi.Tur.LIMAN: "liman", InsaIsi.Tur.FILO: "filo",
 }
 
 var taban_fiyat: Dictionary[String, float] = {"petrol": 1.0, "maden": 1.0}
 var sanayi_basina_petrol: float = 0.09
 var zirhli_basina_petrol: float = 0.05
-var insaat_basina_maden: Dictionary = {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0}
+var insaat_basina_maden: Dictionary = {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0, "filo": 3.0}
 var baslangic_arz_orani: float = 1.05
 var maden_beklenen_insaat_orani: float = 0.8
 var fiyat_esnekligi: float = 4.0
