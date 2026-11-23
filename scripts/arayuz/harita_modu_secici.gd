@@ -49,6 +49,8 @@ func _aciklamayi_kur(mod: HaritaPaleti.Mod) -> void:
 		HaritaPaleti.Mod.DIPLOMASI:
 			_aciklama_icerigi.add_child(Bilesenler.baslik("Diplomasi", ArayuzTemasi.YAZI_KUCUK))
 			_renk_satiri_ekle(HaritaPaleti.BEN_RENGI, "Sen")
+			_renk_satiri_ekle(HaritaPaleti.MUTTEFIK_RENGI, "Müttefik")
+			_renk_satiri_ekle(HaritaPaleti.PAKT_RENGI, "Saldırmazlık paktı")
 			_renk_satiri_ekle(HaritaPaleti.DUSMAN_RENGI, "Savaştığın")
 			_renk_satiri_ekle(HaritaPaleti.TARAFSIZ_RENGI, "Tarafsız")
 		HaritaPaleti.Mod.EKONOMI:

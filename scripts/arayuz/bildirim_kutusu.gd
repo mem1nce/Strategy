@@ -8,8 +8,8 @@ extends VBoxContainer
 
 ## Bir bildirim kartına dokunulduğunda, ilgili bölge id'siyle (yoksa boş) yayılır.
 signal bildirime_dokunuldu(bolge_id: String)
-## Ticaret teklifi kartında "Kabul" ya da "Reddet" basıldı.
-signal teklif_yanitlandi(ulke_id: String, kabul: bool)
+## Teklif kartında "Kabul" ya da "Reddet" basıldı (`tur`: "ticaret", "pakt", "ittifak").
+signal teklif_yanitlandi(ulke_id: String, kabul: bool, tur: String)
 
 const KART_BOYUTU: Vector2 = Vector2(620.0, 104.0)
 const YAZI_BOYUTU: int = ArayuzTemasi.YAZI_KUCUK
@@ -83,13 +83,13 @@ func ekle(metin: String, bolge_id: String, ulke: Ulke = null, simge: String = "b
 	_sigdir()
 
 
-## Ticaret teklifi kartı: bayrak, metin ve sağda "Kabul" / "Reddet". Karta dokunmak bir şey
-## yapmaz; yanıt verilince kart kapanır ve `teklif_yanitlandi` yayılır.
-func teklif_ekle(metin: String, ulke: Ulke) -> void:
-	teklifi_kaldir(ulke.id)
+## Teklif kartı (ticaret, pakt, ittifak): bayrak, metin ve sağda "Kabul" / "Reddet". Karta
+## dokunmak bir şey yapmaz; yanıt verilince kart kapanır ve `teklif_yanitlandi` yayılır.
+func teklif_ekle(metin: String, ulke: Ulke, tur: String = "ticaret") -> void:
+	teklifi_kaldir(ulke.id, tur)
 	var kart: PanelContainer = PanelContainer.new()
 	kart.custom_minimum_size = KART_BOYUTU
-	kart.set_meta("teklif", ulke.id)
+	kart.set_meta("teklif", "%s:%s" % [tur, ulke.id])
 	var zemin: StyleBoxFlat = ArayuzTemasi.kutu(ArayuzTemasi.YUZEY, ArayuzTemasi.KOSE, 4)
 	zemin.content_margin_left = ArayuzTemasi.BOSLUK_2 + 6
 	zemin.border_color = ArayuzTemasi.BASARI
@@ -119,17 +119,17 @@ func teklif_ekle(metin: String, ulke: Ulke) -> void:
 		var kabul: bool = secenek[1]
 		dugme.pressed.connect(func() -> void:
 			kart.queue_free()
-			teklif_yanitlandi.emit(ulke_id, kabul))
+			teklif_yanitlandi.emit(ulke_id, kabul, tur))
 		icerik.add_child(dugme)
 	add_child(kart)
 	move_child(kart, 0)
 	_sigdir()
 
 
-## Verilen ülkenin teklif kartını (varsa) kaldırır: teklif panelden yanıtlandı ya da düştü.
-func teklifi_kaldir(ulke_id: String) -> void:
+## Verilen ülkenin o türdeki teklif kartını (varsa) kaldırır: teklif yanıtlandı ya da düştü.
+func teklifi_kaldir(ulke_id: String, tur: String = "ticaret") -> void:
 	for cocuk: Node in get_children():
-		if cocuk.get_meta("teklif", "") == ulke_id:
+		if cocuk.get_meta("teklif", "") == "%s:%s" % [tur, ulke_id]:
 			cocuk.queue_free()
 
 

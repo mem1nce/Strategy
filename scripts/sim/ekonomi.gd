@@ -164,13 +164,25 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 	var kaynak_ticareti: Dictionary[String, Dictionary] = piyasa.gunu_isle(oyun, su_anki_saat, sanayiler)
 	var anlasma_gelirleri: Dictionary[String, Dictionary] = oyun.ticaret.gunu_isle(oyun, su_anki_saat, sanayiler,
 			olaylar.carpan("ticaret"))
+	# Bakım: tümen başına türünün bakımı × yere göre çarpan (bkz. bakim_carpani; burada hız için
+	# açık yazılmıştır: her gün binlerce tümen döner).
 	var bakimlar: Dictionary[String, float] = {}
 	var barista: Dictionary[String, bool] = {}
+	var tur_bakimi: Dictionary[String, float] = {}
+	var bolgeler: Dictionary = dunya.bolgeler
 	for birlik: Birlik in oyun.birlikler:
-		if not barista.has(birlik.sahip):
-			barista[birlik.sahip] = not oyun._ulkenin_savasta_mi(birlik.sahip)
-		bakimlar[birlik.sahip] = bakimlar.get(birlik.sahip, 0.0) \
-				+ BirlikTurleri.bakim(birlik.tur) * bakim_carpani(oyun, birlik, barista[birlik.sahip])
+		var sahip: String = birlik.sahip
+		if not barista.has(sahip):
+			barista[sahip] = not oyun._ulkenin_savasta_mi(sahip)
+		if not tur_bakimi.has(birlik.tur):
+			tur_bakimi[birlik.tur] = BirlikTurleri.bakim(birlik.tur)
+		var carpan: float = 1.0
+		var bolge: Bolge = bolgeler.get(birlik.bolge_id)
+		if bolge != null and bolge.sahip != sahip:
+			carpan = bakim_yabanci
+		elif barista[sahip]:
+			carpan = bakim_baris_kendi
+		bakimlar[sahip] = bakimlar.get(sahip, 0.0) + tur_bakimi[birlik.tur] * carpan
 
 	for ulke: Ulke in dunya.ulke_listesi:
 		var ulke_id: String = ulke.id

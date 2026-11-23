@@ -20,8 +20,10 @@ const PALET: Array[Color] = [
 ## (soluk ülke renkleri üstünde rotalar, limanlar, geçitler, kaynaklar; bkz. TicaretKatmani).
 enum Mod { SIYASI, DIPLOMASI, EKONOMI, TICARET }
 
-## Diplomasi modu renkleri. İttifak olmadığı için müttefik rengi yoktur.
+## Diplomasi modu renkleri.
 const BEN_RENGI: Color = Color("#4FB985")
+const MUTTEFIK_RENGI: Color = Color("#5B8DEF")
+const PAKT_RENGI: Color = Color("#9CC3E6")
 const DUSMAN_RENGI: Color = Color("#E25B5B")
 const TARAFSIZ_RENGI: Color = Color("#8A93A6")
 ## Ekonomi modu: sanayisi azdan çoğa giden renk merdiveni.

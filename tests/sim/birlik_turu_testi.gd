@@ -144,6 +144,8 @@ func sina_yz_pahali_tur_icin_para_biriktirir() -> String:
 	var oyun: Oyun = _kurulu_oyun()
 	var ulke_id: String = "DEU"
 	oyun._yz_fabrika_olasiligi = 0.0
+	# Ordu tavanı (bkz. _yz_ordu_yeterli_mi) bu sınamanın konusu değil.
+	oyun._yz_baris_ordu_carpani = 100.0
 	oyun._yz_bekleyen_tur[ulke_id] = "zirhli"
 	# Piyadeye yeter ama zırhlıya yetmez: hiçbir şey kurmamalı, kararını korumalı.
 	oyun.hazineler[ulke_id] = BirlikTurleri.maliyet("piyade") + 1.0

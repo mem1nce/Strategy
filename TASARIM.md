@@ -438,28 +438,35 @@ savaş varsa her iki yönde de `savasta_mi()` doğru döner.
 `sim/diplomasi.gd`; sayılar data/balance.json → "diplomasi". İki anlaşma türü vardır; ikisi de
 iki ülke arasındadır ve savaştaki ülkeler arasında yapılamaz.
 
-- **Saldırmazlık paktı:** `pakt_suresi_gun` (720 gün = 2 yıl) sürer. Süresince taraflar
+- **Saldırmazlık paktı:** `pakt_suresi_gun` (365 gün) sürer. Süresince taraflar
   birbirine savaş ilan edemez (ne oyuncu ne yapay zekâ). Bozulamaz; süresi dolunca kendiliğinden
   biter.
 - **İttifak (savunma ittifakı):** süresizdir; taraflardan biri "İttifaktan çık" diyene kadar
   sürer. Bir ülkeye savaş ilan edilince onun bütün müttefikleri de saldırgana karşı
   kendiliğinden savaşa girer (komşu olmasalar da). Müttefik, saldırganla saldırmazlık paktı
   varsa girmez. Müttefikler birbirine savaş ilan edemez. Bir ülkenin en çok `azami_muttefik`
-  (3) müttefiki olur. Müttefik tümenleri birbirinin toprağına giremez (askerî geçiş yok).
+  (2) müttefiki olur. Müttefik tümenleri birbirinin toprağına giremez (askerî geçiş yok).
 - **Yakınlık** (−100…+100, her istekte hesaplanır, saklanmaz): ticaret anlaşması +25, pakt
   +20, ittifak +40, ortak düşman (ikisinin de savaştığı bir ülke) başına +30, ambargo (iki
   yönden biri) −40, son `savas_hafizasi_gun` (365) gün içinde aralarında savaş bitmişse −40,
   komşu ve karşı taraf iki kattan güçlüyse (tehdit) −15. Diplomasi panelinde gerekçeleriyle
   yazar; yapay zekâ kararlarında kullanılır.
-- **Kabul (yapay zekâ):** pakt teklifini yakınlık ≥ `pakt_esigi` (−10) ise; ittifak teklifini
-  yakınlık ≥ `ittifak_esigi` (35) ise ve müttefik sınırı dolmamışsa ve teklif eden kendi
+- **Kabul (yapay zekâ):** pakt teklifini yakınlık ≥ `pakt_esigi` (15) ise; ittifak teklifini
+  yakınlık ≥ `ittifak_esigi` (50) ise ve müttefik sınırı dolmamışsa ve teklif eden kendi
   ittifaklarıyla savaştığı birinin müttefiki değilse kabul eder.
-- **Yapay zekâ teklif eder:** her düşünmede `yz_teklif_olasiligi` (%3) zarla: yakınlığı en
+- **Yapay zekâ teklif eder:** her düşünmede `yz_teklif_olasiligi` (%1,5) zarla: yakınlığı en
   yüksek (eşiği geçen) ülkeye ittifak, yoksa kendisinden güçlü bir komşusuna pakt. Oyuncuya
   teklif bildirim kartıyla (Kabul / Reddet) gelir; ticaret tekliflerindeki gibi aynı anda en
   çok 2 teklif bekler, reddedilen ülke 90 gün yeniden teklif etmez.
 - **Savaş kararına etkisi:** yapay zekâ paktı ya da ittifakı olan ülkeye savaş açamaz;
   hedefin gücüne, hedefin (savaşa girecek) müttefiklerinin gücünün yarısı eklenir.
+- **Uzak savaşta barış:** birbirine kara ya da deniz yoluyla komşu olmayan (ör. ittifakla girilen)
+  iki yapay zekâ ülkesi arasındaki savaş `yapay_zeka.uzak_savas_baris_gun` (60) gün sonra barışla
+  biter. Oyuncunun savaşlarına dokunulmaz.
+- **Barışta ordu tavanı:** barıştaki yapay zekâ, gücü (müttefiklerinin gücünün yarısı eklenerek)
+  müttefik olmayan en güçlü kara komşusununkine (`yapay_zeka.baris_ordu_carpani`, ×1) ulaştıysa
+  tümen kurmaz; ittifak böylece ordu yükünü de hafifletir. Kara komşusu olmayan ada ülkesi
+  yalnızca bütçeye bakar.
 - **Diplomasi paneli:** yabancı bir bölgenin panelindeki "Diplomasi" düğmesiyle açılır: ülkenin
   bayrağı ve adı, durum rozetleri (Müttefik / Pakt · N gün / Ticaret / Ambargo / Savaşta),
   yakınlık çubuğu ve gerekçeleri, düğmeler: İttifak teklif et / İttifaktan çık, Saldırmazlık

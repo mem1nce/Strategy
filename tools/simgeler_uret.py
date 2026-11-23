@@ -70,6 +70,8 @@ SIMGELER = {
     "gemi": ['<path d="M3 14h18l-3 6H6z"/>', '<path d="M6 14V9h12v5"/>', '<path d="M12 9V4"/>'],
     "kamyon": ['<path d="M2 6h12v10H2z"/>', '<path d="M14 10h4l3 3v3h-7"/>', '<circle cx="6" cy="18" r="2"/>',
                '<circle cx="17" cy="18" r="2"/>'],
+    "ittifak": ['<path d="M10 14a4 4 0 0 1 0-5.66l3-3a4 4 0 0 1 5.66 5.66l-1.5 1.5"/>',
+                '<path d="M14 10a4 4 0 0 1 0 5.66l-3 3a4 4 0 0 1-5.66-5.66l1.5-1.5"/>'],
     "ambargo": ['<circle cx="12" cy="12" r="8"/>', '<path d="M6.5 6.5l11 11"/>'],
 }
 

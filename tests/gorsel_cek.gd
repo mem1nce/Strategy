@@ -178,4 +178,19 @@ func _calistir() -> void:
 	var siralama_sekmeleri: SekmeGrubu = (arayuz.get("_siralama_paneli").get("_panel") as BaslikliPanel).sag_alan.get_child(0)
 	(siralama_sekmeleri.get_child(0).get_child(1) as Button).button_pressed = true
 	await _cek("27_siralama_ekonomi")
+	arayuz.call("_siralama_degisti", false)
+
+	# Diplomasi: Azerbaycan müttefik, İran'la pakt; İtalya'nın diplomasi paneli ve Diplomasi haritası.
+	oyun.diplomasi.ittifak_kur(oyun, "TUR", "AZE")
+	oyun.diplomasi.pakt_yap(oyun, "TUR", "IRN", zaman.toplam_saat)
+	await _odaklan("TUR_1", Vector2(700, 350))
+	_ana.call("_bolgeyi_sec", "ITA_1")
+	await _cek("28_diplomasi_dugmesi")
+	arayuz.diplomasiyi_goster(_ana.call("_diplomasi_ozeti", "AZE"))
+	await _cek("29_diplomasi_paneli")
+	arayuz.call("acik_paneli_kapat")
+	_ana.call("_bolgeyi_sec", "")
+	(modlar.get_child(0).get_child(1) as Button).button_pressed = true
+	await _cek("30_diplomasi_harita")
+	(modlar.get_child(0).get_child(0) as Button).button_pressed = true
 	quit(0)

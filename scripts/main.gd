@@ -87,8 +87,15 @@ func _ready() -> void:
 	_harita.kur(dunya, _oyun)
 	_oyun.bolge_sahipligi_degisti.connect(_harita.yenile)
 	_oyun.bolge_sahipligi_degisti.connect(_kaynaklari_guncelle)
-	_oyun.savas_ilan_edildi.connect(func(_a: String, _b: String) -> void: _harita.savaslari_yenile())
-	_oyun.baris_yapildi.connect(func(_a: String, _b: String) -> void: _harita.savaslari_yenile())
+	_oyun.savas_ilan_edildi.connect(func(_a: String, _b: String) -> void:
+		_harita.savaslari_yenile()
+		_diplomasi_panelini_yenile())
+	_oyun.baris_yapildi.connect(func(_a: String, _b: String) -> void:
+		_harita.savaslari_yenile()
+		_diplomasi_panelini_yenile())
+	_oyun.diplomasi_degisti.connect(func() -> void:
+		_harita.diplomasiyi_yenile()
+		_diplomasi_panelini_yenile())
 	_oyun.tahkimat_degisti.connect(_tahkimat_degisti)
 	_oyun.gorunurluk_degisti.connect(_gorunurluk_degisti)
 	_oyun.bolge_el_degistirdi.connect(_bolge_el_degistirdi)
@@ -103,6 +110,7 @@ func _ready() -> void:
 	_oyun.ticaret_degisti.connect(_ticaret_degisti)
 	_oyun.ticaret_degisti.connect(_harita.ticareti_yenile)
 	_oyun.ticaret_teklifi_geldi.connect(_ticaret_teklifi_geldi)
+	_oyun.diplomasi_teklifi_geldi.connect(_diplomasi_teklifi_geldi)
 
 	_kamera = HaritaKamerasi.new()
 	_kamera.name = "Kamera"
@@ -129,6 +137,11 @@ func _ready() -> void:
 	_arayuz.ticaret_anlasmasi_istendi.connect(_ticaret_anlasmasi_istendi)
 	_arayuz.ticaret_teklifi_yanitlandi.connect(_ticaret_teklifi_yanitlandi)
 	_arayuz.ambargo_istendi.connect(_ambargo_istendi)
+	_arayuz.diplomasi_istendi.connect(func(ulke_id: String) -> void:
+		if _oyun.oyuncu_secildi_mi() and _oyun.dunya.ulkeler.has(ulke_id):
+			_arayuz.diplomasiyi_goster(_diplomasi_ozeti(ulke_id)))
+	_arayuz.diplomasi_eylemi.connect(_diplomasi_eylemi)
+	_arayuz.diplomasi_teklifi_yanitlandi.connect(_diplomasi_teklifi_yanitlandi)
 	_arayuz.tumen_istendi.connect(_tumen_istendi)
 	InsaDugmeleri.maliyetleri_ayarla(_oyun.fabrika_maliyeti(), _oyun.tahkimat_azami_seviye())
 	_arayuz.teknoloji_istendi.connect(_teknolojiyi_ac)
@@ -341,17 +354,14 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	var yabanci_bolge: bool = bolge != null and _oyun.oyuncu_secildi_mi() and bolge.sahip != _oyun.oyuncu_ulkesi
 	var savasta: bool = yabanci_bolge and _oyun.savasta_mi(_oyun.oyuncu_ulkesi, bolge.sahip)
 	var savas_dugmesi_gorunur: bool = yabanci_bolge and not savasta \
-			and _oyun.dunya.ulkeler_komsu_mu(_oyun.oyuncu_ulkesi, bolge.sahip)
+			and _oyun.dunya.ulkeler_komsu_mu(_oyun.oyuncu_ulkesi, bolge.sahip) \
+			and _oyun.diplomasi.savas_ilan_edilebilir_mi(_oyun.oyuncu_ulkesi, bolge.sahip)
 	var ozet: Dictionary = {}
 	if bolge != null and not _oyun.oyuncu_secildi_mi():
 		ozet = _ulke_ozeti(bolge.sahip)
 	_arayuz.bolgeyi_goster(bolge, not _oyun.oyuncu_secildi_mi(), savas_dugmesi_gorunur, savasta, kendi_bolgen, ozet)
 	if bolge != null:
 		_arayuz.bolge_birliklerini_yaz(_birlik_bilgisi(bolge), _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id))
-	if yabanci_bolge:
-		var ticaret: Ticaret = _oyun.ticaret
-		_arayuz.bolge_ticaretini_ayarla(true, not ticaret.anlasma(_oyun.oyuncu_ulkesi, bolge.sahip).is_empty(),
-				ticaret.ambargo_uyguluyor_mu(_oyun.oyuncu_ulkesi, bolge.sahip), savasta)
 
 
 ## Ülke seçim kartı için ülkenin nüfusu, günlük sanayisi ve tümen sayısı ile bunların dünyadaki
@@ -651,11 +661,7 @@ func _ticaret_degisti() -> void:
 	_oyuncu_ortaklari = ortaklar
 	if _arayuz.ticaret_acik_mi():
 		_arayuz.ticareti_goster(_ticaret_ozeti())
-	if _secili_bolge_id != "" and _secili_birlikler.is_empty():
-		var bolge: Bolge = _oyun.dunya.bolgeler[_secili_bolge_id]
-		if bolge.sahip != ulke_id:
-			_arayuz.bolge_ticaretini_ayarla(true, not _oyun.ticaret.anlasma(ulke_id, bolge.sahip).is_empty(),
-					_oyun.ticaret.ambargo_uyguluyor_mu(ulke_id, bolge.sahip), _oyun.savasta_mi(ulke_id, bolge.sahip))
+	_diplomasi_panelini_yenile()
 	_kaynaklari_guncelle()
 
 
@@ -712,6 +718,94 @@ func _ambargo_istendi(ulke_id: String, uygula: bool) -> void:
 	elif not uygula and _oyun.ticaret.ambargo_kaldir(_oyun, _oyun.oyuncu_ulkesi, ulke_id):
 		_arayuz.bildirim_goster("%s'a uygulanan ambargo kaldırıldı." % ad, "")
 	_ses.cal("onay")
+
+
+## Diplomasi panelinin verisi (bkz. DiplomasiPaneli.goster).
+func _diplomasi_ozeti(ulke_id: String) -> Dictionary:
+	var ben: String = _oyun.oyuncu_ulkesi
+	var d: Diplomasi = _oyun.diplomasi
+	var saat: int = Zaman.toplam_saat
+	var muttefik_adlari: Array[String] = []
+	for m: Variant in d.muttefikleri(ulke_id):
+		if _oyun.dunya.ulkeler.has(str(m)):
+			muttefik_adlari.append(_oyun.dunya.ulkeler[str(m)].ad)
+	return {
+		"ulke": _oyun.dunya.ulkeler[ulke_id],
+		"yakinlik": d.yakinlik(_oyun, ulke_id, ben, saat),
+		"gerekceler": d.yakinlik_gerekceleri(_oyun, ulke_id, ben, saat),
+		"ittifak_esigi": d.ittifak_esigi,
+		"muttefik": d.muttefik_mi(ben, ulke_id),
+		"pakt_gun": d.pakt_kalan_gun(ben, ulke_id, saat),
+		"ticaret": not _oyun.ticaret.anlasma(ben, ulke_id).is_empty(),
+		"ambargo_sen": _oyun.ticaret.ambargo_uyguluyor_mu(ben, ulke_id),
+		"ambargo_ona": _oyun.ticaret.ambargo_uyguluyor_mu(ulke_id, ben),
+		"savasta": _oyun.savasta_mi(ben, ulke_id),
+		"muttefikleri": muttefik_adlari,
+		"ittifak_dolu": d.muttefikleri(ben).size() >= d.azami_muttefik or d.muttefikleri(ulke_id).size() >= d.azami_muttefik,
+	}
+
+
+## Diplomasi paneli açıksa güncel durumla yeniler.
+func _diplomasi_panelini_yenile() -> void:
+	var ulke_id: String = _arayuz.diplomasi_ulkesi()
+	if ulke_id == "" or not _oyun.oyuncu_secildi_mi():
+		return
+	if _oyun.dunya.ulkenin_bolge_sayisi(ulke_id) == 0:
+		_arayuz.acik_paneli_kapat()
+		return
+	_arayuz.diplomasiyi_goster(_diplomasi_ozeti(ulke_id))
+
+
+## Diplomasi panelindeki düğmeler: ittifak / pakt teklifi, ittifaktan çıkış; ticaret ve ambargo
+## ticaret işleyicilerine gider.
+func _diplomasi_eylemi(ulke_id: String, eylem: String) -> void:
+	if not _oyun.oyuncu_secildi_mi() or not _oyun.dunya.ulkeler.has(ulke_id):
+		return
+	var ben: String = _oyun.oyuncu_ulkesi
+	var ulke: Ulke = _oyun.dunya.ulkeler[ulke_id]
+	var d: Diplomasi = _oyun.diplomasi
+	match eylem:
+		"ittifak", "pakt":
+			var tur: String = Diplomasi.ITTIFAK if eylem == "ittifak" else Diplomasi.PAKT
+			var ad: String = "İttifak" if eylem == "ittifak" else "Saldırmazlık paktı"
+			if d.teklif_et(_oyun, ben, ulke_id, tur, Zaman.toplam_saat) == "kabul":
+				_ses.cal("onay")
+				_arayuz.bildirim_goster("%s teklifini %s kabul etti." % [ad, ulke.ad], ulke.baskent_bolgesi)
+			else:
+				_ses.cal("hata")
+				_arayuz.bildirim_goster("%s, %s teklifini reddetti (yakınlık %+d)." % [ulke.ad, ad.to_lower(),
+						roundi(d.yakinlik(_oyun, ulke_id, ben, Zaman.toplam_saat))], ulke.baskent_bolgesi)
+		"ittifak_cik":
+			if d.ittifaktan_cik(_oyun, ben, ulke_id):
+				_ses.cal("onay")
+				_arayuz.bildirim_goster("%s ile ittifaktan çıktın." % ulke.ad, ulke.baskent_bolgesi)
+		"ticaret", "ticaret_bitir":
+			_ticaret_anlasmasi_istendi(ulke_id, eylem == "ticaret")
+		"ambargo", "ambargo_kaldir":
+			_ambargo_istendi(ulke_id, eylem == "ambargo")
+	_diplomasi_panelini_yenile()
+
+
+## Yapay zekâ oyuncuya pakt ya da ittifak önerdi: Kabul / Reddet düğmeli bildirim kartı.
+func _diplomasi_teklifi_geldi(kimden: String, tur: String) -> void:
+	var ulke: Ulke = _oyun.dunya.ulkeler.get(kimden)
+	if ulke == null:
+		return
+	var ne: String = "ittifak" if tur == Diplomasi.ITTIFAK else "saldırmazlık paktı"
+	_arayuz.diplomasi_teklifi_goster("%s %s öneriyor." % [ulke.ad, ne], kimden, tur)
+	_ses.cal("onay")
+
+
+func _diplomasi_teklifi_yanitlandi(kimden: String, tur: String, kabul: bool) -> void:
+	_arayuz.diplomasi_teklifini_kaldir(kimden, tur)
+	if _oyun.diplomasi.teklifi_yanitla(_oyun, kimden, tur, kabul, Zaman.toplam_saat):
+		_ses.cal("onay")
+		var ulke: Ulke = _oyun.dunya.ulkeler[kimden]
+		_arayuz.bildirim_goster("%s ile %s kuruldu." % [ulke.ad, "ittifak" if tur == Diplomasi.ITTIFAK else "saldırmazlık paktı"],
+				ulke.baskent_bolgesi)
+	elif kabul:
+		_ses.cal("hata")
+		_arayuz.bildirim_goster("Anlaşma yapılamadı (koşullar değişti).", "")
 
 
 ## Birlik kartında "Terhis et" onaylandı: kartta gösterilen tümenler dağıtılır.
@@ -788,6 +882,9 @@ func _oyuncu_secildi(ulke_id: String) -> void:
 	for t: Dictionary in _oyun.ticaret.teklifler:
 		if t["kime"] == ulke_id:
 			_ticaret_teklifi_geldi(t["kimden"])
+	for t: Dictionary in _oyun.diplomasi.teklifler:
+		if t["kime"] == ulke_id:
+			_diplomasi_teklifi_geldi(t["kimden"], t["tur"])
 	_kaynaklari_guncelle()
 	_uretimi_guncelle()
 	_harita.isgalleri_yenile(Zaman.toplam_saat)

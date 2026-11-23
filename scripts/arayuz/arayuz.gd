@@ -46,6 +46,12 @@ signal ticaret_istendi
 signal ticaret_anlasmasi_istendi(ulke_id: String, teklif: bool)
 ## Oyuncu gelen bir ticaret teklifini yanıtladı.
 signal ticaret_teklifi_yanitlandi(ulke_id: String, kabul: bool)
+## Yabancı ülkenin "Diplomasi" düğmesi basıldı: main.gd özeti hazırlayıp diplomasiyi_goster() çağırır.
+signal diplomasi_istendi(ulke_id: String)
+## Diplomasi panelinde bir düğme basıldı (bkz. DiplomasiPaneli.eylem_istendi).
+signal diplomasi_eylemi(ulke_id: String, eylem: String)
+## Oyuncu gelen bir pakt ya da ittifak teklifini yanıtladı (`tur`: Diplomasi.PAKT / ITTIFAK).
+signal diplomasi_teklifi_yanitlandi(ulke_id: String, tur: String, kabul: bool)
 ## Oyuncu bir ülkeye ambargo uygulamak (`uygula` true) ya da kaldırmak (false) istedi.
 signal ambargo_istendi(ulke_id: String, uygula: bool)
 
@@ -77,6 +83,7 @@ var _tumen_secim_paneli: TumenSecimPaneli = null
 var _teknoloji_paneli: TeknolojiPaneli = null
 var _butce_paneli: ButcePaneli = null
 var _ticaret_paneli: TicaretPaneli = null
+var _diplomasi_paneli: DiplomasiPaneli = null
 var _serit: SeritPaneli = null
 var _mod_secici: HaritaModuSecici = null
 ## Android geri tuşuyla oyundan ana menüye dönmeden önce sorulan onay.
@@ -144,9 +151,7 @@ func kur(dunya: Dunya) -> void:
 	_bolge_paneli.savas_istendi.connect(func(ulke_id: String) -> void: savas_istendi.emit(ulke_id))
 	_bolge_paneli.baris_istendi.connect(func(ulke_id: String) -> void: baris_istendi.emit(ulke_id))
 	_bolge_paneli.insa_istendi.connect(_insa_basildi)
-	_bolge_paneli.ticaret_istendi.connect(func(ulke_id: String, teklif: bool) -> void:
-		ticaret_anlasmasi_istendi.emit(ulke_id, teklif))
-	_bolge_paneli.ambargo_istendi.connect(func(ulke_id: String, uygula: bool) -> void: ambargo_istendi.emit(ulke_id, uygula))
+	_bolge_paneli.diplomasi_istendi.connect(func(ulke_id: String) -> void: diplomasi_istendi.emit(ulke_id))
 
 	_birlik_paneli = BirlikPaneli.new()
 	dikey.add_child(_birlik_paneli)
@@ -218,6 +223,20 @@ func kur(dunya: Dunya) -> void:
 		ticaret_teklifi_yanitlandi.emit(ulke_id, kabul))
 	_ticaret_paneli.ambargo_kaldir_istendi.connect(func(ulke_id: String) -> void: ambargo_istendi.emit(ulke_id, false))
 
+	var diplomasi_ortalayici: CenterContainer = CenterContainer.new()
+	diplomasi_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	diplomasi_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	diplomasi_ortalayici.offset_top = ORTA_PANEL_UST_BOSLUGU
+	diplomasi_ortalayici.offset_bottom = -KENAR_BOSLUGU
+	diplomasi_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
+	diplomasi_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
+	kok.add_child(diplomasi_ortalayici)
+	_diplomasi_paneli = DiplomasiPaneli.new()
+	diplomasi_ortalayici.add_child(_diplomasi_paneli)
+	_diplomasi_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_diplomasi_paneli))
+	_diplomasi_paneli.eylem_istendi.connect(func(ulke_id: String, eylem: String) -> void:
+		diplomasi_eylemi.emit(ulke_id, eylem))
+
 	var tumen_ortalayici: CenterContainer = CenterContainer.new()
 	tumen_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tumen_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -240,8 +259,11 @@ func kur(dunya: Dunya) -> void:
 	_bildirim_kutusu = BildirimKutusu.new()
 	bildirim_konumu.add_child(_bildirim_kutusu)
 	_bildirim_kutusu.bildirime_dokunuldu.connect(func(bolge_id: String) -> void: bildirime_dokunuldu.emit(bolge_id))
-	_bildirim_kutusu.teklif_yanitlandi.connect(func(ulke_id: String, kabul: bool) -> void:
-		ticaret_teklifi_yanitlandi.emit(ulke_id, kabul))
+	_bildirim_kutusu.teklif_yanitlandi.connect(func(ulke_id: String, kabul: bool, tur: String) -> void:
+		if tur == "ticaret":
+			ticaret_teklifi_yanitlandi.emit(ulke_id, kabul)
+		else:
+			diplomasi_teklifi_yanitlandi.emit(ulke_id, tur, kabul))
 
 	_serit = SeritPaneli.new()
 	kok.add_child(_serit)
@@ -270,6 +292,9 @@ func acik_paneli_kapat() -> bool:
 		return true
 	if _ticaret_paneli.visible:
 		_ticaret_panelini_kapat()
+		return true
+	if _diplomasi_paneli.visible:
+		Gecis.kapat(_diplomasi_paneli)
 		return true
 	if _teknoloji_paneli.visible:
 		_teknoloji_panelini_kapat()
@@ -371,6 +396,7 @@ func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
 func butceyi_goster(ozet: Dictionary) -> void:
 	if not _butce_paneli.visible:
 		_teknoloji_panelini_kapat()
+		Gecis.kapat(_diplomasi_paneli)
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
@@ -385,6 +411,7 @@ func butce_acik_mi() -> bool:
 func ticareti_goster(ozet: Dictionary) -> void:
 	if not _ticaret_paneli.visible:
 		_teknoloji_panelini_kapat()
+		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
@@ -400,9 +427,31 @@ func _ticaret_panelini_kapat() -> void:
 	_ust_cubuk.ticaret_dugmesini_kapat()
 
 
-## Bölge panelindeki ticaret ve ambargo düğmelerini ayarlar (bkz. BolgePaneli.ticaret_durumunu_ayarla).
-func bolge_ticaretini_ayarla(gorunur: bool, anlasma_var: bool, ambargo_var: bool, savasta: bool) -> void:
-	_bolge_paneli.ticaret_durumunu_ayarla(gorunur, anlasma_var, ambargo_var, savasta)
+## Diplomasi panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.
+func diplomasiyi_goster(ozet: Dictionary) -> void:
+	if not _diplomasi_paneli.visible:
+		_teknoloji_panelini_kapat()
+		_ticaret_panelini_kapat()
+		Gecis.kapat(_butce_paneli)
+		Gecis.kapat(_siralama_paneli)
+		_ust_cubuk.siralama_dugmesini_kapat()
+	_diplomasi_paneli.goster(ozet)
+
+
+## Diplomasi paneli açıksa gösterdiği ülkenin id'si; kapalıysa boş.
+func diplomasi_ulkesi() -> String:
+	return _diplomasi_paneli.ulke_id()
+
+
+## Gelen pakt ya da ittifak teklifini Kabul / Reddet düğmeli bildirim kartı olarak gösterir.
+func diplomasi_teklifi_goster(metin: String, ulke_id: String, tur: String) -> void:
+	var ulke: Ulke = _dunya.ulkeler.get(ulke_id)
+	if ulke != null:
+		_bildirim_kutusu.teklif_ekle(metin, ulke, tur)
+
+
+func diplomasi_teklifini_kaldir(ulke_id: String, tur: String) -> void:
+	_bildirim_kutusu.teklifi_kaldir(ulke_id, tur)
 
 
 ## Gelen ticaret teklifini Kabul / Reddet düğmeli bir bildirim kartı olarak gösterir.
@@ -450,6 +499,8 @@ static func _bildirim_turu(metin: String) -> Array:
 			["geçit kazası", "gecit", ArayuzTemasi.TEHLIKE], ["tazminat", "para", ArayuzTemasi.VURGU],
 			["ticaret anlaşması yapıldı", "ticaret", ArayuzTemasi.BASARI], ["ticaret anlaşması bitti", "ticaret", ArayuzTemasi.TEHLIKE],
 			["ambargo", "ambargo", ArayuzTemasi.VURGU], ["hazinesi", "para", ArayuzTemasi.BASARI],
+			["müttefik", "ittifak", ArayuzTemasi.TEHLIKE], ["ittifak", "ittifak", ArayuzTemasi.VURGU],
+			["pakt", "baris", ArayuzTemasi.VURGU],
 			["savaş ilan", "savas", ArayuzTemasi.TEHLIKE], ["muharebe", "muharebe", ArayuzTemasi.TEHLIKE],
 			["kaybett", "savas", ArayuzTemasi.TEHLIKE], ["teslim", "baris", ArayuzTemasi.VURGU],
 			["barış", "baris", ArayuzTemasi.BASARI], ["ele geçir", "ordu", ArayuzTemasi.BASARI],
@@ -502,6 +553,7 @@ func _siralama_degisti(acik: bool) -> void:
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
+		Gecis.kapat(_diplomasi_paneli)
 		siralama_istendi.emit()
 	else:
 		Gecis.kapat(_siralama_paneli)
@@ -513,6 +565,7 @@ func _teknoloji_degisti(acik: bool) -> void:
 		_ust_cubuk.siralama_dugmesini_kapat()
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
+		Gecis.kapat(_diplomasi_paneli)
 		teknoloji_istendi.emit()
 	else:
 		Gecis.kapat(_teknoloji_paneli)

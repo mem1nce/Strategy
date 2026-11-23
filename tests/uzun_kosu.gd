@@ -110,6 +110,8 @@ func _init() -> void:
 			if ulke.baslangic_bolgeleri.size() == 1:
 				tek_bolgeli += 1
 	print("  Bilgi: bölgesiz kalan ülke %d (tek bölgeyle başlayan %d)" % [bolgesiz, tek_bolgeli])
+	print("  Bilgi: son durumda ittifak %d, saldırmazlık paktı %d" % [oyun.diplomasi.ittifaklar.size(),
+			oyun.diplomasi.paktlar.size()])
 	var pay_tamam: bool = en_buyuk_pay <= AZAMI_PAY
 	basarili = basarili and pay_tamam
 	print("  %s En büyük ülke: %s, bölgelerin %%%.1f'i (hedef en çok %%%d)" % [_isaret(pay_tamam),

@@ -38,6 +38,8 @@ func sina_yz_oyuncuyu_yonetsin_aciksa_oyuncu_da_dusunur() -> String:
 	# Savaş ilanı rastgeleliği bu sınamayla alakasız; kapatılmazsa TUR şans eseri savaş
 	# ilan edip inşa yerine saldırı dalına girebilir (kırılgan sınama).
 	oyun._yz_savas_ilani_olasiligi = 0.0
+	# Ordu tavanı da alakasız: TUR'un ordusu komşularından güçlüyse hiç kurmazdı.
+	oyun._yz_baris_ordu_carpani = 100.0
 	var dusunme_saati: int = oyun._ulkenin_dusunme_saati("TUR")
 
 	oyun._yapay_zekayi_isle(dusunme_saati)

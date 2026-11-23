@@ -873,8 +873,28 @@ Adımlar:
 
 Adımlar:
 1. ✅ Tasarım (TASARIM 8a, 8b; yol haritasında 7d).
-2. ⏳ Diplomasi simülasyonu ve yapay zekâ (pakt, ittifak, yakınlık, otomatik savaşa giriş) + sınamalar.
-3. ⏳ Diplomasi arayüzü (Diplomasi paneli, teklif kartları, Diplomasi haritasında müttefik/pakt).
+2. ✅ Diplomasi simülasyonu ve yapay zekâ (`sim/diplomasi.gd`; pakt, ittifak, yakınlık,
+   müttefiklerin savaşa girmesi, teklifler, kayıt). `tests/sim/diplomasi_testi.gd` (8 sınama).
+   - İlk ayarla 5 yılda ~180 pakt ve ~90 ittifak kuruldu; savaşlar durdu, ordular büyüdü,
+     uzun koşu 145-206 sn sürdü. Eşikler sıkılaştırıldı (pakt 15, ittifak 50, müttefik ≤ 2,
+     pakt 1 yıl, teklif olasılığı %1,5).
+   - YZ hiç barış teklif etmiyordu; ittifakla girilen uzak savaşlar sonsuza kadar sürüyordu:
+     uzak savaşta 60 günde barış kuralı eklendi. Denenen "270 günden uzun savaşta barış"
+     kuralı ordu birikimini artırdığı için kaldırıldı.
+   - Süre tümen sayısıyla büyüyor: barışta ordu tavanı (müttefik gücü yarı sayılarak en güçlü
+     kara komşusuna eşit) eklendi; komşunun 1,3-1,5 katı denenince silahlanma yarışı oldu.
+   - Hız: ülkelerin kara komşuları önbellekte (sahiplik sürümüyle); bütçedeki bakım döngüsü
+     sadeleşti; yakınlıkta pahalı komşuluk denetimi en sona alındı.
+   - Hata: teslim olan ülke, aynı saatin birlik dizininde kalan tümenleriyle muharebe kazanıp
+     "diriliyordu" (listede aynı ülke iki kez). Bölgesi kalmamış ülke artık bölge alamaz.
+   - Uzun koşu (P-çekirdekte, tohum 1/2/3): teslim 20/33/24, ittifak 50/53/42, pakt 42/25/33,
+     iflas 5/3/7, ticaret payı ~%19, anlaşma ~2,2, süre 122/116/120 sn (sınırda; tohum 2'de
+     teslim 33 hedefin biraz üstünde).
+3. ✅ Diplomasi arayüzü: bölge panelinde ticaret/ambargo yerine tek "Diplomasi" düğmesi;
+   `arayuz/diplomasi_paneli.gd` (durum rozetleri, yakınlık çubuğu ve gerekçeleri, müttefikleri,
+   ittifak / pakt / ticaret / ambargo düğmeleri); pakt ve ittifak teklifleri Kabul / Reddet
+   kartıyla; Diplomasi haritasında müttefik mavi, pakt açık mavi; yeni simge "ittifak". Pakt ya
+   da ittifak varken "Savaş ilan et" görünmez.
 4. ⏳ Donanma simülasyonu ve yapay zekâ (filo, deniz yolu, deniz muharebesi, abluka) + sınamalar.
 5. ⏳ Donanma arayüzü (filo kartları, seçme/emir, Filo seçeneği, filo paneli).
 6. ⏳ Denge (uzun koşu 3 tohum), belgeler, ekran görüntüleri.

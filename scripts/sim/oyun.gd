@@ -48,6 +48,10 @@ signal gorunurluk_degisti
 signal ticaret_degisti
 ## Bir yapay zekâ ülkesi oyuncuya ticaret anlaşması teklif edince yayılır.
 signal ticaret_teklifi_geldi(kimden: String)
+## Pakt ya da ittifak kuruldu, bozuldu ya da süresi doldu (bkz. Diplomasi).
+signal diplomasi_degisti
+## Yapay zekâ oyuncuya pakt ya da ittifak teklif etti (`tur`: Diplomasi.PAKT / ITTIFAK).
+signal diplomasi_teklifi_geldi(kimden: String, tur: String)
 
 const DENGE_DOSYASI: String = "res://data/balance.json"
 ## Tümenin güç altına düştüğünde yok sayıldığı eşik.
@@ -113,6 +117,10 @@ var _yz_savas_ilani_esigi: float = 2.0
 var _yz_ticaret_ortagi_savas_carpani: float = 2.0
 ## Savaş açmak için hazinede en az bu kadar günlük gelir bulunmalı ("savaş sandığı").
 var _yz_savas_sandigi_gun: float = 30.0
+## Birbirine ulaşamayan ülkeler arasındaki savaş bu kadar gün sonra barışla biter (YZ).
+var _yz_uzak_savas_baris_gun: int = 60
+## Barışta ordusu en güçlü (müttefik olmayan) kara komşusunun bu katına ulaşan ülke tümen kurmaz.
+var _yz_baris_ordu_carpani: float = 1.0
 ## Koşullar sağlansa bile savaş ilan etme olasılığı ("küçük bir olasılıkla").
 var _yz_savas_ilani_olasiligi: float = 0.1
 var _yz_azami_eszamanli_savas: int = 2
@@ -173,6 +181,10 @@ var hazineler: Dictionary[String, float] = {}
 var ekonomi: Ekonomi = Ekonomi.new()
 ## Limanlar, ticaret anlaşmaları, rotalar, geçitler ve ambargolar (bkz. Ticaret).
 var ticaret: Ticaret = Ticaret.new()
+## Paktlar, ittifaklar ve diplomasi teklifleri (bkz. Diplomasi).
+var diplomasi: Diplomasi = Diplomasi.new()
+## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
+var _yz_muttefik_gucu_payi: float = 0.5
 ## Ülke id'si -> o ülkenin inşa kuyruğu (Array[InsaIsi], en fazla AZAMI_KUYRUK_UZUNLUGU).
 ## Yalnızca kuyruğun önündeki iş ilerler (tek kuyruk).
 var insa_kuyruklari: Dictionary[String, Array] = {}
@@ -234,6 +246,8 @@ func _init(yeni_dunya: Dunya) -> void:
 	_yz_ticaret_ortagi_savas_carpani = float(yz_ayarlari.get("ticaret_ortagi_savas_carpani",
 			_yz_ticaret_ortagi_savas_carpani))
 	_yz_savas_sandigi_gun = float(yz_ayarlari.get("savas_sandigi_gun", _yz_savas_sandigi_gun))
+	_yz_uzak_savas_baris_gun = int(yz_ayarlari.get("uzak_savas_baris_gun", _yz_uzak_savas_baris_gun))
+	_yz_baris_ordu_carpani = float(yz_ayarlari.get("baris_ordu_carpani", _yz_baris_ordu_carpani))
 	_yz_savas_ilani_olasiligi = float(yz_ayarlari.get("savas_ilani_olasiligi", _yz_savas_ilani_olasiligi))
 	_yz_azami_eszamanli_savas = int(yz_ayarlari.get("azami_eszamanli_savas", _yz_azami_eszamanli_savas))
 	_yz_oyuncuya_dokunulmazlik_gun = int(yz_ayarlari.get("oyuncuya_dokunulmazlik_gun", _yz_oyuncuya_dokunulmazlik_gun))
@@ -249,6 +263,8 @@ func _init(yeni_dunya: Dunya) -> void:
 	ekonomi.baslangic_hazinelerini_kur(self)
 	ekonomi.piyasa.kur(self)
 	ticaret.kur(self)
+	_yz_muttefik_gucu_payi = float((VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("diplomasi", {}) as Dictionary)
+			.get("muttefik_gucu_payi", _yz_muttefik_gucu_payi))
 
 
 ## Verilen bölgedeki tümenler.
@@ -583,6 +599,10 @@ func _hasar_uygula(liste: Array[Birlik], toplam_kayip: float) -> void:
 ## (ekonomide işgal cezası için) kaydeder, haritanın güncellenmesi için sinyal yayar ve eski sahibinin teslim olup
 ## olmadığını denetler.
 func _bolgeyi_devret(bolge: Bolge, yeni_sahip: String, su_anki_saat: int) -> void:
+	# Teslim olmuş (bölgesi kalmamış) ülke bölge alamaz: aynı saatin birlik dizininde kalan eski
+	# tümenleri bir muharebeyi "kazanıp" onu diriltmesin.
+	if dunya.ulkenin_bolge_sayisi(yeni_sahip) == 0:
+		return
 	var eski_sahip: String = bolge.sahip
 	if eski_sahip != yeni_sahip:
 		bolge.tahkimat = maxi(0, bolge.tahkimat - 1)
@@ -642,6 +662,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	insa_kuyrugu_degisti.emit(ulke_id)
 
 	ticaret.ulke_yok_oldu(self, ulke_id)
+	diplomasi.ulke_yok_oldu(self, ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -744,16 +765,33 @@ func savas_ilan_et(ilan_eden: String, hedef: String, su_anki_saat: int) -> bool:
 		return false
 	if savasta_mi(ilan_eden, hedef) or not dunya.ulkeler_komsu_mu(ilan_eden, hedef):
 		return false
-	_savaslar[_savas_anahtari(ilan_eden, hedef)] = su_anki_saat
-	savas_kayiplari.erase("%s>%s" % [ilan_eden, hedef])
-	savas_kayiplari.erase("%s>%s" % [hedef, ilan_eden])
-	_savas_dizinini_kur()
-	ticaret.savas_basladi(self, ilan_eden, hedef)
-	savas_ilan_edildi.emit(ilan_eden, hedef)
+	if not diplomasi.savas_ilan_edilebilir_mi(ilan_eden, hedef):
+		return false
+	_savasa_gir(ilan_eden, hedef, su_anki_saat)
+	var ilan_eden_ulke: Ulke = dunya.ulkeler[ilan_eden]
 	if hedef == oyuncu_ulkesi and ilan_eden != oyuncu_ulkesi:
-		var ilan_eden_ulke: Ulke = dunya.ulkeler[ilan_eden]
 		bildirim_gonder.emit("%s sana savaş ilan etti." % ilan_eden_ulke.ad, ilan_eden_ulke.baskent_bolgesi)
+	# Savunma ittifakı: hedefin müttefikleri saldırgana karşı savaşa girer (komşu olmasalar da).
+	for muttefik: String in diplomasi.savasa_girecek_muttefikler(self, ilan_eden, hedef):
+		_savasa_gir(muttefik, ilan_eden, su_anki_saat)
+		var hedef_ulke: Ulke = dunya.ulkeler[hedef]
+		if muttefik == oyuncu_ulkesi:
+			bildirim_gonder.emit("Müttefikin %s saldırıya uğradı: sen de %s ile savaştasın." % [hedef_ulke.ad, ilan_eden_ulke.ad],
+					hedef_ulke.baskent_bolgesi)
+		elif ilan_eden == oyuncu_ulkesi:
+			bildirim_gonder.emit("%s, müttefiki %s için sana savaş ilan etti." % [dunya.ulkeler[muttefik].ad, hedef_ulke.ad],
+					dunya.ulkeler[muttefik].baskent_bolgesi)
 	return true
+
+
+## İki ülkeyi savaşa sokar (komşuluk ve diplomasi denetimi çağıranın işidir).
+func _savasa_gir(a: String, b: String, su_anki_saat: int) -> void:
+	_savaslar[_savas_anahtari(a, b)] = su_anki_saat
+	savas_kayiplari.erase("%s>%s" % [a, b])
+	savas_kayiplari.erase("%s>%s" % [b, a])
+	_savas_dizinini_kur()
+	ticaret.savas_basladi(self, a, b)
+	savas_ilan_edildi.emit(a, b)
 
 
 ## Barış teklif eder. Hedef, kendisi kaybediyorsa (toplam askeri gücü teklif edenden azsa)
@@ -766,7 +804,13 @@ func baris_teklif_et(teklif_eden: String, hedef: String, su_anki_saat: int) -> b
 	var uzun_surdu: bool = su_anki_saat - _savaslar[anahtar] >= BARIS_ESIGI_SAAT
 	if not uzun_surdu and _ulkenin_toplam_gucu(hedef) >= _ulkenin_toplam_gucu(teklif_eden):
 		return false
-	_savaslar.erase(anahtar)
+	_barisi_uygula(teklif_eden, hedef, su_anki_saat)
+	return true
+
+
+## Savaşı bitirir: ticaret ilişkileri yenilenir, tazminat başlar, diplomasi hafızasına yazılır.
+func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int) -> void:
+	_savaslar.erase(_savas_anahtari(teklif_eden, hedef))
 	_savas_dizinini_kur()
 	ticaret.iliskiler_degisti(teklif_eden, hedef)
 	var kayip_a: int = int(savas_kayiplari.get("%s>%s" % [teklif_eden, hedef], 0))
@@ -774,8 +818,23 @@ func baris_teklif_et(teklif_eden: String, hedef: String, su_anki_saat: int) -> b
 	savas_kayiplari.erase("%s>%s" % [teklif_eden, hedef])
 	savas_kayiplari.erase("%s>%s" % [hedef, teklif_eden])
 	ekonomi.tazminat_baslat(self, teklif_eden, hedef, kayip_a, kayip_b, su_anki_saat)
+	diplomasi.baris_yapildi(teklif_eden, hedef, su_anki_saat)
 	baris_yapildi.emit(teklif_eden, hedef)
-	return true
+
+
+## Yapay zekâ, birbirine ulaşamayan (kara ya da deniz komşusu olmayan; ör. ittifakla girilen
+## uzak) bir savaşı `_yz_uzak_savas_baris_gun` (60) gün sonra barışla bitirir. Oyuncuyla olan
+## savaşlar oyuncunun kararıdır; bunlara dokunulmaz.
+func _yz_baris_dusun(ulke_id: String, su_anki_saat: int) -> void:
+	for dusman: Variant in (_ulke_savaslari.get(ulke_id, {}) as Dictionary).keys():
+		var diger: String = str(dusman)
+		if diger == oyuncu_ulkesi:
+			continue
+		var anahtar: String = _savas_anahtari(ulke_id, diger)
+		if not _savaslar.has(anahtar) or su_anki_saat - _savaslar[anahtar] < _yz_uzak_savas_baris_gun * 24:
+			continue
+		if not dunya.ulkeler_komsu_mu(ulke_id, diger):
+			_barisi_uygula(ulke_id, diger, su_anki_saat)
 
 
 func _ulkenin_toplam_gucu(ulke_id: String) -> float:
@@ -807,6 +866,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 ## gider kalemleri, faiz, iflas; bkz. Ekonomi) işlenir. `su_anki_saat`, gün başındaki
 ## Zaman.toplam_saat değeridir.
 func gun_basladi(su_anki_saat: int) -> void:
+	diplomasi.gunu_isle(self, su_anki_saat)
 	ekonomi.gunu_isle(self, su_anki_saat)
 	_ulke_birlik_bolgelerini_hesapla()
 	hazine_degisti.emit()
@@ -1173,6 +1233,8 @@ func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) 
 	_yz_terhis_dusun(ulke_id)
 	_yz_ambargo_dusun(ulke_id)
 	ticaret.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf(), _rng.randf())
+	diplomasi.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf())
+	_yz_baris_dusun(ulke_id, su_anki_saat)
 	_savas_ilanini_degerlendir(ulke_id, su_anki_saat)
 	_yz_arastirma_dusun(ulke_id)
 	_yz_tahkimat_dusun(ulke_id)
@@ -1227,13 +1289,17 @@ func _baristaki_ulke_dusun(ulke_id: String, _su_anki_saat: int) -> void:
 	var ulke: Ulke = dunya.ulkeler.get(ulke_id)
 	if ulke == null:
 		return
+	var hazine: float = hazineler.get(ulke_id, 0.0)
+	var fabrika: bool = _rng.randf() < _yz_fabrika_olasiligi and hazine >= fabrika_maliyeti(ulke_id)
+	# Ordusu en güçlü kara komşusunun (müttefikler hariç) `_yz_baris_ordu_carpani` katına ulaştıysa
+	# tümen kurmaz.
+	if not fabrika and _yz_ordu_yeterli_mi(ulke_id):
+		return
 	var secenekler: Array[String] = OrduKurucu.yerlesim_bolgeleri(dunya, ulke)
 	if secenekler.is_empty():
 		return
 	var hedef_bolge_id: String = secenekler[_rng.randi() % secenekler.size()]
-	var hazine: float = hazineler.get(ulke_id, 0.0)
-
-	if _rng.randf() < _yz_fabrika_olasiligi and hazine >= fabrika_maliyeti(ulke_id):
+	if fabrika:
 		fabrika_sirala(ulke_id, hedef_bolge_id)
 		return
 	var tur: String = _yz_bekleyen_tur.get(ulke_id, "")
@@ -1247,6 +1313,23 @@ func _baristaki_ulke_dusun(ulke_id: String, _su_anki_saat: int) -> void:
 		_yz_bekleyen_tur.erase(ulke_id)
 	else:
 		_yz_bekleyen_tur[ulke_id] = tur
+
+
+## Barışta ordu yeterli mi: kara komşusu varsa ve gücü (müttefiklerinin gücünün yarısı eklenerek),
+## müttefik olmayan en güçlü kara komşusunun `_yz_baris_ordu_carpani` katını geçiyorsa. Kara
+## komşusu olmayan (ada) ülke yalnızca bütçeye bakar.
+func _yz_ordu_yeterli_mi(ulke_id: String) -> bool:
+	var komsular: Array[String] = ticaret._kara_komsulari(self, ulke_id)
+	if komsular.is_empty():
+		return false
+	var tehdit: float = 0.0
+	for komsu: String in komsular:
+		if not diplomasi.muttefik_mi(ulke_id, komsu):
+			tehdit = maxf(tehdit, diplomasi.guc(self, komsu))
+	var kendi: float = diplomasi.guc(self, ulke_id)
+	for muttefik: Variant in diplomasi.muttefikleri(ulke_id):
+		kendi += _yz_muttefik_gucu_payi * diplomasi.guc(self, str(muttefik))
+	return kendi >= _yz_baris_ordu_carpani * tehdit
 
 
 ## Bütçesi tehlikedeyse tümen terhis eder: iflastaysa, borcu limitin `_yz_terhis_borc_orani`'nı
@@ -1460,7 +1543,12 @@ func _savas_ilanini_degerlendir(ulke_id: String, su_anki_saat: int) -> void:
 			continue
 		if not dunya.ulkeler_komsu_mu(ulke_id, diger.id):
 			continue
+		if not diplomasi.savas_ilan_edilebilir_mi(ulke_id, diger.id):
+			continue
 		var diger_guc: float = _gorunen_guc(diger.id, gorunenler)
+		# Hedefin (savaşa girecek) müttefiklerinin gücünün bir payı da hesaba katılır.
+		for muttefik: String in diplomasi.savasa_girecek_muttefikler(self, ulke_id, diger.id):
+			diger_guc += _yz_muttefik_gucu_payi * diplomasi.guc(self, muttefik)
 		var esik: float = _yz_savas_ilani_esigi
 		if not ticaret.anlasma(ulke_id, diger.id).is_empty():
 			esik *= _yz_ticaret_ortagi_savas_carpani
@@ -1585,6 +1673,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"arastirmalar": arastirmalar,
 		"ekonomi": ekonomi.kayit_verisi(oyuncu_ulkesi),
 		"ticaret": ticaret.kayit_verisi(self),
+		"diplomasi": diplomasi.kayit_verisi(),
 	}
 
 
@@ -1672,6 +1761,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	# 5. sürümden eski kayıtlarda bütçe yok: kalemler ilk gün başında hesaplanır.
 	ekonomi.kayittan_yukle(veri.get("ekonomi", {}), oyuncu_ulkesi)
 	ticaret.kayittan_yukle(self, veri.get("ticaret", {}))
+	diplomasi.kayittan_yukle(veri.get("diplomasi", {}))
 	_ulke_birlik_bolgelerini_hesapla()
 
 

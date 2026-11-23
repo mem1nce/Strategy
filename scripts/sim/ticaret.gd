@@ -291,13 +291,25 @@ func _acik_bolgeler(oyun: Oyun, ulke_a: String, ulke_b: String) -> Array[String]
 	return sonuc
 
 
+## Ülke -> kara komşusu ülkeler; bölge sahiplikleri değişince (Bolge.sahiplik_surumu) temizlenir.
+var _kara_komsu_onbellegi: Dictionary[String, Array] = {}
+var _kara_komsu_surumu: int = -1
+
+
+## Ülkenin kara komşusu ülkeleri (sahiplik değişmedikçe önbellekten; dönen dizi değiştirilmemeli).
 func _kara_komsulari(oyun: Oyun, ulke_id: String) -> Array[String]:
+	if _kara_komsu_surumu != Bolge.sahiplik_surumu:
+		_kara_komsu_surumu = Bolge.sahiplik_surumu
+		_kara_komsu_onbellegi = {}
+	if _kara_komsu_onbellegi.has(ulke_id):
+		return _kara_komsu_onbellegi[ulke_id]
 	var sonuc: Array[String] = []
 	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri(ulke_id):
 		for komsu_id: String in bolge.kara_komsulari:
 			var sahip: String = oyun.dunya.bolgeler[komsu_id].sahip
 			if sahip != ulke_id and not sonuc.has(sahip):
 				sonuc.append(sahip)
+	_kara_komsu_onbellegi[ulke_id] = sonuc
 	return sonuc
 
 

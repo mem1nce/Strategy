@@ -567,6 +567,10 @@ func _bolge_dolgu_rengi(bolge_id: String) -> Color:
 				renk = HaritaPaleti.BEN_RENGI
 			elif _oyuncu != "" and _oyun.savasta_mi(_oyuncu, sahip):
 				renk = HaritaPaleti.DUSMAN_RENGI
+			elif _oyuncu != "" and _oyun.diplomasi.muttefik_mi(_oyuncu, sahip):
+				renk = HaritaPaleti.MUTTEFIK_RENGI
+			elif _oyuncu != "" and _oyun.diplomasi.pakt_var_mi(_oyuncu, sahip):
+				renk = HaritaPaleti.PAKT_RENGI
 			else:
 				renk = HaritaPaleti.TARAFSIZ_RENGI
 		HaritaPaleti.Mod.EKONOMI:
@@ -588,6 +592,12 @@ func modu_ayarla(mod: HaritaPaleti.Mod) -> void:
 
 func mod() -> HaritaPaleti.Mod:
 	return _mod
+
+
+## Paktlar ya da ittifaklar değişince çağrılır: Diplomasi modundaysa renkler yenilenir.
+func diplomasiyi_yenile() -> void:
+	if _mod == HaritaPaleti.Mod.DIPLOMASI:
+		_modu_yenile()
 
 
 ## Ticaret anlaşmaları, rotaları, limanlar ya da geçit sahipleri değişince çağrılır.

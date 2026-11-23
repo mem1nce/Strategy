@@ -91,6 +91,29 @@
 		"yz_degisim_esigi": 1.2,
 		"yz_liman_olasiligi": 0.03
 	},
+	"diplomasi": {
+		"pakt_suresi_gun": 365,
+		"azami_muttefik": 2,
+		"savas_hafizasi_gun": 365,
+		"pakt_esigi": 15,
+		"ittifak_esigi": 50,
+		"yz_teklif_olasiligi": 0.015,
+		"yz_pakt_guc_orani": 1.5,
+		"oyuncuya_azami_teklif": 2,
+		"ret_bekleme_gun": 90,
+		"teklif_suresi_gun": 30,
+		"tehdit_guc_orani": 2.0,
+		"muttefik_gucu_payi": 0.5,
+		"yakinlik": {
+			"ticaret": 25,
+			"pakt": 20,
+			"ittifak": 40,
+			"ortak_dusman": 30,
+			"ambargo": -40,
+			"savas_hafizasi": -40,
+			"tehdit": -15
+		}
+	},
 	"yapay_zeka": {
 		"fabrika_olasiligi": 0.2,
 		"saldiri_esigi": 1.3,
@@ -98,6 +121,8 @@
 		"savas_ilani_esigi": 2.0,
 		"ticaret_ortagi_savas_carpani": 2.0,
 		"savas_sandigi_gun": 30,
+		"uzak_savas_baris_gun": 60,
+		"baris_ordu_carpani": 1.0,
 		"savas_ilani_olasiligi": 0.1,
 		"azami_eszamanli_savas": 2,
 		"oyuncuya_dokunulmazlik_gun": 90,
