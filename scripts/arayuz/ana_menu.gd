@@ -47,6 +47,8 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"İstikrar: savaş, borç ve kaybedilen toprak düşürür; geliri etkiler. Ele geçirdiğin " +
 		"bölgelerde tümen yoksa isyan çıkabilir; tümen gönderip bastırmazsan bölge eski " +
 		"ülkesine döner.\n" +
+		"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça " +
+		"yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
 		"Tümen türleri: zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%%50 fazla " +
 		"hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaş.\n" +

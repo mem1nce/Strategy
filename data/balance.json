@@ -113,6 +113,14 @@
 		"yz_asgari_gun": 90,
 		"yz_teklif_esigi": 60
 	},
+	"insan_gucu": {
+		"tumen_insan": 10000,
+		"asker_orani": 0.01,
+		"yabanci_orani": 0.25,
+		"asgari_tumen": 3,
+		"dolma_gun": 365,
+		"takviye_gucu": 5
+	},
 	"istikrar": {
 		"baslangic": 70,
 		"taban": 70,

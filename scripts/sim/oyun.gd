@@ -204,6 +204,8 @@ var donanma: Donanma = Donanma.new()
 var baris: Baris = Baris.new()
 ## Ülke istikrarı ve isyan (bkz. Istikrar).
 var istikrar: Istikrar = Istikrar.new()
+## Asker sınırı, havuz ve takviye (bkz. InsanGucu).
+var insan_gucu: InsanGucu = InsanGucu.new()
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
 var _yz_muttefik_gucu_payi: float = 0.5
 ## Ülke id'si -> o ülkenin inşa kuyruğu (Array[InsaIsi], en fazla AZAMI_KUYRUK_UZUNLUGU).
@@ -1050,6 +1052,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 func gun_basladi(su_anki_saat: int) -> void:
 	diplomasi.gunu_isle(self, su_anki_saat)
 	_ikmali_isle()
+	insan_gucu.gunu_isle(self)
 	istikrar.gunu_isle(self, su_anki_saat, _rng.randf)
 	donanma.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
@@ -1066,8 +1069,9 @@ func _dizini_gecersiz_kil() -> void:
 
 
 ## Verilen tümenleri terhis eder (orduyu dağıtır): tümenler silinir, bakımları biter, para
-## geri gelmez. Silinen tümen sayısını döndürür.
+## geri gelmez, askerler insan gücü havuzuna döner. Silinen tümen sayısını döndürür.
 func terhis_et(liste: Array[Birlik]) -> int:
+	insan_gucu.terhis_edildi(self, liste)
 	var silinecek: Dictionary = {}
 	for birlik: Birlik in liste:
 		silinecek[birlik] = true
@@ -1083,13 +1087,16 @@ func terhis_et(liste: Array[Birlik]) -> int:
 
 
 ## Verilen ülkenin, verilen (kendi) bölgesinde verilen türde yeni bir tümen sıralar. Kuyruk
-## doluysa, bölge o ülkeye ait değilse, tür bilinmiyorsa ya da hazine yetmezse false döner
-## (maliyet hemen kesilir).
+## doluysa, bölge o ülkeye ait değilse, tür bilinmiyorsa, hazine ya da insan gücü yetmezse
+## false döner (para ve asker hemen düşülür).
 func tumen_sirala(ulke_id: String, bolge_id: String, tur: String = BirlikTurleri.VARSAYILAN) -> bool:
-	if not BirlikTurleri.gecerli_mi(tur):
+	if not BirlikTurleri.gecerli_mi(tur) or not insan_gucu.tumen_kurulabilir_mi(self, ulke_id):
 		return false
-	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.TUMEN, tumen_maliyeti(tur, ulke_id),
-			BirlikTurleri.sure_saat(tur), tur)
+	if not _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.TUMEN, tumen_maliyeti(tur, ulke_id),
+			BirlikTurleri.sure_saat(tur), tur):
+		return false
+	insan_gucu.tumen_icin_harca(self, ulke_id)
+	return true
 
 
 ## Verilen ülkenin, verilen (kendi) bölgesinde tahkimatı bir seviye yükseltecek işi sıralar.
@@ -1916,6 +1923,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"ticaret": ticaret.kayit_verisi(self),
 		"diplomasi": diplomasi.kayit_verisi(),
 		"istikrar": istikrar.kayit_verisi(),
+		"insan_gucu": insan_gucu.kayit_verisi(),
 	}
 
 
@@ -2007,6 +2015,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	ticaret.kayittan_yukle(self, veri.get("ticaret", {}))
 	diplomasi.kayittan_yukle(veri.get("diplomasi", {}))
 	istikrar.kayittan_yukle(veri.get("istikrar", {}))
+	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	donanma.kayittan_yukle(self, veri.get("filolar", []))
 	_ulke_birlik_bolgelerini_hesapla()
 

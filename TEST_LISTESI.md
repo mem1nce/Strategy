@@ -321,3 +321,9 @@ kaydırma, tekerlek = yakınlaştırma.
     geçtikçe düşmeli. Ele geçirdiğin bir bölgeyi tümensiz bırakıp oyunu hızlı oynat → bir süre
     sonra "… bölgesinde isyan çıktı" bildirimi, bölgenin adının yanında kırmızı işaret ve bölge
     panelinde "İsyan %…" satırı. Tümen gönderince isyan azalmalı ve "bastırıldı" bildirimi gelmeli.
+
+63. **İnsan gücü** — Ülke kartının ikinci satırında nüfus simgesiyle asker sayısı (ör. "390 B")
+    görünmeli. "Tümen kur" panelinin üstünde "İnsan gücü: … · tümen başına 10 B" yazmalı; tümen
+    sıralayınca sayı 10 B azalmalı. Küçük bir ülkeyle (ör. Kıbrıs) arka arkaya tümen kurunca
+    sayı kırmızıya dönmeli ve "İnsan gücü yetmiyor" bildirimi gelmeli. Muharebeden yıpranmış
+    bir tümeni kendi toprağına çekince gücü her gün biraz artmalı.

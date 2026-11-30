@@ -452,6 +452,12 @@ func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> voi
 	_ust_cubuk.kaynaklari_goster(hazine, net, tumen, bolge)
 
 
+## Üst çubuktaki ve tümen seçim panelindeki insan gücü.
+func insan_gucunu_goster(havuz: float, tumen_insan: float) -> void:
+	_ust_cubuk.insan_gucunu_goster(havuz, tumen_insan)
+	_tumen_secim_paneli.insan_gucunu_ayarla(havuz, tumen_insan)
+
+
 ## Üst çubuktaki istikrar (bkz. UstCubuk.istikrari_goster).
 func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
 	_ust_cubuk.istikrari_goster(deger, iyi, kotu)

@@ -16,6 +16,7 @@ const VAZGEC_BOYUTU: Vector2 = Vector2(300.0, 104.0)
 
 var _dugmeler: Dictionary[String, Button] = {}
 var _filo: Button = null
+var _insan_gucu: Label = null
 
 
 func _ready() -> void:
@@ -26,6 +27,8 @@ func _ready() -> void:
 	var dikey: VBoxContainer = panel.govde
 	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_3)
 
+	_insan_gucu = Bilesenler.ikincil_yazi()
+	dikey.add_child(_insan_gucu)
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
 	dikey.add_child(sira)
 	for tur: String in BirlikTurleri.SIRA:
@@ -63,6 +66,13 @@ func fiyatlari_ayarla(fiyatlar: Dictionary) -> void:
 		var fiyat: float = float(fiyatlar.get(tur, BirlikTurleri.maliyet(tur)))
 		_dugmeler[tur].text = "%s\nFiyat: %d\nSüre: %s\n%s" % [BirlikTurleri.ad(tur), roundi(fiyat),
 				_sure_metni(BirlikTurleri.sure_saat(tur)), BirlikTurleri.guclu_oldugu_metin(tur)]
+
+
+## Kullanılabilir asker ve tümen başına gereken asker; yetmiyorsa yazı kırmızıdır.
+func insan_gucunu_ayarla(havuz: float, tumen_insan: float) -> void:
+	_insan_gucu.text = "İnsan gücü: %s · tümen başına %s" % [Bicim.kisa(havuz), Bicim.kisa(tumen_insan)]
+	_insan_gucu.add_theme_color_override("font_color",
+			ArayuzTemasi.IKINCIL_YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
 
 
 ## Filo seçeneğini gösterir (seçili bölge limanlı kıyıysa) ya da gizler.

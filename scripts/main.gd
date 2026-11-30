@@ -485,8 +485,15 @@ func _tumen_istendi(birlik_turu: String) -> void:
 	if birlik_turu == TumenSecimPaneli.FILO:
 		_siralama_sonucunu_bildir(_oyun.filo_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Filo", _oyun.donanma.maliyet)
 		return
+	var ig: InsanGucu = _oyun.insan_gucu
+	if not ig.tumen_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi):
+		_ses.cal("hata")
+		_arayuz.bildirim_goster("İnsan gücü yetmiyor (tümen başına %s asker, elinde %s)." % [
+				Bicim.kisa(ig.tumen_insan), Bicim.kisa(ig.havuz(_oyun, _oyun.oyuncu_ulkesi))], "")
+		return
 	_siralama_sonucunu_bildir(_oyun.tumen_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id, birlik_turu),
 			"%s tümen" % BirlikTurleri.ad(birlik_turu), _oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
+	_kaynaklari_guncelle()
 
 
 func _siralama_sonucunu_bildir(kabul: bool, ad: String, maliyet: float) -> void:
@@ -594,6 +601,7 @@ func _kaynaklari_guncelle() -> void:
 	# Taban istikrarda gelir değişmez: tabanın üstü iyi, yarısının altı kötü.
 	var ist: Istikrar = _oyun.istikrar
 	_arayuz.istikrari_goster(ist.deger(ulke_id), ist.taban, ist.taban * 0.5)
+	_arayuz.insan_gucunu_goster(_oyun.insan_gucu.havuz(_oyun, ulke_id), _oyun.insan_gucu.tumen_insan)
 	if _arayuz.butce_acik_mi():
 		_arayuz.butceyi_goster(_butce_ozeti())
 

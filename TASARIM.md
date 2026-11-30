@@ -586,6 +586,28 @@ Arazi verisi data/terrain.json (← `tools/arazi_uret.py`, Natural Earth "geogra
   isyan çıkınca, bastırılınca ya da bölge kopunca bildirim.
 - **Kayıt:** ülke istikrarları ve bölgelerin isyan değerleri saklanır.
 
+## 8f. İnsan gücü
+
+`sim/insan_gucu.gd` (InsanGucu; havuzları tutar, işlevler `oyun` alır). Sayılar
+data/balance.json → "insan_gucu". Bir tümen tam güçte (100) `tumen_insan` (10 000) askerdir.
+
+- **Sınır:** ülkenin elindeki bölgelerin nüfusunun `asker_orani` (%1) kadarı; ev sahibi başka
+  olan (ele geçirilmiş) bölgeler `yabanci_orani` (0,25) kadar katkı verir. En az
+  `asgari_tumen` (3) tümenlik. Örnek: Türkiye ~85 tümen, Norveç ~5, Kıbrıs 3 tümen.
+- **Havuz** (kullanılabilir asker): başta sınır − ordunun kullandığı (tümen güçleri / 100 ×
+  10 000, kuyruktaki tümenler dahil). Her gün sınırın 1/`dolma_gun` (365) kadarı eklenir;
+  havuz hiçbir zaman "sınır − kullanılan"ı geçmez (toprak kaybedince havuz da küçülür).
+- **Tümen kurmak** para ile birlikte 10 000 asker ister; havuz yetmezse sıralanmaz. Asker
+  sıralarken düşülür (para gibi).
+- **Takviye:** her gün, kendi toprağında duran, ikmalli ve gücü 100'ün altında olan tümen havuzdan
+  `takviye_gucu` (5) kadar güç alır (güç başına 100 asker); havuz yetmezse daha az.
+- **Terhis:** terhis edilen tümenin askerleri (gücü kadar) havuza döner.
+- **Teslim:** teslim olan ülkenin havuzu silinir.
+- **Yapay zekâ:** aynı kurallara uyar (havuz yetmezse tümen kurmaz).
+- **Arayüz:** ülke kartında havuz (nüfus simgesi, ör. "124 B"); tümen seçim panelinde "İnsan
+  gücü: 124 B · tümen başına 10 B"; havuz yetmezse "İnsan gücü yetmiyor" bildirimi.
+- **Kayıt:** havuzlar saklanır (eski kayıtta yoksa sınırdan hesaplanır).
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -1070,6 +1092,7 @@ istenen aşama yapılır.
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
 | 7f | ✅ | **Arazi ve ikmal** | Dağ/çöl/düz bölgeler, nehirli sınırlar, dağda savunma ve yavaş yürüyüş, nehir cezası, ikmalsiz tümenin güç kaybı, haritada nehirler (bkz. 8c) |
 | 7g | ✅ | **Barış şartları, istikrar ve isyan** | Savaş puanı, tazminat ve bölge isteyip verme, barış paneli ve kabul önizlemesi, YZ'nin barış istemesi; ülke istikrarı ve gelire etkisi, yabancı bölgelerde isyan ve bastırma (bkz. 8d, 8e) |
+| 7h | ✅ | **İnsan gücü** | Nüfusa bağlı asker sınırı ve havuzu, tümen kurmanın asker istemesi, takviye, terhis (bkz. 8f) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,

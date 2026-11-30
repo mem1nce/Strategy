@@ -16,7 +16,7 @@ signal ticaret_degisti(acik: bool)
 ## Ülke kartına (hazine ve kaynaklar) dokunulunca yayılır: Bütçe paneli açılır.
 signal butce_istendi
 
-const ULKE_KARTI_GENISLIGI: float = 470.0
+const ULKE_KARTI_GENISLIGI: float = 520.0
 const BAYRAK_YUKSEKLIGI: float = 40.0
 const DURDUR_DUGMESI_BOYUTU: Vector2 = Vector2(96.0, 96.0)
 const ARAC_DUGMESI_BOYUTU: Vector2 = Vector2(112.0, 104.0)
@@ -34,6 +34,7 @@ var _bolge: HBoxContainer = null
 var _petrol: HBoxContainer = null
 var _maden: HBoxContainer = null
 var _istikrar: HBoxContainer = null
+var _insan_gucu: HBoxContainer = null
 var _uretim: HBoxContainer = null
 var _secim_yazisi: PanelContainer = null
 var _tarih: Label = null
@@ -109,6 +110,13 @@ func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
 	yazi.add_theme_color_override("font_color", renk)
 
 
+## Kullanılabilir asker (insan gücü havuzu); bir tümene yetmiyorsa kırmızı.
+func insan_gucunu_goster(havuz: float, tumen_insan: float) -> void:
+	var yazi: Label = _insan_gucu.get_child(1)
+	yazi.text = Bicim.kisa(havuz)
+	yazi.add_theme_color_override("font_color", ArayuzTemasi.YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
+
+
 ## Oyuncunun inşa kuyruğunun önündeki işi gösterir. `is_` null ise (kuyruk boş) gösterge
 ## kalkar. `kuyrukta_baska`, öndeki dahil kuyruktaki toplam iş sayısıdır.
 func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
@@ -166,6 +174,8 @@ func _ulke_kartini_kur() -> void:
 	stratejik.add_child(_maden)
 	_istikrar = Bilesenler.simgeli_deger("siyasi")
 	stratejik.add_child(_istikrar)
+	_insan_gucu = Bilesenler.simgeli_deger("nufus")
+	stratejik.add_child(_insan_gucu)
 
 	_uretim = Bilesenler.simgeli_deger("uretim", ArayuzTemasi.IKINCIL_YAZI)
 	dikey.add_child(_uretim)

@@ -929,7 +929,7 @@ Adımlar:
 2. ✅ Android'i bitirme ve oyun içi rehber (eğitim ipuçları) — aşağıda.
 3. ✅ Arazi (dağ/çöl, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder) — aşağıda.
 4. ✅ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan — aşağıda.
-5. ⏳ İnsan gücü (nüfusa göre sınırlı asker).
+5. ✅ İnsan gücü (nüfusa göre sınırlı asker) — aşağıda.
 6. ⏳ Görevler ve başarımlar.
 7. ⏳ Senaryolar, müzik ve zengin sesler.
 8. ⏳ Hava kuvvetleri.
@@ -1014,6 +1014,20 @@ Adımlar:
   (bölge koparan ~65), ortalama istikrar 55-56; ticaret, fiyat ve tür payları hedefte. Teslim
   tohumdan tohuma ±5 oynuyor (bedel 1,5 iken tohum 4/5/6'da 35/32/28 görüldü): hedefin üst
   sınırına yakın; sonraki adımda (insan gücü) yeniden ölçülmeli.
+
+### 5. İnsan gücü ✅
+- TASARIM 8f, `sim/insan_gucu.gd`. Sınır nüfusun %1'i (ele geçirilen bölgeler ×0,25, en az 3
+  tümen); havuz bir yılda dolar; tümen 10 bin asker ister; kendi toprağında duran tümen günde
+  5 güç takviye alır (güç başına 100 asker); terhis askeri havuza döndürür.
+- Arayüz: ülke kartında nüfus simgesiyle havuz (kart 470 → 520 px), tümen seçim panelinde
+  "İnsan gücü: … · tümen başına 10 B", yetmezse bildirim. "Nasıl oynanır"a paragraf.
+- `tests/sim/insan_gucu_testi.gd` (6 sınama).
+- **Denge:** ilk deneme %0,5'ti: küçük ve zengin ülkeler başlangıç ordusuyla tavana dayandı,
+  tümen üretimi yarıya indi, iflas 7/12/16 oldu. %1 ile (tohum 1/2/3): teslim 18/36/25, iflas
+  5/6/5, üretim ~1350-1500 tümen (önce ~1900), ticaret ve fiyatlar hedefte. 2. tohumdaki 36
+  hedefin üstünde; teslim sayısı tohumdan tohuma çok oynuyor (aynı ayarda 18-36). Ayrı bir
+  denge çalışmasında birden çok tohumla (ör. 6) ortalamaya bakılmalı.
+- Bu koşularda bilgisayar normal güç modundaydı: 5 yıl ~150-165 sn (3 koşu paralel).
 
 ## Kararlar
 
