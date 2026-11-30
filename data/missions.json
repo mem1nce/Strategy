@@ -1,0 +1,13 @@
+{
+	"ayni_anda": 3,
+	"gorevler": [
+		{"id": "genisle", "ad": "Genişle", "aciklama": "%s bölgeye ulaş", "olcu": "bolge", "artis": 2, "odul": {"hazine_gun": 20}},
+		{"id": "sanayi", "ad": "Sanayileş", "aciklama": "%s fabrikaya ulaş", "olcu": "fabrika", "artis": 2, "odul": {"istikrar": 10}},
+		{"id": "ordu", "ad": "Orduyu büyüt", "aciklama": "%s tümene ulaş", "olcu": "tumen", "artis": 3, "odul": {"hazine_gun": 10}},
+		{"id": "tuccar", "ad": "Tüccar", "aciklama": "%s ticaret anlaşmasına ulaş", "olcu": "ticaret", "artis": 1, "odul": {"hazine_gun": 15}},
+		{"id": "bilim", "ad": "Bilim", "aciklama": "Toplam %s araştırma seviyesine ulaş", "olcu": "teknoloji", "artis": 2, "odul": {"insan_gucu": 2}},
+		{"id": "dostluk", "ad": "Dostluk", "aciklama": "%s müttefik ya da pakta ulaş", "olcu": "diplomasi", "artis": 1, "odul": {"istikrar": 10}},
+		{"id": "birikim", "ad": "Birikim", "aciklama": "Hazinende %s biriktir", "olcu": "hazine", "artis_gun": 30, "odul": {"insan_gucu": 2}},
+		{"id": "huzur", "ad": "Huzur", "aciklama": "İstikrarı %s'e çıkar", "olcu": "istikrar", "artis": 10, "odul": {"hazine_gun": 15}}
+	]
+}

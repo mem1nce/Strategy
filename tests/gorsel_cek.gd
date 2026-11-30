@@ -20,6 +20,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(_klasor)
 	KayitYoneticisi.kayit_dosyasi = "user://sinama_kayit.json"
 	Ayarlar.ayar_dosyasi = "user://sinama_ayarlar.json"
+	Basarimlar.dosya = "user://sinama_basarimlar.json"
 	_calistir.call_deferred()
 
 
@@ -55,6 +56,12 @@ func _calistir() -> void:
 	menu.call("_alt_paneli_ac", menu.get("_nasil_oynanir_paneli"))
 	await _cek("13_nasil_oynanir")
 	menu.call("_alt_paneli_kapat", menu.get("_nasil_oynanir_paneli"))
+	# Başarımlar: biri açılmış gibi gösterilir (yalnızca bellekte; dosya sınama dosyasıdır).
+	Basarimlar.acilanlar = {"ilk_fetih": "2026-11-30"}
+	menu.call("_basarimlari_doldur")
+	menu.call("_alt_paneli_ac", menu.get("_basarimlar_paneli"))
+	await _cek("39_basarimlar")
+	menu.call("_alt_paneli_kapat", menu.get("_basarimlar_paneli"))
 	menu.call("_yeni_oyun_onaylandi")
 	var oyun: Oyun = _ana.get("_oyun")
 	var zaman: Node = root.get_node("Zaman")
@@ -114,6 +121,10 @@ func _calistir() -> void:
 	arayuz.call("_siralama_degisti", true)
 	await _cek("11_siralama")
 	arayuz.call("_siralama_degisti", false)
+	arayuz.get("_ust_cubuk").get("_gorevler").button_pressed = true
+	arayuz.call("_gorevler_degisti", true)
+	await _cek("38_gorevler")
+	arayuz.call("_gorev_panelini_kapat")
 
 	oyun.savas_ilan_et("TUR", "GRC", zaman.toplam_saat)
 	var kaynak: String = ""

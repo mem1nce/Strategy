@@ -206,6 +206,10 @@ var baris: Baris = Baris.new()
 var istikrar: Istikrar = Istikrar.new()
 ## Asker sınırı, havuz ve takviye (bkz. InsanGucu).
 var insan_gucu: InsanGucu = InsanGucu.new()
+## Oyuncunun görevleri (bkz. Gorevler).
+var gorevler: Gorevler = Gorevler.new()
+## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
+var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
 var _yz_muttefik_gucu_payi: float = 0.5
 ## Ülke id'si -> o ülkenin inşa kuyruğu (Array[InsaIsi], en fazla AZAMI_KUYRUK_UZUNLUGU).
@@ -743,6 +747,7 @@ func _bolgeyi_devret(bolge: Bolge, yeni_sahip: String, su_anki_saat: int) -> voi
 		bolge_el_degistirdi.emit(bolge.id, eski_sahip, yeni_sahip)
 	if oyuncu_ulkesi != "" and eski_sahip != yeni_sahip:
 		if yeni_sahip == oyuncu_ulkesi:
+			sayac_artir("ele_gecirilen")
 			bildirim_gonder.emit("%s bölgesini ele geçirdin." % bolge.ad, bolge.id)
 		elif eski_sahip == oyuncu_ulkesi:
 			bildirim_gonder.emit("%s bölgesini kaybettin." % bolge.ad, bolge.id)
@@ -796,6 +801,8 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 			bildirim_gonder.emit("%s teslim oldu: hazinesi (%d) sana geçti." % [ulke.ad, roundi(kalan_hazine)],
 					ulke.baskent_bolgesi)
 	hazineler[ulke_id] = 0.0
+	if galip_id == oyuncu_ulkesi:
+		sayac_artir("teslim_alinan")
 	bolge_sahipligi_degisti.emit()
 	birlikler_degisti.emit()
 	ulke_teslim_oldu.emit(ulke_id, galip_id)
@@ -824,6 +831,7 @@ func _zaferi_kontrol_et() -> void:
 			sahip_olunan += 1
 	if toplam > 0 and float(sahip_olunan) / float(toplam) >= ZAFER_ORANI:
 		_zafer_kazanildi = true
+		sayaclar["zafer"] = 1
 		oyun_kazanildi.emit()
 
 
@@ -962,6 +970,8 @@ func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart:
 			_geri_cek(kalanlar, bolge_id)
 			_dizini_gecersiz_kil()
 	var tazminat: int = int(sart.get("tazminat", 0))
+	if teklif_eden == oyuncu_ulkesi and (tazminat > 0 or bolge_sayisi > 0):
+		sayac_artir("sartli_baris")
 	if tazminat != 0:
 		var oduyen: String = hedef if tazminat > 0 else teklif_eden
 		ekonomi.tazminat_baslat(self, oduyen, teklif_eden if oduyen == hedef else hedef,
@@ -1053,6 +1063,7 @@ func gun_basladi(su_anki_saat: int) -> void:
 	diplomasi.gunu_isle(self, su_anki_saat)
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
+	gorevler.gunu_isle(self, _rng.randf)
 	istikrar.gunu_isle(self, su_anki_saat, _rng.randf)
 	donanma.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
@@ -1838,6 +1849,12 @@ func oyuncu_bolgeyi_goruyor_mu(bolge_id: String) -> bool:
 
 func _oyuncu_secilince(_ulke_id: String) -> void:
 	_oyuncu_gorunurlugunu_guncelle()
+	gorevler.doldur(self, _rng.randf)
+
+
+## Oyuncunun bir sayacını artırır (başarımlar için).
+func sayac_artir(ad: String, miktar: int = 1) -> void:
+	sayaclar[ad] = int(sayaclar.get(ad, 0)) + miktar
 
 
 func _oyuncu_gorunurlugunu_guncelle() -> void:
@@ -1924,6 +1941,8 @@ func kaydet_icin_veri() -> Dictionary:
 		"diplomasi": diplomasi.kayit_verisi(),
 		"istikrar": istikrar.kayit_verisi(),
 		"insan_gucu": insan_gucu.kayit_verisi(),
+		"gorevler": gorevler.kayit_verisi(),
+		"sayaclar": sayaclar,
 	}
 
 
@@ -2016,6 +2035,11 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	diplomasi.kayittan_yukle(veri.get("diplomasi", {}))
 	istikrar.kayittan_yukle(veri.get("istikrar", {}))
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
+	gorevler.kayittan_yukle(veri.get("gorevler", {}))
+	sayaclar = {}
+	var sayac_verisi: Dictionary = veri.get("sayaclar", {})
+	for ad: String in sayac_verisi:
+		sayaclar[ad] = int(sayac_verisi[ad])
 	donanma.kayittan_yukle(self, veri.get("filolar", []))
 	_ulke_birlik_bolgelerini_hesapla()
 

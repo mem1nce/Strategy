@@ -9,6 +9,7 @@ extends HBoxContainer
 signal yz_yonetimi_degisti(acik: bool)
 ## "Sıralama" düğmesi açılıp kapandığında yayılır.
 signal siralama_degisti(acik: bool)
+signal gorevler_degisti(acik: bool)
 ## "Teknoloji" düğmesi açılıp kapandığında yayılır.
 signal teknoloji_degisti(acik: bool)
 ## "Ticaret" düğmesi açılıp kapandığında yayılır.
@@ -19,7 +20,7 @@ signal butce_istendi
 const ULKE_KARTI_GENISLIGI: float = 520.0
 const BAYRAK_YUKSEKLIGI: float = 40.0
 const DURDUR_DUGMESI_BOYUTU: Vector2 = Vector2(96.0, 96.0)
-const ARAC_DUGMESI_BOYUTU: Vector2 = Vector2(112.0, 104.0)
+const ARAC_DUGMESI_BOYUTU: Vector2 = Vector2(100.0, 104.0)
 const HIZ_DUGMESI_BOYUTU: Vector2 = Vector2(96.0, 96.0)
 ## Tarih değiştikçe hap genişleyip daralmasın.
 const TARIH_GENISLIGI: float = 250.0
@@ -43,6 +44,7 @@ var _hiz_dugmeleri: Array[Button] = []
 var _araclar: HBoxContainer = null
 var _yz_yonetimi: Button = null
 var _siralama: Button = null
+var _gorevler: Button = null
 var _teknoloji: Button = null
 var _ticaret: Button = null
 
@@ -253,6 +255,9 @@ func _araclari_kur() -> void:
 	_siralama = Bilesenler.arac_dugmesi("Sıralama", "siralama", ARAC_DUGMESI_BOYUTU)
 	_siralama.pressed.connect(func() -> void: siralama_degisti.emit(_siralama.button_pressed))
 	_araclar.add_child(_siralama)
+	_gorevler = Bilesenler.arac_dugmesi("Görevler", "gorev", ARAC_DUGMESI_BOYUTU)
+	_gorevler.pressed.connect(func() -> void: gorevler_degisti.emit(_gorevler.button_pressed))
+	_araclar.add_child(_gorevler)
 	_teknoloji = Bilesenler.arac_dugmesi("Teknoloji", "teknoloji", ARAC_DUGMESI_BOYUTU)
 	_teknoloji.pressed.connect(func() -> void: teknoloji_degisti.emit(_teknoloji.button_pressed))
 	_araclar.add_child(_teknoloji)
@@ -300,6 +305,11 @@ func ticaret_dugmesini_kapat() -> void:
 	_ticaret.set_pressed_no_signal(false)
 
 
+## "Görevler" düğmesini, sinyal yaymadan kapatır.
+func gorevler_dugmesini_kapat() -> void:
+	_gorevler.set_pressed_no_signal(false)
+
+
 ## "Sıralama" düğmesini, sinyal yaymadan kapatır.
 func siralama_dugmesini_kapat() -> void:
 	_siralama.set_pressed_no_signal(false)
@@ -322,5 +332,6 @@ func _yenile() -> void:
 		_hiz_dugmeleri[i].disabled = Zaman.kilitli
 	_yz_yonetimi.disabled = Zaman.kilitli
 	_siralama.disabled = Zaman.kilitli
+	_gorevler.disabled = Zaman.kilitli
 	_teknoloji.disabled = Zaman.kilitli
 	_ticaret.disabled = Zaman.kilitli

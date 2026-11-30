@@ -46,6 +46,8 @@ const BIRINCIL_DUGME: StringName = &"BirincilDugme"
 ## Geri dönüşü zor eylemler (ör. savaş ilanı): tehlike renginde düğme.
 const TEHLIKE_DUGME: StringName = &"TehlikeDugme"
 const SEKME: StringName = &"Sekme"
+## Üst çubuktaki araç düğmesi: ikincil düğme gibi, ama yanlardaki iç boşluk dar (çubuğa sığsın).
+const ARAC_DUGMESI: StringName = &"AracDugmesi"
 const KART: StringName = &"Kart"
 const ROZET: StringName = &"Rozet"
 const BASLIK_YAZISI: StringName = &"BaslikYazisi"
@@ -200,6 +202,15 @@ static func olustur() -> Theme:
 	tema.set_stylebox("hover", SEKME, sekme_bos)
 	tema.set_stylebox("pressed", SEKME, basili)
 	tema.set_stylebox("hover_pressed", SEKME, basili)
+
+	# Araç düğmesi: ikincil düğmenin dar iç boşluklu hâli.
+	tema.set_type_variation(ARAC_DUGMESI, "Button")
+	for durum: Array in [["normal", normal], ["hover", normal], ["pressed", basili], ["hover_pressed", basili],
+			["disabled", tema.get_stylebox("disabled", "Button")]]:
+		var dar: StyleBoxFlat = (durum[1] as StyleBoxFlat).duplicate()
+		dar.content_margin_left = BOSLUK_1
+		dar.content_margin_right = BOSLUK_1
+		tema.set_stylebox(durum[0], ARAC_DUGMESI, dar)
 
 	# İlerleme çubuğu: ince, yuvarlak.
 	tema.set_stylebox("background", "ProgressBar", kutu(BASILI_YUZEY, KOSE_HAP, 0))

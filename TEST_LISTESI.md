@@ -327,3 +327,12 @@ kaydırma, tekerlek = yakınlaştırma.
     sıralayınca sayı 10 B azalmalı. Küçük bir ülkeyle (ör. Kıbrıs) arka arkaya tümen kurunca
     sayı kırmızıya dönmeli ve "İnsan gücü yetmiyor" bildirimi gelmeli. Muharebeden yıpranmış
     bir tümeni kendi toprağına çekince gücü her gün biraz artmalı.
+
+64. **Görevler** — Ülkeni seç → üst çubukta "Görevler"e dokun → 3 görev kartı (ad, açıklama,
+    "şu an / hedef", çubuk, ödül) görünmeli. Bir görevi bitir (ör. "2 fabrikaya ulaş" için fabrika
+    kur ve bitmesini bekle) → ertesi gün "Görev tamamlandı: … Ödül: …" bildirimi, ödülün hazineye
+    ya da askere eklenmesi ve yerine yeni bir görev gelmesi.
+
+65. **Başarımlar** — Bir bölge ele geçir → ertesi gün "Başarım açıldı: İlk fetih" bildirimi. Ana
+    menü → "Başarımlar": "İlk fetih" renkli ve tarihli, ötekiler soluk. Kaydı silip yeni oyun açınca
+    başarım listede kalmalı.

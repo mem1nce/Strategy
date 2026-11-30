@@ -1,0 +1,16 @@
+{
+	"basarimlar": [
+		{"id": "ilk_fetih", "ad": "İlk fetih", "aciklama": "Bir bölge ele geçir.", "simge": "savas", "olcu": "ele_gecirilen", "deger": 1},
+		{"id": "fatih", "ad": "Fatih", "aciklama": "Bir oyunda 25 bölge ele geçir.", "simge": "savas", "olcu": "ele_gecirilen", "deger": 25},
+		{"id": "teslim", "ad": "Teslim", "aciklama": "Bir ülkeyi teslim al.", "simge": "baris", "olcu": "teslim_alinan", "deger": 1},
+		{"id": "imparator", "ad": "İmparator", "aciklama": "Bir oyunda 5 ülkeyi teslim al.", "simge": "baskent", "olcu": "teslim_alinan", "deger": 5},
+		{"id": "masada_kazanmak", "ad": "Masada kazanmak", "aciklama": "Tazminat ya da bölge alarak barış imzala.", "simge": "baris", "olcu": "sartli_baris", "deger": 1},
+		{"id": "duzen", "ad": "Düzen", "aciklama": "Bir isyanı bastır.", "simge": "tahkimat", "olcu": "isyan_bastirilan", "deger": 1},
+		{"id": "sanayici", "ad": "Sanayici", "aciklama": "5 fabrikaya ulaş.", "simge": "fabrika", "olcu": "fabrika", "deger": 5},
+		{"id": "tuccar", "ad": "Tüccar", "aciklama": "Aynı anda 4 ticaret anlaşman olsun.", "simge": "ticaret", "olcu": "ticaret", "deger": 4},
+		{"id": "diplomat", "ad": "Diplomat", "aciklama": "Aynı anda 2 müttefikin olsun.", "simge": "ittifak", "olcu": "muttefik", "deger": 2},
+		{"id": "bilgin", "ad": "Bilgin", "aciklama": "Bütün araştırmaları bitir.", "simge": "teknoloji", "olcu": "teknoloji", "deger": 12},
+		{"id": "gorev_adami", "ad": "Görev adamı", "aciklama": "Bir oyunda 10 görev tamamla.", "simge": "gorev", "olcu": "tamamlanan_gorev", "deger": 10},
+		{"id": "kitanin_hakimi", "ad": "Kıtanın hâkimi", "aciklama": "Oyunu kazan.", "simge": "basarim", "olcu": "zafer", "deger": 1}
+	]
+}

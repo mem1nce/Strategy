@@ -14,6 +14,7 @@ var _ana: Node = null
 func _initialize() -> void:
 	KayitYoneticisi.kayit_dosyasi = "user://sinama_kayit.json"
 	Ayarlar.ayar_dosyasi = "user://sinama_ayarlar.json"
+	Basarimlar.dosya = "user://sinama_basarimlar.json"
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	_calistir.call_deferred()
 

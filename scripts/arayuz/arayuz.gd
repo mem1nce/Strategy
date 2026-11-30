@@ -29,6 +29,8 @@ signal sonuc_kapatildi
 signal yz_yonetimi_degisti(acik: bool)
 ## Oyuncu "Sıralama" düğmesini açtığında yayılır (güncel veri main.gd'den istenir).
 signal siralama_istendi
+## "Görevler" açıldı: main.gd özeti hazırlayıp gorevleri_goster() çağırır.
+signal gorevler_istendi
 ## Oyuncu geri tuşundan sonra "Ana menüye dönülsün mü?" sorusunu onayladığında yayılır.
 signal menuye_donus_istendi
 ## Oyuncu bir bildirim kartına dokunduğunda, ilgili bölge id'siyle (yoksa boş) yayılır.
@@ -90,6 +92,7 @@ var _gecit_paneli: GecitPaneli = null
 var _filo_paneli: FiloPaneli = null
 var _sonuc_paneli: SonucPaneli = null
 var _siralama_paneli: SiralamaPaneli = null
+var _gorev_paneli: GorevPaneli = null
 var _bildirim_kutusu: BildirimKutusu = null
 var _tumen_secim_paneli: TumenSecimPaneli = null
 var _teknoloji_paneli: TeknolojiPaneli = null
@@ -140,6 +143,7 @@ func kur(dunya: Dunya) -> void:
 	dikey.add_child(_ust_cubuk)
 	_ust_cubuk.yz_yonetimi_degisti.connect(func(acik: bool) -> void: yz_yonetimi_degisti.emit(acik))
 	_ust_cubuk.siralama_degisti.connect(_siralama_degisti)
+	_ust_cubuk.gorevler_degisti.connect(_gorevler_degisti)
 	_ust_cubuk.butce_istendi.connect(func() -> void:
 		if _butce_paneli.visible:
 			Gecis.kapat(_butce_paneli)
@@ -215,6 +219,9 @@ func kur(dunya: Dunya) -> void:
 	kok.add_child(siralama_ortalayici)
 	_siralama_paneli = SiralamaPaneli.new()
 	siralama_ortalayici.add_child(_siralama_paneli)
+	_gorev_paneli = GorevPaneli.new()
+	siralama_ortalayici.add_child(_gorev_paneli)
+	_gorev_paneli.kapat_basildi.connect(_gorev_panelini_kapat)
 
 	var teknoloji_ortalayici: CenterContainer = CenterContainer.new()
 	teknoloji_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -343,9 +350,13 @@ func acik_paneli_kapat() -> bool:
 	if _teknoloji_paneli.visible:
 		_teknoloji_panelini_kapat()
 		return true
+	if _gorev_paneli.visible:
+		_gorev_panelini_kapat()
+		return true
 	if _siralama_paneli.visible:
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
+		_gorev_panelini_kapat()
 		return true
 	if _sonuc_paneli.visible:
 		Gecis.kapat(_sonuc_paneli)
@@ -477,6 +488,7 @@ func butceyi_goster(ozet: Dictionary) -> void:
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
+		_gorev_panelini_kapat()
 	_butce_paneli.goster(ozet)
 
 
@@ -493,6 +505,7 @@ func ticareti_goster(ozet: Dictionary) -> void:
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
+		_gorev_panelini_kapat()
 	_ticaret_paneli.goster(ozet, _dunya)
 
 
@@ -522,6 +535,7 @@ func diplomasiyi_goster(ozet: Dictionary) -> void:
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
+		_gorev_panelini_kapat()
 	_diplomasi_paneli.goster(ozet)
 
 
@@ -656,9 +670,39 @@ func _insa_basildi(tur: String) -> void:
 		insa_istendi.emit(tur)
 
 
+## Görevler paneli: açılınca öteki orta paneller kapanır.
+func _gorevler_degisti(acik: bool) -> void:
+	if acik:
+		Gecis.kapat(_siralama_paneli)
+		_ust_cubuk.siralama_dugmesini_kapat()
+		_teknoloji_panelini_kapat()
+		_ticaret_panelini_kapat()
+		Gecis.kapat(_butce_paneli)
+		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
+		gorevler_istendi.emit()
+	else:
+		Gecis.kapat(_gorev_paneli)
+
+
+func _gorev_panelini_kapat() -> void:
+	Gecis.kapat(_gorev_paneli)
+	_ust_cubuk.gorevler_dugmesini_kapat()
+
+
+## Görev panelini gösterir ya da (açıksa) yeniler (bkz. GorevPaneli.goster).
+func gorevleri_goster(ozet: Dictionary) -> void:
+	_gorev_paneli.goster(ozet)
+
+
+func gorevler_acik_mi() -> bool:
+	return _gorev_paneli.visible
+
+
 ## Sıralama ve teknoloji panelleri aynı yerde durur; biri açılınca öteki kapanır.
 func _siralama_degisti(acik: bool) -> void:
 	if acik:
+		_gorev_panelini_kapat()
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
@@ -671,8 +715,10 @@ func _siralama_degisti(acik: bool) -> void:
 
 func _teknoloji_degisti(acik: bool) -> void:
 	if acik:
+		_gorev_panelini_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
+		_gorev_panelini_kapat()
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_diplomasi_paneli)

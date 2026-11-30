@@ -608,6 +608,40 @@ data/balance.json → "insan_gucu". Bir tümen tam güçte (100) `tumen_insan` (
   gücü: 124 B · tümen başına 10 B"; havuz yetmezse "İnsan gücü yetmiyor" bildirimi.
 - **Kayıt:** havuzlar saklanır (eski kayıtta yoksa sınırdan hesaplanır).
 
+## 8g. Görevler
+
+`sim/gorevler.gd` (Gorevler); görev şablonları data/missions.json. Yalnızca oyuncu içindir.
+
+- Oyuncunun aynı anda `ayni_anda` (3) görevi olur; her biri farklı şablondan. Görev verilirken
+  hedef, ölçülen değerin o anki hâline göre kurulur: sayılarda şu anki değer + `artis`
+  (ör. 10 bölgen varsa "12 bölgeye ulaş"), hazinede şu anki + `artis_gun` günlük gelir,
+  istikrarda en çok 100 olmak üzere şu anki + `artis`.
+- Ölçülenler: bölge sayısı, fabrika sayısı (bölgelerdeki fabrika sanayisi / fabrika başına
+  sanayi), tümen sayısı, ticaret anlaşması sayısı, araştırılan seviye toplamı, müttefik + pakt
+  sayısı, hazine, istikrar.
+- Her gün başında denetlenir; hedefe ulaşan görev tamamlanır: ödül (`hazine_gun` günlük gelir,
+  `insan_gucu` tümenlik asker ya da `istikrar` puanı) verilir, bildirim gelir ve yerine oyunun
+  tohumlu üreteciyle başka bir şablondan (az önce biten şablon hariç) yeni görev konur. Tamamlanan
+  görevler sayılır.
+- **Arayüz:** üst çubukta "Görevler" düğmesi (sıralama ve teknolojiyle aynı yerde açılan
+  panel): her görev bir kart (ad, açıklama, ilerleme çubuğu "7 / 12", ödül).
+- **Kayıt:** görevler ve tamamlanan sayısı oyun kaydında.
+
+## 8h. Başarımlar
+
+`sim/basarimlar.gd` (Basarimlar); tanımlar data/achievements.json. Oyunlar arasında kalıcıdır:
+açılanlar ayar dosyası gibi ayrı bir dosyada (`user://basarimlar.json`) durur, kayıt silinse de
+kalır (sınamalar ayrı dosya kullanır).
+
+- Koşullar oyuncunun o oyundaki sayaçlarına ve durumuna bakar: ele geçirilen bölge, teslim
+  alınan ülke, şartlı barış (tazminat ya da bölge alarak), bastırılan isyan, fabrika, ticaret
+  anlaşması, müttefik, araştırma toplamı, tamamlanan görev, zafer. Sayaçlar (`Oyun.sayaclar`)
+  oyun kaydında durur; yalnızca oyuncu için tutulur.
+- Her gün başında ve zaferde denetlenir; yeni açılan başarım için bildirim gelir.
+- **Arayüz:** ana menüde "Başarımlar" düğmesi: bütün başarımlar listesi, açılanlar renkli
+  simge ve tarihle, açılmayanlar soluk.
+
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -786,7 +820,7 @@ data/trade.json (← `tools/ticaret_uret.py`, Natural Earth `ne_10m_ports`).
   bölgesini (ör. tek bölgeli ülkenin başkenti) kaybeden ülke de teslim olur.
 - **Sıralama paneli:** "Güç" ve "Ekonomi" sekmeleri; Ekonomi, günlük gelire göre ilk 10 ülkeyi
   günlük ticaret geliriyle birlikte gösterir.
-- **Görevler:** projede görev sistemi yok; görev şablonu eklenmedi.
+- **Görevler:** bkz. 8g.
 
 ## 10. Yapay zekâ
 
@@ -1093,6 +1127,7 @@ istenen aşama yapılır.
 | 7f | ✅ | **Arazi ve ikmal** | Dağ/çöl/düz bölgeler, nehirli sınırlar, dağda savunma ve yavaş yürüyüş, nehir cezası, ikmalsiz tümenin güç kaybı, haritada nehirler (bkz. 8c) |
 | 7g | ✅ | **Barış şartları, istikrar ve isyan** | Savaş puanı, tazminat ve bölge isteyip verme, barış paneli ve kabul önizlemesi, YZ'nin barış istemesi; ülke istikrarı ve gelire etkisi, yabancı bölgelerde isyan ve bastırma (bkz. 8d, 8e) |
 | 7h | ✅ | **İnsan gücü** | Nüfusa bağlı asker sınırı ve havuzu, tümen kurmanın asker istemesi, takviye, terhis (bkz. 8f) |
+| 7i | ✅ | **Görevler ve başarımlar** | Ödüllü, kendini yenileyen 3 görev ve görev paneli; oyunlar arası kalıcı başarımlar ve ana menüde listesi (bkz. 8g, 8h) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,

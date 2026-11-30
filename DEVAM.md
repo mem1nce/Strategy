@@ -930,7 +930,7 @@ Adımlar:
 3. ✅ Arazi (dağ/çöl, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder) — aşağıda.
 4. ✅ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan — aşağıda.
 5. ✅ İnsan gücü (nüfusa göre sınırlı asker) — aşağıda.
-6. ⏳ Görevler ve başarımlar.
+6. ✅ Görevler ve başarımlar — aşağıda.
 7. ⏳ Senaryolar, müzik ve zengin sesler.
 8. ⏳ Hava kuvvetleri.
 9. ⏳ 3D (en son; ayrıca konuşulacak).
@@ -1028,6 +1028,19 @@ Adımlar:
   hedefin üstünde; teslim sayısı tohumdan tohuma çok oynuyor (aynı ayarda 18-36). Ayrı bir
   denge çalışmasında birden çok tohumla (ör. 6) ortalamaya bakılmalı.
 - Bu koşularda bilgisayar normal güç modundaydı: 5 yıl ~150-165 sn (3 koşu paralel).
+
+### 6. Görevler ve başarımlar ✅
+- **Görevler** (TASARIM 8g): `sim/gorevler.gd`, data/missions.json (8 şablon). Oyuncunun aynı
+  anda 3 görevi; hedef o anki değerden kurulur, ulaşılamayan (ör. bütün araştırmalar bitmişken
+  "Bilim") verilmez; ödül günlük gelir, asker ya da istikrar. Üst çubukta "Görevler" düğmesi,
+  `arayuz/gorev_paneli.gd`. Görevler yalnızca oyuncu içindir; YZ dengesi değişmez.
+- **Başarımlar** (TASARIM 8h): `sim/basarimlar.gd`, data/achievements.json (12 başarım).
+  Ayarlar gibi `user://basarimlar.json`'da kalıcı; sınama, görsel çekim ve performans betikleri
+  ayrı dosya kullanır. Sayaçlar (`Oyun.sayaclar`): ele geçirilen, teslim alınan, şartlı barış,
+  bastırılan isyan, zafer. Ana menüde "Başarımlar" listesi.
+- Yeni simgeler `gorev`, `basarim` (tools/simgeler_uret.py). Üst çubuğa 5. araç düğmesi
+  sığsın diye araç düğmeleri dar iç boşluklu yeni tema türünü (`ARAC_DUGMESI`) kullanıyor.
+- `tests/sim/gorev_testi.gd` (6 sınama). Görsel çekim 38_gorevler, 39_basarimlar.
 
 ## Kararlar
 

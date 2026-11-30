@@ -49,6 +49,8 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"ülkesine döner.\n" +
 		"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça " +
 		"yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.\n" +
+		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
+		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
 		"Tümen türleri: zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%%50 fazla " +
 		"hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaş.\n" +
@@ -107,6 +109,9 @@ var _nasil_oynanir_paneli: CenterContainer = null
 var _ayarlar_paneli: CenterContainer = null
 var _yeni_oyun_paneli: CenterContainer = null
 var _lisanslar_paneli: CenterContainer = null
+var _basarimlar_paneli: CenterContainer = null
+## Başarım satırlarının durduğu ızgara (panel her açılışta yeniden doldurulur).
+var _basarim_izgarasi: GridContainer = null
 ## Ana düğmelerin paneli; bir alt panel (yeni oyun, ayarlar) açıkken gizlenir ki arkadan sızmasın.
 var _ana_ortalayici: CenterContainer = null
 var _savas_sisi: Button = null
@@ -187,6 +192,12 @@ func kur() -> void:
 	var nasil_oynanir: Button = _dugme_ekle(dikey, "Nasıl oynanır", "bilgi")
 	nasil_oynanir.pressed.connect(func() -> void: _alt_paneli_ac(_nasil_oynanir_paneli))
 
+	_basarimlar_paneli = _basarimlar_paneli_olustur()
+	var basarimlar: Button = _dugme_ekle(dikey, "Başarımlar", "basarim")
+	basarimlar.pressed.connect(func() -> void:
+		_basarimlari_doldur()
+		_alt_paneli_ac(_basarimlar_paneli))
+
 	_lisanslar_paneli = _bilgi_paneli_olustur("Lisanslar", "lisans", _lisans_metni())
 	_ayarlar_paneli = _ayarlar_paneli_olustur()
 	_yeni_oyun_paneli = _yeni_oyun_paneli_olustur()
@@ -243,7 +254,7 @@ func geri_basildi() -> bool:
 		_lisanslar_paneli.hide()
 		Gecis.ac(_ayarlar_paneli)
 		return true
-	for panel: CenterContainer in [_yeni_oyun_paneli, _ayarlar_paneli, _nasil_oynanir_paneli]:
+	for panel: CenterContainer in [_yeni_oyun_paneli, _ayarlar_paneli, _nasil_oynanir_paneli, _basarimlar_paneli]:
 		if panel.visible:
 			_alt_paneli_kapat(panel)
 			return true
@@ -306,6 +317,58 @@ func _bilgi_paneli_olustur(baslik_metni: String, simge: String, govde_metni: Str
 
 	ortalayici.hide()
 	return ortalayici
+
+
+## Başarımlar listesi (TASARIM 8h): iki sütunlu ızgara, kaydırılabilir; açılanlar renkli simge ve
+## tarihle, açılmayanlar soluk.
+func _basarimlar_paneli_olustur() -> CenterContainer:
+	var ortalayici: CenterContainer = CenterContainer.new()
+	ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_kok.add_child(ortalayici)
+	var panel: BaslikliPanel = BaslikliPanel.new("Başarımlar")
+	panel.isaret_ayarla(Simgeler.dugum("basarim", 44.0, ArayuzTemasi.VURGU))
+	ortalayici.add_child(panel)
+	var dikey: VBoxContainer = panel.govde
+	dikey.custom_minimum_size = Vector2(METIN_GENISLIGI, 0.0)
+	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
+	var kaydirici: ScrollContainer = ScrollContainer.new()
+	kaydirici.custom_minimum_size = Vector2(0.0, METIN_YUKSEKLIGI)
+	kaydirici.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dikey.add_child(kaydirici)
+	_basarim_izgarasi = GridContainer.new()
+	_basarim_izgarasi.columns = 2
+	_basarim_izgarasi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_basarim_izgarasi.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_2)
+	_basarim_izgarasi.add_theme_constant_override("v_separation", ArayuzTemasi.BOSLUK_2)
+	kaydirici.add_child(_basarim_izgarasi)
+	var kapat: Button = _dugme_ekle(dikey, "Kapat")
+	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
+	ortalayici.hide()
+	return ortalayici
+
+
+func _basarimlari_doldur() -> void:
+	for cocuk: Node in _basarim_izgarasi.get_children():
+		cocuk.queue_free()
+	for t: Dictionary in Basarimlar.tanimlar():
+		var acik: bool = Basarimlar.acilanlar.has(str(t["id"]))
+		var kart: PanelContainer = Bilesenler.kart()
+		kart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		kart.modulate.a = 1.0 if acik else 0.45
+		var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+		kart.add_child(sira)
+		sira.add_child(Simgeler.dugum(str(t.get("simge", "basarim")), 48.0,
+				ArayuzTemasi.VURGU if acik else ArayuzTemasi.IKINCIL_YAZI))
+		var yazilar: VBoxContainer = Bilesenler.yigin(2)
+		yazilar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sira.add_child(yazilar)
+		yazilar.add_child(Bilesenler.baslik(str(t["ad"]), ArayuzTemasi.YAZI_GOVDE))
+		var aciklama: Label = Bilesenler.ikincil_yazi(str(t["aciklama"]))
+		aciklama.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		yazilar.add_child(aciklama)
+		if acik:
+			yazilar.add_child(Bilesenler.ikincil_yazi("Açıldı: %s" % Basarimlar.acilanlar[str(t["id"])]))
+		_basarim_izgarasi.add_child(kart)
 
 
 func _ayarlar_paneli_olustur() -> CenterContainer:

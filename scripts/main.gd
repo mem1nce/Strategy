@@ -54,6 +54,7 @@ func _ready() -> void:
 	# saatini korur; her açılışta baştan, kilitli ve durmuş başlar (kayıt varsa sonra uygulanır).
 	Zaman.durumu_uygula({})
 	Ayarlar.yukle()
+	Basarimlar.yukle()
 	_ses = SesYoneticisi.new()
 	_ses.name = "Ses"
 	add_child(_ses)
@@ -176,6 +177,12 @@ func _ready() -> void:
 		_baris_sarti = Vector2i(tazminat, bolge)
 		_arayuz.barisi_goster(_baris_ozeti(ulke_id)))
 	_arayuz.baris_teklifi_istendi.connect(_baris_teklifi_istendi)
+	_arayuz.gorevler_istendi.connect(func() -> void: _arayuz.gorevleri_goster(_gorev_ozeti()))
+	Zaman.gun_basladi.connect(func(_gun: int) -> void:
+		_basarimlari_denetle()
+		if _arayuz.gorevler_acik_mi():
+			_arayuz.gorevleri_goster(_gorev_ozeti()))
+	_oyun.oyun_kazanildi.connect(_basarimlari_denetle)
 	_arayuz.yz_yonetimi_degisti.connect(func(acik: bool) -> void: _oyun.yz_oyuncuyu_yonetsin = acik)
 	_arayuz.siralama_istendi.connect(func() -> void:
 		_arayuz.siralamayi_goster(_oyun.guc_siralamasi(), _oyun.oyuncu_ulkesi, _oyun.ekonomi.ekonomi_siralamasi(_oyun)))
@@ -1022,6 +1029,35 @@ func _baris_istendi(hedef_ulke_id: String) -> void:
 		return
 	_baris_sarti = Vector2i.ZERO
 	_arayuz.barisi_goster(_baris_ozeti(hedef_ulke_id))
+
+
+## Görev panelinin verisi (bkz. GorevPaneli.goster).
+func _gorev_ozeti() -> Dictionary:
+	var g: Gorevler = _oyun.gorevler
+	var ulke_id: String = _oyun.oyuncu_ulkesi
+	var liste: Array = []
+	for gorev: Dictionary in g.aktif:
+		var sablon: Dictionary = g.sablonlar[gorev["id"]]
+		var olcu: String = sablon["olcu"]
+		var simdi: float = Gorevler.olc(_oyun, ulke_id, olcu)
+		var baslangic: float = float(gorev["baslangic"])
+		var hedef: float = float(gorev["hedef"])
+		var hedef_metni: String = Bicim.tutar(hedef) if olcu == "hazine" else str(roundi(hedef))
+		liste.append({
+			"ad": sablon["ad"], "aciklama": str(sablon["aciklama"]) % hedef_metni,
+			"simdi": Bicim.tutar(simdi) if olcu == "hazine" else str(roundi(simdi)), "hedef": hedef_metni,
+			"oran": (simdi - baslangic) / maxf(0.001, hedef - baslangic), "odul": g.odul_metni(sablon),
+		})
+	return {"gorevler": liste, "tamamlanan": g.tamamlanan}
+
+
+## Yeni açılan başarımları bildirir (her gün başında ve zaferde).
+func _basarimlari_denetle() -> void:
+	if not _oyun.oyuncu_secildi_mi():
+		return
+	for t: Dictionary in Basarimlar.denetle(_oyun):
+		_ses.cal("onay")
+		_arayuz.bildirim_goster("Başarım açıldı: %s — %s" % [t["ad"], t["aciklama"]], "")
 
 
 ## Barış panelinin verisi (bkz. BarisPaneli.goster); şart `_baris_sarti`'ndan.

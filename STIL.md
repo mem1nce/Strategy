@@ -63,6 +63,7 @@ Sayılar kısaltılır (`Bicim`): 1 250 → "1,2 B", 3 400 000 → "3,4 Mn", 2,7
 |---|---|---|
 | Birincil düğme | `Bilesenler.birincil_dugme(metin, simge)` | Vurgu zeminli, koyu yazı; ekrandaki tek ana eylem |
 | İkincil düğme | `Bilesenler.ikincil_dugme(metin, simge)` | Yüksek yüzey zeminli, ince kenarlı |
+| Araç düğmesi | `Bilesenler.arac_dugmesi(metin, simge)` | Üst çubukta: üstte simge, altta minik yazı; açılıp kapanır; yanlarda dar iç boşluk (`ARAC_DUGMESI` tema türü) |
 | Kart | `Bilesenler.kart()` | Yüksek yüzey, köşe 12, iç boşluk 16 |
 | Başlıklı panel | `BaslikliPanel` | Yüzey zemin, gölge; üstte isteğe bağlı bayrak/simge + Cinzel başlık, altında ince ayraç |
 | İstatistik satırı | `IstatistikSatiri` | Soluk simge, ikincil renkte etiket, sağda kalın değer |

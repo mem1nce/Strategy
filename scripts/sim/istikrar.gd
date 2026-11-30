@@ -127,6 +127,7 @@ func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker_var: bool, su_anki_saat: in
 		bolge.isyan = maxf(0.0, bolge.isyan - bastirma)
 		if bolge.isyan == 0.0:
 			if bolge.sahip == oyun.oyuncu_ulkesi:
+				oyun.sayac_artir("isyan_bastirilan")
 				oyun.bildirim_gonder.emit("%s bölgesindeki isyan bastırıldı." % bolge.ad, bolge.id)
 			oyun.isyan_degisti.emit()
 		return

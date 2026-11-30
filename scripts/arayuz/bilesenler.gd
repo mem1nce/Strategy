@@ -30,6 +30,7 @@ static func ikincil_dugme(metin: String, simge: String = "", boyut: Vector2 = Ar
 ## Araç düğmesi: üstte simge, altında küçük yazı; açılıp kapanır (ör. Sıralama, Teknoloji).
 static func arac_dugmesi(metin: String, simge: String, boyut: Vector2 = Vector2(124.0, 104.0)) -> Button:
 	var dugme: Button = ikincil_dugme(metin, simge, boyut)
+	dugme.theme_type_variation = ArayuzTemasi.ARAC_DUGMESI
 	dugme.toggle_mode = true
 	dugme.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dugme.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
