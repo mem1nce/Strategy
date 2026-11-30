@@ -713,7 +713,7 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   ülkeye komşu bölgelerinden en az tahkim edilmiş olanı bir seviye tahkim eder.
 - **Savaşta:** her sınır bölgesinde (başkent hariç — başkent hiç saldırıya katılmaz, böylece
   hep korunur) kendi gücünü savaşta olduğu bir komşu bölgedeki düşman gücüyle kıyaslar;
-  en az `yapay_zeka.saldiri_esigi` (×1,3) katıysa oraya saldırır (`Oyun._savastaki_ulke_dusun`).
+  en az `yapay_zeka.saldiri_esigi` (×1,6) katıysa oraya saldırır (`Oyun._savastaki_ulke_dusun`). Yalnızca kendi, yürümeyen tümenlerini yürütür.
 - **Savaş ilanı:** yaklaşık ayda bir (`yapay_zeka.savas_ilani_gun_araligi`, 30 gün)
   değerlendirilir. Zaten `yapay_zeka.azami_eszamanli_savas` (2) savaştaysa ya da zar
   (`yapay_zeka.savas_ilani_olasiligi`, ×0,1 — "küçük bir olasılık") tutmazsa hiçbir şey
@@ -721,7 +721,7 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   güçsüz, henüz savaşılmayan ilk ülkeye ilan eder. Oyuncu, oyunun ilk
   `yapay_zeka.oyuncuya_dokunulmazlik_gun` (90) günü boyunca aday sayılmaz
   (`Oyun._savas_ilanini_degerlendir`). Ekonomi: günlük neti eksiyse ya da hazinesinde
-  `yapay_zeka.savas_sandigi_gun` (30) günlük gelir yoksa savaş açmaz; ticaret ortağına savaş
+  `yapay_zeka.savas_sandigi_gun` (45) günlük gelir yoksa savaş açmaz; ticaret ortağına savaş
   için güç eşiği `yapay_zeka.ticaret_ortagi_savas_carpani` (×2) kat artar.
 - **"Ordumu yapay zekâ yönetsin":** üst çubuktaki "Ordu: YZ" düğmesi (`Oyun.yz_oyuncuyu_yonetsin`)
   açılınca, oyuncunun ülkesi de `_yapay_zekayi_isle()`'nin atladığı istisnadan çıkar ve aynı
@@ -973,6 +973,7 @@ istenen aşama yapılır.
 | 7 | ✅ | **Kayıt** | Oyunu kaydetme ve yükleme |
 | 7a | ✅ | **Birlik türleri, teknoloji, tahkimat** | Piyade/zırhlı/topçu ve üstünlük üçgeni, 4 dal × 3 seviye araştırma, 3 seviye tahkimat, YZ'nin üçünü de kullanması |
 | 7b | ✅ | **Görsel yenileme** | Stil kılavuzu (STIL.md) ve ortak tema, kabartmalı harita, harita modları, bayraklı tümen kartları, yeni arayüz; kurallar değişmedi |
+| 7e | ✅ | **Hız çalışması** | Birlik dizini, YZ ticaret araması ve günlük önbellekler; YZ yürüyüş hatası (bkz. DEVAM) |
 | 7d | ✅ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |

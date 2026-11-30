@@ -255,6 +255,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary[String, floa
 		yeni_durum[ulke_id] = kaynak_durumu
 		sonuc[ulke_id] = ticaret
 	durum = yeni_durum
+	_hiz_onbellegi = {}
 	_fiyatlari_guncelle()
 	return sonuc
 
@@ -303,7 +304,16 @@ func zirhli_carpani(ulke_id: String) -> float:
 
 ## Maden açığı inşaat hızını orantılı düşürür (en az `asgari_insaat_hizi`).
 func insaat_hizi(ulke_id: String) -> float:
-	return maxf(asgari_insaat_hizi, 1.0 - acik_orani(ulke_id, "maden") * maden_acigi_insaat_etkisi)
+	# İnşaat her saat ilerler; oran ancak gün başında değiştiği için önbellekte tutulur.
+	if _hiz_onbellegi.has(ulke_id):
+		return _hiz_onbellegi[ulke_id]
+	var hiz: float = maxf(asgari_insaat_hizi, 1.0 - acik_orani(ulke_id, "maden") * maden_acigi_insaat_etkisi)
+	_hiz_onbellegi[ulke_id] = hiz
+	return hiz
+
+
+## Ülke -> inşaat hızı (bkz. insaat_hizi); piyasa durumu değişince temizlenir.
+var _hiz_onbellegi: Dictionary[String, float] = {}
 
 
 ## Ülkenin bir kaynaktaki dengesi (üretim − talep; artı fazla, eksi açık).
@@ -323,6 +333,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 		onceki_fiyatlar[kaynak] = float((veri.get("onceki_fiyatlar", {}) as Dictionary).get(kaynak, fiyatlar[kaynak]))
 		_referans_oran[kaynak] = float((veri.get("referans_oran", {}) as Dictionary).get(kaynak, _referans_oran.get(kaynak, 1.0 / baslangic_arz_orani)))
 	durum = {}
+	_hiz_onbellegi = {}
 	var durum_verisi: Dictionary = veri.get("durum", {})
 	for ulke_id: String in durum_verisi:
 		var kaynaklar: Dictionary = {}

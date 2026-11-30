@@ -104,17 +104,32 @@ func yeni_tumen_bakimi(oyun: Oyun, ulke_id: String, tur: String) -> float:
 func gunluk_gelir(oyun: Oyun, ulke_id: String) -> float:
 	if not kalemler.has(ulke_id):
 		return oyun.ulkenin_geliri(ulke_id, 0)
-	var toplam: float = 0.0
-	for kalem: String in GELIR_KALEMLERI:
-		toplam += float(kalemler[ulke_id].get(kalem, 0.0))
-	return toplam
+	return _toplamlar(ulke_id).x
 
 
 func gunluk_gider(ulke_id: String) -> float:
-	var toplam: float = 0.0
-	for kalem: String in GIDER_KALEMLERI:
-		toplam += float((kalemler.get(ulke_id, {}) as Dictionary).get(kalem, 0.0))
-	return toplam
+	return _toplamlar(ulke_id).y
+
+
+## Ülke -> (gelir, gider) toplamları; kalemler değişince (gün işlenince, yüklenince) temizlenir.
+## Yapay zekâ gün içinde neti ve geliri defalarca sorar.
+var _toplam_onbellegi: Dictionary[String, Vector2] = {}
+
+
+func _toplamlar(ulke_id: String) -> Vector2:
+	if _toplam_onbellegi.has(ulke_id):
+		return _toplam_onbellegi[ulke_id]
+	var kalem: Dictionary = kalemler.get(ulke_id, {})
+	var gelir: float = 0.0
+	for ad: String in GELIR_KALEMLERI:
+		gelir += float(kalem.get(ad, 0.0))
+	var gider: float = 0.0
+	for ad: String in GIDER_KALEMLERI:
+		gider += float(kalem.get(ad, 0.0))
+	var sonuc: Vector2 = Vector2(gelir, gider)
+	if not kalem.is_empty():
+		_toplam_onbellegi[ulke_id] = sonuc
+	return sonuc
 
 
 ## Son günün neti (gelir − gider); henüz gün işlenmediyse bugünkü tahmin.
@@ -213,6 +228,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		}
 		kalemler[ulke_id] = kalem
 	_tazminatlari_isle(oyun, su_anki_saat)
+	_toplam_onbellegi = {}
 
 	for ulke: Ulke in dunya.ulke_listesi:
 		var ulke_id: String = ulke.id
@@ -330,6 +346,7 @@ func kayit_verisi(oyuncu_ulkesi: String) -> Dictionary:
 
 func kayittan_yukle(veri: Dictionary, oyuncu_ulkesi: String) -> void:
 	kalemler = {}
+	_toplam_onbellegi = {}
 	var kalem_verisi: Dictionary = veri.get("kalemler", {})
 	for ulke_id: String in kalem_verisi:
 		var k: Dictionary = {}

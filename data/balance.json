@@ -103,7 +103,8 @@
 		"yz_azami_filo": 3,
 		"yz_savas_filo_olasiligi": 0.15,
 		"yz_baris_filo_olasiligi": 0.0,
-		"yz_saldiri_esigi": 1.2
+		"yz_saldiri_esigi": 1.2,
+		"abluka_guncelleme_gun": 7
 	},
 	"diplomasi": {
 		"pakt_suresi_gun": 365,
@@ -130,12 +131,13 @@
 	},
 	"yapay_zeka": {
 		"fabrika_olasiligi": 0.2,
-		"saldiri_esigi": 1.3,
+		"saldiri_esigi": 1.6,
 		"savas_ilani_gun_araligi": 30,
 		"savas_ilani_esigi": 2.0,
 		"ticaret_ortagi_savas_carpani": 2.0,
-		"savas_sandigi_gun": 30,
+		"savas_sandigi_gun": 45,
 		"uzak_savas_baris_gun": 60,
+		"seyrek_karar_araligi_gun": 3,
 		"baris_ordu_carpani": 1.0,
 		"savas_ilani_olasiligi": 0.1,
 		"azami_eszamanli_savas": 2,
@@ -146,7 +148,7 @@
 		"tahkimat_olasiligi": 0.08,
 		"uretim_net_payi": 0.4,
 		"terhis_borc_orani": 0.5,
-		"terhis_ongoru_gun": 60,
+		"terhis_ongoru_gun": 90,
 		"gunluk_azami_terhis": 3
 	},
 	"birlik_turleri": {

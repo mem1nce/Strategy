@@ -79,6 +79,19 @@ var _liman_onbellegi: Dictionary[String, String] = {}
 var _buyuk_ekonomiler: Array[String] = []
 ## Ülke -> kapasite (gün başında ve sahiplik/liman değişince temizlenir).
 var _kapasite_onbellegi: Dictionary[String, int] = {}
+## Yapay zekânın ortak aramasında kullanılan aday tablosu: ülkeler ekonomisi büyükten küçüğe,
+## her biri için düz dizilerde ham sanayi, boş kapasitesi var mı, en zayıf anlaşmasının değeri,
+## en iyi limanının yeri ve seviyesi (bkz. _aday_tablosunu_hazirla). Gün başında kurulur;
+## anlaşma yapılıp bozulunca yalnızca ilgili ülkelerin satırları yenilenir.
+var _aday_id: Array[String] = []
+var _aday_sanayi: PackedFloat32Array = PackedFloat32Array()
+var _aday_bos: PackedByteArray = PackedByteArray()
+var _aday_zayif: PackedFloat32Array = PackedFloat32Array()
+var _aday_konum: PackedVector2Array = PackedVector2Array()
+var _aday_liman: PackedInt32Array = PackedInt32Array()
+var _aday_gecerli: PackedByteArray = PackedByteArray()
+var _aday_sira: Dictionary[String, int] = {}
+var _aday_kirli: Dictionary[String, bool] = {}
 
 
 func _init() -> void:
@@ -168,6 +181,8 @@ func _ekle(anlasma_: Dictionary) -> void:
 	_dizin["%s|%s" % [anlasma_["a"], anlasma_["b"]]] = anlasma_
 	var a: String = anlasma_["a"]
 	var b: String = anlasma_["b"]
+	_aday_kirli[a] = true
+	_aday_kirli[b] = true
 	if not _ortaklar.has(a):
 		_ortaklar[a] = []
 	if not _ortaklar.has(b):
@@ -180,6 +195,8 @@ func _cikar(anlasma_: Dictionary) -> void:
 	if not _dizin.erase("%s|%s" % [anlasma_["a"], anlasma_["b"]]):
 		return
 	anlasmalar.erase(anlasma_)
+	_aday_kirli[str(anlasma_["a"])] = true
+	_aday_kirli[str(anlasma_["b"])] = true
 	(_ortaklar.get(str(anlasma_["a"]), []) as Array).erase(str(anlasma_["b"]))
 	(_ortaklar.get(str(anlasma_["b"]), []) as Array).erase(str(anlasma_["a"]))
 
@@ -550,9 +567,12 @@ func bolge_degisti(oyun: Oyun, bolge_id: String, eski_sahip: String, yeni_sahip:
 		etkilenen.append(yeni_sahip)
 	for taraf: String in etkilenen:
 		_liman_onbellegi.erase(taraf)
+		_aday_kirli[taraf] = true
 	if bolge.liman > 0:
 		_kapasite_onbellegi.erase(eski_sahip)
 		_kapasite_onbellegi.erase(yeni_sahip)
+		_aday_kirli[eski_sahip] = true
+		_aday_kirli[yeni_sahip] = true
 	var gecitleri: Array = gecit_bolgeleri.get(bolge_id, [])
 	for a: Dictionary in anlasmalar:
 		if etkilenen.has(a["a"]) or etkilenen.has(a["b"]):
@@ -609,6 +629,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary, carpan: flo
 	_kara_komsu_onbellegi = {}
 	_buyuk_ekonomiler = []
 	_siralanmis = []
+	_aday_id = []
 	gecit_geliri = {}
 	gecit_rota_sayisi = {}
 	for gecit_id: String in kapali_gecitler.keys():
@@ -732,49 +753,54 @@ func _yz_ara(oyun: Oyun, ulke_id: String, su_anki_saat: int, liman_zari: float) 
 	# Adaylar: en büyük ekonomiler, kara komşuları ve boş kapasitesi olan her ülke; büyükten
 	# küçüğe bakılır. Değeri en iyi adayı geçemeyecek (üst sınırı küçük) aday hesaplanmaz.
 	var komsular: Array[String] = _kara_komsulari(oyun, ulke_id)
-	var siralanmis: Array[String] = _siralanmis_ekonomiler(sanayiler)
+	_aday_tablosunu_hazirla(oyun, sanayiler)
 	var kendi: float = float(sanayiler.get(ulke_id, 0.0))
 	var kendi_limani: Bolge = oyun.dunya.bolgeler.get(en_iyi_liman(oyun, ulke_id))
+	if kendi <= 0.0 or kendi_limani == null:
+		return
+	var kendi_konum: Vector2 = kendi_limani.etiket
 	# Harmonik ortalama küçük ekonominin iki katını, liman çarpanı (kendi limanı + 3) sınırını geçemez.
-	var liman_tavani: float = 1.0 + liman_bonusu * ((kendi_limani.liman if kendi_limani != null else 0) + 3)
+	var liman_tavani: float = 1.0 + liman_bonusu * (kendi_limani.liman + 3)
 	var ortaklari: Array = _ortaklar.get(ulke_id, [])
+	var oyuncuya_kapali: bool = oyun.oyuncu_ulkesi != "" and not oyun.yz_oyuncuyu_yonetsin \
+			and not _oyuncuya_teklif_edilebilir(ulke_id, su_anki_saat)
 	var en_iyi: String = ""
 	var en_iyi_deger: float = 0.0
 	var degerlendirilen: int = 0
-	for sira: int in siralanmis.size():
-		var diger: String = siralanmis[sira]
-		var diger_sanayi: float = float(sanayiler.get(diger, 0.0))
+	for sira: int in _aday_id.size():
+		var diger_sanayi: float = _aday_sanayi[sira]
 		var ust_sinir: float = deger_katsayisi * 2.0 * minf(kendi, diger_sanayi) * liman_tavani
 		if ust_sinir <= en_iyi_deger:
 			# Sıra ilerledikçe ekonomiler küçülür; kendisinden küçüklere gelince üst sınır hep düşer.
 			if diger_sanayi <= kendi:
 				break
 			continue
-		var bos: bool = anlasma_sayisi(diger) < kapasite(oyun, diger)
+		if _aday_gecerli[sira] == 0:
+			continue
+		var bos: bool = _aday_bos[sira] == 1
+		var diger: String = _aday_id[sira]
 		if sira >= yz_aday_sayisi and not bos and not komsular.has(diger):
 			continue
 		if diger == ulke_id or ortaklari.has(diger):
 			continue
-		if diger == oyun.oyuncu_ulkesi and not oyun.yz_oyuncuyu_yonetsin \
-				and not _oyuncuya_teklif_edilebilir(ulke_id, su_anki_saat):
+		if oyuncuya_kapali and diger == oyun.oyuncu_ulkesi:
 			continue
 		# Dolu bir ülke, en zayıf anlaşmasından değerli olmayan bir teklifi kabul etmez.
 		var onun_zayifi: float = 0.0
 		if not bos:
-			var zayif_anlasma: Dictionary = en_zayif_anlasma(diger)
-			if zayif_anlasma.is_empty():
+			onun_zayifi = _aday_zayif[sira]
+			if onun_zayifi <= 0.0 or ust_sinir <= onun_zayifi:
 				continue
-			onun_zayifi = float(zayif_anlasma["deger"])
-			if ust_sinir <= onun_zayifi:
-				continue
-		if oyun.dunya.ulkenin_bolge_sayisi(diger) == 0 or oyun.savasta_mi(ulke_id, diger) \
-				or (not ambargolar.is_empty() and ambargoda_mi(oyun, ulke_id, diger)):
+		if oyun.savasta_mi(ulke_id, diger) or (not ambargolar.is_empty() and ambargoda_mi(oyun, ulke_id, diger)):
 			continue
 		# Uygun adaylardan en çok yz_aday_sayisi kadarı tahmin edilir (büyükten küçüğe sıralı).
 		degerlendirilen += 1
 		if degerlendirilen > yz_aday_sayisi:
 			break
-		var deger: float = deger_tahmini(oyun, ulke_id, diger, sanayiler)
+		# deger_tahmini ile aynı hesap, tablodan: limanlar arası düz uzaklığın 1,3 katı.
+		var deger: float = deger_katsayisi * 2.0 * kendi * diger_sanayi / (kendi + diger_sanayi) \
+				* (1.0 + liman_bonusu * (kendi_limani.liman + _aday_liman[sira])) \
+				/ (1.0 + kendi_konum.distance_to(_aday_konum[sira]) * 1.3 / mesafe_olcegi)
 		if deger <= en_iyi_deger or (not bos and deger <= onun_zayifi):
 			continue
 		en_iyi_deger = deger
@@ -822,6 +848,42 @@ func liman_gelistirilecek_bolge(oyun: Oyun, ulke_id: String) -> String:
 		if secilen == null or bolge.liman > secilen.liman or (bolge.liman == secilen.liman and bolge.nufus > secilen.nufus):
 			secilen = bolge
 	return secilen.id if secilen != null else ""
+
+
+## Aday tablosunu (bkz. _aday_id) gün başında kurar; sonra yalnızca anlaşması değişen ülkelerin
+## satırlarını yeniler.
+func _aday_tablosunu_hazirla(oyun: Oyun, sanayiler: Dictionary) -> void:
+	if _aday_id.is_empty():
+		_aday_id = _siralanmis_ekonomiler(sanayiler).duplicate()
+		var n: int = _aday_id.size()
+		_aday_sanayi.resize(n)
+		_aday_bos.resize(n)
+		_aday_zayif.resize(n)
+		_aday_konum.resize(n)
+		_aday_liman.resize(n)
+		_aday_gecerli.resize(n)
+		_aday_sira = {}
+		for i: int in n:
+			_aday_sira[_aday_id[i]] = i
+			_aday_sanayi[i] = float(sanayiler.get(_aday_id[i], 0.0))
+			_aday_satirini_yaz(oyun, i)
+		_aday_kirli = {}
+		return
+	for ulke_id: String in _aday_kirli:
+		if _aday_sira.has(ulke_id):
+			_aday_satirini_yaz(oyun, _aday_sira[ulke_id])
+	_aday_kirli = {}
+
+
+func _aday_satirini_yaz(oyun: Oyun, i: int) -> void:
+	var ulke_id: String = _aday_id[i]
+	_aday_bos[i] = 1 if anlasma_sayisi(ulke_id) < kapasite(oyun, ulke_id) else 0
+	var zayif: Dictionary = en_zayif_anlasma(ulke_id)
+	_aday_zayif[i] = float(zayif["deger"]) if not zayif.is_empty() else 0.0
+	var liman: Bolge = oyun.dunya.bolgeler.get(en_iyi_liman(oyun, ulke_id))
+	_aday_gecerli[i] = 1 if liman != null and _aday_sanayi[i] > 0.0 else 0
+	_aday_konum[i] = liman.etiket if liman != null else Vector2.ZERO
+	_aday_liman[i] = liman.liman if liman != null else 0
 
 
 ## Ülkeler, ham sanayisi büyükten küçüğe (gün başında bir kez sıralanır).

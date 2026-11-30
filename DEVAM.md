@@ -922,6 +922,42 @@ Adımlar:
      ayrı bir hız paketi öneriliyor (ör. yapay zekâ kararlarını seyreltmek, ekonomi döngülerini
      ülke başına önbelleğe almak, birlik dizinini artımlı tutmak).
 
+## Paket: geliştirme yol haritası (2026-11-30)
+
+İstek: "çok oyunculu olmasına gerek yok, diğerlerini sırasıyla uygulamaya başla". Sıra:
+1. ✅ Hız çalışması (aşağıda).
+2. ⏳ Android'i bitirme ve oyun içi rehber (eğitim ipuçları).
+3. ⏳ Arazi (dağ/orman savunma, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder).
+4. ⏳ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan.
+5. ⏳ İnsan gücü (nüfusa göre sınırlı asker).
+6. ⏳ Görevler ve başarımlar.
+7. ⏳ Senaryolar, müzik ve zengin sesler.
+8. ⏳ Hava kuvvetleri.
+9. ⏳ 3D (en son; ayrıca konuşulacak).
+
+### 1. Hız çalışması ✅
+- Ölçüm sırasında bilgisayarın güç modu "Silent" idi (işlemci kısılı); süreler önceki ölçümlerle
+  karşılaştırılamaz. Aynı modda 2 oyun yılı (tests/ altında geçici ölçüm betiğiyle, iş bitince
+  silindi): **139,6 sn → 100,6 sn (%28 daha hızlı)**.
+- Yapılanlar:
+  - **Hata:** savaştaki YZ bir bölgedeki bütün tümenleri yürütüyordu: yürümekte olanların varışı
+    her gün sıfırlanıyordu (24 saatten uzun yolda hiç varamıyorlardı) ve bölgedeki düşman
+    tümenlerine de emir verebiliyordu. Artık yalnızca kendi, duran tümenlerini yürütür.
+  - Birlik dizini: yalnızca süren muharebeler varsa bütün tümenler yeniden taranmaz, çekişmeli
+    bölgeler yamalanmış dizinden yeniden çözülür; yeni doğan tümen dizine işlenip sayaç
+    güncellendiği için tümen sayısının değişmesi tarama gerektirmez.
+  - YZ ticaret araması: aday bilgileri (ekonomi, boş kapasite, en zayıf anlaşma, liman yeri ve
+    seviyesi) günlük düz dizilerde; anlaşma değişince yalnızca ilgili satırlar yenilenir.
+  - Ticaret, diplomasi ve donanma kararları 3 günde bir (zarlar 3'e bölünür; toplam karar sayısı
+    aynı) — `yapay_zeka.seyrek_karar_araligi_gun`.
+  - Günlük önbellekler: ülkenin gelir/gider toplamları, inşaat hızı, YZ'nin gördüğü bölgeler,
+    tümen kurulacak bölgeler; abluka görüntüsü 7 günde bir (`donanma.abluka_guncelleme_gun`).
+- Denge (yürüyüş hatası düzelince tümenler hedefe vardığı için savaşlar sonuçlandı: teslim 32-39,
+  iflas 12-14): `yapay_zeka.saldiri_esigi` 1,3 → 1,6, `savas_sandigi_gun` 30 → 45,
+  `terhis_ongoru_gun` 60 → 90. Uzun koşu (tohum 1/2/3): teslim 20/25/28, iflas 7/10/6, ticaret
+  payı %18,2/%18,0/%17,8, anlaşma 2,34/2,30/2,22, fiyatlar sınırda, tür payları ≥ %19.
+  Süre bu güç modunda ölçülemedi (paralel ve kısılı); normal modda yeniden ölçülmeli.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

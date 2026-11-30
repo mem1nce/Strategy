@@ -123,6 +123,9 @@ var _yz_ticaret_ortagi_savas_carpani: float = 2.0
 var _yz_savas_sandigi_gun: float = 30.0
 ## Birbirine ulaşamayan ülkeler arasındaki savaş bu kadar gün sonra barışla biter (YZ).
 var _yz_uzak_savas_baris_gun: int = 60
+## Ticaret, diplomasi ve donanma kararları her ülke için bu kadar günde bir verilir (olasılıkları
+## aynı oranda büyütülür; toplam karar sayısı değişmez, hesap azalır).
+var _yz_seyrek_karar_araligi: int = 3
 ## Barışta ordusu en güçlü (müttefik olmayan) kara komşusunun bu katına ulaşan ülke tümen kurmaz.
 var _yz_baris_ordu_carpani: float = 1.0
 ## Koşullar sağlansa bile savaş ilan etme olasılığı ("küçük bir olasılıkla").
@@ -253,6 +256,7 @@ func _init(yeni_dunya: Dunya) -> void:
 			_yz_ticaret_ortagi_savas_carpani))
 	_yz_savas_sandigi_gun = float(yz_ayarlari.get("savas_sandigi_gun", _yz_savas_sandigi_gun))
 	_yz_uzak_savas_baris_gun = int(yz_ayarlari.get("uzak_savas_baris_gun", _yz_uzak_savas_baris_gun))
+	_yz_seyrek_karar_araligi = maxi(1, int(yz_ayarlari.get("seyrek_karar_araligi_gun", _yz_seyrek_karar_araligi)))
 	_yz_baris_ordu_carpani = float(yz_ayarlari.get("baris_ordu_carpani", _yz_baris_ordu_carpani))
 	_yz_savas_ilani_olasiligi = float(yz_ayarlari.get("savas_ilani_olasiligi", _yz_savas_ilani_olasiligi))
 	_yz_azami_eszamanli_savas = int(yz_ayarlari.get("azami_eszamanli_savas", _yz_azami_eszamanli_savas))
@@ -383,10 +387,19 @@ func yariya_ayir(stok: Array[Birlik]) -> Array[Birlik]:
 ## Bu işlev her oyun saatinde bütün tümenleri gezer; varışlar, bölge dizini ve çekişmeli
 ## bölgeler tek geçişte bulunur (bkz. _dizini_kur).
 func saat_ilerledi(su_anki_saat: int) -> void:
-	var tara: bool = _tarama_gerekli or birlikler.size() != _son_tarama_tumen_sayisi \
+	# Tam tarama: dizin geçersizse (terhis, iflas, teslim, yükleme), tümen sayısı dizine işlenmeden
+	# değiştiyse, tümen varıyorsa ya da 24 saat geçtiyse. Yeni kurulan tümen ve muharebe kayıpları
+	# dizine işlenir ve sayaç güncellenir; onlar tarama gerektirmez.
+	var tam_tara: bool = _saat_dizini_saati != su_anki_saat - 1 or birlikler.size() != _son_tarama_tumen_sayisi \
 			or (_en_yakin_varis >= 0 and su_anki_saat >= _en_yakin_varis) \
 			or su_anki_saat - _son_tarama_saati >= 24 or su_anki_saat < _son_tarama_saati
-	if tara:
+	if _tarama_gerekli and not tam_tara:
+		# Yalnızca süren muharebeler: önceki saatin (muharebeden sonra yamalanmış) dizini doğru;
+		# bütün tümenleri yeniden taramak yerine yalnızca çekişmeli bölgeler yeniden çözülür.
+		_saat_dizini_saati = su_anki_saat
+		_tarama_gerekli = _muharebeleri_coz(_cekismeli_bolgeleri_yenile(), su_anki_saat)
+		_son_tarama_tumen_sayisi = birlikler.size()
+	elif _tarama_gerekli or tam_tara:
 		var varanlar: Array[Birlik] = []
 		var dolu_bolgeler: Array[Bolge] = _dizini_kur(su_anki_saat, varanlar)
 		if not varanlar.is_empty():
@@ -423,6 +436,30 @@ func _bos_dusman_bolgelerini_isgal_et(varanlar: Array[Birlik], su_anki_saat: int
 				break
 		if not savunan_var:
 			_bolgeyi_devret(bolge, gelen.sahip, su_anki_saat)
+
+
+## Önceki saat çekişmeli olan bölgelerin çekişmesini (birden çok ülkenin duran tümeni var mı)
+## yamalanmış dizinden yeniden belirler; hâlâ çekişmeli olanları döndürür.
+func _cekismeli_bolgeleri_yenile() -> Array[Bolge]:
+	var sonuc: Array[Bolge] = []
+	for bolge_id: String in _onceki_cekismeliler:
+		var bolge: Bolge = dunya.bolgeler.get(bolge_id)
+		if bolge == null:
+			continue
+		var ilk: String = ""
+		var cekismeli: bool = false
+		for birlik: Birlik in (_saat_dizini.get(bolge_id, []) as Array):
+			if birlik.hedef_bolge_id != "" or birlik.guc < ASGARI_GUC:
+				continue
+			if ilk == "":
+				ilk = birlik.sahip
+			elif ilk != birlik.sahip:
+				cekismeli = true
+				break
+		bolge.dizin_cekismeli = cekismeli
+		if cekismeli:
+			sonuc.append(bolge)
+	return sonuc
 
 
 ## Birden çok ülkenin tümeni bulunan (dolayısıyla savaşan) her bölgede muharebeyi bir saat
@@ -1084,6 +1121,9 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				var liste: Array = _saat_dizini.get(yeni.bolge_id, [])
 				liste.append(yeni)
 				_saat_dizini[yeni.bolge_id] = liste
+				# Dizine işlendi: tümen sayısı değişti diye yeniden tarama gerekmez.
+				if _son_tarama_tumen_sayisi == birlikler.size() - 1:
+					_son_tarama_tumen_sayisi = birlikler.size()
 			birlikler_degisti.emit()
 			ne = "%s tümen" % BirlikTurleri.ad(is_.birlik_turu)
 		InsaIsi.Tur.TAHKIMAT:
@@ -1259,10 +1299,16 @@ func _bolgelere_gore_birlikler() -> Dictionary[String, Array]:
 func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) -> void:
 	_yz_terhis_dusun(ulke_id)
 	_yz_ambargo_dusun(ulke_id)
-	ticaret.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf(), _rng.randf())
-	diplomasi.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf())
-	_yz_baris_dusun(ulke_id, su_anki_saat)
-	donanma.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf())
+	# Seyrek kararlar: her ülke `_yz_seyrek_karar_araligi` günde bir (günü ülkeye göre kaydırılır);
+	# zarlar aynı oranda küçültülür ki olasılıklar o kadar kat büyüsün.
+	@warning_ignore("integer_division")
+	var gun: int = su_anki_saat / 24
+	if (gun + _ulkenin_dusunme_saati(ulke_id)) % _yz_seyrek_karar_araligi == 0:
+		var bolen: float = float(_yz_seyrek_karar_araligi)
+		ticaret.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf() / bolen, _rng.randf())
+		diplomasi.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf() / bolen)
+		_yz_baris_dusun(ulke_id, su_anki_saat)
+		donanma.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf() / bolen)
 	_savas_ilanini_degerlendir(ulke_id, su_anki_saat)
 	_yz_arastirma_dusun(ulke_id)
 	_yz_tahkimat_dusun(ulke_id)
@@ -1290,8 +1336,12 @@ func _savastaki_ulke_dusun(ulke_id: String, su_anki_saat: int, birlik_dizini: Di
 	for bolge: Bolge in dunya.ulkenin_bolgeleri(ulke_id):
 		if bolge.id == ulke.baskent_bolgesi:
 			continue
+		# Yalnızca kendi ve duran tümenleri: dizin yürüyenleri (varışları her gün sıfırlanıp hiç
+		# varamıyorlardı) ve bölgedeki düşman tümenlerini de içerir.
 		var buradakiler: Array[Birlik] = []
-		buradakiler.assign(birlik_dizini.get(bolge.id, []))
+		for birlik: Birlik in (birlik_dizini.get(bolge.id, []) as Array):
+			if birlik.sahip == ulke_id and birlik.hedef_bolge_id == "":
+				buradakiler.append(birlik)
 		if buradakiler.is_empty():
 			continue
 		var buradaki_guc: float = _toplam_guc(buradakiler)
@@ -1323,10 +1373,15 @@ func _baristaki_ulke_dusun(ulke_id: String, _su_anki_saat: int) -> void:
 	# tümen kurmaz.
 	if not fabrika and _yz_ordu_yeterli_mi(ulke_id):
 		return
-	var secenekler: Array[String] = OrduKurucu.yerlesim_bolgeleri(dunya, ulke)
+	if not _yz_yerlesim_onbellegi.has(ulke_id):
+		_yz_yerlesim_onbellegi[ulke_id] = OrduKurucu.yerlesim_bolgeleri(dunya, ulke)
+	var secenekler: Array = _yz_yerlesim_onbellegi[ulke_id]
 	if secenekler.is_empty():
 		return
 	var hedef_bolge_id: String = secenekler[_rng.randi() % secenekler.size()]
+	# Sınır bölgesi gün içinde el değiştirmiş olabilir; kendisinin değilse başkente kurulur.
+	if dunya.bolgeler[hedef_bolge_id].sahip != ulke_id:
+		hedef_bolge_id = ulke.baskent_bolgesi
 	if fabrika:
 		fabrika_sirala(ulke_id, hedef_bolge_id)
 		return
@@ -1463,6 +1518,8 @@ func _yz_tur_sec(ulke_id: String) -> String:
 
 ## Her ülkenin tümenlerinin bulunduğu bölgeler (yapay zekânın görüşü için, günde bir kez).
 func _ulke_birlik_bolgelerini_hesapla() -> void:
+	_yz_gorunur_onbellegi = {}
+	_yz_yerlesim_onbellegi = {}
 	_ulke_birlik_bolgeleri = {}
 	for birlik: Birlik in birlikler:
 		var bolgeler: Dictionary = _ulke_birlik_bolgeleri.get(birlik.sahip, {})
@@ -1474,7 +1531,19 @@ func _ulke_birlik_bolgelerini_hesapla() -> void:
 ## bulunduğu bölgeler ve bunların komşuları. Yapay zekâ kararlarında yalnızca bunlardaki
 ## yabancı tümenleri hesaba katar.
 func _yz_gorunur_bolgeler(ulke_id: String) -> Dictionary[String, bool]:
-	return Gorunurluk.gorunur_bolgeler(dunya, ulke_id, _ulke_birlik_bolgeleri.get(ulke_id, {}))
+	if not _yz_gorunur_onbellegi.has(ulke_id):
+		_yz_gorunur_onbellegi[ulke_id] = Gorunurluk.gorunur_bolgeler(dunya, ulke_id, _ulke_birlik_bolgeleri.get(ulke_id, {}))
+	return _yz_gorunur_onbellegi[ulke_id]
+
+
+## Barıştaki yapay zekânın tümen kurabileceği bölgeler (başkent ve sınır bölgeleri), gün başında
+## temizlenen önbellekte (bkz. OrduKurucu.yerlesim_bolgeleri).
+var _yz_yerlesim_onbellegi: Dictionary[String, Array] = {}
+
+
+## Yapay zekânın gördüğü bölgeler, gün başında temizlenen önbellekte (tümen bölgeleriyle aynı
+## sıklıkta güncellenir, bkz. _ulke_birlik_bolgelerini_hesapla).
+var _yz_gorunur_onbellegi: Dictionary[String, Dictionary] = {}
 
 
 ## Yapay zekânın kullandığı bölge -> tümen dizini: bu saatinki geçerliyse o, değilse yeni kurulur.

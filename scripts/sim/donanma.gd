@@ -21,6 +21,10 @@ var yz_savas_filo_olasiligi: float = 0.15
 var yz_baris_filo_olasiligi: float = 0.0
 ## YZ filoları, hedefteki düşman filolarından bu kat güçlüyse ablukaya gider.
 var yz_saldiri_esigi: float = 1.2
+## Ticaret rotalarının kullandığı abluka görüntüsü bu kadar günde bir yenilenir (filolar her gün
+## yer değiştirdikçe rotalar sürekli yeniden hesaplanmasın).
+var abluka_guncelleme_gun: int = 7
+var _gun_sayaci: int = 0
 
 var filolar: Array[Filo] = []
 ## Gün başında alınan abluka görüntüsü: ülke -> {kıyı bölgesi: true} (ticaret rotaları bunu kullanır).
@@ -48,6 +52,7 @@ func _init() -> void:
 	yz_savas_filo_olasiligi = float(ayar.get("yz_savas_filo_olasiligi", yz_savas_filo_olasiligi))
 	yz_baris_filo_olasiligi = float(ayar.get("yz_baris_filo_olasiligi", yz_baris_filo_olasiligi))
 	yz_saldiri_esigi = float(ayar.get("yz_saldiri_esigi", yz_saldiri_esigi))
+	abluka_guncelleme_gun = maxi(1, int(ayar.get("abluka_guncelleme_gun", abluka_guncelleme_gun)))
 
 
 # --- Sorgular --------------------------------------------------------------------------
@@ -298,9 +303,13 @@ func _en_yakin_us(oyun: Oyun, ulke_id: String, bolge_id: String) -> String:
 	return secilen
 
 
-## Gün başında: abluka görüntüsü yenilenir; değişen ülkelerin ticaret rotaları yeniden hesaplanacak.
+## Gün başında (`abluka_guncelleme_gun` günde bir): abluka görüntüsü yenilenir; değişen ülkelerin
+## ticaret rotaları yeniden hesaplanacak.
 func gunu_isle(oyun: Oyun) -> void:
 	_us_onbellegi = {}
+	_gun_sayaci += 1
+	if (_gun_sayaci - 1) % abluka_guncelleme_gun != 0:
+		return
 	var yeni: Dictionary[String, Dictionary] = {}
 	var sahipler: Dictionary[String, bool] = {}
 	for filo: Filo in filolar:
