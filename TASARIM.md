@@ -510,6 +510,27 @@ iki ülke arasındadır ve savaştaki ülkeler arasında yapılamaz.
   `yz_saldiri_esigi` (×1,2) kat güçlüyse düşmanın en iyi limanına (abluka), değilse kendi en iyi
   limanına hep birlikte gönderir.
 
+## 8c. Arazi ve ikmal
+
+Arazi verisi data/terrain.json (← `tools/arazi_uret.py`, Natural Earth "geography regions" ve
+"rivers"); `Dunya` yükler. Sayılar data/balance.json → "arazi" ve "ikmal".
+
+- **Arazi türü:** bölge alanının en az %30'u dağ sırasıysa **dağ**, en az %50'si çölse **çöl**,
+  değilse **düz** (orman verisi Natural Earth'te yok). 269 dağ, 119 çöl bölge.
+  - Dağ: savunan ×1,3 güçlü; bölgeye girip çıkmak ×1,5 sürer.
+  - Çöl: yürüyüş ×1,2 sürer; ikmalsiz tümen çölde iki kat güç kaybeder.
+- **Nehir:** iki bölge arasındaki sınırın en az %30'u boyunca büyük bir nehir akıyorsa sınır
+  nehirlidir (275 sınır). Son adımda nehirli sınırı geçerek saldıran tümen ×0,8 güçle savaşır
+  (deniz cezası gibi; ikisi birlikte de olabilir). Büyük nehirler haritada ince mavi çizgiyle
+  çizilir (yakınlaşınca).
+- **İkmal:** her gün başında, duran her tümen için: bölgesi kendisinin ya da müttefikinin ise,
+  ya da kendisinin/müttefikinin bir bölgesine kara komşusuysa, ya da o kıyıda kendi filosu
+  duruyorsa ikmallidir. Değilse günde %3 güç kaybeder (çölde %6). Oyuncunun ikmalsiz tümeni
+  olunca bir kez bildirim gelir; birlik kartında uyarı yazar.
+- **Yapay zekâ:** saldıracağı bölgenin düşman gücünü arazi ve nehirle ölçekler (dağdaki düşmanı
+  ×1,3, nehir ardındakini ×1,25 güçlü sayar).
+- **Arayüz:** bölge panelinde kısa bir "Arazi" satırı ("Dağ +%30", "Çöl", "Düz").
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -992,6 +1013,7 @@ istenen aşama yapılır.
 | 7e | ✅ | **Hız çalışması** | Birlik dizini, YZ ticaret araması ve günlük önbellekler; YZ yürüyüş hatası (bkz. DEVAM) |
 | 7d | ✅ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
+| 7f | ✅ | **Arazi ve ikmal** | Dağ/çöl/düz bölgeler, nehirli sınırlar, dağda savunma ve yavaş yürüyüş, nehir cezası, ikmalsiz tümenin güç kaybı, haritada nehirler (bkz. 8c) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,

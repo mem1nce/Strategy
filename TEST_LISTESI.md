@@ -300,3 +300,13 @@ kaydırma, tekerlek = yakınlaştırma.
 
 57. **Geçit ve filo** — Türkiye olarak Rusya ile savaştayken, bir Rus filosu İstanbul Boğazı'ndan
     Akdeniz'e geçememeli (yalnızca gözlem; YZ filoları dolanır ya da gidemez).
+
+59. **Arazi ve nehirler** — Alplerde ya da Kafkaslarda bir bölgeye dokun → bölge panelinde
+    "Arazi: Dağ +%30" yazmalı; Sahra'da "Çöl", ovada "Düz".
+    Haritayı yakınlaştır → Tuna, Nil gibi büyük nehirler ince mavi çizgiyle görünmeli
+    (uzaklaşınca kaybolmalı). Dağlık bir bölgeye yürüyüş, düz bir bölgeye göre belirgin uzun sürmeli.
+
+60. **İkmal** — Savaştayken tümenlerini kendi sınırından iki bölge öteye yürüt (ya da düşman
+    kıyısına denizden çıkar) → ertesi gün "… tümenin ikmalsiz" bildirimi gelmeli, birlik
+    satırında "senin tümenlerin ikmalsiz" yazmalı ve güçleri her gün azalmalı. Aynı kıyıya
+    kendi filonu getirince kayıp durmalı.

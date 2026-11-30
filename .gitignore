@@ -13,3 +13,5 @@ builds/
 
 # Büyük kaynak dosyalar (betiklerin başında indirme adresi yazar).
 tools/kaynak/SR_50M.zip
+tools/kaynak/ne_10m_geography_regions_polys.geojson
+tools/kaynak/ne_10m_rivers_lake_centerlines.geojson

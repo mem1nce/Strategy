@@ -50,6 +50,10 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"Silah saldırıyı, Savunma dayanıklılığı, Lojistik hızı artırır.\n" +
 		"Tahkimat: her seviye bölgeni savunanlara %%15 güç katar; bölge el değiştirince " +
 		"bir seviye düşer.\n" +
+		"Arazi: dağda savunan %%30 güçlüdür, dağa ve çöle yürümek uzun sürer; nehri geçerek " +
+		"saldıran tümen %%20 zayıf savaşır.\n" +
+		"İkmal: kendi ya da müttefik toprağından kopan (ona komşu olmayan) tümen her gün güç " +
+		"kaybeder, çölde iki katı. Düşman kıyısına çıktıysan oraya kendi filonu getir.\n" +
 		"Savaş sisi: yalnızca kendi bölgelerini, tümenlerinin olduğu yerleri ve bunların " +
 		"komşularını görürsün; karanlık bölgelerdeki düşman tümenleri görünmez.\n" +
 		"Her ülkenin küçük bir bonusu var (en çok %%15); bölge panelinde yazar.\n" +

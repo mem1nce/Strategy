@@ -23,6 +23,10 @@ static func kur(dunya: Dunya) -> YolBulucu:
 	var kara_azami_saat: float = float(ayarlar.get("kara_azami_saat", 48.0))
 	var deniz_taban_saat: float = float(ayarlar.get("deniz_taban_saat", 48.0))
 	var deniz_saat_birim_basi: float = float(ayarlar.get("deniz_saat_birim_basi", 1.5))
+	# Arazi: dağa ya da çöle girip çıkmak yavaştır (iki ucun büyük çarpanı).
+	var arazi_ayari: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("arazi", {})
+	var arazi_carpani: Dictionary = {"duz": 1.0, "dag": float(arazi_ayari.get("dag_hareket", 1.5)),
+		"col": float(arazi_ayari.get("col_hareket", 1.2))}
 
 	var yb: YolBulucu = YolBulucu.new()
 	for i: int in dunya.bolge_listesi.size():
@@ -35,8 +39,10 @@ static func kur(dunya: Dunya) -> YolBulucu:
 		var a: int = yb._bolge_id[bolge.id]
 		for komsu_id: String in bolge.kara_komsulari:
 			var mesafe: float = bolge.etiket.distance_to(dunya.bolgeler[komsu_id].etiket)
+			var carpan: float = maxf(float(arazi_carpani[dunya.arazi_turu(bolge.id)]),
+					float(arazi_carpani[dunya.arazi_turu(komsu_id)]))
 			yb._baglanti_ekle(a, yb._bolge_id[komsu_id],
-					clampf(mesafe * kara_saat_birim_basi, kara_asgari_saat, kara_azami_saat))
+					clampf(mesafe * kara_saat_birim_basi, kara_asgari_saat, kara_azami_saat) * carpan)
 		for komsu_id: String in bolge.deniz_gecisleri:
 			var komsu: Bolge = dunya.bolgeler[komsu_id]
 			var uzaklik: float = bolge.etiket.distance_to(komsu.etiket)

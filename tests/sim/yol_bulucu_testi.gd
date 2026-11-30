@@ -11,6 +11,9 @@ func sina_kendi_bolgesine_sure_sifir() -> String:
 
 func sina_kara_komsusuna_dogrudan_ve_mesafeyle_orantili_sure() -> String:
 	var dunya: Dunya = Dunya.yukle()
+	# Arazi çarpanı (dağ/çöl) arazi_testi.gd'de sınanır; burada bütün bölgeler düz sayılır.
+	dunya.arazi.clear()
+	dunya.yol_bulucu = YolBulucu.kur(dunya)
 	var baslangic: Bolge = dunya.bolgeler["TUR_1"]
 	if baslangic.kara_komsulari.is_empty():
 		return "TUR_1'in kara komşusu yok, sınama kurulamadı."

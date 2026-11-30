@@ -6,6 +6,8 @@ extends RefCounted
 
 const DUNYA_DOSYASI: String = "res://data/world.json"
 const BOLGE_DOSYASI: String = "res://data/regions.json"
+## Arazi (dağ / çöl), nehirli sınırlar ve çizim için nehirler (← tools/arazi_uret.py); yoksa her yer düz.
+const ARAZI_DOSYASI: String = "res://data/terrain.json"
 
 ## Haritanın birim cinsinden boyutu.
 var boyut: Vector2 = Vector2.ZERO
@@ -22,6 +24,12 @@ var sinirlar: Array[Sinir] = []
 var _ulke_bolgeleri_onbellegi: Dictionary[String, Array] = {}
 ## Bölgeler arası, saat cinsinden süreye göre en hızlı yolu bulur (kara + deniz yolu).
 var yol_bulucu: YolBulucu = null
+## Bölge id'si -> "dag" ya da "col" (düz bölgeler yoktur; bkz. arazi_turu).
+var arazi: Dictionary[String, String] = {}
+## Nehirli sınırlar: "a|b" (a < b) -> true.
+var nehirli_sinirlar: Dictionary[String, bool] = {}
+## Haritada çizilecek büyük nehirler (harita birimi).
+var nehirler: Array[PackedVector2Array] = []
 
 
 ## Veri dosyalarını okuyup dünyayı kurar. Veri hatalıysa nedenini yazar ve null döndürür.
@@ -54,6 +62,7 @@ static func yukle() -> Dunya:
 
 	if not dunya._dogrula():
 		return null
+	dunya._araziyi_yukle()
 	dunya.yol_bulucu = YolBulucu.kur(dunya)
 	for bolge: Bolge in dunya.bolge_listesi:
 		var liste: Array = dunya._ulke_bolgeleri_onbellegi.get(bolge.sahip, [])
@@ -66,6 +75,38 @@ static func yukle() -> Dunya:
 # --- Sorgular --------------------------------------------------------------
 
 ## Bölgenin o anki sahibi olan ülke.
+func _araziyi_yukle() -> void:
+	var veri: Dictionary = VeriOkuyucu.sozluk_oku(ARAZI_DOSYASI)
+	var turler: Dictionary = veri.get("arazi", {})
+	for bolge_id: String in turler:
+		if bolgeler.has(bolge_id):
+			arazi[bolge_id] = str(turler[bolge_id])
+	for cift: Variant in (veri.get("nehirli_sinirlar", []) as Array):
+		var a: Array = cift
+		if a.size() == 2:
+			nehirli_sinirlar[_cift_anahtari(str(a[0]), str(a[1]))] = true
+	for cizgi: Variant in (veri.get("nehirler", []) as Array):
+		var noktalar: PackedVector2Array = PackedVector2Array()
+		for nokta: Variant in (cizgi as Array):
+			noktalar.append(Vector2(float(nokta[0]), float(nokta[1])))
+		if noktalar.size() >= 2:
+			nehirler.append(noktalar)
+
+
+static func _cift_anahtari(a: String, b: String) -> String:
+	return "%s|%s" % [a, b] if a < b else "%s|%s" % [b, a]
+
+
+## Bölgenin arazisi: "duz", "dag" ya da "col".
+func arazi_turu(bolge_id: String) -> String:
+	return arazi.get(bolge_id, "duz")
+
+
+## İki bölge arasındaki sınır nehirli mi?
+func nehirli_mi(a: String, b: String) -> bool:
+	return nehirli_sinirlar.has(_cift_anahtari(a, b))
+
+
 func bolgenin_sahibi(bolge_id: String) -> Ulke:
 	if not bolgeler.has(bolge_id):
 		return null

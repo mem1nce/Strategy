@@ -18,6 +18,8 @@ var varis_saati: int = -1
 var cikis_saati: int = -1
 ## Son emrinin son adımı deniz yoluyla mıydı? Muharebede saldırgan deniz cezası için.
 var son_adim_deniz_mi: bool = false
+## Son emrinin son adımı nehirli bir sınırı mı geçti? Muharebede saldırgan nehir cezası için.
+var son_adim_nehir_mi: bool = false
 
 
 func yuruyor_mu() -> bool:

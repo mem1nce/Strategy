@@ -86,6 +86,14 @@ var _ulke_savaslari: Dictionary[String, Dictionary] = {}
 # Muharebe sabitleri (data/balance.json -> "savas"); varsayılanlar dosya okunamazsa kullanılır.
 var _savunan_avantaji: float = 1.25
 var _deniz_cezasi: float = 0.70
+## Arazi (bkz. TASARIM 8c): dağda savunan çarpanı, nehirli sınırı geçen saldırganın çarpanı.
+var _dag_savunma: float = 1.3
+var _nehir_cezasi: float = 0.8
+## İkmal: ikmalsiz tümenin günlük güç kaybı ve çölde çarpanı.
+var _ikmal_kaybi: float = 0.03
+var _ikmal_col_carpani: float = 2.0
+## Oyuncunun ikmalsiz tümen sayısı (bildirim yalnızca sıfırdan çıkınca gelir).
+var _oyuncu_ikmalsiz: int = 0
 var _saatlik_kayip_orani: float = 0.05
 var _cekilme_esigi: float = 0.25
 
@@ -220,6 +228,12 @@ func _init(yeni_dunya: Dunya) -> void:
 	var ayarlar: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("savas", {})
 	_savunan_avantaji = float(ayarlar.get("savunan_avantaji", _savunan_avantaji))
 	_deniz_cezasi = float(ayarlar.get("deniz_cezasi", _deniz_cezasi))
+	var arazi_ayari: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("arazi", {})
+	_dag_savunma = float(arazi_ayari.get("dag_savunma", _dag_savunma))
+	_nehir_cezasi = float(arazi_ayari.get("nehir_saldiri_cezasi", _nehir_cezasi))
+	var ikmal_ayari: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("ikmal", {})
+	_ikmal_kaybi = float(ikmal_ayari.get("gunluk_kayip", _ikmal_kaybi))
+	_ikmal_col_carpani = float(ikmal_ayari.get("col_carpani", _ikmal_col_carpani))
 	_saatlik_kayip_orani = float(ayarlar.get("saatlik_kayip_orani", _saatlik_kayip_orani))
 	_cekilme_esigi = float(ayarlar.get("cekilme_esigi", _cekilme_esigi))
 
@@ -314,6 +328,7 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 	# Son adım deniz yoluysa, muharebede saldırgan deniz cezası alır (bkz. _muharebeyi_coz).
 	var onceki_bolge_id: String = yol[yol.size() - 2]
 	var denizden: bool = dunya.bolgeler[onceki_bolge_id].deniz_gecisleri.has(hedef_bolge_id)
+	var nehirden: bool = dunya.nehirli_mi(onceki_bolge_id, hedef_bolge_id)
 
 	var varis: int = su_anki_saat + maxi(1, roundi(sure))
 	for birlik: Birlik in tasinacaklar:
@@ -321,6 +336,7 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 		birlik.varis_saati = varis
 		birlik.cikis_saati = su_anki_saat
 		birlik.son_adim_deniz_mi = denizden
+		birlik.son_adim_nehir_mi = nehirden
 	_en_yakin_varis = varis if _en_yakin_varis < 0 else mini(_en_yakin_varis, varis)
 	birlikler_degisti.emit()
 	return true
@@ -617,13 +633,67 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 		if saldiriyor and birlik.son_adim_deniz_mi:
 			carpan *= minf(1.0, _deniz_cezasi + Teknoloji.deniz_cezasi_azalisi(teknoloji_seviyesi(birlik.sahip, "lojistik"))
 					+ UlkeBonuslari.deger(birlik.sahip, "deniz_saldirisi"))
+		if saldiriyor and birlik.son_adim_nehir_mi:
+			carpan *= _nehir_cezasi
 		toplam += birlik.guc * carpan
 	if not saldiriyor:
-		toplam *= _savunan_avantaji * tahkimat_carpani(bolge)
+		toplam *= _savunan_avantaji * tahkimat_carpani(bolge) * arazi_savunma_carpani(bolge.id)
 		# Ülke bonusu: ev sahibi olduğu (kendi asıl toprağındaki) bölgeyi savunurken.
 		if bolge.ev_sahibi == bolge.sahip:
 			toplam *= 1.0 + UlkeBonuslari.deger(bolge.sahip, "kendi_toprak_savunmasi")
 	return toplam
+
+
+## Bölgede savunanın araziden aldığı çarpan (dağda ×1,3).
+func arazi_savunma_carpani(bolge_id: String) -> float:
+	return _dag_savunma if dunya.arazi_turu(bolge_id) == "dag" else 1.0
+
+
+## İkmal (TASARIM 8c): duran tümen, bölgesi kendisinin ya da müttefikinin ise, böyle bir bölgeye
+## kara komşusuysa ya da o kıyıda kendi filosu duruyorsa ikmallidir.
+func ikmalli_mi(birlik: Birlik) -> bool:
+	var bolge: Bolge = dunya.bolgeler.get(birlik.bolge_id)
+	if bolge == null:
+		return true
+	if _dost_mu(birlik.sahip, bolge.sahip):
+		return true
+	for komsu_id: String in bolge.kara_komsulari:
+		if _dost_mu(birlik.sahip, dunya.bolgeler[komsu_id].sahip):
+			return true
+	for filo: Filo in donanma.bolgedeki_filolar(bolge.id):
+		if filo.sahip == birlik.sahip:
+			return true
+	return false
+
+
+func _dost_mu(ulke_id: String, sahip: String) -> bool:
+	return sahip == ulke_id or diplomasi.muttefik_mi(ulke_id, sahip)
+
+
+## Gün başında ikmalsiz tümenler güç kaybeder (çölde fazla); güç ASGARI_GUC altına düşen silinir.
+## Oyuncunun ikmalsiz tümeni ilk kez olunca bildirim gelir.
+func _ikmali_isle() -> void:
+	var oyuncununkiler: int = 0
+	var olen: bool = false
+	for birlik: Birlik in birlikler:
+		if birlik.yuruyor_mu() or ikmalli_mi(birlik):
+			continue
+		var kayip: float = _ikmal_kaybi * (_ikmal_col_carpani if dunya.arazi_turu(birlik.bolge_id) == "col" else 1.0)
+		birlik.guc -= birlik.guc * kayip
+		if birlik.guc < ASGARI_GUC:
+			olen = true
+		if birlik.sahip == oyuncu_ulkesi:
+			oyuncununkiler += 1
+	if olen:
+		var kalanlar: Array[Birlik] = []
+		for birlik: Birlik in birlikler:
+			if birlik.guc >= ASGARI_GUC:
+				kalanlar.append(birlik)
+		birlikler = kalanlar
+		_dizini_gecersiz_kil()
+	if oyuncu_ulkesi != "" and oyuncununkiler > 0 and _oyuncu_ikmalsiz == 0:
+		bildirim_gonder.emit("%d tümenin ikmalsiz: kendi toprağından uzakta günde güç kaybediyor." % oyuncununkiler, "")
+	_oyuncu_ikmalsiz = oyuncununkiler
 
 
 ## Bölgede savunanın tahkimattan aldığı çarpan (seviye başına +%15).
@@ -916,6 +986,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 ## Zaman.toplam_saat değeridir.
 func gun_basladi(su_anki_saat: int) -> void:
 	diplomasi.gunu_isle(self, su_anki_saat)
+	_ikmali_isle()
 	donanma.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
 	_ulke_birlik_bolgelerini_hesapla()
@@ -1350,7 +1421,10 @@ func _savastaki_ulke_dusun(ulke_id: String, su_anki_saat: int, birlik_dizini: Di
 				continue
 			var dusman: Array[Birlik] = []
 			dusman.assign(birlik_dizini.get(komsu.id, []))
-			var dusman_guc: float = _toplam_guc(dusman)
+			# Dağdaki düşman daha güçlü, nehir ardındaki daha zor sayılır.
+			var dusman_guc: float = _toplam_guc(dusman) * arazi_savunma_carpani(komsu.id)
+			if dunya.nehirli_mi(bolge.id, komsu.id):
+				dusman_guc /= _nehir_cezasi
 			if buradaki_guc >= _yz_saldiri_esigi * dusman_guc:
 				birlikleri_yurut(buradakiler, komsu.id, su_anki_saat)
 				break
@@ -1739,6 +1813,7 @@ func kaydet_icin_veri() -> Dictionary:
 			"hedef_bolge_id": birlik.hedef_bolge_id, "varis_saati": birlik.varis_saati,
 			"cikis_saati": birlik.cikis_saati,
 			"son_adim_deniz_mi": birlik.son_adim_deniz_mi,
+			"son_adim_nehir_mi": birlik.son_adim_nehir_mi,
 		})
 
 	var savas_verisi: Array = []
@@ -1804,6 +1879,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 		birlik.varis_saati = int(b.get("varis_saati", -1))
 		birlik.cikis_saati = int(b.get("cikis_saati", birlik.varis_saati))
 		birlik.son_adim_deniz_mi = bool(b.get("son_adim_deniz_mi", false))
+		birlik.son_adim_nehir_mi = bool(b.get("son_adim_nehir_mi", false))
 		birlikler.append(birlik)
 
 	_savaslar = {}

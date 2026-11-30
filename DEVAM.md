@@ -927,7 +927,7 @@ Adımlar:
 İstek: "çok oyunculu olmasına gerek yok, diğerlerini sırasıyla uygulamaya başla". Sıra:
 1. ✅ Hız çalışması (aşağıda).
 2. ✅ Android'i bitirme ve oyun içi rehber (eğitim ipuçları) — aşağıda.
-3. ⏳ Arazi (dağ/orman savunma, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder).
+3. ✅ Arazi (dağ/çöl, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder) — aşağıda.
 4. ⏳ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan.
 5. ⏳ İnsan gücü (nüfusa göre sınırlı asker).
 6. ⏳ Görevler ve başarımlar.
@@ -971,6 +971,23 @@ Adımlar:
   kullanıcıda; yapılınca TEST_LISTESI'ndeki maddeler telefonda gözden geçirilmeli.
 - Görsel çekimdeki filo sahnesi, Türkiye'nin limanlı Akdeniz bölgesi kalmayınca (yürüyüş hatası
   düzeldiği için Yunanistan İstanbul'u alabiliyor) en iyi üsse düşer.
+
+### 3. Arazi ve ikmal ✅
+- **Veri** (TASARIM 8c): `tools/arazi_uret.py`, Natural Earth "geography regions" ve "rivers"
+  dosyalarından (tools/kaynak/, depoda yok; adresler betiğin başında) data/terrain.json üretir:
+  269 dağ, 119 çöl bölge, 275 nehirli sınır, çizim için 499 nehir çizgisi. Natural Earth'te orman
+  verisi olmadığı için orman yok.
+- **Kurallar:** dağda savunan ×1,3; dağa ×1,5, çöle ×1,2 yavaş yürüme (yol bulucu); son adımda
+  nehirli sınırı geçen saldırgan ×0,8; ikmalsiz (kendi/müttefik toprağına değmeyen, kendi filosu
+  olmayan kıyıdaki) duran tümen günde %3 (çölde %6) güç kaybeder. Sayılar balance.json →
+  "arazi", "ikmal". YZ saldırı hesabında arazi ve nehri hesaba katar.
+- **Arayüz:** bölge panelinde "Arazi" satırı (Dağ +%30 / Çöl / Düz), birlik satırında
+  "senin tümenlerin ikmalsiz", ilk ikmalsizlikte bildirim, yakınlaşınca haritada mavi nehirler,
+  "Nasıl oynanır"a iki paragraf. Görsel çekim 35_arazi.
+- `tests/sim/arazi_testi.gd` (6 sınama); yol_bulucu_testi'ndeki mesafe sınaması artık düz
+  araziyle kurulur. Uzun koşu (tohum 1/2/3): teslim 25/30/25, iflas 3/3/10, ticaret payı
+  %17,8/%17,5/%17,6, anlaşma 2,21/2,25/2,21, fiyatlar sınırda, tür payları ≥ %20 — hepsi hedefte
+  (süre yine güç modu yüzünden ölçülemedi).
 
 ## Kararlar
 

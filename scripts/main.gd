@@ -432,9 +432,13 @@ func _birlik_bilgisi(bolge: Bolge) -> String:
 	if birlikler.is_empty():
 		return "yok"
 	var guc: float = 0.0
+	var ikmalsiz: bool = false
 	for birlik: Birlik in birlikler:
 		guc += birlik.guc
-	return "%d · güç %d" % [birlikler.size(), roundi(guc)]
+		if birlik.sahip == _oyun.oyuncu_ulkesi and not birlik.yuruyor_mu() and not _oyun.ikmalli_mi(birlik):
+			ikmalsiz = true
+	var metin: String = "%d · güç %d" % [birlikler.size(), roundi(guc)]
+	return metin + " · senin tümenlerin ikmalsiz" if ikmalsiz else metin
 
 
 ## Oyuncunun gördüğü bölgeler değişti: harita karartmasını ve açık bölge panelini yeniler.

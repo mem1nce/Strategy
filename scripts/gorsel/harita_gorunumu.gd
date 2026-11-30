@@ -226,6 +226,11 @@ var _vurgu_agi: ArrayMesh = null
 var _ust_katman: Node2D = null
 var _ticaret_katmani: TicaretKatmani = null
 var _filo_katmani: FiloKatmani = null
+var _nehir_katmani: Node2D = null
+## Büyük nehirler (bkz. Dunya.nehirler) bu yakınlıktan sonra ince mavi çizgiyle çizilir.
+const NEHIR_GORUNME_YAKINLIGI: float = 1.6
+const NEHIR_RENGI: Color = Color(0.33, 0.55, 0.78, 0.85)
+const NEHIR_KALINLIGI: float = 1.6
 var _deniz: Node2D = null
 var _ulke_bandi: MeshInstance2D = null
 var _secim_parlamasi: MeshInstance2D = null
@@ -311,6 +316,11 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	_bolge_adi_esiklerini_hesapla()
 
 	# Çizim sırası: bantlar, bölge sınırları, kıyı, ülke sınırları, seçim parıltısı, üst katman.
+	# Nehirler dolguların hemen üstünde, sınır çizgilerinin altında.
+	_nehir_katmani = Node2D.new()
+	_nehir_katmani.name = "Nehirler"
+	add_child(_nehir_katmani)
+	_nehir_katmani.draw.connect(_nehirleri_ciz)
 	_ulke_bandi = _bant_katmani_ekle("UlkeBandi", ULKE_BANDI_GENISLIGI, ULKE_BANDI_OPAKLIGI)
 	_cizgi_katmani_ekle(SinirTuru.BOLGE, BOLGE_SINIRI_RENGI, BOLGE_SINIRI_KALINLIGI)
 	_cizgi_katmani_ekle(SinirTuru.KIYI, KIYI_RENGI, KIYI_KALINLIGI)
@@ -343,6 +353,8 @@ func gorunumu_ayarla(merkez: Vector2, yakinlik: float, ekran: Vector2) -> void:
 	_merkez = merkez
 	_ekran = ekran
 	var yeni_yakinlik: float = maxf(yakinlik, 0.01)
+	if not is_equal_approx(yeni_yakinlik, _yakinlik) and _nehir_katmani != null:
+		_nehir_katmani.queue_redraw()
 	if not is_equal_approx(yeni_yakinlik, _yakinlik):
 		_yakinlik = yeni_yakinlik
 		_cizgi_katmanlarini_guncelle()
@@ -602,6 +614,15 @@ func modu_ayarla(mod: HaritaPaleti.Mod) -> void:
 
 func mod() -> HaritaPaleti.Mod:
 	return _mod
+
+
+## Büyük nehirler: yakınlaşınca, ekran boyunda sabit kalınlıkta ince mavi çizgi.
+func _nehirleri_ciz() -> void:
+	if _dunya == null or _yakinlik < NEHIR_GORUNME_YAKINLIGI:
+		return
+	var kalinlik: float = NEHIR_KALINLIGI / _yakinlik
+	for cizgi: PackedVector2Array in _dunya.nehirler:
+		_nehir_katmani.draw_polyline(cizgi, NEHIR_RENGI, kalinlik, true)
 
 
 ## Filolar değişince (kuruldu, yürüdü, çarpıştı) çağrılır.

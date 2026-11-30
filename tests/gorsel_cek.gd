@@ -77,6 +77,16 @@ func _calistir() -> void:
 	await _cek("03_ortadogu")
 	await _odaklan("KOR_1", Vector2(360, 180))
 	await _cek("04_dogu_asya")
+	# Arazi: Türkiye'nin ilk dağlık bölgesi seçili, yakın görünümde nehirler.
+	var dagli: String = "TUR_1"
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
+		if oyun.dunya.arazi_turu(bolge.id) == "dag" and oyun.bolgedeki_birlikler(bolge.id).is_empty():
+			dagli = bolge.id
+			break
+	await _odaklan(dagli, Vector2(160, 80))
+	_ana.call("_bolgeyi_sec", dagli)
+	await _cek("35_arazi")
+	_ana.call("_bolgeyi_sec", "")
 
 	# Türkiye ile Yunanistan savaşta: yürüyüş yolu, muharebe ve bildirim.
 	await _odaklan("TUR_2", Vector2(200, 100))

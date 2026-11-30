@@ -91,6 +91,16 @@
 		"yz_degisim_esigi": 1.2,
 		"yz_liman_olasiligi": 0.03
 	},
+	"arazi": {
+		"dag_savunma": 1.3,
+		"dag_hareket": 1.5,
+		"col_hareket": 1.2,
+		"nehir_saldiri_cezasi": 0.8
+	},
+	"ikmal": {
+		"gunluk_kayip": 0.03,
+		"col_carpani": 2.0
+	},
 	"donanma": {
 		"maliyet": 120,
 		"sure_saat": 240,
