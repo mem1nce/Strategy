@@ -1,0 +1,10 @@
+{
+	"not": "Başlangıç senaryoları (bkz. TASARIM.md 5a). Kurallarla tanımlanır; gerçek bir çatışmayı canlandırmaz. Alanlar isteğe bağlıdır: hazine_carpani, ordu_carpani, istikrar, olay (data/events.json id'si), rastgele_savas (komşu çifti sayısı), otomatik_ittifak.",
+	"senaryolar": [
+		{"id": "serbest", "ad": "Serbest oyun", "aciklama": "Herkes barışta, olağan ordu ve hazineyle başlar."},
+		{"id": "buyuk_kriz", "ad": "Büyük kriz", "aciklama": "Hazineler yarıya inmiş, istikrar 50; petrol krizi başlıyor.", "hazine_carpani": 0.5, "istikrar": 50, "olay": "petrol_krizi"},
+		{"id": "silahlanma", "ad": "Silahlanma yarışı", "aciklama": "Her ülke yarı yarıya büyük bir orduyla ve iki kat hazineyle başlar.", "ordu_carpani": 1.5, "hazine_carpani": 2.0},
+		{"id": "ates_cemberi", "ad": "Ateş çemberi", "aciklama": "Rastgele seçilen 12 komşu ülke çifti savaşta başlar.", "rastgele_savas": 12},
+		{"id": "ittifaklar", "ad": "İttifaklar dünyası", "aciklama": "Ülkelerin çoğu en güçlü komşusuyla ittifak kurmuş olarak başlar.", "otomatik_ittifak": true}
+	]
+}

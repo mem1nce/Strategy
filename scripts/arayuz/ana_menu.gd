@@ -8,7 +8,7 @@ extends CanvasLayer
 
 ## Oyuncu yeni oyun panelinde "Başla"yı onayladığında (varsa eski kayıt zaten silindikten
 ## sonra) seçtiği savaş sisi tercihiyle yayılır.
-signal yeni_oyun_istendi(savas_sisi: bool)
+signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
 signal devam_istendi
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
@@ -49,6 +49,8 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"ülkesine döner.\n" +
 		"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça " +
 		"yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.\n" +
+		"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu " +
+		"bir dünyada başlamayı seçebilirsin.\n" +
 		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
 		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
@@ -118,6 +120,11 @@ var _savas_sisi: Button = null
 var _animasyonlar: Button = null
 var _ses_duzeyi: Label = null
 var _sessiz: Button = null
+var _muzik: Button = null
+var _senaryo: Button = null
+var _senaryo_aciklamasi: Label = null
+## Seçili senaryonun Senaryo.tanimlar() içindeki sırası.
+var _senaryo_sirasi: int = 0
 var _grafik: Button = null
 var _rehber: Button = null
 
@@ -380,10 +387,16 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	panel.isaret_ayarla(Simgeler.dugum("ayarlar", 44.0, ArayuzTemasi.VURGU))
 	ortalayici.add_child(panel)
 	var dikey: VBoxContainer = panel.govde
-	dikey.custom_minimum_size = Vector2(DUGME_BOYUTU.x + 80.0, 0.0)
+	dikey.custom_minimum_size = Vector2(DUGME_BOYUTU.x * 2.0 + ArayuzTemasi.BOSLUK_2 + 80.0, 0.0)
 	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
+	# Düğmeler iki sütunda durur; tek sütunda panel ekrandan taşıyordu.
+	var izgara: GridContainer = GridContainer.new()
+	izgara.columns = 2
+	izgara.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	izgara.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_2)
+	izgara.add_theme_constant_override("v_separation", ArayuzTemasi.BOSLUK_2)
 
-	_animasyonlar = _dugme_ekle(dikey, "")
+	_animasyonlar = _dugme_ekle(izgara, "")
 	_animasyonlar.toggle_mode = true
 	_animasyonlar.button_pressed = not Ayarlar.animasyonlar_azaltilmis
 	_animasyonlar.toggled.connect(func(acik: bool) -> void:
@@ -406,14 +419,22 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	artir.custom_minimum_size = KUCUK_DUGME_BOYUTU
 	artir.pressed.connect(_ses_duzeyini_degistir.bind(SES_ADIMI))
 
-	_sessiz = _dugme_ekle(dikey, "")
+	dikey.add_child(izgara)
+	_sessiz = _dugme_ekle(izgara, "")
 	_sessiz.toggle_mode = true
 	_sessiz.button_pressed = Ayarlar.sessiz
 	_sessiz.toggled.connect(func(acik: bool) -> void:
 		Ayarlar.sessiz = acik
 		Ayarlar.kaydet()
 		_ayar_yazilarini_yenile())
-	_grafik = _dugme_ekle(dikey, "")
+	_muzik = _dugme_ekle(izgara, "")
+	_muzik.toggle_mode = true
+	_muzik.button_pressed = Ayarlar.muzik_acik
+	_muzik.toggled.connect(func(acik: bool) -> void:
+		Ayarlar.muzik_acik = acik
+		Ayarlar.kaydet()
+		_ayar_yazilarini_yenile())
+	_grafik = _dugme_ekle(izgara, "")
 	_grafik.toggle_mode = true
 	_grafik.button_pressed = not Ayarlar.grafik_dusuk
 	_grafik.toggled.connect(func(yuksek: bool) -> void:
@@ -421,7 +442,7 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		Ayarlar.kaydet()
 		_ayar_yazilarini_yenile()
 		grafik_degisti.emit())
-	_rehber = _dugme_ekle(dikey, "")
+	_rehber = _dugme_ekle(izgara, "")
 	_rehber.toggle_mode = true
 	_rehber.button_pressed = Ayarlar.rehber_adimi >= 0
 	_rehber.toggled.connect(func(acik: bool) -> void:
@@ -431,7 +452,7 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		_ayar_yazilarini_yenile())
 	_ayar_yazilarini_yenile()
 
-	_kaydi_sil = _dugme_ekle(dikey, "Kaydı sil")
+	_kaydi_sil = _dugme_ekle(izgara, "Kaydı sil")
 	_kaydi_sil.pressed.connect(func() -> void: _kaydi_sil_onayi.popup_centered())
 
 	_kaydi_sil_onayi = ArayuzTemasi.onay_penceresi_olustur()
@@ -439,13 +460,15 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	_kaydi_sil_onayi.confirmed.connect(_kaydi_silindi)
 	panel.add_child(_kaydi_sil_onayi)
 
-	var lisanslar: Button = _dugme_ekle(dikey, "Lisanslar", "lisans")
+	var lisanslar: Button = _dugme_ekle(izgara, "Lisanslar", "lisans")
 	lisanslar.pressed.connect(func() -> void:
 		ortalayici.hide()
 		Gecis.ac(_lisanslar_paneli))
 
-	var kapat: Button = _dugme_ekle(dikey, "Kapat")
+	var kapat: Button = _dugme_ekle(izgara, "Kapat")
 	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
+	# Sıralar: animasyon ve grafik, sessiz ve müzik, rehber ve kayıt, lisanslar ve kapat.
+	izgara.move_child(_grafik, 1)
 
 	ortalayici.hide()
 	return ortalayici
@@ -461,6 +484,7 @@ func _ayar_yazilarini_yenile() -> void:
 	_animasyonlar.text = "Animasyonlar: Açık" if _animasyonlar.button_pressed else "Animasyonlar: Azaltılmış"
 	_ses_duzeyi.text = "Ses: %%%d" % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
+	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
 	if _rehber != null:
 		_rehber.text = "Rehber: Açık" if _rehber.button_pressed else "Rehber: Kapalı"
 	if _grafik != null:
@@ -496,6 +520,18 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	_savas_sisi.toggled.connect(func(_acik: bool) -> void: _savas_sisi_yazisini_yenile())
 	_savas_sisi_yazisini_yenile()
 
+	# Senaryo: her dokunuş bir sonrakine geçer; altında açıklaması (bkz. TASARIM 5a).
+	_senaryo = _dugme_ekle(dikey, "")
+	_senaryo.pressed.connect(func() -> void:
+		_senaryo_sirasi = (_senaryo_sirasi + 1) % maxi(1, Senaryo.tanimlar().size())
+		_senaryo_yazisini_yenile())
+	_senaryo_aciklamasi = Bilesenler.ikincil_yazi()
+	_senaryo_aciklamasi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_senaryo_aciklamasi.custom_minimum_size = Vector2(DUGME_BOYUTU.x, 0.0)
+	_senaryo_aciklamasi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	dikey.add_child(_senaryo_aciklamasi)
+	_senaryo_yazisini_yenile()
+
 	var basla: Button = _dugme_ekle(dikey, "Başla")
 	basla.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
 	basla.pressed.connect(_basla_basildi)
@@ -505,6 +541,22 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 
 	ortalayici.hide()
 	return ortalayici
+
+
+func _senaryo_yazisini_yenile() -> void:
+	var tanimlar: Array[Dictionary] = Senaryo.tanimlar()
+	if tanimlar.is_empty():
+		_senaryo.text = "Senaryo: Serbest oyun"
+		_senaryo_aciklamasi.text = ""
+		return
+	var t: Dictionary = tanimlar[_senaryo_sirasi % tanimlar.size()]
+	_senaryo.text = "Senaryo: %s" % t["ad"]
+	_senaryo_aciklamasi.text = str(t.get("aciklama", ""))
+
+
+func _secili_senaryo() -> String:
+	var tanimlar: Array[Dictionary] = Senaryo.tanimlar()
+	return str(tanimlar[_senaryo_sirasi % tanimlar.size()]["id"]) if not tanimlar.is_empty() else Senaryo.VARSAYILAN
 
 
 func _savas_sisi_yazisini_yenile() -> void:
@@ -526,7 +578,7 @@ func _yeni_oyun_onaylandi() -> void:
 	KayitYoneticisi.sil()
 	_alt_paneli_kapat(_yeni_oyun_paneli)
 	_kok.hide()
-	yeni_oyun_istendi.emit(_savas_sisi.button_pressed)
+	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo())
 
 
 func _kaydi_silindi() -> void:

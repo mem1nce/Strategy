@@ -30,6 +30,7 @@ var _kamera: HaritaKamerasi = null
 var _arayuz: Arayuz = null
 var _ana_menu: AnaMenu = null
 var _ses: SesYoneticisi = null
+var _muzik: MuzikYoneticisi = null
 ## Açılışta bulunan kayıt (varsa); "Devam et" seçilince uygulanır (bkz. _devam_secildi).
 var _bekleyen_kayit: Dictionary = {}
 ## Birlik kartı açıkken, kartta gösterilen (ve bir sonraki hedef seçiminde yürütülecek)
@@ -58,6 +59,9 @@ func _ready() -> void:
 	_ses = SesYoneticisi.new()
 	_ses.name = "Ses"
 	add_child(_ses)
+	_muzik = MuzikYoneticisi.new()
+	_muzik.name = "Muzik"
+	add_child(_muzik)
 	# Bundan sonra eklenen her düğme basılınca tepki verir ve tıklama sesi çıkarır; her panel
 	# görünür olunca solarak belirir (bkz. Gecis).
 	get_tree().node_added.connect(_dugum_eklendi)
@@ -98,6 +102,7 @@ func _ready() -> void:
 		_harita.savaslari_yenile()
 		_diplomasi_panelini_yenile())
 	_oyun.baris_yapildi.connect(func(_a: String, _b: String) -> void:
+		_muzigi_guncelle()
 		_harita.savaslari_yenile()
 		_diplomasi_panelini_yenile()
 		_baris_panelini_yenile())
@@ -114,7 +119,12 @@ func _ready() -> void:
 			_ses.cal("uretim"))
 	_oyun.savas_ilan_edildi.connect(func(a: String, b: String) -> void:
 		if _oyun.oyuncu_ulkesi in [a, b]:
-			_ses.cal("savas_ilani"))
+			_ses.cal("savas_ilani")
+			_muzigi_guncelle())
+	_oyun.isyan_basladi.connect(func(bolge_id: String) -> void:
+		if _oyun.dunya.bolgeler[bolge_id].sahip == _oyun.oyuncu_ulkesi:
+			_ses.cal("isyan"))
+	_oyun.gorev_tamamlandi.connect(func() -> void: _ses.cal("gorev"))
 	_oyun.ulke_teslim_oldu.connect(_ulke_teslim_oldu)
 	_oyun.ticaret_degisti.connect(_ticaret_degisti)
 	_oyun.ticaret_degisti.connect(_harita.ticareti_yenile)
@@ -206,6 +216,7 @@ func _ready() -> void:
 	_ana_menu.yeni_oyun_istendi.connect(_yeni_oyun_secildi)
 	_ana_menu.devam_istendi.connect(_devam_secildi)
 	_ana_menu.grafik_degisti.connect(_harita.grafigi_uygula)
+	_muzik.cal("menu")
 	_ana_menu.goster(not _bekleyen_kayit.is_empty(),
 			_bekleyen_kayit.is_empty() and KayitYoneticisi.eski_kayit_mi())
 	# Menünün arkasında harita yavaşça kayar (animasyonlar azaltılmışsa durur).
@@ -254,10 +265,21 @@ func _muharebe_basladi(bolge_id: String) -> void:
 
 ## Oyuncunun savaştığı bir ülke teslim olunca tam ekran şerit ve ses.
 func _ulke_teslim_oldu(ulke_id: String, _galip_id: String) -> void:
+	_muzigi_guncelle()
 	if ulke_id == _oyun.oyuncu_ulkesi or not _oyun.savasta_mi(_oyun.oyuncu_ulkesi, ulke_id):
 		return
 	_arayuz.serit_goster("%s TESLİM OLDU" % _oyun.dunya.ulkeler[ulke_id].ad.to_upper(), ArayuzTemasi.ETKIN_RENK)
-	_ses.cal("ele_gecirme")
+	_ses.cal("teslim")
+
+
+## Ana menüdeyken menü, oyunda oyuncu savaştaysa savaş, değilse barış parçası çalar.
+func _muzigi_guncelle() -> void:
+	if _ana_menu != null and _ana_menu.gorunur_mu():
+		_muzik.cal("menu")
+	elif _oyun.oyuncu_secildi_mi() and _oyun._ulkenin_savasta_mi(_oyun.oyuncu_ulkesi):
+		_muzik.cal("savas")
+	else:
+		_muzik.cal("baris")
 
 
 ## Uygulama arka plana geçtiğinde (telefonda) ya da kapatılmak istendiğinde (bilgisayarda)
@@ -312,8 +334,13 @@ func _otomatik_kaydet() -> void:
 ## Ana menüde "Yeni oyun" onaylandı (AnaMenu eski kaydı zaten sildi). _oyun ve dünya hiç
 ## kayıt uygulanmadan taze kurulmuştu; yalnızca seçilen savaş sisi tercihi uygulanır, oyuncu
 ## normal "Ülkeni seç" akışıyla karşılaşır.
-func _yeni_oyun_secildi(savas_sisi: bool) -> void:
+func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN) -> void:
 	_oyun.savas_sisi = savas_sisi
+	Senaryo.uygula(_oyun, senaryo)
+	_harita.savaslari_yenile()
+	_harita.diplomasiyi_yenile()
+	_harita.birlikleri_yenile()
+	_muzigi_guncelle()
 	_arayuz.visible = true
 	_kamera.dunyayi_goster()
 
@@ -325,6 +352,7 @@ func _devam_secildi() -> void:
 	Zaman.durumu_uygula(_bekleyen_kayit["zaman_durumu"])
 	_oyuncu_secildi(_oyun.oyuncu_ulkesi)
 	_arayuz.yz_yonetimini_goster(_oyun.yz_oyuncuyu_yonetsin)
+	_muzigi_guncelle()
 
 
 ## Bir bildirim kartına dokunulunca kamerayı ilgili bölgeye odaklar (bölge id'si boşsa
@@ -864,7 +892,7 @@ func _deniz_muharebesi_basladi(bolge_id: String) -> void:
 		if filo.sahip == _oyun.oyuncu_ulkesi:
 			ilgili = true
 	if ilgili:
-		_ses.cal("muharebe")
+		_ses.cal("deniz_muharebesi")
 		_arayuz.bildirim_goster("%s açıklarında deniz muharebesi başladı." % _oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
 
 
@@ -1056,7 +1084,7 @@ func _basarimlari_denetle() -> void:
 	if not _oyun.oyuncu_secildi_mi():
 		return
 	for t: Dictionary in Basarimlar.denetle(_oyun):
-		_ses.cal("onay")
+		_ses.cal("basarim")
 		_arayuz.bildirim_goster("Başarım açıldı: %s — %s" % [t["ad"], t["aciklama"]], "")
 
 
@@ -1088,7 +1116,7 @@ func _baris_panelini_yenile() -> void:
 ## Barış panelinde "Teklif et": kabul edilirse panel kapanır ve seçim kaldırılır.
 func _baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int) -> void:
 	if _oyun.baris_teklif_et(_oyun.oyuncu_ulkesi, ulke_id, Zaman.toplam_saat, tazminat, bolge):
-		_ses.cal("onay")
+		_ses.cal("baris")
 		_arayuz.bildirim_goster("%s barışı kabul etti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
 		_arayuz.baris_panelini_kapat()
 		_bolgeyi_sec("")

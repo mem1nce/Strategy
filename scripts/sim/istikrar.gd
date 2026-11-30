@@ -117,6 +117,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, zar: Callable) -> void:
 			_isyani_ilerlet(oyun, bolge, asker_var, su_anki_saat)
 		elif not asker_var and float(zar.call()) < isyan_olasiligi * (1.0 - deger(bolge.sahip) / 100.0) * 2.0:
 			bolge.isyan = isyan_artisi
+			oyun.isyan_basladi.emit(bolge.id)
 			if bolge.sahip == oyun.oyuncu_ulkesi:
 				oyun.bildirim_gonder.emit("%s bölgesinde isyan çıktı: tümen gönderip bastır." % bolge.ad, bolge.id)
 			oyun.isyan_degisti.emit()

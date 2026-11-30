@@ -19,6 +19,10 @@ signal ulke_teslim_oldu(ulke_id: String, galip_id: String)
 signal baris_yapildi(ulke_a: String, ulke_b: String)
 ## Bir bölgede isyan çıktı, bastırıldı ya da isyan bölgeyi kopardı (harita ve paneller yenilenir).
 signal isyan_degisti
+## Bir bölgede yeni isyan çıktı (ses için; bkz. Istikrar).
+signal isyan_basladi(bolge_id: String)
+## Oyuncunun bir görevi tamamlandı (ses için; bkz. Gorevler).
+signal gorev_tamamlandi
 ## Bir ülkenin hazinesi değiştiğinde (her oyun günü başında gelir eklenince) yayılır.
 signal hazine_degisti
 ## Bir ülkenin inşa kuyruğuna iş eklendiğinde ya da bir iş tamamlandığında yayılır.
@@ -208,6 +212,8 @@ var istikrar: Istikrar = Istikrar.new()
 var insan_gucu: InsanGucu = InsanGucu.new()
 ## Oyuncunun görevleri (bkz. Gorevler).
 var gorevler: Gorevler = Gorevler.new()
+## Oyunun başladığı senaryo (bkz. Senaryo; yalnızca bilgi, etkileri oyun durumundadır).
+var senaryo: String = "serbest"
 ## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
 var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
@@ -1943,6 +1949,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"insan_gucu": insan_gucu.kayit_verisi(),
 		"gorevler": gorevler.kayit_verisi(),
 		"sayaclar": sayaclar,
+		"senaryo": senaryo,
 	}
 
 
@@ -2036,6 +2043,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	istikrar.kayittan_yukle(veri.get("istikrar", {}))
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
+	senaryo = str(veri.get("senaryo", "serbest"))
 	sayaclar = {}
 	var sayac_verisi: Dictionary = veri.get("sayaclar", {})
 	for ad: String in sayac_verisi:

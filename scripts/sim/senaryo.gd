@@ -1,0 +1,117 @@
+class_name Senaryo
+extends RefCounted
+## Başlangıç senaryoları (TASARIM.md 5a). Tanımlar data/scenarios.json'da; senaryo yeni oyun
+## kurulurken, oyuncu ülkesini seçmeden önce uygulanır. Durum tutmaz.
+
+const SENARYO_DOSYASI: String = "res://data/scenarios.json"
+const VARSAYILAN: String = "serbest"
+
+static var _tanimlar: Array[Dictionary] = []
+
+
+static func tanimlar() -> Array[Dictionary]:
+	if _tanimlar.is_empty():
+		for t: Dictionary in (VeriOkuyucu.sozluk_oku(SENARYO_DOSYASI).get("senaryolar", []) as Array):
+			_tanimlar.append(t)
+	return _tanimlar
+
+
+static func tanim(id: String) -> Dictionary:
+	for t: Dictionary in tanimlar():
+		if t["id"] == id:
+			return t
+	return {}
+
+
+## Senaryoyu taze kurulmuş oyuna uygular; bilinmeyen id hiçbir şey yapmaz.
+static func uygula(oyun: Oyun, id: String) -> void:
+	var t: Dictionary = tanim(id)
+	if t.is_empty():
+		return
+	oyun.senaryo = id
+	if t.has("hazine_carpani"):
+		var carpan: float = float(t["hazine_carpani"])
+		for ulke_id: String in oyun.hazineler:
+			oyun.hazineler[ulke_id] *= carpan
+	if t.has("ordu_carpani"):
+		_ordulari_buyut(oyun, float(t["ordu_carpani"]))
+	if t.has("istikrar"):
+		for ulke: Ulke in oyun.dunya.ulke_listesi:
+			oyun.istikrar.degerler[ulke.id] = clampf(float(t["istikrar"]), 0.0, 100.0)
+	if t.has("olay"):
+		oyun.ekonomi.olaylar.baslat(oyun, str(t["olay"]), 0)
+	if t.has("rastgele_savas"):
+		_rastgele_savaslar(oyun, int(t["rastgele_savas"]))
+	if bool(t.get("otomatik_ittifak", false)):
+		_otomatik_ittifaklar(oyun)
+	oyun._dizini_gecersiz_kil()
+
+
+## Her ülkeye, başlangıç tümen sayısının (carpan − 1) katı kadar ek tümen (başkentinde, en
+## yaygın türünden).
+static func _ordulari_buyut(oyun: Oyun, carpan: float) -> void:
+	var sayilar: Dictionary[String, Dictionary] = {}
+	for birlik: Birlik in oyun.birlikler:
+		var turler: Dictionary = sayilar.get_or_add(birlik.sahip, {})
+		turler[birlik.tur] = int(turler.get(birlik.tur, 0)) + 1
+	for ulke_id: String in sayilar:
+		var turler: Dictionary = sayilar[ulke_id]
+		var toplam: int = 0
+		var en_yaygin: String = BirlikTurleri.VARSAYILAN
+		for tur: String in turler:
+			toplam += int(turler[tur])
+			if int(turler[tur]) > int(turler.get(en_yaygin, 0)):
+				en_yaygin = tur
+		var ulke: Ulke = oyun.dunya.ulkeler.get(ulke_id)
+		if ulke == null:
+			continue
+		for i: int in roundi(toplam * (carpan - 1.0)):
+			var birlik: Birlik = Birlik.new()
+			birlik.sahip = ulke_id
+			birlik.tur = en_yaygin
+			birlik.bolge_id = ulke.baskent_bolgesi
+			birlik.guc = oyun._baslangic_gucu
+			oyun.birlikler.append(birlik)
+
+
+## Kara komşusu ülke çiftlerinden `sayi` tanesi (oyunun tohumlu üreteciyle) savaşta başlar; her
+## ülke en çok bir savaşta.
+static func _rastgele_savaslar(oyun: Oyun, sayi: int) -> void:
+	var ciftler: Dictionary[String, bool] = {}
+	for bolge: Bolge in oyun.dunya.bolge_listesi:
+		for komsu_id: String in bolge.kara_komsulari:
+			var diger: String = oyun.dunya.bolgeler[komsu_id].sahip
+			if diger != bolge.sahip:
+				ciftler[Diplomasi.anahtar(bolge.sahip, diger)] = true
+	var liste: Array = ciftler.keys()
+	liste.sort()
+	var savasta: Dictionary[String, bool] = {}
+	var kalan: int = sayi
+	while kalan > 0 and not liste.is_empty():
+		var anahtar: String = liste.pop_at(oyun._rng.randi() % liste.size())
+		var taraflar: PackedStringArray = anahtar.split("|")
+		if savasta.has(taraflar[0]) or savasta.has(taraflar[1]):
+			continue
+		oyun._savasa_gir(taraflar[0], taraflar[1], 0)
+		savasta[taraflar[0]] = true
+		savasta[taraflar[1]] = true
+		kalan -= 1
+
+
+## Ülkeler güçlüden zayıfa: her biri, ittifak sınırı elverdikçe en güçlü kara komşusuyla ittifak kurar.
+static func _otomatik_ittifaklar(oyun: Oyun) -> void:
+	var ulkeler: Array[Ulke] = oyun.dunya.ulke_listesi.duplicate()
+	ulkeler.sort_custom(func(a: Ulke, b: Ulke) -> bool:
+		return oyun.diplomasi.guc(oyun, a.id) > oyun.diplomasi.guc(oyun, b.id))
+	for ulke: Ulke in ulkeler:
+		var en_guclu: String = ""
+		var en_guc: float = -1.0
+		for komsu: String in oyun.ticaret._kara_komsulari(oyun, ulke.id):
+			if not oyun.diplomasi.ittifak_kurulabilir_mi(oyun, ulke.id, komsu):
+				continue
+			var guc: float = oyun.diplomasi.guc(oyun, komsu)
+			if guc > en_guc:
+				en_guc = guc
+				en_guclu = komsu
+		if en_guclu != "":
+			oyun.diplomasi.ittifak_kur(oyun, ulke.id, en_guclu)

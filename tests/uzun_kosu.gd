@@ -36,10 +36,16 @@ func _init() -> void:
 	if sira != -1 and sira + 1 < argumanlar.size():
 		tohum = int(argumanlar[sira + 1])
 
+	var senaryo: String = Senaryo.VARSAYILAN
+	sira = argumanlar.find("--senaryo")
+	if sira != -1 and sira + 1 < argumanlar.size():
+		senaryo = argumanlar[sira + 1]
+
 	var baslangic: int = Time.get_ticks_msec()
 	var dunya: Dunya = Dunya.yukle()
 	var oyun: Oyun = Oyun.new(dunya)
 	oyun._rng.seed = tohum
+	Senaryo.uygula(oyun, senaryo)
 	var teslimler: Array[String] = []
 	oyun.ulke_teslim_oldu.connect(func(ulke_id: String, _galip: String) -> void: teslimler.append(ulke_id))
 	var barislar: Array[int] = [0]
@@ -110,7 +116,7 @@ func _init() -> void:
 		toplam_uretim += uretim[tur]
 
 	var basarili: bool = true
-	print("Uzun koşu (tohum %d, %d yıl, %.1f sn):" % [tohum, YIL, sure])
+	print("Uzun koşu (tohum %d, senaryo %s, %d yıl, %.1f sn):" % [tohum, senaryo, YIL, sure])
 	var teslim_tamam: bool = teslimler.size() >= ASGARI_TESLIM and teslimler.size() <= AZAMI_TESLIM
 	basarili = basarili and teslim_tamam
 	print("  %s Teslim olan ülke: %d (hedef %d-%d) %s" % [_isaret(teslim_tamam), teslimler.size(),

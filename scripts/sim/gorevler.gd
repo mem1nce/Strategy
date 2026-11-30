@@ -116,6 +116,7 @@ func gunu_isle(oyun: Oyun, zar: Callable) -> void:
 		tamamlanan += 1
 		var odul: String = _odulu_ver(oyun, ulke_id, sablon.get("odul", {}))
 		oyun.bildirim_gonder.emit("Görev tamamlandı: %s. Ödül: %s." % [sablon["ad"], odul], "")
+		oyun.gorev_tamamlandi.emit()
 	doldur(oyun, zar, bitenler)
 
 

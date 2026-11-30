@@ -314,6 +314,30 @@ ekrana sığmasını sağlar).
 - Onay pencereleri (Yeni oyun, Kaydı sil, Savaş ilan et) Türkçedir ("Onay", "Evet",
   "Vazgeç") ve düğmeleri de bu sınırlara uyar (`ArayuzTemasi.onay_penceresi_olustur()`).
 
+## 5a. Senaryolar
+
+`sim/senaryo.gd` (Senaryo; durumsuz, işlevler `oyun` alır); tanımlar data/scenarios.json.
+Senaryolar kurallarla tanımlanır: gerçek bir çatışmayı ya da başka bir oyunun senaryosunu
+canlandırmaz.
+
+- Ana menü → Yeni oyun panelinde **"Senaryo: …"** düğmesi senaryolar arasında döner; altında
+  seçili senaryonun açıklaması yazar. Senaryo yeni oyun kurulurken (oyuncu ülkesini seçmeden
+  önce) uygulanır; oyuncu savaşta başlayan bir ülkeyi de seçebilir.
+- Tanımdaki alanlar (hepsi isteğe bağlı):
+  - `hazine_carpani`: bütün başlangıç hazineleri bu katsayıyla çarpılır.
+  - `ordu_carpani`: her ülkeye, başlangıç tümen sayısının (katsayı − 1) katı kadar ek tümen
+    (başkentinde, en yaygın türünden).
+  - `istikrar`: bütün ülkelerin başlangıç istikrarı.
+  - `olay`: başta başlatılan ekonomik olay (data/events.json id'si).
+  - `rastgele_savas`: oyunun tohumlu üreteciyle seçilen bu kadar doğrudan komşu ülke çifti
+    savaşta başlar (her ülke en çok bir savaşta).
+  - `otomatik_ittifak`: her ülke, ittifak sınırı elverdikçe en güçlü kara komşusuyla ittifak
+    kurar (ülkeler güçten zayıfa sırayla).
+- Senaryolar: **Serbest oyun** (herkes barışta), **Büyük kriz** (hazineler ×0,5, istikrar 50,
+  petrol krizi), **Silahlanma yarışı** (ordular ×1,5, hazineler ×2), **Ateş çemberi** (12 komşu
+  çifti savaşta), **İttifaklar dünyası** (otomatik ittifaklar).
+- Kayıtta senaryonun id'si saklanır (yalnızca bilgi; etkileri zaten oyun durumundadır).
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -925,11 +949,19 @@ Animasyonlar ve sesler yalnızca sunumdur; simülasyonu değiştirmez ve yavaşl
 - Üst katman yalnızca ekranda süren bir animasyon varken her kare yeniden çizilir. Ekran dışındaki
   tümenler ve parlamalar çizilmez. En yüksek oyun hızında ve "Azaltılmış" seçiliyken tümenler
   kaymaz (eskisi gibi bölgelerinde görünür), işaret atmaz, parlama ve panel geçişi olmaz.
-- **Ses** (`tools/ses_uret.py` sentezler, `sounds/*.wav`; dışarıdan dosya yok, müzik yok):
+- **Ses** (`tools/ses_uret.py` sentezler, `sounds/*.wav`; dışarıdan dosya yok):
   tıklama (her düğme), onay ve hata (inşa, araştırma, barış sonucu), emir (yürüyüş), muharebe
-  başlangıcı, bölge ele geçirme, savaş ilanı, üretim bitti, zafer, kaybetme. Yalnızca oyuncuyu
-  ilgilendiren olaylarda çalar (`SesYoneticisi`); aynı ses 0,25 sn'de (en yüksek hızda 1,2 sn'de)
-  bir kereden sık çalmaz, aynı anda en çok 4 ses çalar.
+  başlangıcı, bölge ele geçirme, savaş ilanı, üretim bitti, zafer, kaybetme; ayrıca **barış**
+  (oyuncunun barışı), **deniz muharebesi**, **isyan** (oyuncunun bölgesinde), **görev
+  tamamlandı**, **başarım** ve **teslim** (oyuncunun savaştığı ülke teslim olunca). Yalnızca
+  oyuncuyu ilgilendiren olaylarda çalar (`SesYoneticisi`); aynı ses 0,25 sn'de (en yüksek hızda
+  1,2 sn'de) bir kereden sık çalmaz, aynı anda en çok 4 ses çalar.
+- **Müzik** (`tools/muzik_uret.py` sentezler, `music/*.wav`; dışarıdan dosya yok, özgün):
+  üç döngülü parça: **menü** (sakin), **barış** (ağır, umutlu), **savaş** (gergin, alçak davul
+  vuruşlu). Her biri yaklaşık 1 dakika, başı ve sonu kesintisiz birleşir. `MuzikYoneticisi`
+  ana menüde menü parçasını, oyunda oyuncu savaştaysa savaş, değilse barış parçasını çalar;
+  parça değişince 2 saniyede yumuşak geçiş olur. Ayarlar'da **"Müzik: Açık / Kapalı"**; müzik
+  düzeyi ses düzeyinin `MUZIK_ORANI` (0,5) katıdır, "Sessiz" müziği de keser.
 
 ## 10e. Android
 
@@ -1128,6 +1160,7 @@ istenen aşama yapılır.
 | 7g | ✅ | **Barış şartları, istikrar ve isyan** | Savaş puanı, tazminat ve bölge isteyip verme, barış paneli ve kabul önizlemesi, YZ'nin barış istemesi; ülke istikrarı ve gelire etkisi, yabancı bölgelerde isyan ve bastırma (bkz. 8d, 8e) |
 | 7h | ✅ | **İnsan gücü** | Nüfusa bağlı asker sınırı ve havuzu, tümen kurmanın asker istemesi, takviye, terhis (bkz. 8f) |
 | 7i | ✅ | **Görevler ve başarımlar** | Ödüllü, kendini yenileyen 3 görev ve görev paneli; oyunlar arası kalıcı başarımlar ve ana menüde listesi (bkz. 8g, 8h) |
+| 7j | ✅ | **Senaryolar, müzik ve sesler** | 5 kurala dayalı başlangıç senaryosu; sentezlenmiş menü/barış/savaş müziği ve yumuşak geçiş; 6 yeni ses efekti (bkz. 5a, 10d) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,

@@ -336,3 +336,13 @@ kaydırma, tekerlek = yakınlaştırma.
 65. **Başarımlar** — Bir bölge ele geçir → ertesi gün "Başarım açıldı: İlk fetih" bildirimi. Ana
     menü → "Başarımlar": "İlk fetih" renkli ve tarihli, ötekiler soluk. Kaydı silip yeni oyun açınca
     başarım listede kalmalı.
+
+66. **Senaryolar** — Ana menü → Yeni oyun → "Senaryo: …" düğmesine her dokunuşta senaryo değişmeli
+    ve altında açıklaması yazmalı. "Ateş çemberi" ile başla → Diplomasi harita modunda birkaç
+    savaş görünmeli. "Büyük kriz" ile başla → hazine yarı yarıya düşük, istikrar 50 ve petrol
+    krizi bildirimi.
+
+67. **Müzik ve sesler** — Ana menüde sakin bir müzik çalmalı; oyuna geçince başka bir parça,
+    savaşa girince birkaç saniyede yumuşakça gergin savaş müziğine geçmeli, barışınca geri
+    dönmeli. Ayarlar → "Müzik: Kapalı" müziği susturmalı. Barış, deniz muharebesi, isyan, görev
+    tamamlama, başarım ve düşman teslimi kendi seslerini çalmalı.

@@ -35,7 +35,8 @@ func sina_oyuncu_secilince_gorevler_gelir() -> String:
 func sina_tamamlanan_gorev_odul_verir_ve_yenilenir() -> String:
 	var oyun: Oyun = _oyun()
 	var gorevler: Gorevler = oyun.gorevler
-	# Bölge görevini elle kur: 2 bölge daha.
+	# Yalnızca bölge görevi (başka rastgele görev aynı gün bitip sayacı bozmasın): 2 bölge daha.
+	gorevler.ayni_anda = 1
 	gorevler.aktif = [{"id": "genisle", "baslangic": Gorevler.olc(oyun, "TUR", "bolge"),
 			"hedef": Gorevler.olc(oyun, "TUR", "bolge") + 2.0}]
 	oyun.gun_basladi(24)

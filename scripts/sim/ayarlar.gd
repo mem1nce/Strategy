@@ -14,6 +14,8 @@ static var animasyonlar_azaltilmis: bool = false
 ## Efekt ses düzeyi (0-1).
 static var ses_duzeyi: float = 0.8
 static var sessiz: bool = false
+## Arka plan müziği (bkz. MuzikYoneticisi); düzeyi ses düzeyinden türer.
+static var muzik_acik: bool = true
 ## true ise "Grafik: Düşük": harita dalgasız, kâğıt dokusuz ve kabartmasız çizilir (zayıf
 ## telefonlarda kare hızı için).
 static var grafik_dusuk: bool = false
@@ -30,6 +32,7 @@ static func kaydet() -> void:
 		"animasyonlar_azaltilmis": animasyonlar_azaltilmis,
 		"ses_duzeyi": ses_duzeyi,
 		"sessiz": sessiz,
+		"muzik_acik": muzik_acik,
 		"grafik_dusuk": grafik_dusuk,
 		"rehber_adimi": rehber_adimi,
 	}))
@@ -41,6 +44,7 @@ static func yukle() -> void:
 	animasyonlar_azaltilmis = false
 	ses_duzeyi = 0.8
 	sessiz = false
+	muzik_acik = true
 	grafik_dusuk = false
 	rehber_adimi = 0
 	if not FileAccess.file_exists(ayar_dosyasi):
@@ -53,5 +57,6 @@ static func yukle() -> void:
 	animasyonlar_azaltilmis = bool(sozluk.get("animasyonlar_azaltilmis", false))
 	ses_duzeyi = clampf(float(sozluk.get("ses_duzeyi", 0.8)), 0.0, 1.0)
 	sessiz = bool(sozluk.get("sessiz", false))
+	muzik_acik = bool(sozluk.get("muzik_acik", true))
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))

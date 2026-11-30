@@ -121,6 +121,48 @@ def kaybetme():
                        aralik=0.03) * 0.8
 
 
+def baris():
+    # Yumuşak, yükselen üç nota (Re majör üçlüsü), uzun sönümlü.
+    return arka_arkaya(ton(587.3, 0.25, 6.0), ton(740.0, 0.25, 6.0), ton(880.0, 0.8, 3.0), aralik=0.12) * 0.8
+
+
+def deniz_muharebesi():
+    t = zaman(0.8)
+    # Alçak, uzun bir top gürlemesi ve dalga benzeri yumuşak gürültü.
+    frekans = 70.0 * np.exp(-4.0 * t) + 32.0
+    faz = 2 * math.pi * np.cumsum(frekans) / ORNEKLEME
+    gurleme = np.sin(faz) * zarf(t, sonum=4.5)
+    return gurleme + gurultu(0.8, sonum=5.0, yumusatma=120) * 0.5
+
+
+def isyan():
+    # Yarım ses aralıklı iki tonun iki kez tekrarı: tedirgin bir uyarı.
+    parcalar = [ton(f, 0.12, 16.0, (1.0, 0.5, 0.2)) for f in (466.2, 493.9, 466.2, 493.9)]
+    return arka_arkaya(*parcalar, aralik=0.01) * 0.7
+
+
+def gorev():
+    # Kısa, parlak üç notalık bir fanfar.
+    return arka_arkaya(ton(784.0, 0.1, 18.0), ton(987.8, 0.1, 18.0), ton(1174.7, 0.35, 7.0), aralik=0.02)
+
+
+def basarim():
+    # Hızlı yükselen ışıltı: dört nota ve hafif titreşimli son nota.
+    notalar = [1046.5, 1318.5, 1568.0, 2093.0]
+    parcalar = [ton(f, 0.07, 25.0, (1.0, 0.2)) for f in notalar[:3]]
+    t = zaman(0.6)
+    son = np.sin(2 * math.pi * notalar[3] * t * (1.0 + 0.003 * np.sin(2 * math.pi * 7.0 * t))) * zarf(t, sonum=5.0)
+    return arka_arkaya(*parcalar, son, aralik=0.0) * 0.6
+
+
+def teslim():
+    # Alçak bir gong: temel ton ve uyumsuz üst kısmiler, uzun sönüm.
+    t = zaman(1.1)
+    dalga = (np.sin(2 * math.pi * 196.0 * t) + 0.6 * np.sin(2 * math.pi * 196.0 * 2.76 * t)
+             + 0.35 * np.sin(2 * math.pi * 196.0 * 5.4 * t))
+    return dalga * zarf(t, yukselis=0.01, sonum=3.0) * 0.6
+
+
 SESLER = {
     "click": tiklama,
     "confirm": onay,
@@ -132,6 +174,12 @@ SESLER = {
     "production": uretim,
     "victory": zafer,
     "defeat": kaybetme,
+    "peace": baris,
+    "naval": deniz_muharebesi,
+    "unrest": isyan,
+    "mission": gorev,
+    "achievement": basarim,
+    "surrender": teslim,
 }
 
 

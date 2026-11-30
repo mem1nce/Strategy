@@ -62,6 +62,13 @@ func _calistir() -> void:
 	menu.call("_alt_paneli_ac", menu.get("_basarimlar_paneli"))
 	await _cek("39_basarimlar")
 	menu.call("_alt_paneli_kapat", menu.get("_basarimlar_paneli"))
+	# Yeni oyun paneli: senaryo seçimi (Ateş çemberi gösterilir, sonra serbest oyuna dönülür).
+	menu.set("_senaryo_sirasi", 3)
+	menu.call("_senaryo_yazisini_yenile")
+	menu.call("_alt_paneli_ac", menu.get("_yeni_oyun_paneli"))
+	await _cek("40_yeni_oyun")
+	menu.set("_senaryo_sirasi", 0)
+	menu.call("_senaryo_yazisini_yenile")
 	menu.call("_yeni_oyun_onaylandi")
 	var oyun: Oyun = _ana.get("_oyun")
 	var zaman: Node = root.get_node("Zaman")

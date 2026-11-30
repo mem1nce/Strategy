@@ -17,6 +17,12 @@ const SESLER: Dictionary[String, String] = {
 	"uretim": "res://sounds/production.wav",
 	"zafer": "res://sounds/victory.wav",
 	"kaybetme": "res://sounds/defeat.wav",
+	"baris": "res://sounds/peace.wav",
+	"deniz_muharebesi": "res://sounds/naval.wav",
+	"isyan": "res://sounds/unrest.wav",
+	"gorev": "res://sounds/mission.wav",
+	"basarim": "res://sounds/achievement.wav",
+	"teslim": "res://sounds/surrender.wav",
 }
 const AZAMI_KANAL: int = 4
 ## Aynı sesin iki çalınışı arasındaki en kısa süre (milisaniye).

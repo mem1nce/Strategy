@@ -931,7 +931,7 @@ Adımlar:
 4. ✅ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan — aşağıda.
 5. ✅ İnsan gücü (nüfusa göre sınırlı asker) — aşağıda.
 6. ✅ Görevler ve başarımlar — aşağıda.
-7. ⏳ Senaryolar, müzik ve zengin sesler.
+7. ✅ Senaryolar, müzik ve zengin sesler — aşağıda.
 8. ⏳ Hava kuvvetleri.
 9. ⏳ 3D (en son; ayrıca konuşulacak).
 
@@ -1041,6 +1041,22 @@ Adımlar:
 - Yeni simgeler `gorev`, `basarim` (tools/simgeler_uret.py). Üst çubuğa 5. araç düğmesi
   sığsın diye araç düğmeleri dar iç boşluklu yeni tema türünü (`ARAC_DUGMESI`) kullanıyor.
 - `tests/sim/gorev_testi.gd` (6 sınama). Görsel çekim 38_gorevler, 39_basarimlar.
+
+### 7. Senaryolar, müzik ve sesler ✅
+- **Senaryolar** (TASARIM 5a): `sim/senaryo.gd`, data/scenarios.json: Serbest oyun, Büyük kriz,
+  Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası. Kurallarla tanımlı (gerçek bir çatışma
+  canlandırılmaz). Yeni oyun panelinde dönen "Senaryo: …" düğmesi ve açıklama. Uzun koşuya
+  `--senaryo <id>` eklendi. Tohum 1 ile: Büyük kriz teslim 21 / iflas 8, Silahlanma 20 / 8,
+  İttifaklar 22 / 6, Ateş çemberi 35 / 9 (12 savaşla başladığı için çöküş fazla; senaryonun
+  doğası, serbest oyunun hedefi bu senaryoya uygulanmadı).
+- **Müzik** (TASARIM 10d): `tools/muzik_uret.py` menü/barış/savaş parçalarını sentezler
+  (`music/`, döngülü içe aktarma, QOA ile parça başına ~0,5 MB). `arayuz/muzik_yoneticisi.gd`
+  2 sn yumuşak geçişle değiştirir; Ayarlar'da "Müzik: Açık/Kapalı". Parçaları dinleyemediğim
+  için yalnızca sayısal denetlendi (düzey dengeli, döngü noktasında sıçrama yok); kulakla
+  dinlenip beğenilmezse betikteki akorlar/tempo değiştirilebilir.
+- **Sesler:** barış, deniz muharebesi, isyan, görev, başarım, teslim (`tools/ses_uret.py`).
+- Ayarlar paneli tek sütunda ekrandan taşıyordu ("Kapat" görünmüyordu); iki sütuna geçti.
+- `tests/sim/senaryo_testi.gd` (9 sınama). Görsel çekim 40_yeni_oyun.
 
 ## Kararlar
 
