@@ -94,7 +94,7 @@ func _dugme(izgara: GridContainer, simge: String) -> Button:
 
 ## `ozet`: {"ulke": Ulke, "yakinlik": float, "gerekceler": [[metin, puan]], "ittifak_esigi": float,
 ## "muttefik": bool, "pakt_gun": int (pakt yoksa 0), "ticaret": bool, "ambargo_sen": bool,
-## "ambargo_ona": bool, "savasta": bool, "muttefikleri": Array[String] (adlar),
+## "ambargo_ona": bool, "savasta": bool, "ateskes_gun": int (barış sonrası ateşkes yoksa 0), "muttefikleri": Array[String] (adlar),
 ## "ittifak_dolu": bool (iki taraftan birinin müttefik sınırı dolu)}.
 func goster(ozet: Dictionary) -> void:
 	_ozet = ozet
@@ -114,6 +114,9 @@ func goster(ozet: Dictionary) -> void:
 	if pakt_gun > 0:
 		_rozetler.add_child(Bilesenler.rozet("Saldırmazlık paktı · %d gün" % pakt_gun, HaritaPaleti.PAKT_RENGI,
 				ArayuzTemasi.VURGU_USTU))
+	var ateskes_gun: int = int(ozet.get("ateskes_gun", 0))
+	if ateskes_gun > 0:
+		_rozetler.add_child(Bilesenler.rozet("Ateşkes · %d gün" % ateskes_gun))
 	if bool(ozet.get("ticaret", false)):
 		_rozetler.add_child(Bilesenler.rozet("Ticaret ortağı", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
 	if bool(ozet.get("ambargo_sen", false)) or bool(ozet.get("ambargo_ona", false)):

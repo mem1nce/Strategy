@@ -928,7 +928,7 @@ Adımlar:
 1. ✅ Hız çalışması (aşağıda).
 2. ✅ Android'i bitirme ve oyun içi rehber (eğitim ipuçları) — aşağıda.
 3. ✅ Arazi (dağ/çöl, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder) — aşağıda.
-4. ⏳ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan.
+4. ✅ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan — aşağıda.
 5. ⏳ İnsan gücü (nüfusa göre sınırlı asker).
 6. ⏳ Görevler ve başarımlar.
 7. ⏳ Senaryolar, müzik ve zengin sesler.
@@ -988,6 +988,32 @@ Adımlar:
   araziyle kurulur. Uzun koşu (tohum 1/2/3): teslim 25/30/25, iflas 3/3/10, ticaret payı
   %17,8/%17,5/%17,6, anlaşma 2,21/2,25/2,21, fiyatlar sınırda, tür payları ≥ %20 — hepsi hedefte
   (süre yine güç modu yüzünden ölçülemedi).
+
+### 4. Barış şartları, istikrar ve isyan ✅
+- **Barış** (TASARIM 8d): `sim/baris.gd`. Savaş puanı (ele geçirilen bölge farkı, ordu gücü,
+  180 günden sonra yorgunluk); şart = tazminat (−30…+30) ve bölge (−3…+3); karşı taraf puan şartın
+  bedeline yetiyorsa kabul eder. Eski "çok kaybeden kendiliğinden %15 öder" kuralı kalktı;
+  tazminat oranı artık her anlaşmada kayıtlı. Barıştan sonra 365 gün **ateşkes** (pakt değil:
+  ilk denemede pakt kurulmuştu, müttefiklerin savunmaya girmesini engelliyordu).
+- `arayuz/baris_paneli.gd`: puan çubuğu, gerekçeler, Tazminat/Bölge sekmeleri, devredilecek
+  bölge adları, "Kabul eder/Reddeder" önizlemesi. Diplomasi panelinde "Ateşkes · N gün" rozeti.
+- **YZ:** komşusuyla 90 günden uzun savaşan ve puanı −60 ya da daha kötü olan YZ, karşısının
+  kabul edeceği en hafif şartı teklif eder. Oyuncuya barış teklif etmez.
+- **İstikrar ve isyan** (TASARIM 8e): `sim/istikrar.gd`, `Bolge.isyan`. Ülke kartında istikrar,
+  bölge panelinde "İsyan %…", haritada kırmızı işaret, bildirimler; YZ isyana tümen gönderir.
+- `tests/sim/baris_testi.gd` (10 sınama); olay_testi tazminat sınaması yeni kurala göre.
+  Uzun koşuya "barış, isyan (bölge koparan), ortalama istikrar" bilgi satırı eklendi.
+- Görsel çekim 36_baris, 37_isyan.
+- **Denge:** YZ'nin barış istemesi savaşları bitirince, barıştaki YZ yeniden tümen kurup yeni
+  savaşlara giriyor; ilk denemede teslim 38/34/36, iflas 12-14 çıktı. Deneme kopyalarıyla
+  ayrıştırıldı (yalnızca barış ya da yalnızca istikrar/isyan açıkken teslim 19-27). Seçilen:
+  `yz_teklif_esigi` 60, `isyan_olasiligi` 0,0005, istikrar `gelir_etkisi` 0,15, ateşkes.
+  `baris.tazminat_bedeli` 1,5 → 2 (kaybeden YZ bölge yerine tazminatla barış alır). `savas_ilani_esigi`
+  2,3 ve 2,6 da denendi, belirgin etkisi görülmedi (2,0 kaldı).
+  Son ayarla uzun koşu (tohum 1/2/3): teslim 29/27/26, iflas 8/5/10, barış ~105, isyan ~130
+  (bölge koparan ~65), ortalama istikrar 55-56; ticaret, fiyat ve tür payları hedefte. Teslim
+  tohumdan tohuma ±5 oynuyor (bedel 1,5 iken tohum 4/5/6'da 35/32/28 görüldü): hedefin üst
+  sınırına yakın; sonraki adımda (insan gücü) yeniden ölçülmeli.
 
 ## Kararlar
 

@@ -310,3 +310,14 @@ kaydırma, tekerlek = yakınlaştırma.
     kıyısına denizden çıkar) → ertesi gün "… tümenin ikmalsiz" bildirimi gelmeli, birlik
     satırında "senin tümenlerin ikmalsiz" yazmalı ve güçleri her gün azalmalı. Aynı kıyıya
     kendi filonu getirince kayıp durmalı.
+
+61. **Barış şartları** — Bir komşuya savaş ilan et, birkaç gün oynat, savaştığın ülkenin bölgesine
+    dokun → "Barış teklif et" → barış paneli açılmalı: savaş puanı çubuğu, gerekçeler, Tazminat
+    ve Bölge sekmeleri. "İste 1" seçince altta istenen bölgenin adı, "Kabul eder/Reddeder"
+    rozeti ve "Puanın … · bu şart … istiyor" yazmalı. Kabul edilecek bir şartla "Teklif et" →
+    savaş bitmeli, istenen bölge sana geçmeli, tazminat bütçede görünmeli.
+
+62. **İstikrar ve isyan** — Ülke kartında "İstikrar 70" görünmeli; savaşa girince günler
+    geçtikçe düşmeli. Ele geçirdiğin bir bölgeyi tümensiz bırakıp oyunu hızlı oynat → bir süre
+    sonra "… bölgesinde isyan çıktı" bildirimi, bölgenin adının yanında kırmızı işaret ve bölge
+    panelinde "İsyan %…" satırı. Tümen gönderince isyan azalmalı ve "bastırıldı" bildirimi gelmeli.

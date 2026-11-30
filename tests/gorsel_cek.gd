@@ -137,6 +137,26 @@ func _calistir() -> void:
 	oyun.bildirim_gonder.emit("Yunanistan'la muharebe başladı.", hedef)
 	await _cek("15_muharebe_bildirim")
 
+	# Barış paneli: 1 bölge ve %10 tazminat istenmiş hâli.
+	_ana.call("_baris_istendi", "GRC")
+	_ana.set("_baris_sarti", Vector2i(10, 1))
+	_ana.call("_baris_panelini_yenile")
+	await _cek("36_baris")
+	arayuz.call("baris_panelini_kapat")
+	# İsyan: ele geçirilmiş bir Yunan bölgesi isyanda.
+	var isyanli: Bolge = null
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("GRC"):
+		if not bolge.baskent and oyun.bolgedeki_birlikler(bolge.id).is_empty():
+			isyanli = bolge
+			break
+	oyun._bolgeyi_devret(isyanli, "TUR", zaman.toplam_saat)
+	isyanli.isyan = 42.0
+	oyun.isyan_degisti.emit()
+	await _odaklan(isyanli.id, Vector2(200, 100))
+	_ana.call("_bolgeyi_sec", isyanli.id)
+	await _cek("37_isyan")
+	_ana.call("_bolgeyi_sec", "")
+
 	# Harita modları (görsel yenilemeyle geldi; "önce" görüntülerinde yoktur).
 	await _odaklan("DEU_1", Vector2(700, 350))
 	var secici: SekmeGrubu = arayuz.get("_mod_secici").get("_sekmeler")

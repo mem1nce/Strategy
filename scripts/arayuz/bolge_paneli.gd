@@ -46,6 +46,7 @@ var _kara: IstatistikSatiri = null
 var _deniz: IstatistikSatiri = null
 var _tahkimat: IstatistikSatiri = null
 var _arazi: IstatistikSatiri = null
+var _isyan: IstatistikSatiri = null
 var _bonus: Label = null
 
 var _secim_gorunumu: HBoxContainer = null
@@ -149,7 +150,8 @@ func _bolge_gorunumunu_kur(yatay: HBoxContainer) -> void:
 	_deniz = IstatistikSatiri.new("baris", "Deniz geçişi")
 	_tahkimat = IstatistikSatiri.new("tahkimat", "Tahkimat")
 	_arazi = IstatistikSatiri.new("alan", "Arazi")
-	for satir: IstatistikSatiri in [_nufus, _gsyh, _birlikler, _kara, _deniz, _arazi, _tahkimat]:
+	_isyan = IstatistikSatiri.new("savas", "İsyan")
+	for satir: IstatistikSatiri in [_nufus, _gsyh, _birlikler, _kara, _deniz, _arazi, _tahkimat, _isyan]:
 		satir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		izgara.add_child(satir)
 
@@ -230,6 +232,8 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 		_bolgeyi_doldur(ulke, bolge, insa_dugmeleri_gorunur, savas_dugmesi_gorunur or baris_dugmesi_gorunur,
 				baris_dugmesi_gorunur)
 		_arazi.deger_ayarla(_arazi_metni(dunya.arazi_turu(bolge.id)))
+		_isyan.deger_ayarla("%%%d" % ceili(bolge.isyan), ArayuzTemasi.TEHLIKE)
+		_isyan.visible = bolge.isyan > 0.0
 	_oyna.visible = oyna_dugmesi_gorunur
 	_savas.visible = savas_dugmesi_gorunur
 	_baris.visible = baris_dugmesi_gorunur

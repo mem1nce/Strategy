@@ -1,0 +1,182 @@
+class_name BarisPaneli
+extends PanelContainer
+## Barış paneli (TASARIM.md 8d, STIL.md): başlıkta karşı ülke; savaş puanı çubuğu ve gerekçeleri;
+## "Tazminat" ve "Bölge" sekmeleri (Öde/Ver … Yok … İste); devredilecek bölgelerin adları; kabul
+## önizlemesi ve "Teklif et". Yalnızca gösterir: şart değişince `sart_degisti` yayılır, main.gd
+## yeni özeti (bkz. main.gd, _baris_ozeti) hazırlayıp goster()'i yeniden çağırır.
+
+signal kapat_basildi
+signal sart_degisti(ulke_id: String, tazminat: int, bolge: int)
+signal teklif_istendi(ulke_id: String, tazminat: int, bolge: int)
+
+const GENISLIK: float = 1000.0
+const BAYRAK_YUKSEKLIGI: float = 40.0
+const SEKME_BOYUTU: Vector2 = Vector2(124.0, 96.0)
+
+var _panel: BaslikliPanel = null
+var _puan_cubugu: ProgressBar = null
+var _puan_yazisi: Label = null
+var _gerekceler: VBoxContainer = null
+var _tazminat_yeri: VBoxContainer = null
+var _bolge_yeri: VBoxContainer = null
+var _tazminat_sekmeleri: SekmeGrubu = null
+var _bolge_sekmeleri: SekmeGrubu = null
+var _bolge_adlari: Label = null
+var _onizleme_rozeti: HBoxContainer = null
+var _onizleme: Label = null
+var _teklif: Button = null
+var _ulke_id: String = ""
+## Sekme sırası -> şart değeri (tazminat yüzdesi ya da bölge sayısı).
+var _tazminat_degerleri: Array[int] = []
+var _bolge_degerleri: Array[int] = []
+var _tazminat: int = 0
+var _bolge: int = 0
+
+
+func _ready() -> void:
+	custom_minimum_size = Vector2(GENISLIK, 0.0)
+	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	_panel = BaslikliPanel.new("")
+	add_child(_panel)
+	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
+	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	kapat.pressed.connect(func() -> void: kapat_basildi.emit())
+	_panel.sag_alan.add_child(kapat)
+
+	var govde: VBoxContainer = _panel.govde
+	govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
+
+	var kart: PanelContainer = Bilesenler.kart()
+	govde.add_child(kart)
+	var kart_ici: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
+	kart.add_child(kart_ici)
+	var puan_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	kart_ici.add_child(puan_sirasi)
+	puan_sirasi.add_child(Simgeler.dugum("savas", 30.0))
+	puan_sirasi.add_child(Bilesenler.ikincil_yazi("Savaş puanın"))
+	_puan_cubugu = Bilesenler.ilerleme_cubugu(ArayuzTemasi.VURGU, 14.0)
+	_puan_cubugu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_puan_cubugu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	puan_sirasi.add_child(_puan_cubugu)
+	_puan_yazisi = Label.new()
+	_puan_yazisi.custom_minimum_size.x = 80.0
+	_puan_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_puan_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
+	puan_sirasi.add_child(_puan_yazisi)
+	_gerekceler = Bilesenler.yigin(2)
+	kart_ici.add_child(_gerekceler)
+
+	_tazminat_yeri = _sart_sirasi(govde, "Tazminat")
+	_bolge_yeri = _sart_sirasi(govde, "Bölge")
+	_bolge_adlari = Bilesenler.ikincil_yazi()
+	_bolge_adlari.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	govde.add_child(_bolge_adlari)
+
+	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	govde.add_child(alt)
+	_onizleme_rozeti = Bilesenler.sira(0)
+	alt.add_child(_onizleme_rozeti)
+	_onizleme = Bilesenler.ikincil_yazi()
+	_onizleme.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_onizleme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	alt.add_child(_onizleme)
+	_teklif = Bilesenler.birincil_dugme("Teklif et", "baris", Vector2(280.0, 96.0))
+	_teklif.pressed.connect(func() -> void: teklif_istendi.emit(_ulke_id, _tazminat, _bolge))
+	alt.add_child(_teklif)
+	hide()
+
+
+## Başlığı üstte, sekmeleri altta duran bir şart bölümü (sekmeler _sekmeleri_kur'da eklenir).
+func _sart_sirasi(govde: VBoxContainer, ad: String) -> VBoxContainer:
+	var yigin: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
+	govde.add_child(yigin)
+	yigin.add_child(Bilesenler.ikincil_yazi(ad))
+	return yigin
+
+
+## Sekmeler ilk gösterimde, denge dosyasındaki adım ve sınırlardan kurulur.
+func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
+	_tazminat_sekmeleri = SekmeGrubu.new()
+	_tazminat_yeri.add_child(_tazminat_sekmeleri)
+	var t: int = -azami_tazminat
+	while t <= azami_tazminat:
+		_tazminat_degerleri.append(t)
+		var metin: String = "Yok" if t == 0 else ("Öde %%%d" % -t if t < 0 else "İste %%%d" % t)
+		_kucuk_yazi(_tazminat_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
+		t += adim
+	_tazminat_sekmeleri.secildi.connect(func(sira: int) -> void:
+		_tazminat = _tazminat_degerleri[sira]
+		sart_degisti.emit(_ulke_id, _tazminat, _bolge))
+	_bolge_sekmeleri = SekmeGrubu.new()
+	_bolge_yeri.add_child(_bolge_sekmeleri)
+	for b: int in range(-azami_bolge, azami_bolge + 1):
+		_bolge_degerleri.append(b)
+		var metin: String = "Yok" if b == 0 else ("Ver %d" % -b if b < 0 else "İste %d" % b)
+		_kucuk_yazi(_bolge_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
+	_bolge_sekmeleri.secildi.connect(func(sira: int) -> void:
+		_bolge = _bolge_degerleri[sira]
+		sart_degisti.emit(_ulke_id, _tazminat, _bolge))
+
+
+func _kucuk_yazi(dugme: Button) -> void:
+	dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+
+
+## `ozet`: {"ulke": Ulke, "sart": Baris.sart_ozeti() sözlüğü, "bolge_adlari": Array[String],
+## "tazminat_adimi": int, "azami_tazminat": int, "azami_bolge": int}.
+func goster(ozet: Dictionary) -> void:
+	var ulke: Ulke = ozet["ulke"]
+	var sart: Dictionary = ozet["sart"]
+	if _tazminat_sekmeleri == null:
+		_sekmeleri_kur(int(ozet.get("tazminat_adimi", 10)), int(ozet.get("azami_tazminat", 30)),
+				int(ozet.get("azami_bolge", 3)))
+	# Seçili şart her zaman özetten gelir (main.gd saklar).
+	_ulke_id = ulke.id
+	_tazminat = int(sart["tazminat"])
+	_bolge = int(sart["bolge"])
+	_tazminat_sekmeleri.sec(_tazminat_degerleri.find(_tazminat))
+	_bolge_sekmeleri.sec(_bolge_degerleri.find(_bolge))
+	_panel.baslik_ayarla("Barış · %s" % ulke.ad)
+	_panel.isaret_ayarla(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
+
+	var puan: float = float(sart["puan"])
+	_puan_cubugu.value = (puan + 100.0) / 200.0
+	var renk: Color = ArayuzTemasi.BASARI if puan > 0.0 else (ArayuzTemasi.VURGU if puan == 0.0 else ArayuzTemasi.TEHLIKE)
+	_puan_cubugu.add_theme_stylebox_override("fill", ArayuzTemasi.kutu(renk, ArayuzTemasi.KOSE_HAP, 0))
+	_puan_yazisi.text = "%+d" % roundi(puan)
+	_puan_yazisi.add_theme_color_override("font_color", renk)
+	for cocuk: Node in _gerekceler.get_children():
+		cocuk.queue_free()
+	var gerekceler: Array = sart.get("gerekceler", [])
+	if gerekceler.is_empty():
+		_gerekceler.add_child(Bilesenler.ikincil_yazi("Savaş başabaş gidiyor."))
+	for gerekce: Array in gerekceler:
+		var satir: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+		var metin: Label = Bilesenler.ikincil_yazi(str(gerekce[0]))
+		metin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		satir.add_child(metin)
+		var deger: Label = Bilesenler.ikincil_yazi("%+d" % roundi(float(gerekce[1])))
+		deger.add_theme_color_override("font_color", ArayuzTemasi.BASARI if float(gerekce[1]) > 0.0 else ArayuzTemasi.TEHLIKE)
+		satir.add_child(deger)
+		_gerekceler.add_child(satir)
+
+	var adlar: Array = ozet.get("bolge_adlari", [])
+	var gercek: int = int(sart["bolge"])
+	if _bolge == 0:
+		_bolge_adlari.text = "Bölge alışverişi yok."
+	elif adlar.is_empty():
+		_bolge_adlari.text = "Sınırda devredilebilecek bölge yok."
+	else:
+		_bolge_adlari.text = "%s: %s" % ["İstenen" if gercek > 0 else "Verilecek", ", ".join(PackedStringArray(adlar))]
+
+	for cocuk: Node in _onizleme_rozeti.get_children():
+		cocuk.queue_free()
+	var kabul: bool = bool(sart["kabul"])
+	_onizleme_rozeti.add_child(Bilesenler.rozet("Kabul eder" if kabul else "Reddeder",
+			ArayuzTemasi.BASARI if kabul else ArayuzTemasi.TEHLIKE, ArayuzTemasi.VURGU_USTU))
+	_onizleme.text = "Puanın %+d · bu şart %+d istiyor" % [roundi(puan), roundi(float(sart["bedel"]))]
+	show()
+
+
+func ulke_id() -> String:
+	return _ulke_id if visible else ""

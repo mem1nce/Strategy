@@ -40,6 +40,9 @@ var taban_sanayi: float = -1.0
 ## Tahkimat seviyesi (0-3). Her seviye burada savunana avantaj verir; bölge el değiştirince
 ## bir seviye düşer (bkz. Oyun._bolgeyi_devret).
 var tahkimat: int = 0
+## İsyan ilerlemesi (0 = isyan yok, 100'de bölge ev sahibine döner; bkz. Istikrar). İsyandaki
+## bölge sanayi üretmez.
+var isyan: float = 0.0
 ## Liman seviyesi (0-3; yalnızca kıyı bölgelerinde). Ticaret kapasitesini ve anlaşmaların
 ## değerini artırır (bkz. Ticaret). Başlangıç seviyesi data/trade.json'dan gelir.
 var liman: int = 0

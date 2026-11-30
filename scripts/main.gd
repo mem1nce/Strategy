@@ -41,6 +41,8 @@ var _secili_bolge_id: String = ""
 var _oyuncu_ortaklari: Array[String] = []
 ## Alt panelde gösterilen geçidin id'si (Ticaret modunda geçide dokununca); yoksa boş.
 var _secili_gecit: String = ""
+## Barış panelinde seçili şart: (tazminat yüzdesi, bölge sayısı); bkz. _baris_ozeti.
+var _baris_sarti: Vector2i = Vector2i.ZERO
 ## Filo kartı açıkken kartta gösterilen (ve bir sonraki kıyı seçiminde yürütülecek) oyuncu filoları.
 var _secili_filolar: Array[Filo] = []
 ## Oyun içi rehber (bkz. Rehber); arayüz olayları `_rehber_olayi` ile bildirilir.
@@ -96,7 +98,9 @@ func _ready() -> void:
 		_diplomasi_panelini_yenile())
 	_oyun.baris_yapildi.connect(func(_a: String, _b: String) -> void:
 		_harita.savaslari_yenile()
-		_diplomasi_panelini_yenile())
+		_diplomasi_panelini_yenile()
+		_baris_panelini_yenile())
+	_oyun.isyan_degisti.connect(_isyan_degisti)
 	_oyun.diplomasi_degisti.connect(func() -> void:
 		_harita.diplomasiyi_yenile()
 		_diplomasi_panelini_yenile())
@@ -168,6 +172,10 @@ func _ready() -> void:
 			_teknolojiyi_goster())
 	_arayuz.savas_istendi.connect(_savas_istendi)
 	_arayuz.baris_istendi.connect(_baris_istendi)
+	_arayuz.baris_sarti_degisti.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
+		_baris_sarti = Vector2i(tazminat, bolge)
+		_arayuz.barisi_goster(_baris_ozeti(ulke_id)))
+	_arayuz.baris_teklifi_istendi.connect(_baris_teklifi_istendi)
 	_arayuz.yz_yonetimi_degisti.connect(func(acik: bool) -> void: _oyun.yz_oyuncuyu_yonetsin = acik)
 	_arayuz.siralama_istendi.connect(func() -> void:
 		_arayuz.siralamayi_goster(_oyun.guc_siralamasi(), _oyun.oyuncu_ulkesi, _oyun.ekonomi.ekonomi_siralamasi(_oyun)))
@@ -394,7 +402,7 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	var savasta: bool = yabanci_bolge and _oyun.savasta_mi(_oyun.oyuncu_ulkesi, bolge.sahip)
 	var savas_dugmesi_gorunur: bool = yabanci_bolge and not savasta \
 			and _oyun.dunya.ulkeler_komsu_mu(_oyun.oyuncu_ulkesi, bolge.sahip) \
-			and _oyun.diplomasi.savas_ilan_edilebilir_mi(_oyun.oyuncu_ulkesi, bolge.sahip)
+			and _oyun.diplomasi.savas_ilan_edilebilir_mi(_oyun.oyuncu_ulkesi, bolge.sahip, Zaman.toplam_saat)
 	var ozet: Dictionary = {}
 	if bolge != null and not _oyun.oyuncu_secildi_mi():
 		ozet = _ulke_ozeti(bolge.sahip)
@@ -566,6 +574,7 @@ func _birlikler_degisti() -> void:
 ## çubuğa yazar.
 func _hazine_degisti() -> void:
 	_kaynaklari_guncelle()
+	_baris_panelini_yenile()
 
 
 ## Üst çubuktaki kaynaklar: hazine, günlük gelir, tümen ve bölge sayısı. Oyuncu henüz
@@ -582,6 +591,9 @@ func _kaynaklari_guncelle() -> void:
 			tumen, _oyun.dunya.ulkenin_bolge_sayisi(ulke_id))
 	var piyasa: Piyasa = _oyun.ekonomi.piyasa
 	_arayuz.kaynak_dengesini_goster(piyasa.denge(ulke_id, "petrol"), piyasa.denge(ulke_id, "maden"))
+	# Taban istikrarda gelir değişmez: tabanın üstü iyi, yarısının altı kötü.
+	var ist: Istikrar = _oyun.istikrar
+	_arayuz.istikrari_goster(ist.deger(ulke_id), ist.taban, ist.taban * 0.5)
 	if _arayuz.butce_acik_mi():
 		_arayuz.butceyi_goster(_butce_ozeti())
 
@@ -891,6 +903,7 @@ func _diplomasi_ozeti(ulke_id: String) -> Dictionary:
 		"ittifak_esigi": d.ittifak_esigi,
 		"muttefik": d.muttefik_mi(ben, ulke_id),
 		"pakt_gun": d.pakt_kalan_gun(ben, ulke_id, saat),
+		"ateskes_gun": d.ateskes_kalan_gun(ben, ulke_id, saat),
 		"ticaret": not _oyun.ticaret.anlasma(ben, ulke_id).is_empty(),
 		"ambargo_sen": _oyun.ticaret.ambargo_uyguluyor_mu(ben, ulke_id),
 		"ambargo_ona": _oyun.ticaret.ambargo_uyguluyor_mu(ulke_id, ben),
@@ -995,14 +1008,54 @@ func _savas_istendi(hedef_ulke_id: String) -> void:
 		_bolgeyi_sec("")
 
 
-## Bölge panelinde "Barış teklif et" düğmesine basıldığında çağrılır. Kabul edilirse (karşı
-## taraf kaybediyorsa ya da savaş 180 günden uzun sürdüyse) seçim kaldırılır.
+## Bölge panelinde "Barış teklif et" düğmesine basıldığında barış panelini açar (şart "Yok").
 func _baris_istendi(hedef_ulke_id: String) -> void:
-	if _oyun.baris_teklif_et(_oyun.oyuncu_ulkesi, hedef_ulke_id, Zaman.toplam_saat):
+	if not _oyun.savasta_mi(_oyun.oyuncu_ulkesi, hedef_ulke_id):
+		return
+	_baris_sarti = Vector2i.ZERO
+	_arayuz.barisi_goster(_baris_ozeti(hedef_ulke_id))
+
+
+## Barış panelinin verisi (bkz. BarisPaneli.goster); şart `_baris_sarti`'ndan.
+func _baris_ozeti(ulke_id: String) -> Dictionary:
+	var b: Baris = _oyun.baris
+	var sart: Dictionary = b.sart_ozeti(_oyun, _oyun.oyuncu_ulkesi, ulke_id, _baris_sarti.x, _baris_sarti.y,
+			Zaman.toplam_saat)
+	# Panel, oyuncunun seçtiği (gerçekte devredilebilenden büyük olabilen) bölge sayısını gösterir.
+	sart["bolge"] = _baris_sarti.y
+	var adlar: Array[String] = []
+	for bolge_id: String in (sart["bolgeler"] as Array):
+		adlar.append(_oyun.dunya.bolgeler[bolge_id].ad)
+	return {"ulke": _oyun.dunya.ulkeler[ulke_id], "sart": sart, "bolge_adlari": adlar,
+			"tazminat_adimi": b.tazminat_adimi, "azami_tazminat": b.azami_tazminat, "azami_bolge": b.azami_bolge}
+
+
+## Barış paneli açıksa güncel puanla yeniler; savaş bittiyse kapatır.
+func _baris_panelini_yenile() -> void:
+	var ulke_id: String = _arayuz.baris_ulkesi()
+	if ulke_id == "" or not _oyun.oyuncu_secildi_mi():
+		return
+	if not _oyun.savasta_mi(_oyun.oyuncu_ulkesi, ulke_id):
+		_arayuz.baris_panelini_kapat()
+		return
+	_arayuz.barisi_goster(_baris_ozeti(ulke_id))
+
+
+## Barış panelinde "Teklif et": kabul edilirse panel kapanır ve seçim kaldırılır.
+func _baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int) -> void:
+	if _oyun.baris_teklif_et(_oyun.oyuncu_ulkesi, ulke_id, Zaman.toplam_saat, tazminat, bolge):
 		_ses.cal("onay")
+		_arayuz.bildirim_goster("%s barışı kabul etti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
+		_arayuz.baris_panelini_kapat()
 		_bolgeyi_sec("")
 	else:
 		_ses.cal("hata")
+		_arayuz.bildirim_goster("%s bu şartları reddetti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
+
+
+## İsyan çıktı, bastırıldı ya da bölge koptu: haritadaki işaretler yenilenir.
+func _isyan_degisti() -> void:
+	_harita.isyanlari_yenile()
 
 
 ## Birlik kartındaki "Yarısını ayır" düğmesine basıldığında çağrılır. Ayrılan yarı sonraki

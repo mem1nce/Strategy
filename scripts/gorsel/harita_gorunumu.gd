@@ -157,6 +157,8 @@ const TAM_GUC: float = 100.0
 const TAHKIMAT_ISARETI_BOYUTU: float = 28.0
 const TAHKIMAT_ISARETI_RENGI: Color = Color("#C9D1DE")
 const FABRIKA_ISARETI_RENGI: Color = Color("#E6AE48")
+## İsyandaki bölgenin adının sağındaki işaret (bkz. Istikrar).
+const ISYAN_ISARETI_RENGI: Color = Color("#E25B5B")
 const TAHKIMAT_YAZI_BOYUTU: int = 20
 const BIRLIK_KUTU_KENAR_RENGI: Color = Color(0.0, 0.0, 0.0, 0.85)
 const BIRLIK_YAZI_BOYUTU: int = 24
@@ -482,6 +484,11 @@ func _parlamalari_ciz() -> void:
 
 ## Tümenler hareket edince ya da güçleri değişince çağrılır.
 func birlikleri_yenile() -> void:
+	_ust_katmani_yenile()
+
+
+## Bir bölgede isyan çıkınca, bastırılınca ya da bölge kopunca çağrılır.
+func isyanlari_yenile() -> void:
 	_ust_katmani_yenile()
 
 
@@ -1390,7 +1397,8 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 					ad_gorunur = false
 					break
 		var fabrikali: bool = bolge.fabrika_sanayisi > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
-		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali:
+		var isyanda: bool = bolge.isyan > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
+		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali and not isyanda:
 			continue
 		var oge_opakligi: float = 1.0 if secili else opaklik
 
@@ -1411,6 +1419,13 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 				fabrika_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * 0.85,
 						taban_y - BOLGE_ADI_BOYUTU * 0.35)
 			_harita_simgesi_ciz("fabrika", fabrika_yeri, Color(FABRIKA_ISARETI_RENGI, oge_opakligi), oge_opakligi)
+		if isyanda:
+			# Adın (ve varsa fabrikanın) sağında; ad yoksa etiket noktasının solunda.
+			var isyan_yeri: Vector2 = Vector2(-TAHKIMAT_ISARETI_BOYUTU * 1.3, TAHKIMAT_ISARETI_BOYUTU)
+			if ad_gorunur:
+				isyan_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * (2.15 if fabrikali else 0.85),
+						taban_y - BOLGE_ADI_BOYUTU * 0.35)
+			_harita_simgesi_ciz("savas", isyan_yeri, Color(ISYAN_ISARETI_RENGI, oge_opakligi), oge_opakligi)
 		if bolge.baskent:
 			_yildiz_ciz(Vector2(0.0, -YILDIZ_YARICAPI * 0.6), oge_opakligi)
 		if ad_gorunur:

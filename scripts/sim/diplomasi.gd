@@ -37,6 +37,9 @@ var paktlar: Dictionary[String, int] = {}
 var ittifaklar: Dictionary[String, bool] = {}
 ## "a|b" (a < b) -> aralarındaki son savaşın bittiği saat.
 var son_savaslar: Dictionary[String, int] = {}
+## Barıştan sonra iki taraf bu kadar gün birbirine savaş ilan edemez (ateşkes; TASARIM 8d).
+## Pakt değildir: müttefiklerin savunmaya girmesini engellemez.
+var ateskes_gun: int = 365
 ## Oyuncuya gelen teklifler: {"kimden", "kime", "tur": ITTIFAK|PAKT, "bitis_saati"}.
 var teklifler: Array[Dictionary] = []
 ## Oyuncunun reddettiği (ya da yanıtsız bıraktığı) ülke -> yeniden teklif edebileceği saat.
@@ -51,6 +54,7 @@ var _guc_onbellegi: Dictionary[String, float] = {}
 func _init() -> void:
 	var ayar: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("diplomasi", {})
 	pakt_suresi_gun = int(ayar.get("pakt_suresi_gun", pakt_suresi_gun))
+	ateskes_gun = int(ayar.get("ateskes_gun", ateskes_gun))
 	azami_muttefik = int(ayar.get("azami_muttefik", azami_muttefik))
 	savas_hafizasi_gun = int(ayar.get("savas_hafizasi_gun", savas_hafizasi_gun))
 	pakt_esigi = float(ayar.get("pakt_esigi", pakt_esigi))
@@ -96,9 +100,18 @@ func pakt_kalan_gun(a: String, b: String, su_anki_saat: int) -> int:
 	return maxi(1, ceili((paktlar[anahtar(a, b)] - su_anki_saat) / 24.0))
 
 
-## a, b'ye savaş ilan edebilir mi (diplomasi açısından): paktları ya da ittifakları yoksa.
-func savas_ilan_edilebilir_mi(a: String, b: String) -> bool:
-	return not pakt_var_mi(a, b) and not muttefik_mi(a, b)
+## a, b'ye savaş ilan edebilir mi (diplomasi açısından): paktları ya da ittifakları yoksa ve
+## aralarında ateşkes sürmüyorsa.
+func savas_ilan_edilebilir_mi(a: String, b: String, su_anki_saat: int) -> bool:
+	return not pakt_var_mi(a, b) and not muttefik_mi(a, b) and ateskes_kalan_gun(a, b, su_anki_saat) == 0
+
+
+## Son barıştan sonraki ateşkesin kalan günü (ateşkes yoksa 0).
+func ateskes_kalan_gun(a: String, b: String, su_anki_saat: int) -> int:
+	var bitis: int = int(son_savaslar.get(anahtar(a, b), -1))
+	if bitis < 0:
+		return 0
+	return maxi(0, ceili((bitis + ateskes_gun * 24 - su_anki_saat) / 24.0))
 
 
 ## Ülkenin bütün tümenlerinin toplam gücü (gün başında temizlenen önbellekle).
@@ -212,6 +225,7 @@ func savasa_girecek_muttefikler(oyun: Oyun, saldiran: String, hedef: String) -> 
 	return sonuc
 
 
+## Barış yapıldı: hafızaya yazılır; ateşkes buradan sayılır (bkz. ateskes_kalan_gun).
 func baris_yapildi(a: String, b: String, su_anki_saat: int) -> void:
 	son_savaslar[anahtar(a, b)] = su_anki_saat
 

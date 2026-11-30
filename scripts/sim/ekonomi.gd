@@ -30,7 +30,8 @@ var iflas_guc_kaybi: float = 0.04
 var iflas_cikis_orani: float = 0.8
 var gecmis_gun: int = 90
 ## Barışta daha çok bölge kaybeden taraf, günlük gelirinin bu oranını bu kadar gün öteki tarafa öder.
-var tazminat_orani: float = 0.15
+## Oranı kaydedilmemiş (eski sürüm) tazminatların oranı.
+const ESKI_TAZMINAT_ORANI: float = 0.15
 var tazminat_gun: int = 180
 
 ## Ülke -> kalem adı -> son günün değeri (gelirler ve giderler pozitif yazılır).
@@ -43,7 +44,7 @@ var iflaslar: Dictionary[String, bool] = {}
 var piyasa: Piyasa = Piyasa.new()
 ## Dünya ekonomisi olayları (bkz. EkonomikOlaylar).
 var olaylar: EkonomikOlaylar = EkonomikOlaylar.new()
-## Süren tazminatlar: {"oduyen", "alan", "bitis_saati"}.
+## Süren tazminatlar: {"oduyen", "alan", "oran", "bitis_saati"}.
 var tazminatlar: Array[Dictionary] = []
 
 
@@ -57,7 +58,6 @@ func _init() -> void:
 	iflas_guc_kaybi = float(ayar.get("iflas_gunluk_guc_kaybi", iflas_guc_kaybi))
 	iflas_cikis_orani = float(ayar.get("iflas_cikis_orani", iflas_cikis_orani))
 	gecmis_gun = int(ayar.get("gecmis_gun", gecmis_gun))
-	tazminat_orani = float(ayar.get("tazminat_orani", tazminat_orani))
 	tazminat_gun = int(ayar.get("tazminat_gun", tazminat_gun))
 
 
@@ -247,7 +247,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		_iflas_kayiplari(oyun)
 
 
-## Süren tazminatlar: ödeyen, bugünkü gelirinin (tazminat hariç) `tazminat_orani`nı alana öder.
+## Süren tazminatlar: ödeyen, bugünkü gelirinin (tazminat hariç) anlaşılan oranını alana öder.
 ## Süresi biten ya da taraflarından biri yok olan tazminat düşer.
 func _tazminatlari_isle(oyun: Oyun, su_anki_saat: int) -> void:
 	for t: Dictionary in tazminatlar.duplicate():
@@ -261,28 +261,25 @@ func _tazminatlari_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		for kalem: String in GELIR_KALEMLERI:
 			if kalem != "tazminat":
 				gelir += float(kalemler[oduyen].get(kalem, 0.0))
-		var tutar: float = maxf(0.0, gelir) * tazminat_orani
+		var tutar: float = maxf(0.0, gelir) * float(t.get("oran", ESKI_TAZMINAT_ORANI))
 		kalemler[oduyen]["tazminat_odeme"] = float(kalemler[oduyen].get("tazminat_odeme", 0.0)) + tutar
 		kalemler[alan]["tazminat"] = float(kalemler[alan].get("tazminat", 0.0)) + tutar
 
 
-## Barış yapıldı: savaşta daha çok bölge kaybeden taraf (eşitse kimse) `tazminat_gun` gün
-## tazminat öder. Ödeyenin id'si döner (yoksa boş).
-func tazminat_baslat(oyun: Oyun, ulke_a: String, ulke_b: String, a_kaybi: int, b_kaybi: int, su_anki_saat: int) -> String:
-	if a_kaybi == b_kaybi:
-		return ""
-	var oduyen: String = ulke_a if a_kaybi > b_kaybi else ulke_b
-	var alan: String = ulke_b if oduyen == ulke_a else ulke_a
-	tazminatlar.append({"oduyen": oduyen, "alan": alan, "bitis_saati": su_anki_saat + tazminat_gun * 24})
+## Barış şartındaki tazminat (TASARIM 8d): `oduyen` `tazminat_gun` gün boyunca günlük gelirinin
+## `oran`ını `alan`a öder.
+func tazminat_baslat(oyun: Oyun, oduyen: String, alan: String, oran: float, su_anki_saat: int) -> void:
+	if oran <= 0.0 or oduyen == alan:
+		return
+	tazminatlar.append({"oduyen": oduyen, "alan": alan, "oran": oran, "bitis_saati": su_anki_saat + tazminat_gun * 24})
 	if oyun.oyuncu_ulkesi == oduyen or oyun.oyuncu_ulkesi == alan:
 		var karsi: Ulke = oyun.dunya.ulkeler[alan if oyun.oyuncu_ulkesi == oduyen else oduyen]
 		if oyun.oyuncu_ulkesi == oduyen:
 			oyun.bildirim_gonder.emit("Tazminat: %d gün boyunca günlük gelirinin %%%d'ini %s'a ödeyeceksin."
-					% [tazminat_gun, roundi(tazminat_orani * 100), karsi.ad], "")
+					% [tazminat_gun, roundi(oran * 100), karsi.ad], "")
 		else:
 			oyun.bildirim_gonder.emit("Tazminat: %s %d gün boyunca günlük gelirinin %%%d'ini sana ödeyecek."
-					% [karsi.ad, tazminat_gun, roundi(tazminat_orani * 100)], "")
-	return oduyen
+					% [karsi.ad, tazminat_gun, roundi(oran * 100)], "")
 
 
 ## Ülkeler gelirine göre büyükten küçüğe: {"ulke_id", "gelir", "ticaret"} (sıralama panelinin
@@ -361,7 +358,7 @@ func kayittan_yukle(veri: Dictionary, oyuncu_ulkesi: String) -> void:
 	tazminatlar = []
 	for t: Dictionary in (veri.get("tazminatlar", []) as Array):
 		tazminatlar.append({"oduyen": str(t.get("oduyen", "")), "alan": str(t.get("alan", "")),
-			"bitis_saati": int(t.get("bitis_saati", 0))})
+			"oran": float(t.get("oran", ESKI_TAZMINAT_ORANI)), "bitis_saati": int(t.get("bitis_saati", 0))})
 	gecmis = {}
 	var oyuncu_gecmisi: Array = veri.get("oyuncu_gecmisi", [])
 	if oyuncu_ulkesi != "" and not oyuncu_gecmisi.is_empty():

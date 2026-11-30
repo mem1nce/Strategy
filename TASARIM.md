@@ -425,13 +425,8 @@ savaş varsa her iki yönde de `savasta_mi()` doğru döner.
   kaybetmişse teslim olur. Kalan bölgeleri başkentini alan ülkeye geçer, bütün tümenleri
   silinir (`Oyun.ulke_teslim_oldu` sinyali yayılır).
 - **Barış teklifi:** bölge panelinde, savaşta olunan bir ülkenin bölgesi gösterildiğinde
-  "Savaş ilan et" yerine "Barış teklif et" düğmesi görünür (onaysız, tek dokunuş). Hedef
-  kabul eder: kendi toplam askeri gücü teklif edenden azsa ("kaybediyorsa") ya da savaş
-  180 günden (`Oyun.BARIS_ESIGI_SAAT`) uzun sürdüyse. Kabul edilirse savaş biter, herkes
-  elindekini tutar (`Oyun.baris_yapildi` sinyali).
-- Henüz: ülke paneli yok (bkz. Kararlar), bildirim/UI geri bildirimi yok (F) OYUN AKIŞI'nda
-  gelecek), yapay zekâ henüz yok — barış kabulü basit bir kurala (kaybetme/süre) dayanıyor,
-  gerçek bir karar değil.
+  "Savaş ilan et" yerine "Barış teklif et" düğmesi görünür; barış panelini açar (bkz. 8d).
+  Kabul edilirse savaş biter (`Oyun.baris_yapildi` sinyali).
 
 ## 8a. Diplomasi
 
@@ -530,6 +525,66 @@ Arazi verisi data/terrain.json (← `tools/arazi_uret.py`, Natural Earth "geogra
 - **Yapay zekâ:** saldıracağı bölgenin düşman gücünü arazi ve nehirle ölçekler (dağdaki düşmanı
   ×1,3, nehir ardındakini ×1,25 güçlü sayar).
 - **Arayüz:** bölge panelinde kısa bir "Arazi" satırı ("Dağ +%30", "Çöl", "Düz").
+
+## 8d. Barış şartları
+
+`sim/baris.gd` (Baris; oyun durumunu tutmaz, işlevler `oyun` alır). Sayılar data/balance.json →
+"baris".
+
+- **Savaş puanı** (a'nın b'ye karşı, −100…+100; b'ninki bunun eksisi):
+  `bolge_puani` (12) × (b'nin a'ya kaybettiği bölge − a'nın b'ye kaybettiği) +
+  `guc_puani` (40) × (a'nın gücü − b'nin gücü) / ikisinden büyüğü. Güç: tümen güçleri toplamı.
+  Savaş `uzun_savas_gun` (180) günü geçince **savaş yorgunluğu**: teklif edenin puanına
+  `uzun_savas_indirimi` (30) eklenir.
+- **Şart:** iki sayı. **Tazminat** −30…+30 (10'ar): artı = karşıdan istenen, eksi = teklif
+  edenin ödeyeceği, günlük gelirin yüzdesi, `tazminat_gun` (180) gün. **Bölge** −3…+3: artı =
+  karşının, teklif edenin toprağına kara komşusu (başkent olmayan) bölgelerinden en çok sanayili
+  olanlar istenir; eksi = teklif edenin karşıya komşu bölgelerinden en çok sanayili olanlar
+  verilir. Komşu bölge yetmezse sayı o kadar küçülür.
+- **Bedel** = `tazminat_bedeli` (2) × tazminat yüzdesi + `bolge_bedeli` (20) × bölge sayısı
+  (eksi şartlar bedeli düşürür). Karşı taraf (YZ), teklif edenin puanı bedele eşit ya da
+  büyükse **kabul eder**. Beyaz barış (0, 0) bedelsizdir: teklif eden önde ise ya da savaş
+  yorgunluğu varsa ve çok geride değilse kabul edilir.
+- **Uygulama:** savaş biter, bölgeler devredilir (savaş kaybı sayılmaz), tazminat başlar ve iki
+  taraf arasında `diplomasi.ateskes_gun` (365) günlük ateşkes başlar: birbirlerine savaş ilan
+  edemezler (pakt değildir; müttefiklerin savunmaya girmesini engellemez). Diplomasi panelinde
+  "Ateşkes · N gün" rozeti.
+  Eski kural (barışta daha çok bölge kaybeden kendiliğinden %15 öder) kalktı.
+- **Barış paneli** (oyuncu): başlıkta karşı ülke; savaş puanı çubuğu ve gerekçeleri (bölge
+  farkı, güç, yorgunluk); "Tazminat" ve "Bölge" sekme sıraları (Öde/Ver … Yok … İste); istenen ya
+  da verilecek bölgelerin adları; altta önizleme ("Kabul eder" yeşil / "Reddeder · puanın
+  +12, bu şart 30 istiyor" kırmızı) ve "Teklif et" düğmesi. Böylece pazarlık önceden görülür.
+- **Yapay zekâ:** iki YZ ülkesi arasındaki savaşta, savaş en az `yz_asgari_gun` (90) gün
+  sürmüşse ve YZ'nin puanı −`yz_teklif_esigi` (60) ya da daha kötüyse, seyrek kararlarında
+  karşısının kabul edeceği en hafif şartı (önce az tazminat, sonra bölge) teklif eder. Oyuncuya
+  YZ barış teklif etmez; oyuncuyla savaş oyuncunun panelinden biter. Birbirine ulaşamayan iki
+  YZ'nin savaşı 60 gün sonra beyaz barışla biter (8a).
+
+## 8e. İstikrar ve isyan
+
+`sim/istikrar.gd` (Istikrar; değerleri tutar, işlevler `oyun` alır). Sayılar data/balance.json →
+"istikrar".
+
+- **Ülke istikrarı** 0-100, `baslangic` (70) ile başlar. Her gün hedefine `gunluk_degisim` (1)
+  yaklaşır. Hedef = `taban` (70) − `savas_cezasi` (10, savaştaysa) − `borc_cezasi` (20,
+  hazine eksideyse) − `kayip_cezasi` (40) × (başlangıç bölgelerinden başkasının elindekilerin
+  payı) − `yabanci_cezasi` (30) × (elindeki bölgelerden ev sahibi başka olanların payı) +
+  `baris_bonusu` (10, barışta ve borçsuzsa); 0-100 arası.
+- **Gelire etkisi:** sanayi geliri × (1 + `gelir_etkisi` (0,15) × (istikrar − 70) / 100):
+  istikrar 100 → ×1,045, 70 → ×1, 30 → ×0,94.
+- **İsyan:** yalnızca yabancı (ev sahibi başka ülke olan) bölgelerde. Her gün, içinde sahibinin
+  tümeni olmayan ve isyanda olmayan her yabancı bölgede `isyan_olasiligi` (0,0005) × (1 −
+  istikrar/100) × 2 olasılıkla isyan çıkar (oyunun tohumlu rastgele üreteci). İsyan ilerlemesi
+  (`Bolge.isyan`, 1-100): sahibinin duran tümeni bölgedeyse günde `bastirma` (10) azalır,
+  yoksa `isyan_artisi` (3) artar; 0'a inince söner. 100'e varınca bölgenin ev sahibi ülkesi
+  hâlâ varsa (en az bir bölgesi) bölge ona geçer ve isyan biter; yoksa 100'de kalır.
+  İsyandaki bölge sanayi üretmez.
+- **Yapay zekâ:** seyrek kararlarında, isyandaki her bölgesine, komşu kendi bölgesinde duran
+  bir tümeni (varsa) gönderir.
+- **Arayüz:** ülke kartında istikrar (simge + sayı); bölge panelinde isyandaysa "İsyan %40"
+  satırı; haritada isyandaki bölgenin adının yanında kırmızı simge; oyuncunun bölgesinde
+  isyan çıkınca, bastırılınca ya da bölge kopunca bildirim.
+- **Kayıt:** ülke istikrarları ve bölgelerin isyan değerleri saklanır.
 
 ## 9. Ekonomi
 
@@ -701,10 +756,10 @@ data/trade.json (← `tools/ticaret_uret.py`, Natural Earth `ne_10m_ports`).
   - Ticaret patlaması: ticaret değerleri ×1,3, 90 gün.
   - Maden bolluğu: dünya maden üretimi ×1,5, 90 gün.
   - Geçit kazası: rastgele bir (açık) geçit 30 gün kapanır; rotalar dolanır.
-- **Tazminat:** barışta, savaşta daha çok bölge kaybeden taraf 180 gün boyunca günlük
-  gelirinin (tazminat hariç) %15'ini öbür tarafa öder (bütçede "Savaş tazminatı" / "Ödenen
-  tazminat"; data/balance.json → "butce"). Kayıplar `Oyun.savas_kayiplari`'nda sayılır, savaş
-  başlayınca sıfırlanır; eşitse tazminat yok.
+- **Tazminat:** barış şartında anlaşılan taraf 180 gün boyunca günlük gelirinin (tazminat
+  hariç) anlaşılan yüzdesini öbür tarafa öder (bütçede "Savaş tazminatı" / "Ödenen tazminat";
+  bkz. 8d). Savaşta kaybedilen bölgeler `Oyun.savas_kayiplari`'nda sayılır (savaş puanı için),
+  savaş başlayınca sıfırlanır.
 - **Teslim:** teslim olan ülkenin artı hazinesi başkentini alana geçer (borcu silinir). Son
   bölgesini (ör. tek bölgeli ülkenin başkenti) kaybeden ülke de teslim olur.
 - **Sıralama paneli:** "Güç" ve "Ekonomi" sekmeleri; Ekonomi, günlük gelire göre ilk 10 ülkeyi
@@ -1014,6 +1069,7 @@ istenen aşama yapılır.
 | 7d | ✅ | **Diplomasi ve deniz kuvvetleri** | Saldırmazlık paktı, savunma ittifakı, yakınlık, diplomasi paneli; filolar, deniz muharebesi, abluka ve deniz hakimiyeti, YZ'nin ikisini de kullanması (bkz. 8a, 8b) |
 | 7c | ✅ | **Ekonomi ve ticaret** | Bütçe, bakım, borç ve iflas; petrol/maden piyasası; limanlar, ticaret anlaşmaları, rotalar ve geçitler; Ticaret harita modu; ekonomik olaylar ve tazminat (bkz. 9-9e) |
 | 7f | ✅ | **Arazi ve ikmal** | Dağ/çöl/düz bölgeler, nehirli sınırlar, dağda savunma ve yavaş yürüyüş, nehir cezası, ikmalsiz tümenin güç kaybı, haritada nehirler (bkz. 8c) |
+| 7g | ✅ | **Barış şartları, istikrar ve isyan** | Savaş puanı, tazminat ve bölge isteyip verme, barış paneli ve kabul önizlemesi, YZ'nin barış istemesi; ülke istikrarı ve gelire etkisi, yabancı bölgelerde isyan ve bastırma (bkz. 8d, 8e) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,

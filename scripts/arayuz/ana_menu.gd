@@ -42,7 +42,11 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"Bölgelere dokunarak bilgi al; kendi tümenlerinin olduğu bölgeye dokunup " +
 		"başka bir bölgeye yürüt.\n" +
 		"Komşu bir ülkeye savaş ilan edebilir, savaştaki bir ülkeye barış teklif " +
-		"edebilirsin.\n" +
+		"edebilirsin. Barış panelinde tazminat ya da sınır bölgesi isteyebilir (öndeysen) " +
+		"veya verebilirsin (gerideysen); karşı tarafın kabul edip etmeyeceği önceden yazar.\n" +
+		"İstikrar: savaş, borç ve kaybedilen toprak düşürür; geliri etkiler. Ele geçirdiğin " +
+		"bölgelerde tümen yoksa isyan çıkabilir; tümen gönderip bastırmazsan bölge eski " +
+		"ülkesine döner.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
 		"Tümen türleri: zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%%50 fazla " +
 		"hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaş.\n" +

@@ -42,6 +42,11 @@ func _init() -> void:
 	oyun._rng.seed = tohum
 	var teslimler: Array[String] = []
 	oyun.ulke_teslim_oldu.connect(func(ulke_id: String, _galip: String) -> void: teslimler.append(ulke_id))
+	var barislar: Array[int] = [0]
+	oyun.baris_yapildi.connect(func(_a: String, _b: String) -> void: barislar[0] += 1)
+	# [çıkan isyan, bölgeyi ev sahibine geri veren isyan]
+	var isyanlar: Array[int] = [0, 0]
+	var onceki_isyanli: Dictionary[String, bool] = {}
 
 	var uretim: Dictionary[String, int] = {}
 	for tur: String in BirlikTurleri.SIRA:
@@ -72,6 +77,14 @@ func _init() -> void:
 			oyun.gun_basladi(saat)
 			for ulke_id: String in oyun.ekonomi.iflaslar:
 				iflas_edenler[ulke_id] = true
+			for bolge: Bolge in dunya.bolge_listesi:
+				if bolge.isyan > 0.0 and not onceki_isyanli.has(bolge.id):
+					onceki_isyanli[bolge.id] = true
+					isyanlar[0] += 1
+				elif bolge.isyan == 0.0 and onceki_isyanli.has(bolge.id):
+					onceki_isyanli.erase(bolge.id)
+					if bolge.sahip == bolge.ev_sahibi:
+						isyanlar[1] += 1
 			if saat % (30 * 24) == 0:
 				_ticareti_olc(oyun, ticaret_paylari, anlasma_ortalamalari)
 			for kaynak: String in Piyasa.KAYNAKLAR:
@@ -114,6 +127,14 @@ func _init() -> void:
 			oyun.diplomasi.paktlar.size()])
 	print("  Bilgi: son durumda filo %d, deniz muharebesi %d, ablukadaki ülke %d" % [oyun.donanma.filolar.size(),
 			oyun.donanma.muharebe_sayisi, oyun.donanma.ablukalar.size()])
+	var istikrar_toplami: float = 0.0
+	var istikrar_sayisi: int = 0
+	for ulke: Ulke in oyun.dunya.ulke_listesi:
+		if oyun.dunya.ulkenin_bolge_sayisi(ulke.id) > 0:
+			istikrar_toplami += oyun.istikrar.deger(ulke.id)
+			istikrar_sayisi += 1
+	print("  Bilgi: barış %d, isyan %d (bölge koparan %d), ortalama istikrar %.0f" % [barislar[0], isyanlar[0],
+			isyanlar[1], istikrar_toplami / maxf(1.0, float(istikrar_sayisi))])
 	var pay_tamam: bool = en_buyuk_pay <= AZAMI_PAY
 	basarili = basarili and pay_tamam
 	print("  %s En büyük ülke: %s, bölgelerin %%%.1f'i (hedef en çok %%%d)" % [_isaret(pay_tamam),

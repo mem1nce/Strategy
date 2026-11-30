@@ -85,7 +85,7 @@ func sina_gecit_kazasi_gecidi_kapatir() -> String:
 	return ""
 
 
-## Barışta daha çok bölge kaybeden, günlük gelirinin %15'ini 180 gün öbür tarafa öder.
+## Barış şartında istenen tazminat: karşı taraf günlük gelirinin %20'sini 180 gün öder.
 func sina_baris_tazminati() -> String:
 	var oyun: Oyun = _oyun()
 	oyun.ekonomi.olaylar.yillik_olay_sayisi = 0.0
@@ -99,20 +99,21 @@ func sina_baris_tazminati() -> String:
 	oyun._bolgeyi_devret(verilecek, "TUR", 0)
 	if int(oyun.savas_kayiplari.get("GRC>TUR", 0)) != 1:
 		return "Savaşta kaybedilen bölge sayılmalı."
-	if not oyun.baris_teklif_et("TUR", "GRC", Oyun.BARIS_ESIGI_SAAT + 1):
-		return "Uzun süren savaşta barış kabul edilmeli."
+	var uzun: int = 180 * 24 + 1
+	if not oyun.baris_teklif_et("TUR", "GRC", uzun, 20):
+		return "Önde olan ve uzun savaşan Türkiye'nin %%20 tazminat şartı kabul edilmeli."
 	if oyun.ekonomi.tazminatlar.size() != 1 or oyun.ekonomi.tazminatlar[0]["oduyen"] != "GRC":
-		return "Daha çok kaybeden (GRC) tazminat ödemeli: %s" % str(oyun.ekonomi.tazminatlar)
-	oyun.gun_basladi(Oyun.BARIS_ESIGI_SAAT + 24)
+		return "Yunanistan tazminat ödemeli: %s" % str(oyun.ekonomi.tazminatlar)
+	oyun.gun_basladi(uzun + 23)
 	var k_grc: Dictionary = oyun.ekonomi.kalemler["GRC"]
 	var gelir: float = 0.0
 	for kalem: String in ["sanayi", "ticaret", "ihracat", "gecis"]:
 		gelir += float(k_grc.get(kalem, 0.0))
-	var beklenen: float = 0.15 * gelir
+	var beklenen: float = 0.2 * gelir
 	if not is_equal_approx(float(k_grc["tazminat_odeme"]), beklenen) \
 			or not is_equal_approx(float(oyun.ekonomi.kalemler["TUR"]["tazminat"]), beklenen):
-		return "Tazminat gelirin %%15'i olmalı: %.3f / %.3f" % [float(k_grc["tazminat_odeme"]), beklenen]
-	oyun.gun_basladi(Oyun.BARIS_ESIGI_SAAT + 182 * 24)
+		return "Tazminat gelirin %%20'si olmalı: %.3f / %.3f" % [float(k_grc["tazminat_odeme"]), beklenen]
+	oyun.gun_basladi(uzun + 182 * 24)
 	if not oyun.ekonomi.tazminatlar.is_empty():
 		return "180 gün sonra tazminat bitmeli."
 	return ""
@@ -141,12 +142,12 @@ func sina_teslim_olanin_hazinesi_baskenti_alana_gecer() -> String:
 func sina_olay_ve_tazminat_kayitta_korunur() -> String:
 	var oyun: Oyun = _oyun()
 	oyun.ekonomi.olaylar.baslat(oyun, "maden_bollugu", 0)
-	oyun.ekonomi.tazminatlar.append({"oduyen": "GRC", "alan": "TUR", "bitis_saati": 999})
+	oyun.ekonomi.tazminatlar.append({"oduyen": "GRC", "alan": "TUR", "oran": 0.2, "bitis_saati": 999})
 	oyun.savas_kayiplari["GRC>TUR"] = 3
 	var veri: Dictionary = JSON.parse_string(JSON.stringify(oyun.kaydet_icin_veri()))
 	var yeni: Oyun = _oyun()
 	yeni.kayittan_yukle(veri)
 	if yeni.ekonomi.olaylar.suren.get("id", "") != "maden_bollugu" or yeni.ekonomi.tazminatlar.size() != 1 \
-			or int(yeni.savas_kayiplari.get("GRC>TUR", 0)) != 3:
+			or int(yeni.savas_kayiplari.get("GRC>TUR", 0)) != 3 			or not is_equal_approx(float(yeni.ekonomi.tazminatlar[0]["oran"]), 0.2):
 		return "Olay, tazminat ve savaş kayıpları kayıtta korunmalı."
 	return ""

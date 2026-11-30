@@ -33,6 +33,7 @@ var _tumen: HBoxContainer = null
 var _bolge: HBoxContainer = null
 var _petrol: HBoxContainer = null
 var _maden: HBoxContainer = null
+var _istikrar: HBoxContainer = null
 var _uretim: HBoxContainer = null
 var _secim_yazisi: PanelContainer = null
 var _tarih: Label = null
@@ -96,6 +97,18 @@ func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
 		yazi.add_theme_color_override("font_color", renk)
 
 
+## Ülkenin istikrarı (0-100): `iyi` ve üstü yeşil, `kotu` altı kırmızı, arası altın.
+func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
+	var yazi: Label = _istikrar.get_child(1)
+	yazi.text = "İstikrar %d" % roundi(deger)
+	var renk: Color = ArayuzTemasi.VURGU
+	if deger >= iyi:
+		renk = ArayuzTemasi.BASARI
+	elif deger < kotu:
+		renk = ArayuzTemasi.TEHLIKE
+	yazi.add_theme_color_override("font_color", renk)
+
+
 ## Oyuncunun inşa kuyruğunun önündeki işi gösterir. `is_` null ise (kuyruk boş) gösterge
 ## kalkar. `kuyrukta_baska`, öndeki dahil kuyruktaki toplam iş sayısıdır.
 func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
@@ -151,6 +164,8 @@ func _ulke_kartini_kur() -> void:
 	_maden = Bilesenler.simgeli_deger("maden")
 	stratejik.add_child(_petrol)
 	stratejik.add_child(_maden)
+	_istikrar = Bilesenler.simgeli_deger("siyasi")
+	stratejik.add_child(_istikrar)
 
 	_uretim = Bilesenler.simgeli_deger("uretim", ArayuzTemasi.IKINCIL_YAZI)
 	dikey.add_child(_uretim)

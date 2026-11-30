@@ -45,7 +45,6 @@
 		"iflas_gunluk_guc_kaybi": 0.04,
 		"iflas_cikis_orani": 0.8,
 		"gecmis_gun": 90,
-		"tazminat_orani": 0.15,
 		"tazminat_gun": 180
 	},
 	"piyasa": {
@@ -101,6 +100,33 @@
 		"gunluk_kayip": 0.03,
 		"col_carpani": 2.0
 	},
+	"baris": {
+		"bolge_puani": 12,
+		"guc_puani": 40,
+		"uzun_savas_gun": 180,
+		"uzun_savas_indirimi": 30,
+		"tazminat_bedeli": 2.0,
+		"bolge_bedeli": 20,
+		"tazminat_adimi": 10,
+		"azami_tazminat": 30,
+		"azami_bolge": 3,
+		"yz_asgari_gun": 90,
+		"yz_teklif_esigi": 60
+	},
+	"istikrar": {
+		"baslangic": 70,
+		"taban": 70,
+		"gunluk_degisim": 1.0,
+		"savas_cezasi": 10,
+		"borc_cezasi": 20,
+		"kayip_cezasi": 40,
+		"yabanci_cezasi": 30,
+		"baris_bonusu": 10,
+		"gelir_etkisi": 0.15,
+		"isyan_olasiligi": 0.0005,
+		"isyan_artisi": 3,
+		"bastirma": 10
+	},
 	"donanma": {
 		"maliyet": 120,
 		"sure_saat": 240,
@@ -118,6 +144,7 @@
 	},
 	"diplomasi": {
 		"pakt_suresi_gun": 365,
+		"ateskes_gun": 365,
 		"azami_muttefik": 2,
 		"savas_hafizasi_gun": 365,
 		"pakt_esigi": 15,

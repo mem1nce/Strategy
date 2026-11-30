@@ -56,6 +56,9 @@ signal filo_terhis_istendi
 ## Rehber kartında "Anladım" / "Rehberi kapat" basıldı.
 signal rehber_anladim
 signal rehber_kapat
+## Barış panelinde şart değişti ya da "Teklif et" basıldı (bkz. BarisPaneli).
+signal baris_sarti_degisti(ulke_id: String, tazminat: int, bolge: int)
+signal baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int)
 ## Oyuncu gelen bir pakt ya da ittifak teklifini yanıtladı (`tur`: Diplomasi.PAKT / ITTIFAK).
 signal diplomasi_teklifi_yanitlandi(ulke_id: String, tur: String, kabul: bool)
 ## Oyuncu bir ülkeye ambargo uygulamak (`uygula` true) ya da kaldırmak (false) istedi.
@@ -93,6 +96,7 @@ var _teknoloji_paneli: TeknolojiPaneli = null
 var _butce_paneli: ButcePaneli = null
 var _ticaret_paneli: TicaretPaneli = null
 var _diplomasi_paneli: DiplomasiPaneli = null
+var _baris_paneli: BarisPaneli = null
 var _rehber_karti: RehberKarti = null
 var _serit: SeritPaneli = null
 var _mod_secici: HaritaModuSecici = null
@@ -264,6 +268,14 @@ func kur(dunya: Dunya) -> void:
 	_diplomasi_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_diplomasi_paneli))
 	_diplomasi_paneli.eylem_istendi.connect(func(ulke_id: String, eylem: String) -> void:
 		diplomasi_eylemi.emit(ulke_id, eylem))
+	# Barış paneli diplomasi paneliyle aynı yerde durur.
+	_baris_paneli = BarisPaneli.new()
+	diplomasi_ortalayici.add_child(_baris_paneli)
+	_baris_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_baris_paneli))
+	_baris_paneli.sart_degisti.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
+		baris_sarti_degisti.emit(ulke_id, tazminat, bolge))
+	_baris_paneli.teklif_istendi.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
+		baris_teklifi_istendi.emit(ulke_id, tazminat, bolge))
 
 	var tumen_ortalayici: CenterContainer = CenterContainer.new()
 	tumen_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -324,8 +336,9 @@ func acik_paneli_kapat() -> bool:
 	if _ticaret_paneli.visible:
 		_ticaret_panelini_kapat()
 		return true
-	if _diplomasi_paneli.visible:
+	if _diplomasi_paneli.visible or _baris_paneli.visible:
 		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
 		return true
 	if _teknoloji_paneli.visible:
 		_teknoloji_panelini_kapat()
@@ -439,6 +452,11 @@ func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> voi
 	_ust_cubuk.kaynaklari_goster(hazine, net, tumen, bolge)
 
 
+## Üst çubuktaki istikrar (bkz. UstCubuk.istikrari_goster).
+func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
+	_ust_cubuk.istikrari_goster(deger, iyi, kotu)
+
+
 ## Üst çubuktaki petrol ve maden dengesi (bkz. UstCubuk.kaynak_dengesini_goster).
 func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
 	_ust_cubuk.kaynak_dengesini_goster(petrol, maden)
@@ -449,6 +467,7 @@ func butceyi_goster(ozet: Dictionary) -> void:
 	if not _butce_paneli.visible:
 		_teknoloji_panelini_kapat()
 		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
@@ -464,6 +483,7 @@ func ticareti_goster(ozet: Dictionary) -> void:
 	if not _ticaret_paneli.visible:
 		_teknoloji_panelini_kapat()
 		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
@@ -490,12 +510,34 @@ func rehberi_goster(adim: Dictionary, sira: int, toplam: int) -> void:
 ## Diplomasi panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.
 func diplomasiyi_goster(ozet: Dictionary) -> void:
 	if not _diplomasi_paneli.visible:
+		Gecis.kapat(_baris_paneli)
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
 	_diplomasi_paneli.goster(ozet)
+
+
+## Barış panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.
+func barisi_goster(ozet: Dictionary) -> void:
+	if not _baris_paneli.visible:
+		_teknoloji_panelini_kapat()
+		_ticaret_panelini_kapat()
+		Gecis.kapat(_butce_paneli)
+		Gecis.kapat(_siralama_paneli)
+		Gecis.kapat(_diplomasi_paneli)
+		_ust_cubuk.siralama_dugmesini_kapat()
+	_baris_paneli.goster(ozet)
+
+
+## Barış paneli açıksa gösterdiği ülkenin id'si; kapalıysa boş.
+func baris_ulkesi() -> String:
+	return _baris_paneli.ulke_id()
+
+
+func baris_panelini_kapat() -> void:
+	Gecis.kapat(_baris_paneli)
 
 
 ## Diplomasi paneli açıksa gösterdiği ülkenin id'si; kapalıysa boş.
@@ -615,6 +657,7 @@ func _siralama_degisti(acik: bool) -> void:
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
 		siralama_istendi.emit()
 	else:
 		Gecis.kapat(_siralama_paneli)
@@ -627,6 +670,7 @@ func _teknoloji_degisti(acik: bool) -> void:
 		_ticaret_panelini_kapat()
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_diplomasi_paneli)
+		Gecis.kapat(_baris_paneli)
 		teknoloji_istendi.emit()
 	else:
 		Gecis.kapat(_teknoloji_paneli)
