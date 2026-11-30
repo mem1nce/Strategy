@@ -926,7 +926,7 @@ Adımlar:
 
 İstek: "çok oyunculu olmasına gerek yok, diğerlerini sırasıyla uygulamaya başla". Sıra:
 1. ✅ Hız çalışması (aşağıda).
-2. ⏳ Android'i bitirme ve oyun içi rehber (eğitim ipuçları).
+2. ✅ Android'i bitirme ve oyun içi rehber (eğitim ipuçları) — aşağıda.
 3. ⏳ Arazi (dağ/orman savunma, nehir cezası) ve ikmal (üsse uzak ordu güç kaybeder).
 4. ⏳ Barış şartları (bölge isteme, tazminat pazarlığı), istikrar ve isyan.
 5. ⏳ İnsan gücü (nüfusa göre sınırlı asker).
@@ -957,6 +957,20 @@ Adımlar:
   `terhis_ongoru_gun` 60 → 90. Uzun koşu (tohum 1/2/3): teslim 20/25/28, iflas 7/10/6, ticaret
   payı %18,2/%18,0/%17,8, anlaşma 2,34/2,30/2,22, fiyatlar sınırda, tür payları ≥ %19.
   Süre bu güç modunda ölçülemedi (paralel ve kısılı); normal modda yeniden ölçülmeli.
+
+### 2. Android ve oyun içi rehber ✅
+- **Rehber** (TASARIM 10e-1): `arayuz/rehber.gd` (akış), `arayuz/rehber_karti.gd` (kart),
+  data/tutorial.json (8 adım: oyunu başlat, bütçe, inşa, yürüt, diplomasi, ticaret, harita
+  modları, hedef). Adım "Anladım"la ya da anlattığı iş yapılınca biter (main.gd `_rehber_olayi`).
+  İlerleme `Ayarlar.rehber_adimi`'nde (-1 = kapalı); Ayarlar'da "Rehber: Açık/Kapalı" düğmesi
+  (açmak baştan başlatır). Kart üstte ortada, orta panellerin altında kalır.
+  `tests/sim/rehber_testi.gd` (3 sınama). Görsel çekim 34_rehber.
+- **Android:** kod tarafı hazır (dışa aktarma ön ayarı, geri tuşu, güvenli alan, dokunma
+  boyutları). Eksik olan Godot **export şablonları** (bilgisayara ~1 GB indirme; proje dışı
+  olduğu için kurulmadı) ve gerçek telefonda deneme: adımlar ANDROID_KURULUM.md'de. Bu ikisi
+  kullanıcıda; yapılınca TEST_LISTESI'ndeki maddeler telefonda gözden geçirilmeli.
+- Görsel çekimdeki filo sahnesi, Türkiye'nin limanlı Akdeniz bölgesi kalmayınca (yürüyüş hatası
+  düzeldiği için Yunanistan İstanbul'u alabiliyor) en iyi üsse düşer.
 
 ## Kararlar
 

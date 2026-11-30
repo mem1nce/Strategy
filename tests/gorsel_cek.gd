@@ -62,8 +62,13 @@ func _calistir() -> void:
 	_ana.call("_bolgeyi_sec", "FRA_1")
 	await _cek("06_ulke_secimi")
 	_ana.call("_bolgeyi_sec", "")
+	# Rehber: ilk adımın kartı bir görüntüde gösterilir, sonra kapatılır (öbür görüntüler temiz kalsın).
+	Ayarlar.rehber_adimi = 0
 	oyun.oyuncuyu_sec("TUR")
 	zaman.durdur()
+	await _cek("34_rehber")
+	Ayarlar.rehber_adimi = -1
+	_ana.call("_rehberi_goster")
 	oyun.hazineler["TUR"] = 2500.0
 	oyun.hazine_degisti.emit()
 	await _odaklan("DEU_1", Vector2(420, 210))
@@ -200,6 +205,8 @@ func _calistir() -> void:
 		if (oyun.ticaret.bolge_havzalari.get(bolge.id, []) as Array).has("Akdeniz") and bolge.liman > 0:
 			ege = bolge.id
 			break
+	if ege == "":
+		ege = oyun.donanma.en_iyi_us(oyun, "TUR")
 	oyun.donanma.filo_ekle("TUR", ege)
 	oyun.donanma.filo_ekle("TUR", ege)
 	oyun.donanma.filo_ekle("GRC", ege)

@@ -43,6 +43,8 @@ var _oyuncu_ortaklari: Array[String] = []
 var _secili_gecit: String = ""
 ## Filo kartı açıkken kartta gösterilen (ve bir sonraki kıyı seçiminde yürütülecek) oyuncu filoları.
 var _secili_filolar: Array[Filo] = []
+## Oyun içi rehber (bkz. Rehber); arayüz olayları `_rehber_olayi` ile bildirilir.
+var _rehber: Rehber = Rehber.new()
 
 
 func _ready() -> void:
@@ -133,17 +135,26 @@ func _ready() -> void:
 	_arayuz.terhis_istendi.connect(_terhis_istendi)
 	_arayuz.butce_istendi.connect(func() -> void:
 		if _oyun.oyuncu_secildi_mi():
-			_arayuz.butceyi_goster(_butce_ozeti()))
+			_arayuz.butceyi_goster(_butce_ozeti())
+			_rehber_olayi("butce_acildi"))
 	_arayuz.insa_istendi.connect(_insa_istendi)
 	_arayuz.ticaret_istendi.connect(func() -> void:
 		if _oyun.oyuncu_secildi_mi():
-			_arayuz.ticareti_goster(_ticaret_ozeti()))
+			_arayuz.ticareti_goster(_ticaret_ozeti())
+			_rehber_olayi("ticaret_acildi"))
 	_arayuz.ticaret_anlasmasi_istendi.connect(_ticaret_anlasmasi_istendi)
 	_arayuz.ticaret_teklifi_yanitlandi.connect(_ticaret_teklifi_yanitlandi)
 	_arayuz.ambargo_istendi.connect(_ambargo_istendi)
 	_arayuz.diplomasi_istendi.connect(func(ulke_id: String) -> void:
 		if _oyun.oyuncu_secildi_mi() and _oyun.dunya.ulkeler.has(ulke_id):
-			_arayuz.diplomasiyi_goster(_diplomasi_ozeti(ulke_id)))
+			_arayuz.diplomasiyi_goster(_diplomasi_ozeti(ulke_id))
+			_rehber_olayi("diplomasi_acildi"))
+	_arayuz.rehber_anladim.connect(func() -> void:
+		_rehber.ilerle()
+		_rehberi_goster())
+	_arayuz.rehber_kapat.connect(func() -> void:
+		_rehber.atla()
+		_rehberi_goster())
 	_arayuz.diplomasi_eylemi.connect(_diplomasi_eylemi)
 	_arayuz.filo_ayir_istendi.connect(_filo_ayir_istendi)
 	_arayuz.filo_terhis_istendi.connect(_filo_terhis_istendi)
@@ -162,6 +173,12 @@ func _ready() -> void:
 		_arayuz.siralamayi_goster(_oyun.guc_siralamasi(), _oyun.oyuncu_ulkesi, _oyun.ekonomi.ekonomi_siralamasi(_oyun)))
 	_arayuz.bildirime_dokunuldu.connect(_bildirime_dokunuldu)
 	_arayuz.harita_modu_degisti.connect(_harita.modu_ayarla)
+	_arayuz.harita_modu_degisti.connect(func(mod: HaritaPaleti.Mod) -> void:
+		if mod != HaritaPaleti.Mod.SIYASI:
+			_rehber_olayi("mod_degisti"))
+	Zaman.durum_degisti.connect(func() -> void:
+		if not Zaman.durdu and not Zaman.kilitli:
+			_rehber_olayi("zaman_basladi"))
 	_arayuz.menuye_donus_istendi.connect(_menuye_don)
 	Zaman.durum_degisti.connect(_guc_modunu_guncelle)
 	_guc_modunu_guncelle()
@@ -348,6 +365,7 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	if not _secili_birlikler.is_empty() and bolge_id != "" and bolge_id != _secili_birlikler[0].bolge_id:
 		if _oyun.birlikleri_yurut(_secili_birlikler, bolge_id, Zaman.toplam_saat):
 			_ses.cal("emir")
+			_rehber_olayi("birlik_yurudu")
 			_secili_birlikler = []
 			_secili_bolge_id = ""
 			_harita.secimi_ayarla("")
@@ -464,6 +482,7 @@ func _siralama_sonucunu_bildir(kabul: bool, ad: String, maliyet: float) -> void:
 	if kabul:
 		_arayuz.bildirim_goster("%s sıraya alındı: %s." % [ad, _oyun.dunya.bolgeler[_secili_bolge_id].ad],
 				_secili_bolge_id)
+		_rehber_olayi("insa_siralandi")
 	elif _oyun.kuyruktaki_is_sayisi(_oyun.oyuncu_ulkesi) >= Oyun.AZAMI_KUYRUK_UZUNLUGU:
 		_arayuz.bildirim_goster("İnşa kuyruğu dolu (en çok %d iş)." % Oyun.AZAMI_KUYRUK_UZUNLUGU, "")
 	else:
@@ -839,6 +858,19 @@ func _filo_terhis_istendi() -> void:
 	_kaynaklari_guncelle()
 
 
+## Rehber kartını şu anki adımla gösterir (rehber kapalıysa ya da bittiyse gizler).
+func _rehberi_goster() -> void:
+	if not _oyun.oyuncu_secildi_mi():
+		return
+	_arayuz.rehberi_goster(_rehber.simdiki(), Ayarlar.rehber_adimi + 1, _rehber.adimlar.size())
+
+
+## Bir arayüz olayı: rehberin şu anki adımını bitiriyorsa kart bir sonraki adıma geçer.
+func _rehber_olayi(ad: String) -> void:
+	if _rehber.olay(ad):
+		_rehberi_goster()
+
+
 ## Diplomasi panelinin verisi (bkz. DiplomasiPaneli.goster).
 func _diplomasi_ozeti(ulke_id: String) -> Dictionary:
 	var ben: String = _oyun.oyuncu_ulkesi
@@ -995,6 +1027,7 @@ func _oyuncu_secildi(ulke_id: String) -> void:
 	_bolgeyi_sec("")
 	_harita.oyuncuyu_ayarla(ulke_id)
 	_arayuz.oyuncuyu_goster(ulke)
+	_rehberi_goster()
 	_oyuncu_ortaklari = []
 	for a: Dictionary in _oyun.ticaret.ulkenin_anlasmalari(ulke_id):
 		_oyuncu_ortaklari.append(a["b"] if a["a"] == ulke_id else a["a"])

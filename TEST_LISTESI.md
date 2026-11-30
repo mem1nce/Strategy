@@ -292,5 +292,11 @@ kaydırma, tekerlek = yakınlaştırma.
     da batmalı. Düşman filosu senin kıyında güçlüyse o kıyıda kırmızı halkalı abluka işareti
     çıkmalı ve oradan denizden tümen yürütülememeli.
 
+58. **Rehber** — Yeni oyun, ülkeni seç → üstte ortada "Hoş geldin · Adım 1/8" kartı. Oynat'a
+    bas → kart "Bütçe"ye geçmeli. Ülke kartına dokun → "Ordu ve inşaat"a geçmeli (her adım
+    anlattığı iş yapılınca kendiliğinden ilerler; "Anladım" da geçirir). "Rehberi kapat" →
+    kart kaybolmalı ve yeni oyunda da çıkmamalı. Ana menü → Ayarlar → "Rehber: Kapalı"ya basıp
+    açınca yeni oyunda yeniden 1. adımdan başlamalı.
+
 57. **Geçit ve filo** — Türkiye olarak Rusya ile savaştayken, bir Rus filosu İstanbul Boğazı'ndan
     Akdeniz'e geçememeli (yalnızca gözlem; YZ filoları dolanır ya da gidemez).

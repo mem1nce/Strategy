@@ -53,6 +53,9 @@ signal diplomasi_eylemi(ulke_id: String, eylem: String)
 ## Filo kartında "Yarısını ayır" basıldı / "Terhis et" onaylandı.
 signal filo_ayir_istendi
 signal filo_terhis_istendi
+## Rehber kartında "Anladım" / "Rehberi kapat" basıldı.
+signal rehber_anladim
+signal rehber_kapat
 ## Oyuncu gelen bir pakt ya da ittifak teklifini yanıtladı (`tur`: Diplomasi.PAKT / ITTIFAK).
 signal diplomasi_teklifi_yanitlandi(ulke_id: String, tur: String, kabul: bool)
 ## Oyuncu bir ülkeye ambargo uygulamak (`uygula` true) ya da kaldırmak (false) istedi.
@@ -70,6 +73,8 @@ const BILDIRIM_UST_BOSLUGU: float = 140.0
 const TEKNOLOJI_UST_BOSLUGU: float = 250.0
 ## Bütçe ve Ticaret panelleri sol kenardaki harita modu düğmelerine ve sağdaki bildirimlere binmez.
 const ORTA_PANEL_SOL_BOSLUGU: float = 140.0
+## Rehber kartı sol üstteki ülke kartının altında başlar (orta paneller gibi).
+const REHBER_UST_BOSLUGU: float = 200.0
 ## Üst çubuktaki ülke kartının (iki satır kaynakla) altından başlarlar.
 const ORTA_PANEL_UST_BOSLUGU: float = 200.0
 
@@ -88,6 +93,7 @@ var _teknoloji_paneli: TeknolojiPaneli = null
 var _butce_paneli: ButcePaneli = null
 var _ticaret_paneli: TicaretPaneli = null
 var _diplomasi_paneli: DiplomasiPaneli = null
+var _rehber_karti: RehberKarti = null
 var _serit: SeritPaneli = null
 var _mod_secici: HaritaModuSecici = null
 ## Android geri tuşuyla oyundan ana menüye dönmeden önce sorulan onay.
@@ -112,6 +118,19 @@ func kur(dunya: Dunya) -> void:
 	var dikey: VBoxContainer = VBoxContainer.new()
 	dikey.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kenar.add_child(dikey)
+
+	# Rehber kartı üst çubuğun altında, ortada; sonra eklenen orta paneller onun üstünde çizilir.
+	var rehber_yeri: CenterContainer = CenterContainer.new()
+	rehber_yeri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rehber_yeri.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	rehber_yeri.offset_top = REHBER_UST_BOSLUGU
+	rehber_yeri.offset_left = ORTA_PANEL_SOL_BOSLUGU
+	rehber_yeri.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
+	kok.add_child(rehber_yeri)
+	_rehber_karti = RehberKarti.new()
+	rehber_yeri.add_child(_rehber_karti)
+	_rehber_karti.anladim_basildi.connect(func() -> void: rehber_anladim.emit())
+	_rehber_karti.atla_basildi.connect(func() -> void: rehber_kapat.emit())
 
 	_ust_cubuk = UstCubuk.new()
 	dikey.add_child(_ust_cubuk)
@@ -458,6 +477,14 @@ func ticaret_acik_mi() -> bool:
 func _ticaret_panelini_kapat() -> void:
 	Gecis.kapat(_ticaret_paneli)
 	_ust_cubuk.ticaret_dugmesini_kapat()
+
+
+## Rehber kartını verilen adımla gösterir (bkz. RehberKarti.goster); boş adım kartı gizler.
+func rehberi_goster(adim: Dictionary, sira: int, toplam: int) -> void:
+	if adim.is_empty():
+		Gecis.kapat(_rehber_karti)
+	else:
+		_rehber_karti.goster(adim, sira, toplam)
 
 
 ## Diplomasi panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.

@@ -814,6 +814,22 @@ Animasyonlar ve sesler yalnızca sunumdur; simülasyonu değiştirmez ve yavaşl
 - Arayüz güvenli alanın (çentik, yuvarlak köşe) içinde kalır (bkz. 4. Kamera ve dokunma).
 - Kurulum ve telefona yükleme: `ANDROID_KURULUM.md`.
 
+## 10e-1. Oyun içi rehber
+
+`arayuz/rehber.gd` (adımların akışı) ve `arayuz/rehber_karti.gd` (kart); adımlar
+data/tutorial.json'da (başlık, metin, simge, bitiren olay).
+
+- Oyuncu ülkesini seçince ekranın üstünde, ortada küçük bir kart çıkar: simge, başlık, iki üç
+  satır açıklama, "Adım 2/8", "Atla" ve "Anladım". Kart orta panellerin (bütçe, ticaret,
+  diplomasi…) altında kalır; panel kapanınca yine görünür.
+- Her adım ya "Anladım"la ya da anlattığı iş yapılınca (olay) biter: oyunu başlatmak, bütçeyi
+  açmak, bir şey inşa etmek, tümen yürütmek, diplomasi panelini açmak, Ticaret panelini açmak,
+  harita modunu değiştirmek.
+- "Atla" rehberi kapatır. İlerleme ve kapalılık ayar dosyasında (Ayarlar) saklanır: rehber bir
+  kez bitince ya da atlanınca bir daha çıkmaz; kayıttan devam edilince kaldığı adımdan sürer.
+  Ayarlar'daki "Rehber" düğmesi rehberi baştan açar.
+- Simülasyona dokunmaz; yalnızca arayüz olaylarını dinler.
+
 ## 10f. Ülke bonusları
 
 Her ülkenin tek, küçük bir bonusu vardır; hiçbiri %15'i geçmez. Hepsi `data/bonuses.json`'da

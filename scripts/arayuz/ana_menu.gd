@@ -37,7 +37,8 @@ const KUCUK_DUGME_BOYUTU: Vector2 = Vector2(112.0, 112.0)
 const SES_ADIMI: float = 0.1
 
 const NASIL_OYNANIR_METNI_BICIMI: String = (
-		"Bir bölgeye dokunup \"Bu ülkeyle oyna\" ile ülkeni seç.\n" +
+		"Bir bölgeye dokunup \"Bu ülkeyle oyna\" ile ülkeni seç. İlk oyunda üstte adım adım bir " +
+		"rehber çıkar; Ayarlar'daki \"Rehber\" düğmesiyle yeniden açabilirsin.\n" +
 		"Bölgelere dokunarak bilgi al; kendi tümenlerinin olduğu bölgeye dokunup " +
 		"başka bir bölgeye yürüt.\n" +
 		"Komşu bir ülkeye savaş ilan edebilir, savaştaki bir ülkeye barış teklif " +
@@ -103,6 +104,7 @@ var _animasyonlar: Button = null
 var _ses_duzeyi: Label = null
 var _sessiz: Button = null
 var _grafik: Button = null
+var _rehber: Button = null
 
 
 func kur() -> void:
@@ -346,6 +348,14 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		Ayarlar.kaydet()
 		_ayar_yazilarini_yenile()
 		grafik_degisti.emit())
+	_rehber = _dugme_ekle(dikey, "")
+	_rehber.toggle_mode = true
+	_rehber.button_pressed = Ayarlar.rehber_adimi >= 0
+	_rehber.toggled.connect(func(acik: bool) -> void:
+		# Açmak rehberi baştan başlatır; kapatmak bir daha göstermez.
+		Ayarlar.rehber_adimi = 0 if acik else -1
+		Ayarlar.kaydet()
+		_ayar_yazilarini_yenile())
 	_ayar_yazilarini_yenile()
 
 	_kaydi_sil = _dugme_ekle(dikey, "Kaydı sil")
@@ -378,6 +388,8 @@ func _ayar_yazilarini_yenile() -> void:
 	_animasyonlar.text = "Animasyonlar: Açık" if _animasyonlar.button_pressed else "Animasyonlar: Azaltılmış"
 	_ses_duzeyi.text = "Ses: %%%d" % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
+	if _rehber != null:
+		_rehber.text = "Rehber: Açık" if _rehber.button_pressed else "Rehber: Kapalı"
 	if _grafik != null:
 		_grafik.text = "Grafik: Yüksek" if _grafik.button_pressed else "Grafik: Düşük"
 

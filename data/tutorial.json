@@ -1,0 +1,61 @@
+{
+	"not": "Oyun içi rehberin adımları (bkz. TASARIM.md 10e-1). 'bitis': adımı kendiliğinden bitiren olay (boşsa yalnızca 'Anladım'). Olaylar: zaman_basladi, butce_acildi, insa_siralandi, birlik_yurudu, diplomasi_acildi, ticaret_acildi, mod_degisti.",
+	"adimlar": [
+		{
+			"id": "hos_geldin",
+			"baslik": "Hoş geldin",
+			"metin": "Ülkeni seçtin. Oyun duruyor: üstteki oynat düğmesiyle zamanı başlat; 1× 2× 3× hızı değiştirir.",
+			"simge": "oynat",
+			"bitis": "zaman_basladi"
+		},
+		{
+			"id": "butce",
+			"baslik": "Bütçe",
+			"metin": "Sol üstteki ülke kartına dokun: gelirlerini, giderlerini, borcunu ve petrol-maden durumunu gör.",
+			"simge": "para",
+			"bitis": "butce_acildi"
+		},
+		{
+			"id": "insa",
+			"baslik": "Ordu ve inşaat",
+			"metin": "Kendi bölgelerinden birine dokun, sonra \"Tümen kur\" ya da \"Fabrika kur\". Piyade ucuz, zırhlı hızlı, topçu dayanıklı.",
+			"simge": "ordu",
+			"bitis": "insa_siralandi"
+		},
+		{
+			"id": "yuru",
+			"baslik": "Tümenleri yürüt",
+			"metin": "Tümenlerinin olduğu bölgeye dokun (birlik kartı açılır), sonra gitmesini istediğin bölgeye dokun.",
+			"simge": "piyade",
+			"bitis": "birlik_yurudu"
+		},
+		{
+			"id": "diplomasi",
+			"baslik": "Komşuların",
+			"metin": "Yabancı bir bölgeye dokun, \"Diplomasi\"ye bas: ittifak, saldırmazlık paktı, ticaret ve ambargo orada. Savaş ilanı da o bölgenin panelinde.",
+			"simge": "ittifak",
+			"bitis": "diplomasi_acildi"
+		},
+		{
+			"id": "ticaret",
+			"baslik": "Ticaret",
+			"metin": "Sağ üstteki \"Ticaret\" düğmesine bas: anlaşmalar iki tarafa da her gün gelir getirir.",
+			"simge": "ticaret",
+			"bitis": "ticaret_acildi"
+		},
+		{
+			"id": "harita",
+			"baslik": "Harita modları",
+			"metin": "Sol kenardaki düğmeler haritayı değiştirir: diplomasi (müttefik, düşman), ekonomi ve ticaret rotaları.",
+			"simge": "diplomasi",
+			"bitis": "mod_degisti"
+		},
+		{
+			"id": "hazirsin",
+			"baslik": "Hazırsın",
+			"metin": "Amaç: kıtandaki bölgelerin %60'ını almak ya da ülkeni ayakta tutmak. Ayrıntılar ana menüde \"Nasıl oynanır\"da.",
+			"simge": "bilgi",
+			"bitis": ""
+		}
+	]
+}

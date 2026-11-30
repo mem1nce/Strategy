@@ -17,6 +17,8 @@ static var sessiz: bool = false
 ## true ise "Grafik: Düşük": harita dalgasız, kâğıt dokusuz ve kabartmasız çizilir (zayıf
 ## telefonlarda kare hızı için).
 static var grafik_dusuk: bool = false
+## Oyun içi rehberin şu anki adımı (0'dan başlar); -1 ise rehber bitti ya da kapatıldı (bkz. Rehber).
+static var rehber_adimi: int = 0
 
 
 static func kaydet() -> void:
@@ -29,6 +31,7 @@ static func kaydet() -> void:
 		"ses_duzeyi": ses_duzeyi,
 		"sessiz": sessiz,
 		"grafik_dusuk": grafik_dusuk,
+		"rehber_adimi": rehber_adimi,
 	}))
 	dosya.close()
 
@@ -39,6 +42,7 @@ static func yukle() -> void:
 	ses_duzeyi = 0.8
 	sessiz = false
 	grafik_dusuk = false
+	rehber_adimi = 0
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -50,3 +54,4 @@ static func yukle() -> void:
 	ses_duzeyi = clampf(float(sozluk.get("ses_duzeyi", 0.8)), 0.0, 1.0)
 	sessiz = bool(sozluk.get("sessiz", false))
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
+	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
