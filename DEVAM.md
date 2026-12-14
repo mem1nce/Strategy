@@ -1106,6 +1106,13 @@ Adımlar:
   İflas artışının olası nedeni: zayıf ülke daha çok bölgesi olduğu için teslim olmadan önce
   gelirini yavaş yavaş kaybedip borca batıyor.
 
+## Paket: zorluk, haberler, oyun sonu, 3B binalar, denge (2026-12-14)
+
+### Zorluk seviyesi ✅
+- TASARIM 5b. `sim/zorluk.gd`, data/difficulty.json; `Oyun.zorluk` ve `zorluk_carpani()`. Çarpanlar
+  yalnızca oyuncuya uygulanır, uzun koşu etkilenmez. Yeni oyun paneli iki sütunlu oldu.
+- `tests/sim/zorluk_testi.gd` (5 sınama).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

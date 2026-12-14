@@ -1,0 +1,20 @@
+{
+	"aciklama": "Zorluk seviyeleri (TASARIM.md 5b). Çarpanlar yalnızca oyuncunun ülkesine uygulanır; yapay zekâ ülkeleri arasındaki denge değişmez.",
+	"zorluklar": [
+		{
+			"id": "kolay", "ad": "Kolay",
+			"aciklama": "Gelirin %25, başlangıç hazinen %50 fazla; tümenlerin %15 güçlü. Yapay zekâ sana ilk 180 gün savaş açmaz, sonra da çekinir.",
+			"gelir": 1.25, "hazine": 1.5, "hasar": 1.15, "yz_savas_esigi": 1.5, "dokunulmazlik_gun": 180
+		},
+		{
+			"id": "normal", "ad": "Normal",
+			"aciklama": "Herkesle eşit şartlarda oynarsın. Yapay zekâ sana ilk 90 gün savaş açmaz.",
+			"gelir": 1.0, "hazine": 1.0, "hasar": 1.0, "yz_savas_esigi": 1.0, "dokunulmazlik_gun": 90
+		},
+		{
+			"id": "zor", "ad": "Zor",
+			"aciklama": "Gelirin %15, başlangıç hazinen %30 az; tümenlerin %10 zayıf. Yapay zekâ 30 gün sonra, küçük bir üstünlükle bile saldırabilir.",
+			"gelir": 0.85, "hazine": 0.7, "hasar": 0.9, "yz_savas_esigi": 0.65, "dokunulmazlik_gun": 30
+		}
+	]
+}

@@ -377,3 +377,7 @@ kaydırma, tekerlek = yakınlaştırma.
 73. **Yeni şehirler** — Yeni oyun, Türkiye → 15 şehir; Konya, Kayseri, Eskişehir, Erzurum ve
     Denizli haritada ayrı bölgeler olmalı. Eski kayıt varsa ana menüde "Bu kayıt eski bir sürüme
     ait" yazmalı ve yeni oyun sorunsuz başlamalı. Adlar yakınlaşınca okunmalı, üst üste binmemeli.
+
+74. **Zorluk** — Yeni oyun → "Zorluk" düğmesi Kolay / Normal / Zor arasında dönmeli, açıklama
+    değişmeli, panel ekrana sığmalı. Zor'da aynı ülkenin başlangıç parası Kolay'dakinden belirgin az
+    olmalı. Kaydedip açınca para yeniden değişmemeli.

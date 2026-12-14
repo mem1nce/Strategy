@@ -218,6 +218,12 @@ var insan_gucu: InsanGucu = InsanGucu.new()
 var gorevler: Gorevler = Gorevler.new()
 ## Oyunun başladığı senaryo (bkz. Senaryo; yalnızca bilgi, etkileri oyun durumundadır).
 var senaryo: String = "serbest"
+## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
+var zorluk: String = Zorluk.VARSAYILAN:
+	set(deger):
+		_zorluk_tanimi = Zorluk.tanim(deger)
+		zorluk = deger if not _zorluk_tanimi.is_empty() else Zorluk.VARSAYILAN
+var _zorluk_tanimi: Dictionary = {}
 ## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
 var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
@@ -651,6 +657,8 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 		carpan *= Teknoloji.saldiri_carpani(teknoloji_seviyesi(birlik.sahip, "silah"))
 		if birlik.tur == "zirhli":
 			carpan *= ekonomi.piyasa.zirhli_carpani(birlik.sahip)  # Petrol açığı zırhlıyı yavaşlatır.
+		if birlik.sahip == oyuncu_ulkesi:
+			carpan *= zorluk_carpani("hasar")
 		if saldiriyor and birlik.son_adim_deniz_mi:
 			carpan *= minf(1.0, _deniz_cezasi + Teknoloji.deniz_cezasi_azalisi(teknoloji_seviyesi(birlik.sahip, "lojistik"))
 					+ UlkeBonuslari.deger(birlik.sahip, "deniz_saldirisi"))
@@ -1400,7 +1408,12 @@ func ulkenin_geliri(ulke_id: String, su_anki_saat: int) -> float:
 ## Gelir çarpanı: Sanayi teknolojisi, ülkenin gelir bonusu ve istikrarı.
 func _gelir_carpani(ulke_id: String) -> float:
 	return Teknoloji.gelir_carpani(teknoloji_seviyesi(ulke_id, "sanayi")) * (1.0 + UlkeBonuslari.deger(ulke_id, "gelir")) \
-			* istikrar.gelir_carpani(ulke_id)
+			* istikrar.gelir_carpani(ulke_id) * (zorluk_carpani("gelir") if ulke_id == oyuncu_ulkesi else 1.0)
+
+
+## Seçili zorluğun oyuncuya uygulanan çarpanı ("gelir", "hazine", "hasar", "yz_savas_esigi").
+func zorluk_carpani(alan: String) -> float:
+	return float(_zorluk_tanimi.get(alan, 1.0))
 
 
 ## Bir bölgenin günlük ürettiği sanayi. Taban değer, bölgenin "ev sahibi" ülkesinin (bölge
@@ -1821,7 +1834,7 @@ func _savas_ilanini_degerlendir(ulke_id: String, su_anki_saat: int) -> void:
 	# Komşunun gücü yalnızca görülen bölgelerinden (sınır boyundan) bilinir; uzaktaki
 	# tümenleri savaş sisi yüzünden hesaba katılmaz.
 	var gorunenler: Dictionary[String, bool] = _yz_gorunur_bolgeler(ulke_id)
-	var dokunulmazlik_saati: int = _yz_oyuncuya_dokunulmazlik_gun * 24
+	var dokunulmazlik_saati: int = int(_zorluk_tanimi.get("dokunulmazlik_gun", _yz_oyuncuya_dokunulmazlik_gun)) * 24
 	for diger: Ulke in dunya.ulke_listesi:
 		if diger.id == ulke_id or savasta_mi(ulke_id, diger.id):
 			continue
@@ -1838,6 +1851,8 @@ func _savas_ilanini_degerlendir(ulke_id: String, su_anki_saat: int) -> void:
 		var esik: float = _yz_savas_ilani_esigi
 		if not ticaret.anlasma(ulke_id, diger.id).is_empty():
 			esik *= _yz_ticaret_ortagi_savas_carpani
+		if diger.id == oyuncu_ulkesi:
+			esik *= zorluk_carpani("yz_savas_esigi")
 		if diger_guc <= 0.0 or kendi_guc < esik * diger_guc:
 			continue
 		savas_ilan_et(ulke_id, diger.id, su_anki_saat)
@@ -1876,7 +1891,8 @@ func oyuncu_bolgeyi_goruyor_mu(bolge_id: String) -> bool:
 	return _oyuncu_gorunenleri.has(bolge_id)
 
 
-func _oyuncu_secilince(_ulke_id: String) -> void:
+func _oyuncu_secilince(ulke_id: String) -> void:
+	hazineler[ulke_id] = float(hazineler.get(ulke_id, 0.0)) * zorluk_carpani("hazine")
 	_oyuncu_gorunurlugunu_guncelle()
 	gorevler.doldur(self, _rng.randf)
 
@@ -1974,6 +1990,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"gorevler": gorevler.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
+		"zorluk": zorluk,
 	}
 
 
@@ -2068,6 +2085,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
+	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
 	sayaclar = {}
 	var sayac_verisi: Dictionary = veri.get("sayaclar", {})
 	for ad: String in sayac_verisi:

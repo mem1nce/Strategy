@@ -338,6 +338,23 @@ canlandırmaz.
   çifti savaşta), **İttifaklar dünyası** (otomatik ittifaklar).
 - Kayıtta senaryonun id'si saklanır (yalnızca bilgi; etkileri zaten oyun durumundadır).
 
+## 5b. Zorluk seviyesi
+
+`sim/zorluk.gd` (Zorluk); tanımlar data/difficulty.json. Yeni oyun panelindeki **"Zorluk: …"**
+düğmesi seviyeler arasında döner; altında açıklaması yazar. Oyun içinde değiştirilemez, kayıtta
+saklanır (`Oyun.zorluk`).
+
+Çarpanlar **yalnızca oyuncunun ülkesine** uygulanır; yapay zekâ ülkelerinin birbirleriyle dengesi
+hiçbir seviyede değişmez (uzun koşu ölçümleri geçerli kalır). Normal bütün çarpanları 1 yapar.
+
+| | Kolay | Normal | Zor |
+|---|---|---|---|
+| Sanayi geliri (`gelir`) | ×1,25 | ×1 | ×0,85 |
+| Başlangıç hazinesi (`hazine`, ülke seçilince bir kez) | ×1,5 | ×1 | ×0,7 |
+| Tümenlerin verdiği hasar (`hasar`) | ×1,15 | ×1 | ×0,9 |
+| YZ'nin oyuncuya savaş ilanı güç eşiği (`yz_savas_esigi`) | ×1,5 | ×1 | ×0,65 |
+| YZ'nin oyuncuya dokunmadığı gün (`dokunulmazlik_gun`) | 180 | 90 | 30 |
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -912,7 +929,7 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   (`yapay_zeka.savas_ilani_olasiligi`, ×0,1 — "küçük bir olasılık") tutmazsa hiçbir şey
   yapmaz. Tutarsa, doğrudan komşu olup kendisinden `yapay_zeka.savas_ilani_esigi` (×2) kat
   güçsüz, henüz savaşılmayan ilk ülkeye ilan eder. Oyuncu, oyunun ilk
-  `yapay_zeka.oyuncuya_dokunulmazlik_gun` (90) günü boyunca aday sayılmaz
+  `dokunulmazlik_gun` (Normal'de 90; bkz. 5b) günü boyunca aday sayılmaz
   (`Oyun._savas_ilanini_degerlendir`). Ekonomi: günlük neti eksiyse ya da hazinesinde
   `yapay_zeka.savas_sandigi_gun` (45) günlük gelir yoksa savaş açmaz; ticaret ortağına savaş
   için güç eşiği `yapay_zeka.ticaret_ortagi_savas_carpani` (×2) kat artar.
@@ -1247,6 +1264,7 @@ istenen aşama yapılır.
 | 7j | ✅ | **Senaryolar, müzik ve sesler** | 5 kurala dayalı başlangıç senaryosu; sentezlenmiş menü/barış/savaş müziği ve yumuşak geçiş; 6 yeni ses efekti (bkz. 5a, 10d) |
 | 7k | ✅ | **Hava kuvvetleri** | Hava kanatları, menzil, görev (destek, bombardıman), hava muharebesi ve üstünlük, YZ'nin kullanması (bkz. 8f-1) |
 | 7l | ◐ | **Mağaza** | Ürünler, kilitler, mağaza ekranı, harita temaları ve deneme ödemesi hazır; Google Play ödemesi bekliyor (bkz. 10e-2) |
+| 7m | ✅ | **Zorluk seviyesi** | Kolay, Normal, Zor; yalnızca oyuncuyu etkileyen çarpanlar (bkz. 5b) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

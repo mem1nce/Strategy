@@ -340,8 +340,10 @@ func _otomatik_kaydet() -> void:
 ## Ana menüde "Yeni oyun" onaylandı (AnaMenu eski kaydı zaten sildi). _oyun ve dünya hiç
 ## kayıt uygulanmadan taze kurulmuştu; yalnızca seçilen savaş sisi tercihi uygulanır, oyuncu
 ## normal "Ülkeni seç" akışıyla karşılaşır.
-func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN) -> void:
+func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN,
+		zorluk: String = Zorluk.VARSAYILAN) -> void:
 	_oyun.savas_sisi = savas_sisi
+	_oyun.zorluk = zorluk
 	Senaryo.uygula(_oyun, senaryo)
 	_harita.savaslari_yenile()
 	_harita.diplomasiyi_yenile()

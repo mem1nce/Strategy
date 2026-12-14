@@ -8,7 +8,7 @@ extends CanvasLayer
 
 ## Oyuncu yeni oyun panelinde "Başla"yı onayladığında (varsa eski kayıt zaten silindikten
 ## sonra) seçtiği savaş sisi tercihiyle yayılır.
-signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String)
+signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
 signal devam_istendi
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
@@ -38,6 +38,8 @@ const METIN_YAZI_BOYUTU: int = 30
 ## Paragraflar arasındaki boşluk (piksel); boş satırdan daha az yer kaplar.
 const PARAGRAF_ARALIGI: int = 18
 ## Ses düzeyi "−" / "+" düğmelerinin boyutu ve her basışta değişim miktarı.
+## Yeni oyun panelinde zorluk ve senaryo açıklamalarına ayrılan yükseklik.
+const ACIKLAMA_YUKSEKLIGI: float = 190.0
 const KUCUK_DUGME_BOYUTU: Vector2 = Vector2(112.0, 112.0)
 const SES_ADIMI: float = 0.1
 
@@ -59,6 +61,8 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.\n" +
 		"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu " +
 		"bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).\n" +
+		"Zorluk: yeni oyun açarken Kolay, Normal ya da Zor seç. Yalnızca senin gelirini, hazineni, " +
+		"tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir.\n" +
 		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
 		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
@@ -141,6 +145,10 @@ var _senaryo: Button = null
 var _senaryo_aciklamasi: Label = null
 ## Seçili senaryonun Senaryo.tanimlar() içindeki sırası.
 var _senaryo_sirasi: int = 0
+var _zorluk: Button = null
+var _zorluk_aciklamasi: Label = null
+## Seçili zorluğun Zorluk.tanimlar() içindeki sırası.
+var _zorluk_sirasi: int = 0
 var _grafik: Button = null
 var _rehber: Button = null
 
@@ -595,7 +603,8 @@ func _alt_paneli_kapat(panel: CenterContainer) -> void:
 	_magaza_dugmesi.show()
 
 
-## Yeni oyun seçenekleri: "Savaş sisi: Açık / Kapalı" ve "Başla" / "Vazgeç".
+## Yeni oyun seçenekleri: yan yana zorluk ve senaryo (altlarında açıklamaları), savaş sisi,
+## en altta "Vazgeç" ve "Başla".
 func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	var ortalayici: CenterContainer = CenterContainer.new()
 	ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -605,8 +614,25 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	panel.isaret_ayarla(Simgeler.dugum("oynat", 44.0, ArayuzTemasi.VURGU))
 	ortalayici.add_child(panel)
 	var dikey: VBoxContainer = panel.govde
-	dikey.custom_minimum_size = Vector2(DUGME_BOYUTU.x + 80.0, 0.0)
-	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
+	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_3)
+
+	var secimler: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
+	dikey.add_child(secimler)
+	var zorluk_sutunu: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	secimler.add_child(zorluk_sutunu)
+	var senaryo_sutunu: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	secimler.add_child(senaryo_sutunu)
+
+	# Zorluk: her dokunuş bir sonrakine geçer (TASARIM 5b).
+	_zorluk = _dugme_ekle(zorluk_sutunu, "")
+	for i: int in Zorluk.tanimlar().size():
+		if Zorluk.tanimlar()[i]["id"] == Zorluk.VARSAYILAN:
+			_zorluk_sirasi = i
+	_zorluk.pressed.connect(func() -> void:
+		_zorluk_sirasi = (_zorluk_sirasi + 1) % maxi(1, Zorluk.tanimlar().size())
+		_zorluk_yazisini_yenile())
+	_zorluk_aciklamasi = _secenek_aciklamasi(zorluk_sutunu)
+	_zorluk_yazisini_yenile()
 
 	_savas_sisi = _dugme_ekle(dikey, "")
 	_savas_sisi.toggle_mode = true
@@ -615,26 +641,44 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	_savas_sisi_yazisini_yenile()
 
 	# Senaryo: her dokunuş bir sonrakine geçer; altında açıklaması (bkz. TASARIM 5a).
-	_senaryo = _dugme_ekle(dikey, "")
+	_senaryo = _dugme_ekle(senaryo_sutunu, "")
 	_senaryo.pressed.connect(func() -> void:
 		_senaryo_sirasi = (_senaryo_sirasi + 1) % maxi(1, Senaryo.tanimlar().size())
 		_senaryo_yazisini_yenile())
-	_senaryo_aciklamasi = Bilesenler.ikincil_yazi()
-	_senaryo_aciklamasi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_senaryo_aciklamasi.custom_minimum_size = Vector2(DUGME_BOYUTU.x, 0.0)
-	_senaryo_aciklamasi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	dikey.add_child(_senaryo_aciklamasi)
+	_senaryo_aciklamasi = _secenek_aciklamasi(senaryo_sutunu)
 
-	_basla = _dugme_ekle(dikey, "Başla")
+	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
+	dikey.add_child(alt)
+	var vazgec: Button = _dugme_ekle(alt, "Vazgeç")
+	vazgec.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
+	_basla = _dugme_ekle(alt, "Başla")
 	_basla.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
 	_basla.pressed.connect(_basla_basildi)
 	_senaryo_yazisini_yenile()
 
-	var vazgec: Button = _dugme_ekle(dikey, "Vazgeç")
-	vazgec.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
-
 	ortalayici.hide()
 	return ortalayici
+
+
+## Bir seçeneğin altındaki açıklama; panel açıklama değişince zıplamasın diye yeri sabittir.
+func _secenek_aciklamasi(ebeveyn: Control) -> Label:
+	var yazi: Label = Bilesenler.ikincil_yazi()
+	yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	yazi.custom_minimum_size = Vector2(DUGME_BOYUTU.x, ACIKLAMA_YUKSEKLIGI)
+	yazi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ebeveyn.add_child(yazi)
+	return yazi
+
+
+func _zorluk_yazisini_yenile() -> void:
+	var t: Dictionary = Zorluk.tanim(_secili_zorluk())
+	_zorluk.text = "Zorluk: %s" % t.get("ad", "Normal")
+	_zorluk_aciklamasi.text = str(t.get("aciklama", ""))
+
+
+func _secili_zorluk() -> String:
+	var tanimlar: Array[Dictionary] = Zorluk.tanimlar()
+	return str(tanimlar[_zorluk_sirasi % tanimlar.size()]["id"]) if not tanimlar.is_empty() else Zorluk.VARSAYILAN
 
 
 func _senaryo_yazisini_yenile() -> void:
@@ -677,7 +721,7 @@ func _yeni_oyun_onaylandi() -> void:
 	KayitYoneticisi.sil()
 	_alt_paneli_kapat(_yeni_oyun_paneli)
 	_kok.hide()
-	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo())
+	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk())
 
 
 func _kaydi_silindi() -> void:
