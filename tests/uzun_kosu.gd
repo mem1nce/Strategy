@@ -139,6 +139,8 @@ func _init() -> void:
 		if oyun.dunya.ulkenin_bolge_sayisi(ulke.id) > 0:
 			istikrar_toplami += oyun.istikrar.deger(ulke.id)
 			istikrar_sayisi += 1
+	print("  Bilgi: son durumda hava kanadı %d, hava muharebesi %d" % [oyun.hava.kanatlar.size(),
+			oyun.hava.muharebe_sayisi])
 	print("  Bilgi: barış %d, isyan %d (bölge koparan %d), ortalama istikrar %.0f" % [barislar[0], isyanlar[0],
 			isyanlar[1], istikrar_toplami / maxf(1.0, float(istikrar_sayisi))])
 	var pay_tamam: bool = en_buyuk_pay <= AZAMI_PAY

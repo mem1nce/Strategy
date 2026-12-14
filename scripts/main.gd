@@ -107,6 +107,7 @@ func _ready() -> void:
 		_diplomasi_panelini_yenile()
 		_baris_panelini_yenile())
 	_oyun.isyan_degisti.connect(_isyan_degisti)
+	_oyun.kanatlar_degisti.connect(_kanatlar_degisti)
 	_oyun.diplomasi_degisti.connect(func() -> void:
 		_harita.diplomasiyi_yenile()
 		_diplomasi_panelini_yenile())
@@ -183,6 +184,8 @@ func _ready() -> void:
 			_teknolojiyi_goster())
 	_arayuz.savas_istendi.connect(_savas_istendi)
 	_arayuz.baris_istendi.connect(_baris_istendi)
+	_arayuz.hava_istendi.connect(_hava_istendi)
+	_arayuz.kanat_secenegini_ayarla(_oyun.hava.maliyet, _oyun.hava.sure_saat)
 	_arayuz.baris_sarti_degisti.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
 		_baris_sarti = Vector2i(tazminat, bolge)
 		_arayuz.barisi_goster(_baris_ozeti(ulke_id)))
@@ -442,6 +445,7 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	if bolge != null and not _oyun.oyuncu_secildi_mi():
 		ozet = _ulke_ozeti(bolge.sahip)
 	_arayuz.bolgeyi_goster(bolge, not _oyun.oyuncu_secildi_mi(), savas_dugmesi_gorunur, savasta, kendi_bolgen, ozet)
+	_bolge_havasini_yaz(bolge)
 	if bolge != null:
 		_arayuz.bolge_birliklerini_yaz(_birlik_bilgisi(bolge), _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id))
 
@@ -516,6 +520,10 @@ func _insa_istendi(tur: String) -> void:
 ## Tür seçim panelinde bir tümen türü seçildi: seçili (kendi) bölgede o türde tümen sıralanır.
 func _tumen_istendi(birlik_turu: String) -> void:
 	if _secili_bolge_id == "" or not _oyun.oyuncu_secildi_mi():
+		return
+	if birlik_turu == TumenSecimPaneli.KANAT:
+		_siralama_sonucunu_bildir(_oyun.kanat_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Hava kanadı",
+				_oyun.hava.maliyet)
 		return
 	if birlik_turu == TumenSecimPaneli.FILO:
 		_siralama_sonucunu_bildir(_oyun.filo_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Filo", _oyun.donanma.maliyet)
@@ -1123,6 +1131,61 @@ func _baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int) -> void:
 	else:
 		_ses.cal("hata")
 		_arayuz.bildirim_goster("%s bu şartları reddetti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
+
+
+## Bölge panelindeki hava satırı ve düğmesi (TASARIM 8f-1): orada görevli kanatlar; müttefik ya da
+## savaşılan ülkenin bölgesinde "Hava görevi" / "Kanatları geri çağır".
+func _bolge_havasini_yaz(bolge: Bolge) -> void:
+	if bolge == null or not _oyun.oyuncu_secildi_mi():
+		_arayuz.bolge_havasini_ayarla("", "", false, false)
+		return
+	var ben: String = _oyun.oyuncu_ulkesi
+	var benim: int = 0
+	var yabanci: int = 0
+	if _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id):
+		for k: Kanat in _oyun.hava.kanatlar:
+			if k.gorev_bolge_id == bolge.id:
+				if k.sahip == ben:
+					benim += 1
+				else:
+					yabanci += 1
+	var satir: String = ""
+	if benim + yabanci > 0:
+		satir = "Senin %d · başka %d" % [benim, yabanci]
+	var hava: HavaKuvvetleri = _oyun.hava
+	var hedef_uygun: bool = bolge.sahip != ben and (_oyun.savasta_mi(ben, bolge.sahip)
+			or _oyun.diplomasi.muttefik_mi(ben, bolge.sahip))
+	var bostaki: int = hava.bostaki_kanatlar(ben).size()
+	if benim > 0:
+		_arayuz.bolge_havasini_ayarla(satir, "Kanatları\ngeri çağır", true, true)
+	elif hedef_uygun and bostaki > 0:
+		var menzilde: bool = hava.menzilde_mi(_oyun, ben, bolge.id)
+		_arayuz.bolge_havasini_ayarla(satir, "Hava görevi\n(%d boşta)" % bostaki if menzilde else "Menzil\ndışında",
+				menzilde, false)
+	else:
+		_arayuz.bolge_havasini_ayarla(satir, "", false, false)
+
+
+## "Hava görevi" ya da "Kanatları geri çağır" basıldı.
+func _hava_istendi(geri: bool) -> void:
+	if _secili_bolge_id == "":
+		return
+	var ben: String = _oyun.oyuncu_ulkesi
+	if geri:
+		_oyun.hava.geri_cagir(_oyun, ben, _secili_bolge_id)
+		_ses.cal("onay")
+	elif _oyun.hava.gorev_ver(_oyun, ben, _secili_bolge_id):
+		_ses.cal("emir")
+	else:
+		_ses.cal("hata")
+	_bolge_havasini_yaz(_oyun.dunya.bolgeler.get(_secili_bolge_id))
+
+
+## Kanatlar değişti: haritadaki uçak işaretleri ve açık bölge panelinin hava kısmı yenilenir.
+func _kanatlar_degisti() -> void:
+	_harita.isyanlari_yenile()
+	if _secili_bolge_id != "" and _secili_birlikler.is_empty():
+		_bolge_havasini_yaz(_oyun.dunya.bolgeler.get(_secili_bolge_id))
 
 
 ## İsyan çıktı, bastırıldı ya da bölge koptu: haritadaki işaretler yenilenir.

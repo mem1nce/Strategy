@@ -632,6 +632,43 @@ data/balance.json → "insan_gucu". Bir tümen tam güçte (100) `tumen_insan` (
   gücü: 124 B · tümen başına 10 B"; havuz yetmezse "İnsan gücü yetmiyor" bildirimi.
 - **Kayıt:** havuzlar saklanır (eski kayıtta yoksa sınırdan hesaplanır).
 
+## 8f-1. Hava kuvvetleri
+
+`sim/hava_kuvvetleri.gd` (HavaKuvvetleri; kanatları tutar, işlevler `oyun` alır) ve
+`sim/kanat.gd` (Kanat). Sayılar data/balance.json → "hava".
+
+- **Hava kanadı:** ülkenin kendi bölgesinde inşa kuyruğuyla kurulur (`maliyet` 150, `sure_saat`
+  192 = 8 gün; bakım `bakim` 1,5/gün, barışta kendi toprağındaki tümen gibi %60). Gücü 0-100.
+  Haritada ayrı bir birim olarak dolaşmaz: ya **boşta** (ülkenin üslerinde) ya da bir **görev
+  bölgesindedir**.
+- **Menzil:** görev bölgesi, ülkenin kendi bölgelerinden birine (etiket noktaları arası)
+  `menzil` (150 harita birimi, ~1 600 km) uzaklıkta olmalıdır.
+- **Görev:** oyuncu, bölge panelindeki **"Hava görevi"** düğmesiyle boştaki bir kanadı o bölgeye
+  gönderir; düğme müttefik bölgesinde ya da savaştığı ülkenin bölgesinde görünür (menzil
+  dışındaysa kapalı, "Menzil dışında"). Kendi bölgelerini boştaki kanatlar zaten destekler
+  (aşağıda). O bölgede kanadı varsa **"Kanatları geri çağır"** düğmesi görünür. Bölge panelinde
+  orada görevli kanat varsa "Hava" satırı (ör. "Senin 1 · başka 2").
+- **Destek:** bir bölgedeki kara muharebesinde bir tarafın verdiği hasar
+  `1 + destek_orani (0,1) × min(azami_destek (2), destek eden kanatların gücü / 100)` ile
+  çarpılır. Destek edenler: o bölgeye görevli kanatları; bölge kendisinin ise boştaki bütün
+  kanatları da (kendi toprağını savunma). **Hava üstünlüğü:** bölgede savaştığı bir ülkenin
+  görevli kanadı varsa destek olmaz.
+- **Bombardıman:** savaştığı ülkenin bölgesinde görevli kanadı olan, ama bölge sahibinin (ya da
+  müttefikinin) görevli kanadı olmayan bölge `bombardiman` (×0,85) üretir.
+- **Hava muharebesi:** bir bölgede birbiriyle savaşan ülkelerin görevli kanatları varsa her saat
+  çarpışırlar: her taraf karşı tarafın gücünün `saatlik_kayip_orani` (0,05) kadarını kaybeder;
+  gücü karşı tarafınkinin `cekilme_esigi` (0,25) altına düşen taraf boşa (üsse) döner, gücü
+  `asgari_guc` (5) altına düşen kanat düşer. Oyuncu ilgiliyse bir kez bildirim gelir.
+- **Gün başında:** boştaki kanat `takviye` (5) güç toplar (en çok 100). Barış yapılan ülkedeki
+  ya da menzil dışında kalan görev biter (kanat boşa döner).
+- **Yapay zekâ:** savaştayken, kanadı `yz_azami_kanat`tan (2) azsa seyrek kararlarında
+  `yz_kanat_olasiligi` (%15) zarla kanat kurar (bütçe kuralları geçerli). Boştaki kanatlarını:
+  önce kendi tümenlerinin muharebe ettiği bir bölgeye (destek), yoksa menzildeki en çok sanayili
+  düşman bölgesine (bombardıman) gönderir. Barışta görevlerini bitirir, kanat kurmaz.
+- **Harita:** görev bölgesinin adının yanında küçük uçak işareti (oyuncununki altın, başkasınınki
+  kırmızı; savaş sisine uyar).
+- **Teslim:** teslim olan ülkenin kanatları silinir. **Kayıt:** kanatlar saklanır.
+
 ## 8g. Görevler
 
 `sim/gorevler.gd` (Gorevler); görev şablonları data/missions.json. Yalnızca oyuncu içindir.
@@ -1161,9 +1198,10 @@ istenen aşama yapılır.
 | 7h | ✅ | **İnsan gücü** | Nüfusa bağlı asker sınırı ve havuzu, tümen kurmanın asker istemesi, takviye, terhis (bkz. 8f) |
 | 7i | ✅ | **Görevler ve başarımlar** | Ödüllü, kendini yenileyen 3 görev ve görev paneli; oyunlar arası kalıcı başarımlar ve ana menüde listesi (bkz. 8g, 8h) |
 | 7j | ✅ | **Senaryolar, müzik ve sesler** | 5 kurala dayalı başlangıç senaryosu; sentezlenmiş menü/barış/savaş müziği ve yumuşak geçiş; 6 yeni ses efekti (bkz. 5a, 10d) |
+| 7k | ✅ | **Hava kuvvetleri** | Hava kanatları, menzil, görev (destek, bombardıman), hava muharebesi ve üstünlük, YZ'nin kullanması (bkz. 8f-1) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
-Kapsam dışı (istenmedikçe eklenmez): hava kuvvetleri, odak ağacı,
+Kapsam dışı (istenmedikçe eklenmez): odak ağacı,
 çok oyunculu oyun.
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,

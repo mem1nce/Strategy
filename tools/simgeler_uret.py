@@ -73,6 +73,8 @@ SIMGELER = {
     "ittifak": ['<path d="M10 14a4 4 0 0 1 0-5.66l3-3a4 4 0 0 1 5.66 5.66l-1.5 1.5"/>',
                 '<path d="M14 10a4 4 0 0 1 0 5.66l-3 3a4 4 0 0 1-5.66-5.66l1.5-1.5"/>'],
     "ambargo": ['<circle cx="12" cy="12" r="8"/>', '<path d="M6.5 6.5l11 11"/>'],
+    # --- Hava kuvvetleri ---
+    "ucak": ['<path d="M12 3c.9 0 1.5.8 1.5 2v4.5l7 4v2l-7-2v4l2 1.5V21l-3.5-1-3.5 1v-2l2-1.5v-4l-7 2v-2l7-4V5c0-1.2.6-2 1.5-2z"/>'],
     # --- Görevler ve başarımlar ---
     "gorev": ['<rect x="5" y="4" width="14" height="17" rx="2"/>', '<path d="M9 4V3h6v1"/>',
               '<path d="M8.5 12.5l2.5 2.5 4.5-5"/>'],

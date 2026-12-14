@@ -18,7 +18,7 @@ const KAYNAK_ADLARI: Dictionary[String, String] = {"petrol": "Petrol", "maden": 
 ## İnşa işi türü -> maden tüketimindeki adı.
 const IS_ADLARI: Dictionary[int, String] = {
 	InsaIsi.Tur.TUMEN: "tumen", InsaIsi.Tur.FABRIKA: "fabrika", InsaIsi.Tur.TAHKIMAT: "tahkimat",
-	InsaIsi.Tur.LIMAN: "liman", InsaIsi.Tur.FILO: "filo",
+	InsaIsi.Tur.LIMAN: "liman", InsaIsi.Tur.FILO: "filo", InsaIsi.Tur.KANAT: "hava kanadı",
 }
 
 var taban_fiyat: Dictionary[String, float] = {"petrol": 1.0, "maden": 1.0}

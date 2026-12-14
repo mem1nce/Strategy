@@ -155,6 +155,14 @@ func _calistir() -> void:
 	oyun.bildirim_gonder.emit("Yunanistan'la muharebe başladı.", hedef)
 	await _cek("15_muharebe_bildirim")
 
+	# Hava: Türkiye'nin bir kanadı muharebe bölgesine destekte; bölge paneli ve uçak işareti.
+	oyun.hava.kanat_ekle("TUR")
+	oyun.hava.kanat_ekle("TUR")
+	oyun.hava.gorev_ver(oyun, "TUR", hedef)
+	_ana.call("_bolgeyi_sec", hedef)
+	await _cek("41_hava")
+	_ana.call("_bolgeyi_sec", "")
+
 	# Barış paneli: 1 bölge ve %10 tazminat istenmiş hâli.
 	_ana.call("_baris_istendi", "GRC")
 	_ana.set("_baris_sarti", Vector2i(10, 1))

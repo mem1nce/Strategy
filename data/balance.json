@@ -113,6 +113,22 @@
 		"yz_asgari_gun": 90,
 		"yz_teklif_esigi": 60
 	},
+	"hava": {
+		"maliyet": 150,
+		"sure_saat": 192,
+		"bakim": 1.5,
+		"baslangic_gucu": 100,
+		"menzil": 150,
+		"destek_orani": 0.1,
+		"azami_destek": 2,
+		"bombardiman": 0.85,
+		"saatlik_kayip_orani": 0.05,
+		"cekilme_esigi": 0.25,
+		"asgari_guc": 5,
+		"takviye": 5,
+		"yz_azami_kanat": 2,
+		"yz_kanat_olasiligi": 0.15
+	},
 	"insan_gucu": {
 		"tumen_insan": 10000,
 		"asker_orani": 0.01,

@@ -18,6 +18,8 @@ signal komsular_degisti(acik: bool)
 signal savas_istendi(ulke_id: String)
 ## "Barış teklif et" düğmesine basıldığında, gösterilen bölgenin ülkesinin id'siyle yayılır.
 signal baris_istendi(ulke_id: String)
+## "Hava görevi" (geri: false) ya da "Kanatları geri çağır" (geri: true) basıldı.
+signal hava_istendi(geri: bool)
 ## "Tümen kur" ("tumen"), "Fabrika kur" ("fabrika") ya da "Tahkimat kur" ("tahkimat")
 ## düğmesine basıldığında yayılır.
 signal insa_istendi(tur: String)
@@ -67,6 +69,9 @@ var _tahkimat_kur: Button = null
 var _liman_kur: Button = null
 var _baris: Button = null
 var _diplomasi: Button = null
+var _hava: Button = null
+var _hava_geri: bool = false
+var _hava_satiri: IstatistikSatiri = null
 
 
 func _ready() -> void:
@@ -102,6 +107,12 @@ func _ready() -> void:
 	_diplomasi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	_diplomasi.pressed.connect(func() -> void: diplomasi_istendi.emit(_ulke_id))
 	yatay.add_child(_diplomasi)
+
+	_hava = Bilesenler.ikincil_dugme("", "ucak", DUGME_BOYUTU)
+	_hava.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	_hava.pressed.connect(func() -> void: hava_istendi.emit(_hava_geri))
+	_hava.hide()
+	yatay.add_child(_hava)
 
 	_liman_kur = InsaDugmeleri.dugme_olustur("liman", DUGME_BOYUTU, insa_istendi)
 	yatay.add_child(_liman_kur)
@@ -151,7 +162,8 @@ func _bolge_gorunumunu_kur(yatay: HBoxContainer) -> void:
 	_tahkimat = IstatistikSatiri.new("tahkimat", "Tahkimat")
 	_arazi = IstatistikSatiri.new("alan", "Arazi")
 	_isyan = IstatistikSatiri.new("savas", "İsyan")
-	for satir: IstatistikSatiri in [_nufus, _gsyh, _birlikler, _kara, _deniz, _arazi, _tahkimat, _isyan]:
+	_hava_satiri = IstatistikSatiri.new("ucak", "Hava")
+	for satir: IstatistikSatiri in [_nufus, _gsyh, _birlikler, _kara, _deniz, _arazi, _tahkimat, _isyan, _hava_satiri]:
 		satir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		izgara.add_child(satir)
 
@@ -293,6 +305,17 @@ static func _arazi_metni(tur: String) -> String:
 		"col":
 			return "Çöl"
 	return "Düz"
+
+
+## Hava satırı (boşsa gizli) ve düğmesi (boşsa gizli; `acik` false ise kapalı); `geri` true ise
+## düğme kanatları geri çağırır. main.gd bölge her gösterildiğinde çağırır.
+func havayi_ayarla(satir: String, dugme: String, acik: bool, geri: bool) -> void:
+	_hava_satiri.deger_ayarla(satir)
+	_hava_satiri.visible = satir != ""
+	_hava.text = dugme
+	_hava.visible = dugme != ""
+	_hava.disabled = not acik
+	_hava_geri = geri
 
 
 static func _bayragi_koy(yer: HBoxContainer, ulke: Ulke, yukseklik: float) -> void:

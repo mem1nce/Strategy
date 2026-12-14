@@ -49,6 +49,9 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"ülkesine döner.\n" +
 		"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça " +
 		"yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.\n" +
+		"Hava kuvvetleri: \"Tümen kur\"dan hava kanadı kur. Savaştığın ülkenin bölgesinde \"Hava " +
+		"görevi\" ile kanat gönder: oradaki muharebede tümenlerine destek olur, muharebe yoksa " +
+		"bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.\n" +
 		"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu " +
 		"bir dünyada başlamayı seçebilirsin.\n" +
 		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +

@@ -8,14 +8,17 @@ extends PanelContainer
 ## Oyuncu bir türe dokunduğunda yayılır ("filo" dahil); panel kendini kapatır.
 signal tur_secildi(tur: String)
 
-## Seçim panelindeki filo seçeneğinin anahtarı.
+## Seçim panelindeki filo ve hava kanadı seçeneklerinin anahtarları.
 const FILO: String = "filo"
-const SECENEK_BOYUTU: Vector2 = Vector2(240.0, 320.0)
+const KANAT: String = "kanat"
+## Beş seçenek (üç tür, filo, kanat) orta alana sığsın diye dar.
+const SECENEK_BOYUTU: Vector2 = Vector2(190.0, 320.0)
 const SECENEK_YAZI_BOYUTU: int = ArayuzTemasi.YAZI_KUCUK
 const VAZGEC_BOYUTU: Vector2 = Vector2(300.0, 104.0)
 
 var _dugmeler: Dictionary[String, Button] = {}
 var _filo: Button = null
+var _kanat: Button = null
 var _insan_gucu: Label = null
 
 
@@ -29,7 +32,7 @@ func _ready() -> void:
 
 	_insan_gucu = Bilesenler.ikincil_yazi()
 	dikey.add_child(_insan_gucu)
-	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	dikey.add_child(sira)
 	for tur: String in BirlikTurleri.SIRA:
 		var dugme: Button = Bilesenler.ikincil_dugme("", tur, SECENEK_BOYUTU)
@@ -50,6 +53,15 @@ func _ready() -> void:
 	_filo.pressed.connect(_secildi.bind(FILO))
 	_filo.hide()
 	sira.add_child(_filo)
+	_kanat = Bilesenler.ikincil_dugme("", "ucak", SECENEK_BOYUTU)
+	_kanat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_kanat.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	_kanat.add_theme_constant_override("icon_max_width", 64)
+	_kanat.add_theme_font_size_override("font_size", SECENEK_YAZI_BOYUTU)
+	_kanat.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_kanat.pressed.connect(_secildi.bind(KANAT))
+	sira.add_child(_kanat)
+	kanat_secenegini_ayarla(0.0, 0)
 	fiyatlari_ayarla({})
 
 	var vazgec: Button = Bilesenler.ikincil_dugme("Vazgeç", "kapat", VAZGEC_BOYUTU)
@@ -73,6 +85,12 @@ func insan_gucunu_ayarla(havuz: float, tumen_insan: float) -> void:
 	_insan_gucu.text = "İnsan gücü: %s · tümen başına %s" % [Bicim.kisa(havuz), Bicim.kisa(tumen_insan)]
 	_insan_gucu.add_theme_color_override("font_color",
 			ArayuzTemasi.IKINCIL_YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
+
+
+## Hava kanadı seçeneğinin fiyat ve süresi (bkz. HavaKuvvetleri).
+func kanat_secenegini_ayarla(maliyet: float, sure_saat: int) -> void:
+	_kanat.text = "Hava kanadı\nFiyat: %d\nSüre: %s\nKara savaşına destek, bombardıman" % [roundi(maliyet),
+			_sure_metni(sure_saat)]
 
 
 ## Filo seçeneğini gösterir (seçili bölge limanlı kıyıysa) ya da gizler.

@@ -346,3 +346,10 @@ kaydırma, tekerlek = yakınlaştırma.
     savaşa girince birkaç saniyede yumuşakça gergin savaş müziğine geçmeli, barışınca geri
     dönmeli. Ayarlar → "Müzik: Kapalı" müziği susturmalı. Barış, deniz muharebesi, isyan, görev
     tamamlama, başarım ve düşman teslimi kendi seslerini çalmalı.
+
+68. **Hava kuvvetleri** — Kendi bölgende "Tümen kur" → "Hava kanadı" seçeneği (fiyat 150, 8 gün)
+    görünmeli; sıralanıp bitince "Hava kanadı tamamlandı" bildirimi. Bir komşuya savaş ilan et,
+    onun sınır bölgesine dokun → "Hava görevi (1 boşta)" düğmesi; basınca bölge adının yanında
+    altın uçak işareti ve panelde "Hava: Senin 1 · başka 0". Çok uzak bir düşman bölgesinde
+    düğme "Menzil dışında" yazıp kapalı olmalı. "Kanatları geri çağır" işareti kaldırmalı.
+    Barış yapınca görev kendiliğinden bitmeli.

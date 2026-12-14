@@ -159,6 +159,9 @@ const TAHKIMAT_ISARETI_RENGI: Color = Color("#C9D1DE")
 const FABRIKA_ISARETI_RENGI: Color = Color("#E6AE48")
 ## İsyandaki bölgenin adının sağındaki işaret (bkz. Istikrar).
 const ISYAN_ISARETI_RENGI: Color = Color("#E25B5B")
+## Hava görevi olan bölgenin adının yanındaki uçak: oyuncununki altın, başkasınınki kırmızı.
+const HAVA_OYUNCU_RENGI: Color = Color("#E6AE48")
+const HAVA_YABANCI_RENGI: Color = Color("#E25B5B")
 const TAHKIMAT_YAZI_BOYUTU: int = 20
 const BIRLIK_KUTU_KENAR_RENGI: Color = Color(0.0, 0.0, 0.0, 0.85)
 const BIRLIK_YAZI_BOYUTU: int = 24
@@ -1398,7 +1401,9 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 					break
 		var fabrikali: bool = bolge.fabrika_sanayisi > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
 		var isyanda: bool = bolge.isyan > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
-		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali and not isyanda:
+		var hava: Dictionary = _oyun.hava.bolgedeki_guc(bolge.id) if _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id) else {}
+		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali and not isyanda \
+				and hava.is_empty():
 			continue
 		var oge_opakligi: float = 1.0 if secili else opaklik
 
@@ -1426,6 +1431,14 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 				isyan_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * (2.15 if fabrikali else 0.85),
 						taban_y - BOLGE_ADI_BOYUTU * 0.35)
 			_harita_simgesi_ciz("savas", isyan_yeri, Color(ISYAN_ISARETI_RENGI, oge_opakligi), oge_opakligi)
+		if not hava.is_empty():
+			# Adın üstünde ortada; oyuncunun kanadı varsa altın, yoksa kırmızı.
+			var renk: Color = HAVA_OYUNCU_RENGI if hava.has(_oyun.oyuncu_ulkesi) else HAVA_YABANCI_RENGI
+			var hava_yeri: Vector2 = Vector2(0.0, -TAHKIMAT_ISARETI_BOYUTU * 1.2)
+			if ad_gorunur:
+				hava_yeri = Vector2(-_bolge_adi_genisligi[i] * 0.5 - TAHKIMAT_ISARETI_BOYUTU * (2.9 if bolge.tahkimat > 0 else 0.85),
+						taban_y - BOLGE_ADI_BOYUTU * 0.35)
+			_harita_simgesi_ciz("ucak", hava_yeri, Color(renk, oge_opakligi), oge_opakligi)
 		if bolge.baskent:
 			_yildiz_ciz(Vector2(0.0, -YILDIZ_YARICAPI * 0.6), oge_opakligi)
 		if ad_gorunur:

@@ -23,6 +23,8 @@ signal isyan_degisti
 signal isyan_basladi(bolge_id: String)
 ## Oyuncunun bir görevi tamamlandı (ses için; bkz. Gorevler).
 signal gorev_tamamlandi
+## Hava kanatları kuruldu, görevlendirildi, çarpıştı ya da düştü (bkz. HavaKuvvetleri).
+signal kanatlar_degisti
 ## Bir ülkenin hazinesi değiştiğinde (her oyun günü başında gelir eklenince) yayılır.
 signal hazine_degisti
 ## Bir ülkenin inşa kuyruğuna iş eklendiğinde ya da bir iş tamamlandığında yayılır.
@@ -204,6 +206,8 @@ var ticaret: Ticaret = Ticaret.new()
 var diplomasi: Diplomasi = Diplomasi.new()
 ## Filolar, deniz muharebesi ve abluka (bkz. Donanma).
 var donanma: Donanma = Donanma.new()
+## Hava kanatları, destek, bombardıman ve hava muharebesi (bkz. HavaKuvvetleri).
+var hava: HavaKuvvetleri = HavaKuvvetleri.new()
 ## Barış şartları ve savaş puanı (bkz. Baris).
 var baris: Baris = Baris.new()
 ## Ülke istikrarı ve isyan (bkz. Istikrar).
@@ -449,6 +453,7 @@ func saat_ilerledi(su_anki_saat: int) -> void:
 	_insa_islerini_isle()
 	_arastirmalari_isle()
 	donanma.saati_isle(self, su_anki_saat)
+	hava.saati_isle(self, su_anki_saat)
 	_yapay_zekayi_isle(su_anki_saat)
 
 
@@ -651,6 +656,7 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 					+ UlkeBonuslari.deger(birlik.sahip, "deniz_saldirisi"))
 		if saldiriyor and birlik.son_adim_nehir_mi:
 			carpan *= _nehir_cezasi
+		carpan *= hava.destek_carpani(self, birlik.sahip, bolge)
 		toplam += birlik.guc * carpan
 	if not saldiriyor:
 		toplam *= _savunan_avantaji * tahkimat_carpani(bolge) * arazi_savunma_carpani(bolge.id)
@@ -799,6 +805,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	ticaret.ulke_yok_oldu(self, ulke_id)
 	diplomasi.ulke_yok_oldu(self, ulke_id)
 	donanma.ulke_yok_oldu(self, ulke_id)
+	hava.ulke_yok_oldu(self, ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -1072,6 +1079,7 @@ func gun_basladi(su_anki_saat: int) -> void:
 	gorevler.gunu_isle(self, _rng.randf)
 	istikrar.gunu_isle(self, su_anki_saat, _rng.randf)
 	donanma.gunu_isle(self)
+	hava.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
 	_ulke_birlik_bolgelerini_hesapla()
 	hazine_degisti.emit()
@@ -1154,6 +1162,11 @@ func filo_sirala(ulke_id: String, bolge_id: String) -> bool:
 	if not donanma.filo_kurulabilir_mi(self, ulke_id, bolge_id):
 		return false
 	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.FILO, donanma.maliyet, donanma.sure_saat)
+
+
+## Verilen ülkenin, verilen (kendi) bölgesinde hava kanadı sıralar (bkz. HavaKuvvetleri).
+func kanat_sirala(ulke_id: String, bolge_id: String) -> bool:
+	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.KANAT, hava.maliyet, hava.sure_saat)
 
 
 func fabrika_sirala(ulke_id: String, bolge_id: String) -> bool:
@@ -1291,6 +1304,13 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				bolge.tahkimat = mini(_tahkimat_azami, bolge.tahkimat + 1)
 				tahkimat_degisti.emit(bolge.id)
 			ne = "Tahkimat"
+		InsaIsi.Tur.KANAT:
+			# Bölge bu arada el değiştirdiyse kanat doğmaz.
+			if bolge == null or bolge.sahip != is_.sahip:
+				return
+			hava.kanat_ekle(is_.sahip)
+			kanatlar_degisti.emit()
+			ne = "Hava kanadı"
 		InsaIsi.Tur.FILO:
 			# Bölge bu arada el değiştirdiyse filo doğmaz.
 			if bolge == null or bolge.sahip != is_.sahip:
@@ -1401,6 +1421,8 @@ func bolge_sanayisi(bolge: Bolge, su_anki_saat: int) -> float:
 	var sanayi: float = bolge.taban_sanayi + bolge.fabrika_sanayisi
 	if bolge_isgal_altinda_mi(bolge, su_anki_saat):
 		sanayi *= _isgal_cezasi_orani
+	if hava.bombalaniyor_mu(self, bolge):
+		sanayi *= hava.bombardiman
 	return sanayi
 
 
@@ -1472,6 +1494,7 @@ func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) 
 		_yz_baris_dusun(ulke_id, su_anki_saat)
 		_yz_isyan_dusun(ulke_id, su_anki_saat)
 		donanma.yz_dusun(self, ulke_id, su_anki_saat, _rng.randf() / bolen)
+		hava.yz_dusun(self, ulke_id, _rng.randf() / bolen)
 	_savas_ilanini_degerlendir(ulke_id, su_anki_saat)
 	_yz_arastirma_dusun(ulke_id)
 	_yz_tahkimat_dusun(ulke_id)
@@ -1933,6 +1956,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"bolgeler": bolgeler,
 		"birlikler": birlik_verisi,
 		"filolar": donanma.kayit_verisi(),
+		"kanatlar": hava.kayit_verisi(),
 		"savaslar": savas_verisi,
 		"savas_kayiplari": savas_kayiplari,
 		"hazineler": hazineler,
@@ -2049,6 +2073,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	for ad: String in sayac_verisi:
 		sayaclar[ad] = int(sayac_verisi[ad])
 	donanma.kayittan_yukle(self, veri.get("filolar", []))
+	hava.kayittan_yukle(self, veri.get("kanatlar", []))
 	_ulke_birlik_bolgelerini_hesapla()
 
 

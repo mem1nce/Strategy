@@ -932,7 +932,7 @@ Adımlar:
 5. ✅ İnsan gücü (nüfusa göre sınırlı asker) — aşağıda.
 6. ✅ Görevler ve başarımlar — aşağıda.
 7. ✅ Senaryolar, müzik ve zengin sesler — aşağıda.
-8. ⏳ Hava kuvvetleri.
+8. ✅ Hava kuvvetleri — aşağıda.
 9. ⏳ 3D (en son; ayrıca konuşulacak).
 
 ### 1. Hız çalışması ✅
@@ -1057,6 +1057,24 @@ Adımlar:
 - **Sesler:** barış, deniz muharebesi, isyan, görev, başarım, teslim (`tools/ses_uret.py`).
 - Ayarlar paneli tek sütunda ekrandan taşıyordu ("Kapat" görünmüyordu); iki sütuna geçti.
 - `tests/sim/senaryo_testi.gd` (9 sınama). Görsel çekim 40_yeni_oyun.
+
+### 8. Hava kuvvetleri ✅
+- TASARIM 8f-1: `sim/hava_kuvvetleri.gd`, `sim/kanat.gd`. Kanat "Tümen kur" panelinden kurulur
+  (InsaIsi.Tur.KANAT); haritada dolaşmaz, boşta ya da bir görev bölgesinde durur. Görev:
+  muharebe varsa destek, yoksa bombardıman; menzil 150 harita birimi; aynı bölgedeki düşman
+  kanatları hava muharebesi yapar (üstünlük yoksa destek yok). Boştaki kanatlar kendi
+  toprağındaki muharebeye destek verir. YZ savaşta en çok 2 kanat kurar ve görevlendirir.
+- Arayüz: bölge panelinde (müttefik ya da savaşılan bölge) "Hava görevi (N boşta)" / "Menzil
+  dışında" / "Kanatları geri çağır" düğmesi ve "Hava" satırı; haritada uçak işareti; tümen
+  seçim panelinde "Hava kanadı" seçeneği (beş seçenek sığsın diye seçenekler daraldı).
+  Kendi bölgende görev düğmesi yok (panel dolu; kendi toprağını boştaki kanatlar savunur).
+- `tests/sim/hava_testi.gd` (9 sınama). Görsel çekim 41_hava. Yeni simge `ucak`.
+- **Denge:** ilk ayarda (destek %15, bombardıman ×0,75) teslim 25/32/25, iflas 10/13/8.
+  Bombardıman ×0,85 yapılınca iflas 5/8/10 oldu; teslim 32/31/28. Destek %10'a inince teslim
+  32/34/29 (1. tohum aynen aynı: destek sonucu pek etkilemiyor). Teslim hedefin (≤30) biraz
+  üstünde; 4. adımdan beri tohumdan tohuma çok oynuyor (aynı ayarda 18-36). Ayrı bir denge
+  çalışmasında çok tohumla bakılmalı; olası kaldıraçlar: barıştaki YZ'nin kanat terhisi (5 yıl
+  sonunda ~160 kanat duruyor), bombardımanın etkisi, YZ'nin savaş ilanı sıklığı.
 
 ## Kararlar
 

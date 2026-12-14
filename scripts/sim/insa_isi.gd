@@ -2,7 +2,7 @@ class_name InsaIsi
 extends RefCounted
 ## Bir ülkenin üretim kuyruğundaki tek bir iş: yeni tümen, fabrika, tahkimat, liman ya da filo (bkz. Oyun).
 
-enum Tur { TUMEN, FABRIKA, TAHKIMAT, LIMAN, FILO }
+enum Tur { TUMEN, FABRIKA, TAHKIMAT, LIMAN, FILO, KANAT }
 
 var tur: Tur = Tur.TUMEN
 var sahip: String = ""

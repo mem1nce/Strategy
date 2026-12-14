@@ -23,6 +23,8 @@ signal yarisini_ayir_istendi
 signal savas_istendi(ulke_id: String)
 ## Oyuncu "Barış teklif et" düğmesine bastığında, hedef ülkenin id'siyle yayılır.
 signal baris_istendi(ulke_id: String)
+## Bölge panelinde "Hava görevi" (geri: false) ya da "Kanatları geri çağır" (geri: true).
+signal hava_istendi(geri: bool)
 ## Oyuncu zafer/kaybetme bildirimini kapattığında yayılır.
 signal sonuc_kapatildi
 ## Oyuncu "Ordu: YZ" düğmesini açıp kapadığında yayılır.
@@ -181,6 +183,7 @@ func kur(dunya: Dunya) -> void:
 	_bolge_paneli.komsular_degisti.connect(func(acik: bool) -> void: komsular_degisti.emit(acik))
 	_bolge_paneli.savas_istendi.connect(func(ulke_id: String) -> void: savas_istendi.emit(ulke_id))
 	_bolge_paneli.baris_istendi.connect(func(ulke_id: String) -> void: baris_istendi.emit(ulke_id))
+	_bolge_paneli.hava_istendi.connect(func(geri: bool) -> void: hava_istendi.emit(geri))
 	_bolge_paneli.insa_istendi.connect(_insa_basildi)
 	_bolge_paneli.diplomasi_istendi.connect(func(ulke_id: String) -> void: diplomasi_istendi.emit(ulke_id))
 
@@ -467,6 +470,16 @@ func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> voi
 func insan_gucunu_goster(havuz: float, tumen_insan: float) -> void:
 	_ust_cubuk.insan_gucunu_goster(havuz, tumen_insan)
 	_tumen_secim_paneli.insan_gucunu_ayarla(havuz, tumen_insan)
+
+
+## Tümen seçim panelindeki hava kanadı seçeneğinin fiyatı ve süresi.
+func kanat_secenegini_ayarla(maliyet: float, sure_saat: int) -> void:
+	_tumen_secim_paneli.kanat_secenegini_ayarla(maliyet, sure_saat)
+
+
+## Bölge panelindeki hava satırı ve düğmesi (bkz. BolgePaneli.havayi_ayarla).
+func bolge_havasini_ayarla(satir: String, dugme: String, dugme_acik: bool, geri: bool) -> void:
+	_bolge_paneli.havayi_ayarla(satir, dugme, dugme_acik, geri)
 
 
 ## Üst çubuktaki istikrar (bkz. UstCubuk.istikrari_goster).
