@@ -167,6 +167,11 @@ const BIRLIK_YAZI_RENGI: Color = Color("#ECEFF4")
 ## Kutu, bölge adıyla çakışmasın diye etiket noktasının üstüne çizilir. Bu yer başka bir
 ## kutuya çarpıyorsa solu, sağı ve kat kat daha üstü denenir (bkz. _birlik_kutularini_yerlestir).
 const BIRLIK_KONUM_PAYI: Vector2 = Vector2(0.0, -46.0)
+## 3B modelin tabanı kartın merkezine göre (kartın üst kenarı), yan yana modellerin ve
+## muharebede karşılıklı duranların ortaya uzaklığı (son ikisi model birimi; bkz. ModelKatmani).
+const MODEL_PAYI: Vector2 = Vector2(0.0, -34.0)
+const MODEL_ARALIGI: float = 2.35
+const MODEL_MUHAREBE_PAYI: float = 1.9
 ## Kutu için denenen yedek kat sayısı (her katta üst, sol ve sağ).
 const BIRLIK_YEDEK_KAT_SAYISI: int = 4
 ## Tümen kutuları, bölge ayrıntıları (sınırlar, adlar) en az bu oranda belirince çizilir;
@@ -229,6 +234,7 @@ var _vurgu_agi: ArrayMesh = null
 var _ust_katman: Node2D = null
 var _ticaret_katmani: TicaretKatmani = null
 var _filo_katmani: FiloKatmani = null
+var _model_katmani: ModelKatmani = null
 var _nehir_katmani: Node2D = null
 ## Büyük nehirler (bkz. Dunya.nehirler) bu yakınlıktan sonra ince mavi çizgiyle çizilir.
 const NEHIR_GORUNME_YAKINLIGI: float = 1.6
@@ -336,6 +342,12 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	add_child(_ticaret_katmani)
 	_ticaret_katmani.kur(_dunya, _oyun)
 
+	# 3B birlik modelleri kartların ve adların altında kalır ki bilgi hep okunsun.
+	_model_katmani = ModelKatmani.new()
+	_model_katmani.name = "ModelKatmani"
+	add_child(_model_katmani)
+	_model_katmani.kur(_dunya, _oyun)
+
 	_ust_katman = Node2D.new()
 	_ust_katman.name = "UstKatman"
 	# Simgeler ve bayraklar asıl boyutlarından küçük çizilir; mipmap'le pürüzsüz küçülürler.
@@ -348,6 +360,7 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	_filo_katmani.name = "FiloKatmani"
 	add_child(_filo_katmani)
 	_filo_katmani.kur(_dunya, _oyun)
+	_filo_katmani.modeller = _model_katmani
 
 	yenile()
 
@@ -369,6 +382,7 @@ func gorunumu_ayarla(merkez: Vector2, yakinlik: float, ekran: Vector2) -> void:
 		var gorunen: Rect2 = Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
 		_ticaret_katmani.gorunumu_ayarla(gorunen, _yakinlik)
 		_filo_katmani.gorunumu_ayarla(gorunen, _yakinlik)
+		_model_katmani.gorunumu_ayarla(_merkez, _yakinlik, _ekran, gorunen)
 	_ust_katmani_yenile()
 
 
@@ -452,6 +466,13 @@ func grafigi_uygula() -> void:
 	(_deniz.material as ShaderMaterial).set_shader_parameter("ayrinti", ayrinti)
 	if _ticaret_katmani != null:
 		_ticaret_katmani.grafigi_uygula()
+
+
+## "3B modeller" ayarı değişti.
+func modelleri_uygula() -> void:
+	_model_katmani.guncelle()
+	_ust_katmani_yenile()
+	_filo_katmani.yenile()
 
 
 ## Kara ve deniz gölgelendiricileri için ortak malzeme: kabartma dokusu ve harita boyutu.
@@ -1082,6 +1103,51 @@ func _ust_katmani_ciz() -> void:
 	_birlikleri_ciz(olcek, ozetler, kutu_yerleri)
 	_yuruyenleri_ciz(gorunen, olcek)
 	_ust_katman.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_modelleri_yerlestir(gorunen, ozetler, kutu_yerleri)
+
+
+## Tümen kartlarının üstünde duracak 3B modelleri bildirir (bkz. ModelKatmani).
+func _modelleri_yerlestir(gorunen: Rect2, ozetler: Dictionary[String, Dictionary],
+		kutu_yerleri: Dictionary[String, Vector2]) -> void:
+	var yerler: Array[Dictionary] = []
+	if _model_katmani.acik_mi():
+		for bolge_id: String in ozetler:
+			var ozet: Dictionary = ozetler[bolge_id]
+			var taban: Vector2 = kutu_yerleri.get(bolge_id, BIRLIK_KONUM_PAYI) + MODEL_PAYI
+			var sahipler: Array = (ozet["sahipler"] as Dictionary).keys()
+			if sahipler.size() > 1:
+				# Muharebe: bölgenin sahibi sağda, karşısındaki en güçlü taraf solda; yüz yüze.
+				var savunan: String = _dunya.bolgeler[bolge_id].sahip
+				sahipler.sort_custom(func(a: String, b: String) -> bool:
+					return float(ozet["sahipler"][a]) > float(ozet["sahipler"][b]))
+				var sag: String = savunan if sahipler.has(savunan) else str(sahipler[0])
+				sahipler.erase(sag)
+				_modelleri_diz(yerler, ozet, str(sahipler[0]), _dunya.bolgeler[bolge_id].etiket,
+						taban, ModelKatmani.DURUS_ACISI * 0.3, 1, false, true, -MODEL_MUHAREBE_PAYI)
+				_modelleri_diz(yerler, ozet, sag, _dunya.bolgeler[bolge_id].etiket,
+						taban, PI - ModelKatmani.DURUS_ACISI * 0.3, 1, false, true, MODEL_MUHAREBE_PAYI)
+			else:
+				_modelleri_diz(yerler, ozet, ozet["baskin"], _dunya.bolgeler[bolge_id].etiket, taban,
+						ModelKatmani.DURUS_ACISI, BirlikTurleri.SIRA.size(), false, false)
+		for anahtar: String in _yuruyen_ozetler:
+			var ozet: Dictionary = _yuruyen_ozetler[anahtar]
+			if ozet.has("konum") and gorunen.has_point(ozet["konum"]):
+				_modelleri_diz(yerler, ozet, ozet["baskin"], ozet["konum"], MODEL_PAYI, ozet["aci"], 1, true, false)
+	_model_katmani.karayi_ayarla(yerler)
+
+
+## Bir ülkenin özetteki türlerinden en kalabalık `azami` tanesini yan yana dizer.
+func _modelleri_diz(yerler: Array[Dictionary], ozet: Dictionary, sahip: String, konum: Vector2, kayma: Vector2,
+		aci: float, azami: int, yuruyor: bool, ates: bool, yan: float = 0.0) -> void:
+	var sayilar: Dictionary = (ozet["turler"] as Dictionary).get(sahip, {})
+	var turler: Array = sayilar.keys()
+	turler.sort_custom(func(a: String, b: String) -> bool: return int(sayilar[a]) > int(sayilar[b]))
+	turler = turler.slice(0, azami)
+	var ulke: Ulke = _dunya.ulkeler.get(sahip)
+	var renk: Color = ulke_rengi(ulke) if ulke != null else Color.GRAY
+	for i: int in turler.size():
+		yerler.append({"tur": turler[i], "konum": konum, "renk": renk, "aci": aci, "yuruyor": yuruyor, "ates": ates,
+			"kayma": kayma, "yan": yan + (i - (turler.size() - 1) * 0.5) * MODEL_ARALIGI})
 
 
 ## Her ülkenin adının yerini, açısını ve boyunu bulur (sahiplik her değiştiğinde).
@@ -1549,11 +1615,12 @@ func _birlik_ozetleri(gorunen: Rect2) -> Dictionary[String, Dictionary]:
 			# dolayısıyla muharebe işareti çizilmez.
 			if not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id):
 				continue
-			ozet = {"guc": 0.0, "sayilar": {}, "sahipler": {}}
+			ozet = {"guc": 0.0, "sayilar": {}, "sahipler": {}, "turler": {}}
 			ozetler[birlik.bolge_id] = ozet
 		ozet["guc"] += birlik.guc
 		ozet["sayilar"][birlik.tur] = int(ozet["sayilar"].get(birlik.tur, 0)) + 1
 		ozet["sahipler"][birlik.sahip] = float(ozet["sahipler"].get(birlik.sahip, 0.0)) + birlik.guc
+		_ture_ekle(ozet, birlik)
 	for bolge_id: String in ozetler:
 		var ozet: Dictionary = ozetler[bolge_id]
 		# Kartın bayrağı ve kenar rengi bölgedeki en güçlü tarafındır.
@@ -1574,11 +1641,18 @@ func _yuruyene_ekle(birlik: Birlik) -> void:
 	var anahtar: String = "%s>%s|%s" % [birlik.bolge_id, birlik.hedef_bolge_id, birlik.sahip]
 	var ozet: Dictionary = _yuruyen_ozetler.get(anahtar, {})
 	if ozet.is_empty():
-		ozet = {"guc": 0.0, "sayilar": {}, "sahipler": {}, "birlik": birlik, "baskin": birlik.sahip}
+		ozet = {"guc": 0.0, "sayilar": {}, "sahipler": {}, "turler": {}, "birlik": birlik, "baskin": birlik.sahip}
 		_yuruyen_ozetler[anahtar] = ozet
 	ozet["guc"] += birlik.guc
 	ozet["sayilar"][birlik.tur] = int(ozet["sayilar"].get(birlik.tur, 0)) + 1
 	ozet["sahipler"][birlik.sahip] = true
+	_ture_ekle(ozet, birlik)
+
+
+## Özetin "turler"i: ülke id'si -> {tür: tümen sayısı} (3B modeller için).
+func _ture_ekle(ozet: Dictionary, birlik: Birlik) -> void:
+	var sayilar: Dictionary = (ozet["turler"] as Dictionary).get_or_add(birlik.sahip, {})
+	sayilar[birlik.tur] = int(sayilar.get(birlik.tur, 0)) + 1
 
 
 ## Yürüyen tümen kutularını kaynakla hedef arasındaki yolda, geçen zamana göre kaydırarak
@@ -1600,6 +1674,8 @@ func _yuruyenleri_ciz(gorunen: Rect2, olcek: float) -> void:
 		if not gorunen.has_point(konum):
 			continue
 		ozet["genislik"] = _birlik_kutusu_genisligi(ozet)
+		ozet["konum"] = konum
+		ozet["aci"] = ModelKatmani.yon_acisi(hedef.etiket - kaynak.etiket)
 		_ust_katman.draw_set_transform(konum, 0.0, Vector2(olcek, olcek))
 		_birlik_kutusu_ciz(ozet, Vector2.ZERO, false)
 		if not Zaman.durdu:

@@ -1087,6 +1087,14 @@ Adımlar:
 - Sahiplik telefonda düz dosyadadır; değiştirilebilir. Play sağlayıcısı açılışta Play'den tazeler.
 - `tests/sim/magaza_testi.gd` (8 sınama). Görsel çekim 42-44.
 
+### Deneme: 3B birlik modelleri (dal: deneme-3b)
+- TASARIM 10d-1. `gorsel/model_atolyesi.gd` (modeller kodda basit şekillerden),
+  `gorsel/model_katmani.gd` (saydam SubViewport + MultiMesh). Ayarlar'da "3B modeller".
+- Görüntü ve kare süresi: `Godot --path . --resolution 1600x900 --script
+  res://tests/model_cek.gd -- <klasör>`. Bu bilgisayarda 3B açıkken kare başına ~1 ms fazla
+  (1,7 → 2,6 ms); telefonda ölçülmedi.
+- Beğenilirse main'e birleştirilecek.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

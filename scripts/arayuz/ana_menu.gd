@@ -13,6 +13,8 @@ signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String)
 signal devam_istendi
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
 signal grafik_degisti
+## "3B modeller" ayarı değişti.
+signal modeller_degisti
 ## Harita teması (ya da temaların kilidi) değişti.
 signal tema_degisti
 
@@ -128,6 +130,7 @@ var _ses_duzeyi: Label = null
 var _sessiz: Button = null
 var _muzik: Button = null
 var _tema: Button = null
+var _modeller: Button = null
 var _alt_baslik: Label = null
 var _magaza_dugmesi: Button = null
 var _magaza_paneli: CenterContainer = null
@@ -495,11 +498,18 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	artir.custom_minimum_size = KUCUK_DUGME_BOYUTU
 	artir.pressed.connect(_ses_duzeyini_degistir.bind(SES_ADIMI))
 
-	_tema = _dugme_ekle(dikey, "", "alan")
-	_tema.custom_minimum_size.x = DUGME_BOYUTU.x * 2.0 + ArayuzTemasi.BOSLUK_2
-	_tema.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_tema.pressed.connect(_temayi_degistir)
 	dikey.add_child(izgara)
+	_tema = _dugme_ekle(izgara, "")
+	_tema.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	_tema.pressed.connect(_temayi_degistir)
+	_modeller = _dugme_ekle(izgara, "")
+	_modeller.toggle_mode = true
+	_modeller.button_pressed = Ayarlar.modeller_3b
+	_modeller.toggled.connect(func(acik: bool) -> void:
+		Ayarlar.modeller_3b = acik
+		Ayarlar.kaydet()
+		_ayar_yazilarini_yenile()
+		modeller_degisti.emit())
 	_sessiz = _dugme_ekle(izgara, "")
 	_sessiz.toggle_mode = true
 	_sessiz.button_pressed = Ayarlar.sessiz
@@ -547,7 +557,7 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 
 	var kapat: Button = _dugme_ekle(izgara, "Kapat")
 	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
-	# Sıralar: animasyon ve grafik, sessiz ve müzik, rehber ve kayıt, lisanslar ve kapat.
+	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve kapat.
 	izgara.move_child(_grafik, 1)
 
 	ortalayici.hide()
@@ -564,7 +574,8 @@ func _ayar_yazilarini_yenile() -> void:
 	_animasyonlar.text = "Animasyonlar: Açık" if _animasyonlar.button_pressed else "Animasyonlar: Azaltılmış"
 	_ses_duzeyi.text = "Ses: %%%d" % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
-	_tema.text = "Harita teması: %s" % HaritaPaleti.tema()["ad"]
+	_tema.text = "Harita teması:\n%s" % HaritaPaleti.tema()["ad"]
+	_modeller.text = "3B modeller: Açık" if _modeller.button_pressed else "3B modeller: Kapalı"
 	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
 	if _rehber != null:
 		_rehber.text = "Rehber: Açık" if _rehber.button_pressed else "Rehber: Kapalı"

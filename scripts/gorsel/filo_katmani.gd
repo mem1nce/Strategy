@@ -13,6 +13,8 @@ extends Node2D
 
 const KART_BOYUTU: Vector2 = Vector2(96.0, 46.0)
 const KART_IC_BOSLUGU: float = 7.0
+## Gemi modelinin tabanı kartın merkezine göre (kartın altında; ekran pikseli).
+const MODEL_PAYI: Vector2 = Vector2(0.0, 72.0)
 const KART_ARALIGI: float = 6.0
 ## Kart, bölge etiketinin bu kadar altına çizilir (adın altına; tümen kartı adın üstündedir).
 const KART_KONUM_PAYI: float = 38.0
@@ -34,6 +36,9 @@ const ABLUKA_RENGI: Color = Color("#E25B5B")
 const ABLUKA_YARICAPI: float = 18.0
 const ROZET_RENGI: Color = Color(0.055, 0.078, 0.114, 0.92)
 
+## Filoların 3B modelleri buraya bildirilir (bkz. ModelKatmani); HaritaGorunumu verir.
+var modeller: ModelKatmani = null
+var _model_yerleri: Array[Dictionary] = []
 var _dunya: Dunya = null
 var _oyun: Oyun = null
 var _oyuncu: String = ""
@@ -100,6 +105,20 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	_model_yerleri = []
+	_filolari_ciz()
+	if modeller != null:
+		modeller.denizi_ayarla(_model_yerleri)
+
+
+## Kartın altında duracak gemi modeli.
+func _model_ekle(sahip: String, konum: Vector2, kayma: Vector2, aci: float) -> void:
+	var ulke: Ulke = _dunya.ulkeler.get(sahip)
+	_model_yerleri.append({"tur": "gemi", "konum": konum, "kayma": kayma + MODEL_PAYI, "aci": aci,
+		"renk": HaritaPaleti.ulke_rengi(ulke) if ulke != null else Color.GRAY})
+
+
+func _filolari_ciz() -> void:
 	_isabetler = []
 	if _oyun == null or _oyun.donanma.filolar.is_empty():
 		return
@@ -131,6 +150,7 @@ func _draw() -> void:
 		for sahip: String in sahipler:
 			var merkez: Vector2 = Vector2(x, KART_KONUM_PAYI)
 			_kart_ciz(sahip, sahipler[sahip], merkez, sahip == _oyuncu and bolge_id == _secili_bolge)
+			_model_ekle(sahip, bolge.etiket, merkez, ModelKatmani.DURUS_ACISI)
 			if sahip == _oyuncu:
 				var alan: Rect2 = Rect2(bolge.etiket + (merkez - KART_BOYUTU * 0.5) * olcek, KART_BOYUTU * olcek)
 				_isabetler.append([alan.grow(4.0 * olcek), bolge_id])
@@ -203,6 +223,7 @@ func _yuruyeni_ciz(filo: Filo, zaman: float, olcek: float) -> void:
 			draw_polyline(kalan_yol, YOL_RENGI, YOL_KALINLIGI * olcek)
 	draw_set_transform(konum, 0.0, Vector2.ONE * olcek)
 	_kart_ciz(filo.sahip, [filo], Vector2.ZERO, false)
+	_model_ekle(filo.sahip, konum, Vector2.ZERO, ModelKatmani.yon_acisi(filo.yol[parca + 1] - filo.yol[parca]))
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
