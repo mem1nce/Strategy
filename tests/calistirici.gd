@@ -45,6 +45,7 @@ const SINAMA_SINIFLARI: Array[Script] = [
 	preload("res://tests/sim/gorev_testi.gd"),
 	preload("res://tests/sim/senaryo_testi.gd"),
 	preload("res://tests/sim/hava_testi.gd"),
+	preload("res://tests/sim/magaza_testi.gd"),
 ]
 
 
@@ -55,6 +56,8 @@ const SINAMA_KAYIT_DOSYASI: String = "user://sinama_kayit.json"
 const SINAMA_AYAR_DOSYASI: String = "user://sinama_ayarlar.json"
 ## Sınamaların kullandığı başarım dosyası; oyuncunun açtığı başarımlara dokunulmaz.
 const SINAMA_BASARIM_DOSYASI: String = "user://sinama_basarimlar.json"
+## Sınamaların kullandığı satın alım dosyası.
+const SINAMA_SATIN_ALIM_DOSYASI: String = "user://sinama_satin_alimlar.json"
 
 
 func _init() -> void:
@@ -62,6 +65,7 @@ func _init() -> void:
 	Ayarlar.ayar_dosyasi = SINAMA_AYAR_DOSYASI
 	Basarimlar.dosya = SINAMA_BASARIM_DOSYASI
 	Basarimlar.acilanlar = {}
+	Magaza.dosya = SINAMA_SATIN_ALIM_DOSYASI
 	var toplam: int = 0
 	var basarisiz: int = 0
 	for sinif: Script in SINAMA_SINIFLARI:
@@ -75,7 +79,8 @@ func _init() -> void:
 			if hata != "":
 				basarisiz += 1
 				print("BAŞARISIZ %s.%s: %s" % [sinif.resource_path.get_file(), ad, hata])
-	for dosya: String in [SINAMA_KAYIT_DOSYASI, SINAMA_AYAR_DOSYASI, SINAMA_BASARIM_DOSYASI]:
+	for dosya: String in [SINAMA_KAYIT_DOSYASI, SINAMA_AYAR_DOSYASI, SINAMA_BASARIM_DOSYASI,
+			SINAMA_SATIN_ALIM_DOSYASI]:
 		if FileAccess.file_exists(dosya):
 			DirAccess.remove_absolute(dosya)
 	print("%d / %d sınama geçti." % [toplam - basarisiz, toplam])

@@ -1076,6 +1076,17 @@ Adımlar:
   çalışmasında çok tohumla bakılmalı; olası kaldıraçlar: barıştaki YZ'nin kanat terhisi (5 yıl
   sonunda ~160 kanat duruyor), bombardımanın etkisi, YZ'nin savaş ilanı sıklığı.
 
+### Ek: Mağaza ve harita temaları (2026-12)
+- TASARIM 10e-2. Ürünler data/store.json (`tam_surum`, `tema_paketi`, `destek`), `sim/magaza.gd`
+  (sahiplik, kilit), `sim/odeme.gd` (sağlayıcı arayüzü; kendisi satmaz), `sim/deneme_odeme.gd`
+  (yalnızca hata ayıklama derlemesi, ayrı dosya), `arayuz/magaza_paneli.gd`.
+- Dört ek senaryo ve iki tema (Eski kâğıt, Gece) ücretli; "Kolay ayırt edilen" tema erişilebilirlik
+  olduğu için ücretsiz. Temalar data/map_themes.json; `HaritaPaleti` seçili temayı tutar.
+- ⏳ Kalan: Google Play sağlayıcısı (Play hesabı, kalıcı paket adı ve ürün tanımları gerekir);
+  adımlar ANDROID_KURULUM.md 4. bölümde. Yayın derlemesinde mağaza o zamana dek kapalı görünür.
+- Sahiplik telefonda düz dosyadadır; değiştirilebilir. Play sağlayıcısı açılışta Play'den tazeler.
+- `tests/sim/magaza_testi.gd` (8 sınama). Görsel çekim 42-44.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

@@ -353,3 +353,10 @@ kaydırma, tekerlek = yakınlaştırma.
     altın uçak işareti ve panelde "Hava: Senin 1 · başka 0". Çok uzak bir düşman bölgesinde
     düğme "Menzil dışında" yazıp kapalı olmalı. "Kanatları geri çağır" işareti kaldırmalı.
     Barış yapınca görev kendiliğinden bitmeli.
+
+69. **Mağaza ve temalar** — Ana menü, sağ alttaki "Mağaza" → üç ürün, üstte "Deneme modu: gerçek
+    para çekilmez." Yeni oyunda "Ateş çemberi"ni seç → "Kilitli: tam sürümle açılır." ve "Mağazada
+    gör" düğmesi. Tam sürümü al → "Alındı", Harita temaları "Sende zaten var" olmalı; mağazayı
+    kapatınca yeni oyun paneline dönmeli ve düğme "Başla" olmalı. Ayarlar → "Harita teması" her
+    dokunuşta değişmeli, arkadaki harita hemen boyanmalı. "Denemeyi sıfırla" kilitleri geri koymalı,
+    ücretli tema seçiliyse harita standarda dönmeli. Oyunu kapatıp açınca satın alım kalmalı.

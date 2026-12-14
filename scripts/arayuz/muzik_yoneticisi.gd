@@ -32,6 +32,13 @@ func _ready() -> void:
 		_calarlar.append(calar)
 
 
+## Uygulama kapanırken ya da sahne yenilenirken çalan parça durur (ses kaynağı açıkta kalmasın).
+func _exit_tree() -> void:
+	for calar: AudioStreamPlayer in _calarlar:
+		calar.stop()
+		calar.stream = null
+
+
 ## Verilen parçaya geçer (zaten çalıyorsa bir şey yapmaz).
 func cal(ad: String) -> void:
 	if ad == _parca or not PARCALAR.has(ad):

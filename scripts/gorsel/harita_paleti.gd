@@ -7,12 +7,38 @@ extends RefCounted
 ## karşılık gelen dokuz renk. Hangi iki indeks komşu olursa olsun ayırt edilsinler diye ton
 ## çemberine yayılır ve ton olarak yakın olanların açıklığı farklıdır (ör. koyu yeşim ile açık
 ## gök mavisi). Kabartma çarpılınca koyulaşacakları için orta-açık tutuldular; koyu lacivert
-## denizden ve altın vurgudan ayrışırlar.
-const PALET: Array[Color] = [
-	Color("#D2604F"), Color("#E8914A"), Color("#E3D06C"),
-	Color("#8DBA5A"), Color("#3F9C78"), Color("#6CBCD4"),
-	Color("#5E70C4"), Color("#B48AD2"), Color("#C2577F"),
-]
+## denizden ve altın vurgudan ayrışırlar. Renkler seçili temadan gelir (data/map_themes.json).
+const TEMA_DOSYASI: String = "res://data/map_themes.json"
+const VARSAYILAN_TEMA: String = "standart"
+
+static var _temalar: Array[Dictionary] = []
+## Seçili temanın ülke renkleri; temayi_uygula() doldurur.
+static var _palet: Array[Color] = []
+static var _tema: Dictionary = {}
+
+
+static func temalar() -> Array[Dictionary]:
+	if _temalar.is_empty():
+		for t: Dictionary in (VeriOkuyucu.sozluk_oku(TEMA_DOSYASI).get("temalar", []) as Array):
+			_temalar.append(t)
+	return _temalar
+
+
+## Ayarlar.harita_temasi'ndaki temayı seçer; tema yoksa ya da kilitliyse standart kalır.
+static func temayi_uygula() -> void:
+	_tema = temalar()[0]
+	for t: Dictionary in temalar():
+		if t["id"] == Ayarlar.harita_temasi and Magaza.acik_mi("tema", str(t["id"])):
+			_tema = t
+	_palet = []
+	for renk: Variant in (_tema["ulkeler"] as Array):
+		_palet.append(Color(str(renk)))
+
+
+static func tema() -> Dictionary:
+	if _tema.is_empty():
+		temayi_uygula()
+	return _tema
 
 
 ## Harita modları (haritanın sol kenarındaki düğmeler): siyasi (ülke renkleri), diplomasi
@@ -39,7 +65,9 @@ const TICARET_KOYULUGU: float = 0.35
 
 ## Ülkenin haritadaki rengi.
 static func ulke_rengi(ulke: Ulke) -> Color:
-	return PALET[posmod(ulke.renk_indeksi - 1, PALET.size())]
+	if _palet.is_empty():
+		temayi_uygula()
+	return _palet[posmod(ulke.renk_indeksi - 1, _palet.size())]
 
 
 ## Ekonomi modunda 0 (sanayisiz) ile 1 (en sanayili bölge) arasındaki değerin rengi.

@@ -71,6 +71,39 @@ Godot'un sağ üstündeki Android simgesine (Bir tıkla dağıt) basmak da aynı
 2. Telefonda dosyaya dokun. "Bilinmeyen uygulamaları yükle" izni istenirse, dosyayı açtığın
    uygulamaya (ör. Dosyalar) izin ver ve **Yükle**'ye bas.
 
+## 4. Google Play'de satın alımla yayımlama
+
+Oyun tarafı hazır (mağaza, kilitler, deneme ödemesi; TASARIM.md 10e-2). Gerçek ödeme için
+aşağıdakiler gerekir. Ücret ve oranlar değişebilir; başlamadan Google'ın sayfasından doğrula.
+
+**Sen:**
+
+1. Kalıcı paket adına karar ver (ör. `com.<adın>.yerkure`). Yayımlandıktan sonra değişmez.
+2. Google Play Console'da geliştirici hesabı aç (tek seferlik kayıt ücreti var, yaklaşık 25 dolar)
+   ve kimlik doğrulamasını tamamla. Satış için ayrıca **ödeme profili** aç.
+3. Yeni kişisel hesaplarda yayından önce **kapalı test** zorunlu: en az 12 kişi, kesintisiz en az
+   14 gün testte kalmalı. Kişileri önceden bul.
+4. Play Console → Ürünler → Uygulama içi ürünler: `tam_surum`, `tema_paketi`, `destek` id'leriyle
+   (data/store.json ile aynı) üç **tek seferlik** ürün oluştur ve fiyatlarını yaz.
+5. Yayın anahtarını (release keystore) oluştur ve yedekle. Depoya **asla** koyma.
+6. Gizlilik politikası sayfası, içerik derecelendirmesi ve veri güvenliği formunu doldur.
+
+**Kod tarafında (hesap açılınca):**
+
+1. [GodotGooglePlayBilling](https://github.com/godot-sdk-integrations/godot-google-play-billing)
+   eklentisi `addons/` altına kurulur; dışa aktarmada Gradle derlemesi açılır, çıktı AAB olur.
+2. `Odeme` sınıfından bir Google Play sağlayıcısı yazılır ve `Magaza.baslat()`'ta seçilir: fiyatı
+   Play'den okur, satın alımı **onaylar** (onaylanmayan satın alımı Google iade eder), bekleyen
+   ödemede ürünü vermez, açılışta ve "geri yükle"de sahipliği Play'den tazeler (iadeler dahil).
+3. Play'in lisans testi hesabıyla, para çekilmeden gerçek akış denenir.
+
+Yayın derlemesinde gerçek sağlayıcı yokken mağaza "şu an kullanılamıyor" yazar; yanlışlıkla
+bedava ürün verilmez.
+
+Kaynaklar: [test zorunluluğu](https://support.google.com/googleplay/android-developer/answer/14151465),
+[hizmet bedelleri](https://support.google.com/googleplay/android-developer/answer/112622),
+[Godot satın alım belgesi](https://docs.godotengine.org/en/stable/tutorials/platform/android/android_in_app_purchases.html).
+
 ## Notlar
 
 - Paket adı (`com.ornek.yerkure`) geçicidir. Mağazaya çıkmadan önce kalıcı bir ada karar

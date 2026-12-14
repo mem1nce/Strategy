@@ -21,6 +21,8 @@ static var muzik_acik: bool = true
 static var grafik_dusuk: bool = false
 ## Oyun içi rehberin şu anki adımı (0'dan başlar); -1 ise rehber bitti ya da kapatıldı (bkz. Rehber).
 static var rehber_adimi: int = 0
+## Seçili harita teması (data/map_themes.json id'si; bkz. HaritaPaleti).
+static var harita_temasi: String = "standart"
 
 
 static func kaydet() -> void:
@@ -35,6 +37,7 @@ static func kaydet() -> void:
 		"muzik_acik": muzik_acik,
 		"grafik_dusuk": grafik_dusuk,
 		"rehber_adimi": rehber_adimi,
+		"harita_temasi": harita_temasi,
 	}))
 	dosya.close()
 
@@ -47,6 +50,7 @@ static func yukle() -> void:
 	muzik_acik = true
 	grafik_dusuk = false
 	rehber_adimi = 0
+	harita_temasi = "standart"
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -60,3 +64,4 @@ static func yukle() -> void:
 	muzik_acik = bool(sozluk.get("muzik_acik", true))
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
+	harita_temasi = str(sozluk.get("harita_temasi", "standart"))

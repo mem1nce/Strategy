@@ -1,0 +1,29 @@
+{
+	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo ve tema id'leri.",
+	"urunler": [
+		{
+			"id": "tam_surum",
+			"ad": "Tam sürüm",
+			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası) ve bütün harita temaları.",
+			"simge": "baskent",
+			"acar": {
+				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
+				"tema": ["eski_kagit", "gece"]
+			}
+		},
+		{
+			"id": "tema_paketi",
+			"ad": "Harita temaları",
+			"aciklama": "Eski kâğıt ve Gece. Tam sürümde zaten var.",
+			"simge": "alan",
+			"acar": {"tema": ["eski_kagit", "gece"]}
+		},
+		{
+			"id": "destek",
+			"ad": "Geliştiriciye destek",
+			"aciklama": "Oyuna bir şey eklemez; geliştirmeye destek olur ve ana menüde teşekkür yazısı gösterir.",
+			"simge": "ittifak",
+			"acar": {}
+		}
+	]
+}

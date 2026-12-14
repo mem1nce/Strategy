@@ -21,6 +21,7 @@ func _initialize() -> void:
 	KayitYoneticisi.kayit_dosyasi = "user://sinama_kayit.json"
 	Ayarlar.ayar_dosyasi = "user://sinama_ayarlar.json"
 	Basarimlar.dosya = "user://sinama_basarimlar.json"
+	Magaza.dosya = "user://sinama_satin_alimlar.json"
 	_calistir.call_deferred()
 
 
@@ -42,6 +43,11 @@ func _odaklan(bolge_id: String, boyut: Vector2) -> void:
 	var merkez: Vector2 = oyun.dunya.bolgeler[bolge_id].etiket
 	_ana.get("_kamera").odaklan(Rect2(merkez - boyut * 0.5, boyut))
 	await _bekle(70)
+
+
+## Avrupa'nın ortası (tema görüntüleri için).
+func oyun_merkezi() -> Vector2:
+	return (_ana.get("_oyun") as Oyun).dunya.bolgeler["DEU_1"].etiket
 
 
 func _calistir() -> void:
@@ -69,6 +75,26 @@ func _calistir() -> void:
 	await _cek("40_yeni_oyun")
 	menu.set("_senaryo_sirasi", 0)
 	menu.call("_senaryo_yazisini_yenile")
+	# Mağaza: alınmadan önce, sonra; ardından ücretli temalarla harita.
+	menu.call("_alt_paneli_kapat", menu.get("_yeni_oyun_paneli"))
+	(Magaza.odeme as DenemeOdeme).sifirla()
+	menu.call("_magazayi_ac", null)
+	await _cek("42_magaza")
+	Magaza.odeme.satin_al("tam_surum")
+	await _cek("43_magaza_alindi")
+	menu.call("_magazayi_kapat")
+	for tema: String in ["kolay_ayirt", "eski_kagit", "gece"]:
+		Ayarlar.harita_temasi = tema
+		menu.emit_signal("tema_degisti")
+		menu.get("_kok").hide()
+		_ana.get("_kamera").dunyayi_goster()
+		await _bekle(60)
+		_ana.get("_kamera").odaklan(Rect2(oyun_merkezi() - Vector2(260, 130), Vector2(520, 260)))
+		await _cek("44_tema_" + tema, 90)
+	menu.get("_kok").show()
+	Ayarlar.harita_temasi = "standart"
+	menu.emit_signal("tema_degisti")
+	(Magaza.odeme as DenemeOdeme).sifirla()
 	menu.call("_yeni_oyun_onaylandi")
 	var oyun: Oyun = _ana.get("_oyun")
 	var zaman: Node = root.get_node("Zaman")

@@ -1,0 +1,29 @@
+{
+	"not": "Harita temaları (bkz. TASARIM.md 10e-2). ulkeler: renk indeksi 1-9'un renkleri. Yakın tonların açıklığı farklı olmalı. Kilitli temalar data/store.json'da.",
+	"temalar": [
+		{
+			"id": "standart", "ad": "Standart",
+			"ulkeler": ["#D2604F", "#E8914A", "#E3D06C", "#8DBA5A", "#3F9C78", "#6CBCD4", "#5E70C4", "#B48AD2", "#C2577F"],
+			"deniz": {"derin": "#0D1B2A", "orta": "#16354C", "kiyi": "#33687E"},
+			"kagit_gucu": 0.05
+		},
+		{
+			"id": "kolay_ayirt", "ad": "Kolay ayırt edilen",
+			"ulkeler": ["#D55E00", "#E69F00", "#F0E442", "#009E73", "#56B4E9", "#2F7FC0", "#CC79A7", "#A7A7A7", "#8A5A36"],
+			"deniz": {"derin": "#0D1B2A", "orta": "#16354C", "kiyi": "#33687E"},
+			"kagit_gucu": 0.05
+		},
+		{
+			"id": "eski_kagit", "ad": "Eski kâğıt",
+			"ulkeler": ["#B5654A", "#CC8F56", "#DCC487", "#A3A36C", "#6E8F74", "#9DBAB0", "#74809C", "#B39AAE", "#A8676F"],
+			"deniz": {"derin": "#36443F", "orta": "#55665B", "kiyi": "#8F9A80"},
+			"kagit_gucu": 0.16
+		},
+		{
+			"id": "gece", "ad": "Gece",
+			"ulkeler": ["#93404A", "#A2643A", "#9C8D45", "#56834A", "#2F7363", "#44879F", "#46549E", "#7C5CA3", "#90436B"],
+			"deniz": {"derin": "#04070D", "orta": "#091220", "kiyi": "#173049"},
+			"kagit_gucu": 0.03
+		}
+	]
+}

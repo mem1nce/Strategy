@@ -20,8 +20,6 @@ const BANT_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/sinir_bandi.
 ## Tek kabartma dokusu: karada gölgeli kabartma, denizde kıyıya yakınlık (bkz. tools/kabartma_uret.py).
 const KABARTMA: Texture2D = preload("res://assets/relief.png")
 
-## Açık denizin rengi (deniz gölgelendiricisinin `derin_renk`i ile aynı); harita dışını boyar.
-const DENIZ_RENGI: Color = Color("#0D1B2A")
 ## Deniz katmanı harita alanının bu katı kadar dışa taşar (kamera kenarda boşluk görmesin).
 const DENIZ_TASMASI: float = 1.0
 
@@ -300,7 +298,6 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	ad_yazi_tipi.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 700}
 	ad_yazi_tipi.spacing_glyph = roundi(ULKE_ADI_TABAN_BOYUTU * ULKE_ADI_HARF_ARALIGI)
 	_ad_yazi_tipi = ad_yazi_tipi
-	RenderingServer.set_default_clear_color(DENIZ_RENGI)
 
 	# Dolgular bu düğümün kendi çizimidir; kara gölgelendiricisi yalnızca onlara uygulanır
 	# (alt düğümler kendi malzemelerini kullanır).
@@ -315,6 +312,8 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 		_deniz.draw_rect(Rect2(Vector2.ZERO, _dunya.boyut).grow(_dunya.boyut.x * DENIZ_TASMASI), Color.WHITE))
 
 	grafigi_uygula()
+	HaritaPaleti.temayi_uygula()
+	_tema_renklerini_ver()
 
 	_cokgenleri_hazirla()
 	_sinir_geometrisini_hazirla()
@@ -425,6 +424,25 @@ func _process(delta: float) -> void:
 			and not Ayarlar.grafik_dusuk:
 		_dalga_zamani = fmod(_dalga_zamani + delta, 3600.0)
 		(_deniz.material as ShaderMaterial).set_shader_parameter("zaman", _dalga_zamani)
+
+
+## Seçili harita temasını uygular: ülke ve deniz renkleri, kâğıt dokusu (bkz. HaritaPaleti).
+func temayi_uygula() -> void:
+	HaritaPaleti.temayi_uygula()
+	_tema_renklerini_ver()
+	yenile()
+
+
+func _tema_renklerini_ver() -> void:
+	var t: Dictionary = HaritaPaleti.tema()
+	var deniz: Dictionary = t["deniz"]
+	var malzeme: ShaderMaterial = _deniz.material
+	malzeme.set_shader_parameter("derin_renk", Color(str(deniz["derin"])))
+	# Harita dışı da açık deniz rengindedir.
+	RenderingServer.set_default_clear_color(Color(str(deniz["derin"])))
+	malzeme.set_shader_parameter("orta_renk", Color(str(deniz["orta"])))
+	malzeme.set_shader_parameter("kiyi_renk", Color(str(deniz["kiyi"])))
+	(material as ShaderMaterial).set_shader_parameter("kagit_gucu", float(t["kagit_gucu"]))
 
 
 ## "Grafik: Yüksek / Düşük" ayarını gölgelendiricilere uygular (açılışta ve ayar değişince).

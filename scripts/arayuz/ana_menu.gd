@@ -13,6 +13,8 @@ signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String)
 signal devam_istendi
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
 signal grafik_degisti
+## Harita teması (ya da temaların kilidi) değişti.
+signal tema_degisti
 
 const BASLIK: String = "Yerküre"
 const ALT_BASLIK: String = "Gerçek dünya haritasında strateji"
@@ -26,6 +28,7 @@ const LISANS_GIRISI: String = ("Harita ve kabartma: Natural Earth (kamu malı).\
 		"Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).\n" +
 		"Simgeler bu oyun için çizilmiştir.")
 const DUGME_BOYUTU: Vector2 = Vector2(420.0, 112.0)
+const MAGAZA_DUGMESI_BOYUTU: Vector2 = Vector2(280.0, 112.0)
 const METIN_GENISLIGI: float = 1400.0
 ## "Nasıl oynanır" metninin görünen yüksekliği; daha uzun metin kaydırılır.
 const METIN_YUKSEKLIGI: float = 720.0
@@ -53,7 +56,7 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"görevi\" ile kanat gönder: oradaki muharebede tümenlerine destek olur, muharebe yoksa " +
 		"bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.\n" +
 		"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu " +
-		"bir dünyada başlamayı seçebilirsin.\n" +
+		"bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).\n" +
 		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
 		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
@@ -124,6 +127,13 @@ var _animasyonlar: Button = null
 var _ses_duzeyi: Label = null
 var _sessiz: Button = null
 var _muzik: Button = null
+var _tema: Button = null
+var _alt_baslik: Label = null
+var _magaza_dugmesi: Button = null
+var _magaza_paneli: CenterContainer = null
+## Mağaza kapanınca dönülecek alt panel (yeni oyun); yoksa ana menüye dönülür.
+var _magaza_donusu: CenterContainer = null
+var _basla: Button = null
 var _senaryo: Button = null
 var _senaryo_aciklamasi: Label = null
 ## Seçili senaryonun Senaryo.tanimlar() içindeki sırası.
@@ -165,9 +175,9 @@ func kur() -> void:
 	var baslik: Label = Bilesenler.baslik(Bicim.buyuk_harf(BASLIK), BASLIK_BOYUTU)
 	baslik.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
 	dikey.add_child(baslik)
-	var alt_baslik: Label = Bilesenler.ikincil_yazi(ALT_BASLIK)
-	alt_baslik.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_GOVDE)
-	dikey.add_child(alt_baslik)
+	_alt_baslik = Bilesenler.ikincil_yazi(ALT_BASLIK)
+	_alt_baslik.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_GOVDE)
+	dikey.add_child(_alt_baslik)
 	var cizgi: ColorRect = ColorRect.new()
 	cizgi.color = ArayuzTemasi.VURGU
 	cizgi.custom_minimum_size = Vector2(120.0, 3.0)
@@ -213,8 +223,68 @@ func kur() -> void:
 	_yeni_oyun_paneli = _yeni_oyun_paneli_olustur()
 	var ayarlar: Button = _dugme_ekle(dikey, "Ayarlar", "ayarlar")
 	ayarlar.pressed.connect(func() -> void: _alt_paneli_ac(_ayarlar_paneli))
+	_magazayi_kur()
 
 	_kok.hide()
+
+
+## Mağaza paneli ve sağ alttaki düğmesi (sol sütunda altıncı düğmeye yer yok).
+func _magazayi_kur() -> void:
+	_magaza_paneli = CenterContainer.new()
+	_magaza_paneli.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_kok.add_child(_magaza_paneli)
+	var panel: MagazaPaneli = MagazaPaneli.new()
+	_magaza_paneli.add_child(panel)
+	panel.kapat_basildi.connect(_magazayi_kapat)
+	panel.sahiplik_degisti.connect(_sahiplik_degisti)
+	_magaza_paneli.hide()
+
+	_magaza_dugmesi = Bilesenler.ikincil_dugme("Mağaza", "magaza", MAGAZA_DUGMESI_BOYUTU)
+	_magaza_dugmesi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_magaza_dugmesi.offset_left = -SOL_BOSLUK - MAGAZA_DUGMESI_BOYUTU.x
+	_magaza_dugmesi.offset_right = -SOL_BOSLUK
+	_magaza_dugmesi.offset_top = -ArayuzTemasi.BOSLUK_6 - MAGAZA_DUGMESI_BOYUTU.y
+	_magaza_dugmesi.offset_bottom = -ArayuzTemasi.BOSLUK_6
+	_magaza_dugmesi.pressed.connect(func() -> void: _magazayi_ac(null))
+	_kok.add_child(_magaza_dugmesi)
+	_sahiplik_degisti()
+
+
+## `donus` verilirse (yeni oyun paneli) mağaza kapanınca oraya dönülür.
+func _magazayi_ac(donus: CenterContainer) -> void:
+	_magaza_donusu = donus
+	if donus != null:
+		donus.hide()
+	_alt_paneli_ac(_magaza_paneli)
+
+
+func _magazayi_kapat() -> void:
+	if _magaza_donusu != null:
+		_magaza_paneli.hide()
+		Gecis.ac(_magaza_donusu)
+		_magaza_donusu = null
+	else:
+		_alt_paneli_kapat(_magaza_paneli)
+
+
+## Satın alımdan sonra kilitler, tema ve destekçi yazısı yenilenir.
+func _sahiplik_degisti() -> void:
+	_senaryo_yazisini_yenile()
+	_ayar_yazilarini_yenile()
+	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
+	tema_degisti.emit()
+
+
+## Açık temalar arasında bir sonrakine geçer (kilitliler atlanır; onlar mağazada görünür).
+func _temayi_degistir() -> void:
+	var acik: Array[String] = []
+	for t: Dictionary in HaritaPaleti.temalar():
+		if Magaza.acik_mi("tema", str(t["id"])):
+			acik.append(str(t["id"]))
+	Ayarlar.harita_temasi = acik[(acik.find(str(HaritaPaleti.tema()["id"])) + 1) % acik.size()]
+	Ayarlar.kaydet()
+	tema_degisti.emit()
+	_ayar_yazilarini_yenile()
 
 
 ## Soldan sağa koyudan yarı saydama giden örtü dokusu.
@@ -260,6 +330,9 @@ func geri_basildi() -> bool:
 		if pencere.visible:
 			pencere.hide()
 			return true
+	if _magaza_paneli.visible:
+		_magazayi_kapat()
+		return true
 	if _lisanslar_paneli.visible:
 		_lisanslar_paneli.hide()
 		Gecis.ac(_ayarlar_paneli)
@@ -422,6 +495,10 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	artir.custom_minimum_size = KUCUK_DUGME_BOYUTU
 	artir.pressed.connect(_ses_duzeyini_degistir.bind(SES_ADIMI))
 
+	_tema = _dugme_ekle(dikey, "", "alan")
+	_tema.custom_minimum_size.x = DUGME_BOYUTU.x * 2.0 + ArayuzTemasi.BOSLUK_2
+	_tema.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tema.pressed.connect(_temayi_degistir)
 	dikey.add_child(izgara)
 	_sessiz = _dugme_ekle(izgara, "")
 	_sessiz.toggle_mode = true
@@ -487,6 +564,7 @@ func _ayar_yazilarini_yenile() -> void:
 	_animasyonlar.text = "Animasyonlar: Açık" if _animasyonlar.button_pressed else "Animasyonlar: Azaltılmış"
 	_ses_duzeyi.text = "Ses: %%%d" % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
+	_tema.text = "Harita teması: %s" % HaritaPaleti.tema()["ad"]
 	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
 	if _rehber != null:
 		_rehber.text = "Rehber: Açık" if _rehber.button_pressed else "Rehber: Kapalı"
@@ -496,12 +574,14 @@ func _ayar_yazilarini_yenile() -> void:
 
 func _alt_paneli_ac(panel: CenterContainer) -> void:
 	_ana_ortalayici.hide()
+	_magaza_dugmesi.hide()
 	Gecis.ac(panel)
 
 
 func _alt_paneli_kapat(panel: CenterContainer) -> void:
 	panel.hide()
 	Gecis.ac(_ana_ortalayici)
+	_magaza_dugmesi.show()
 
 
 ## Yeni oyun seçenekleri: "Savaş sisi: Açık / Kapalı" ve "Başla" / "Vazgeç".
@@ -533,11 +613,11 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	_senaryo_aciklamasi.custom_minimum_size = Vector2(DUGME_BOYUTU.x, 0.0)
 	_senaryo_aciklamasi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	dikey.add_child(_senaryo_aciklamasi)
-	_senaryo_yazisini_yenile()
 
-	var basla: Button = _dugme_ekle(dikey, "Başla")
-	basla.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
-	basla.pressed.connect(_basla_basildi)
+	_basla = _dugme_ekle(dikey, "Başla")
+	_basla.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
+	_basla.pressed.connect(_basla_basildi)
+	_senaryo_yazisini_yenile()
 
 	var vazgec: Button = _dugme_ekle(dikey, "Vazgeç")
 	vazgec.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
@@ -553,8 +633,10 @@ func _senaryo_yazisini_yenile() -> void:
 		_senaryo_aciklamasi.text = ""
 		return
 	var t: Dictionary = tanimlar[_senaryo_sirasi % tanimlar.size()]
+	var acik: bool = Magaza.acik_mi("senaryo", str(t["id"]))
 	_senaryo.text = "Senaryo: %s" % t["ad"]
-	_senaryo_aciklamasi.text = str(t.get("aciklama", ""))
+	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else "\nKilitli: tam sürümle açılır.")
+	_basla.text = "Başla" if acik else "Mağazada gör"
 
 
 func _secili_senaryo() -> String:
@@ -571,6 +653,9 @@ func _yeni_oyun_basildi() -> void:
 
 
 func _basla_basildi() -> void:
+	if not Magaza.acik_mi("senaryo", _secili_senaryo()):
+		_magazayi_ac(_yeni_oyun_paneli)
+		return
 	if _kayit_var:
 		_yeni_oyun_onayi.popup_centered()
 	else:

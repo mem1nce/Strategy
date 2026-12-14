@@ -274,7 +274,7 @@ menü. Dört düğme:
   `Oyun.kayittan_yukle()` ve `Zaman.durumu_uygula()` ile uygulanır (bkz. 11. Kayıt).
 - **Nasıl oynanır:** oyunun amacını ve temel eylemlerini özetleyen, kapatılabilir bir
   bilgi paneli açar.
-- **Ayarlar:** animasyonlar, ses, sessiz, **Grafik: Yüksek / Düşük** (bkz. 10d), **"Kaydı
+- **Ayarlar:** animasyonlar, ses, sessiz, müzik, **Harita teması** (bkz. 10e-2), **Grafik: Yüksek / Düşük** (bkz. 10d), **"Kaydı
   sil"** (onaylı, kayıt yoksa pasif) ve **Lisanslar** (dış kaynakların lisans metinleri,
   `lisanslar/`).
 - Menünün arkasında harita yavaşça kayar (animasyonlar azaltılmışsa durur).
@@ -1031,6 +1031,36 @@ data/tutorial.json'da (başlık, metin, simge, bitiren olay).
   Ayarlar'daki "Rehber" düğmesi rehberi baştan açar.
 - Simülasyona dokunmaz; yalnızca arayüz olaylarını dinler.
 
+## 10e-2. Mağaza ve satın alımlar
+
+Oyun ücretsizdir; satın alımlar tek seferlik ve kalıcıdır. **Satılmayanlar:** hazine, asker,
+hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilirlik seçenekleri.
+
+- **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo ve tema id'leri).
+  Bir ürünün `acar` listesinde geçen senaryo ya da tema, onu açan ürünlerden en az biri alınana
+  kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
+  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo ve bütün harita temaları.
+  - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
+  - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
+- `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
+  kaydından ayrı dosyadadır; kayıt silinse de kalır.
+- **Ödeme** `sim/odeme.gd` (Odeme) arkasındadır; arayüz yalnızca bunu bilir. Fiyatı ödeme
+  sağlayıcısı verir, oyuna fiyat yazılmaz.
+  - `DenemeOdeme`: yalnızca hata ayıklama derlemesinde; para çekmeden hemen onaylar, ekranda
+    "Deneme modu" yazar. Sahipliği ayrı dosyadadır (`user://deneme_satin_alimlar.json`), yayın
+    sürümü bu dosyayı hiç okumaz.
+  - Yayın sürümünde sağlayıcı yoksa mağaza "şu an kullanılamıyor" der ve hiçbir şey satmaz.
+    Google Play sağlayıcısı, geliştirici hesabı açılınca yazılacak (bkz. ANDROID_KURULUM.md).
+- **Mağaza ekranı** (ana menüde sağ altta "Mağaza"): her ürün bir kart (simge, ad, açıklama,
+  temalar için renk örnekleri, fiyat düğmesi ya da "Alındı"; içeriği başka ürünle zaten açıksa
+  "Sende zaten var" yazar ve satılmaz), altta "Satın alımları geri yükle".
+- Yeni oyun panelinde kilitli senaryonun açıklamasına "Kilitli: tam sürümle açılır." eklenir ve
+  "Başla" yerine "Mağazada gör" çıkar; mağaza kapanınca yeni oyun paneline dönülür.
+  Başlamış bir oyun, senaryosu kilitli olsa da sürdürülebilir.
+- **Harita temaları** data/map_themes.json'da: 9 ülke rengi, deniz renkleri, kâğıt dokusunun
+  gücü. Ayarlar'daki "Harita teması" düğmesi açık temalar arasında döner. Ücretsiz: Standart ve
+  **Kolay ayırt edilen** (renkleri ayırt etmekte zorlananlar için).
+
 ## 10f. Ülke bonusları
 
 Her ülkenin tek, küçük bir bonusu vardır; hiçbiri %15'i geçmez. Hepsi `data/bonuses.json`'da
@@ -1199,6 +1229,7 @@ istenen aşama yapılır.
 | 7i | ✅ | **Görevler ve başarımlar** | Ödüllü, kendini yenileyen 3 görev ve görev paneli; oyunlar arası kalıcı başarımlar ve ana menüde listesi (bkz. 8g, 8h) |
 | 7j | ✅ | **Senaryolar, müzik ve sesler** | 5 kurala dayalı başlangıç senaryosu; sentezlenmiş menü/barış/savaş müziği ve yumuşak geçiş; 6 yeni ses efekti (bkz. 5a, 10d) |
 | 7k | ✅ | **Hava kuvvetleri** | Hava kanatları, menzil, görev (destek, bombardıman), hava muharebesi ve üstünlük, YZ'nin kullanması (bkz. 8f-1) |
+| 7l | ◐ | **Mağaza** | Ürünler, kilitler, mağaza ekranı, harita temaları ve deneme ödemesi hazır; Google Play ödemesi bekliyor (bkz. 10e-2) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,
