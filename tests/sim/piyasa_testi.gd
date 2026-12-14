@@ -90,6 +90,23 @@ func sina_erisimi_olmayan_ulkenin_acigi_kalir() -> String:
 	return ""
 
 
+func sina_borclu_ulke_ithalati_gelirine_gore_sinirlar() -> String:
+	var oyun: Oyun = _oyun()
+	oyun.hazineler["ATF"] = 1000.0
+	oyun.insa_kuyruklari["ATF"] = []
+	if not oyun.tumen_sirala("ATF", oyun.dunya.ulkeler["ATF"].baskent_bolgesi):
+		return "Sınama kurulamadı (tümen sıralanamadı)."
+	oyun.hazineler["ATF"] = -1.0
+	var gelir: float = oyun.ekonomi.gunluk_gelir(oyun, "ATF")
+	oyun.gun_basladi(24)
+	var ithalat: float = float(oyun.ekonomi.kalemler["ATF"]["ithalat"])
+	if ithalat > oyun.ekonomi.piyasa.borclu_ithalat_payi * gelir + 0.001:
+		return "Borçlu ülke gelirinin yarısından çok ithalat yapmamalı (%.2f, gelir %.2f)." % [ithalat, gelir]
+	if oyun.ekonomi.piyasa.acik_orani("ATF", "maden") <= 0.0:
+		return "Alınamayan maden açık kalmalı."
+	return ""
+
+
 func sina_maden_acigi_insaati_yavaslatir() -> String:
 	var oyun: Oyun = _oyun()
 	oyun.ekonomi.piyasa.durum["TUR"] = {"maden": {"acik_orani": 0.5}}
@@ -112,6 +129,7 @@ func sina_iran_suudi_savasi_petrol_fiyatini_yukseltir() -> String:
 	# Savaşta iki tarafın büyük petrol bölgeleri karşılıklı ele geçirildi (yeni işgal).
 	var suudi_petrolu: String = _en_cok_ureten(oyun, "SAU")
 	var iran_petrolu: String = _en_cok_ureten(oyun, "IRN")
+	oyun.birlikler.clear()  # Devredilen bölgede kalan tümenler orayı hemen geri almasın.
 	oyun._bolgeyi_devret(oyun.dunya.bolgeler[suudi_petrolu], "IRN", 0)
 	oyun._bolgeyi_devret(oyun.dunya.bolgeler[iran_petrolu], "SAU", 0)
 	var bas: float = piyasa.fiyatlar["petrol"]

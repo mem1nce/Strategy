@@ -146,6 +146,11 @@ func kanat_ekle(sahip: String, guc: float = -1.0) -> Kanat:
 	return k
 
 
+func terhis_et(oyun: Oyun, kanat: Kanat) -> void:
+	kanatlar.erase(kanat)
+	_degisti(oyun)
+
+
 ## Boştaki bir kanadı bölgeye gönderir (en güçlüsünü). Olmazsa false.
 func gorev_ver(oyun: Oyun, ulke_id: String, bolge_id: String) -> bool:
 	if not gorev_verilebilir_mi(oyun, ulke_id, bolge_id):

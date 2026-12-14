@@ -1130,6 +1130,20 @@ Adımlar:
   (savaş sahnesinde ~20 ms/kare). Üst katman dörde ayrıldı; animasyonda yalnızca yollar ve
   hareketliler çizilir (3B kapalı ~3 ms, açık ~5 ms; `model_cek.gd` ölçer).
 
+### Denge ✅
+- `uzun_kosu.gd` artık her iflasın ayrıntısını (bölge, savaş, ordu, bütçe) yazar. Çoğu iflasın nedeni
+  denge sayıları değil, hatalardı:
+  - `birlikleri_yurut()` tümenin değil bastığı toprağın sahibine bakıyordu; barıştan sonra yabancı
+    toprakta kalan ordu eve dönemiyor, ×1,3 bakım ödetiyordu. Artık her gün başında kendiliğinden
+    eve yürür (`Oyun._yabanci_topraktakileri_isle`, TASARIM 8 "Eve dönüş"; oyuncuda da).
+  - Muharebe savaş durumuna bakmıyordu; barıştan sonra da sürüyordu (`_muharebe_var_mi`).
+- Borçlu ülke ithalata gelirinin en çok yarısını harcar (`piyasa.borclu_ithalat_payi`). Borçtaki YZ
+  önce kanat ve filo dağıtır.
+- Ordular serbest kalınca teslimler arttı; `savas_ilani_olasiligi` 0,1 → 0,055.
+- Ölçüm (5 yıl): önce teslim 34/16/27/34, iflas 16/11/12/11 (tohum 1-4); sonra teslim
+  29/28/29/24/27/28, iflas 5/3/6/2/3/2 (tohum 1-6). Hedefler: teslim 5-30, iflas 0-10.
+- Açık kalan: koşu süresi hedefi (120 sn) tutmuyor; tek başına 172 sn (1671 bölge).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

@@ -398,3 +398,7 @@ kaydırma, tekerlek = yakınlaştırma.
     fabrika ya da tahkimat kurunca o bölgede fabrika ve kale (seviye kadar kule) belirmeli. Bölge el
     değiştirince çatı ve bayrak yeni sahibin rengine dönmeli. "3B modeller: Kapalı" iken eski küçük
     işaretler geri gelmeli.
+
+79. **Barıştan sonra eve dönüş** — Savaştığın ülkenin toprağında tümenin varken barış yap → muharebe
+    durmalı, ertesi gün "… tümenin yabancı topraktan eve dönüyor" bildirimi gelmeli ve tümenler kendi
+    en yakın bölgene yürümeli.

@@ -459,8 +459,14 @@ savaş varsa her iki yönde de `savasta_mi()` doğru döner.
     düşerse **geri çekilir**: en yakın dost komşu (kara ya da deniz) bölgeye taşınır; öyle
     bir komşu yoksa yok olur. Savunan tükenir ya da çekilirse bölgede artık savunan
     kalmadığından bölge hemen saldırganın olur.
+  - Yalnızca bölgenin sahibiyle **savaşta** olan ülkelerin tümenleri saldırgan sayılır; barış
+    yapılınca muharebe hemen durur.
   - Haritada, birden çok ülkenin tümeni bulunan bölgenin kutusunun yanında kırmızı bir
     daire (muharebe işareti) görünür; kutudaki sayı iki tarafın toplam gücüdür.
+- **Eve dönüş:** her gün başında, savaşta olmadığı bir ülkenin toprağında duran tümen (barış,
+  teslim, isyan ya da devir sonrası orada kalmış) kendi en yakın bölgesine yürür; yol yoksa
+  doğrudan oraya taşınır. Savaştığı ülkenin savunmasız bölgesinde duran tümen orayı ele
+  geçirir. Kural oyuncu için de geçerlidir; bildirim gelir.
 - **Teslim:** bir bölgenin sahibi değiştiğinde (işgal ya da muharebe sonucu), eski sahibi
   için denetlenir: başkenti düşmüş VE oyun başındaki bölge sayısının yarısından fazlasını
   kaybetmişse teslim olur. Kalan bölgeleri başkentini alan ülkeye geçer, bütün tümenleri
@@ -769,8 +775,8 @@ data/balance.json → "butce".
   biter, para geri gelmez (`Oyun.terhis_et`).
 - **Yapay zekâ ve bütçe:** yeni tümenin bakımı düşüldükten sonra neti gelirinin %40'ından
   azsa tümen kurmaz. Borcu limitin %50'sini geçince, iflastayken ya da 60 gün içinde limite
-  gidecekse günde en çok 3 tümen terhis eder (önce bakımı yüksek olanlar; cephedekiler ancak
-  iflastayken). Başkentte bir tümen kalır; geliri onun bakımına bile yetmiyorsa o da gider.
+  gidecekse günde en çok 3 birlik terhis eder: önce hava kanatları ve filolar, sonra tümenler
+  (önce bakımı yüksek olanlar; cephedekiler ancak iflastayken). Başkentte bir tümen kalır; geliri onun bakımına bile yetmiyorsa o da gider.
 - **Gelir çarpanı:** Sanayi teknolojisi geliri seviye başına %10 artırır.
 - Arayüz: oyuncunun kendi bölgesine dokununca açılan bölge ya da birlik panelinde
   **"Tümen kur"**, **"Fabrika kur (500)"** ve **"Tahkimat 1/3 · Kur (160)"** düğmeleri vardır
@@ -799,6 +805,9 @@ data/balance.json → "butce".
   kendiliğinden alınır ("Kaynak ithalatı" gideri). Piyasaya erişimi olmayan ya da iflastaki
   ülkenin açığı kalır: petrol açığı sanayi gelirini (açık oranı × 0,5) ve zırhlıların muharebe
   gücünü (× 0,5), maden açığı inşaat hızını (açık oranı kadar, en az %25) düşürür.
+- **Borçluyken ithalat:** hazinesi eksideki ülke ithalata gelirinin en çok `borclu_ithalat_payi`
+  (%50) kadarını harcar (önce petrol); gerisi açık kalır. Böylece küçük bir ülke yalnızca
+  ithalat yüzünden iflas etmez.
 - **Piyasaya erişim:** kıyısı olan ya da barışta olduğu bir kara komşusunun kıyısı olan ülke.
 - **Arayüz:** üst karttaki ülke kartında petrol ve maden dengesi (artı yeşil, eksi kırmızı);
   Bütçe panelinde üretim, tüketim, dünya fiyatı (eğilim okuyla) ve durum (ihraç / ithal / açık).
@@ -926,7 +935,7 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   en az `yapay_zeka.saldiri_esigi` (×1,6) katıysa oraya saldırır (`Oyun._savastaki_ulke_dusun`). Yalnızca kendi, yürümeyen tümenlerini yürütür.
 - **Savaş ilanı:** yaklaşık ayda bir (`yapay_zeka.savas_ilani_gun_araligi`, 30 gün)
   değerlendirilir. Zaten `yapay_zeka.azami_eszamanli_savas` (2) savaştaysa ya da zar
-  (`yapay_zeka.savas_ilani_olasiligi`, ×0,1 — "küçük bir olasılık") tutmazsa hiçbir şey
+  (`yapay_zeka.savas_ilani_olasiligi`, ×0,055 — "küçük bir olasılık") tutmazsa hiçbir şey
   yapmaz. Tutarsa, doğrudan komşu olup kendisinden `yapay_zeka.savas_ilani_esigi` (×2) kat
   güçsüz, henüz savaşılmayan ilk ülkeye ilan eder. Oyuncu, oyunun ilk
   `dokunulmazlik_gun` (Normal'de 90; bkz. 5b) günü boyunca aday sayılmaz

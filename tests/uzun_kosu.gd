@@ -71,6 +71,7 @@ func _init() -> void:
 	var toplam_bolge: float = float(dunya.bolge_listesi.size())
 
 	var iflas_edenler: Dictionary[String, bool] = {}
+	var iflas_ayrintilari: Array[String] = []
 	var fiyat_alt: Dictionary[String, float] = {}
 	var fiyat_ust: Dictionary[String, float] = {}
 	var ticaret_paylari: Array[float] = []
@@ -82,7 +83,9 @@ func _init() -> void:
 		if saat % 24 == 0:
 			oyun.gun_basladi(saat)
 			for ulke_id: String in oyun.ekonomi.iflaslar:
-				iflas_edenler[ulke_id] = true
+				if not iflas_edenler.has(ulke_id):
+					iflas_edenler[ulke_id] = true
+					iflas_ayrintilari.append(_iflas_ayrintisi(oyun, ulke_id, saat))
 			for bolge: Bolge in dunya.bolge_listesi:
 				if bolge.isyan > 0.0 and not onceki_isyanli.has(bolge.id):
 					onceki_isyanli[bolge.id] = true
@@ -166,6 +169,8 @@ func _init() -> void:
 	basarili = basarili and iflas_tamam
 	print("  %s İflas eden ülke: %d (hedef 0-%d) %s" % [_isaret(iflas_tamam), iflas_edenler.size(), AZAMI_IFLAS,
 			", ".join(iflas_edenler.keys())])
+	for satir: String in iflas_ayrintilari:
+		print("    ", satir)
 	for kaynak: String in Piyasa.KAYNAKLAR:
 		var fiyat_tamam: bool = fiyat_alt[kaynak] >= FIYAT_ALT_KATI - 0.001 and fiyat_ust[kaynak] <= FIYAT_UST_KATI + 0.001
 		basarili = basarili and fiyat_tamam
@@ -186,6 +191,30 @@ func _init() -> void:
 	basarili = basarili and sure_tamam
 	print("  %s Süre: %.1f sn (hedef %d sn altı)" % [_isaret(sure_tamam), sure, roundi(AZAMI_SURE_SN)])
 	quit(0 if basarili else 1)
+
+
+## İflas anındaki durum (denge çalışması için): gün, bölge, savaş, bütçe kalemleri, ordu.
+static func _iflas_ayrintisi(oyun: Oyun, ulke_id: String, saat: int) -> String:
+	var k: Dictionary = oyun.ekonomi.kalemler.get(ulke_id, {})
+	var tumen: int = 0
+	var yabanci: int = 0
+	for birlik: Birlik in oyun.birlikler:
+		if birlik.sahip == ulke_id:
+			tumen += 1
+			if oyun.dunya.bolgeler[birlik.bolge_id].sahip != ulke_id:
+				yabanci += 1
+	var filo: int = 0
+	for f: Filo in oyun.donanma.filolar:
+		filo += 1 if f.sahip == ulke_id else 0
+	var kanat: int = 0
+	for h: Kanat in oyun.hava.kanatlar:
+		kanat += 1 if h.sahip == ulke_id else 0
+	@warning_ignore("integer_division")
+	return "%s gün %d, bölge %d/%d, savaş %d, tümen %d (yabancıda %d), filo %d, kanat %d, gelir %.1f (sanayi %.1f), gider %.1f (bakım %.1f, ithalat %.1f, faiz %.1f, tazminat %.1f)" % [
+		ulke_id, saat / 24, oyun.dunya.ulkenin_bolge_sayisi(ulke_id), oyun.dunya.ulkeler[ulke_id].baslangic_bolgeleri.size(),
+		oyun._ulkenin_savas_sayisi(ulke_id), tumen, yabanci, filo, kanat, oyun.ekonomi.gunluk_gelir(oyun, ulke_id),
+		float(k.get("sanayi", 0.0)), oyun.ekonomi.gunluk_gider(ulke_id), float(k.get("bakim", 0.0)),
+		float(k.get("ithalat", 0.0)), float(k.get("faiz", 0.0)), float(k.get("tazminat_odeme", 0.0))]
 
 
 ## Ayda bir: var olan ülkelerin gelirinde ticaretin (anlaşmalar + geçiş ücretleri) ortalama

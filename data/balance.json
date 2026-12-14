@@ -65,6 +65,7 @@
 		"petrol_acigi_zirhli_etkisi": 0.5,
 		"maden_acigi_insaat_etkisi": 1.0,
 		"asgari_insaat_hizi": 0.25,
+		"borclu_ithalat_payi": 0.5,
 		"yz_petrol_acigi_zirhli_esigi": 0.2,
 		"yz_petrol_acigi_zirhli_carpani": 0.3
 	},
@@ -200,7 +201,7 @@
 		"uzak_savas_baris_gun": 60,
 		"seyrek_karar_araligi_gun": 3,
 		"baris_ordu_carpani": 1.0,
-		"savas_ilani_olasiligi": 0.1,
+		"savas_ilani_olasiligi": 0.055,
 		"azami_eszamanli_savas": 2,
 		"oyuncuya_dokunulmazlik_gun": 90,
 		"tur_agirliklari": {"piyade": 0.45, "zirhli": 0.3, "topcu": 0.25},

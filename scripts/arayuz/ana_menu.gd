@@ -63,6 +63,8 @@ const NASIL_OYNANIR_METNI_BICIMI: String = (
 		"bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).\n" +
 		"Zorluk: yeni oyun açarken Kolay, Normal ya da Zor seç. Yalnızca senin gelirini, hazineni, " +
 		"tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir.\n" +
+		"Haberler: soldaki gazete düğmesi dünyada olan biteni listeler; habere dokununca harita oraya " +
+		"gider. Sıralama panelindeki \"Ülkem\" ülkenin oyun başından beri nasıl büyüdüğünü gösterir.\n" +
 		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
 		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
 		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +

@@ -66,6 +66,39 @@ func sina_bolge_ve_tazminat_istenir() -> String:
 	return ""
 
 
+func sina_baristan_sonra_muharebe_durur_tumen_eve_doner() -> String:
+	var oyun: Oyun = _oyun()
+	oyun.birlikler.clear()
+	_savas(oyun, "TUR", "GRC")
+	var saldiran: Birlik = _tumen(oyun, "TUR", "GRC_1")
+	var savunan: Birlik = _tumen(oyun, "GRC", "GRC_1")
+	oyun._muharebeleri_isle(1)
+	if savunan.guc >= 100.0:
+		return "Savaşta muharebe olmalı."
+	oyun._barisi_uygula("TUR", "GRC", 1)
+	var guc: float = savunan.guc
+	oyun._muharebeleri_isle(2)
+	if savunan.guc != guc or saldiran.guc <= 0.0:
+		return "Barıştan sonra muharebe durmalı."
+	oyun._yabanci_topraktakileri_isle(24)
+	if saldiran.hedef_bolge_id == "" or oyun.dunya.bolgeler[saldiran.hedef_bolge_id].sahip != "TUR":
+		return "Barıştan sonra yabancı topraktaki tümen eve yürümeli (%s)." % saldiran.hedef_bolge_id
+	if savunan.hedef_bolge_id != "":
+		return "Kendi toprağındaki tümen yerinde kalmalı."
+	return ""
+
+
+func sina_savunmasiz_dusman_bolgesindeki_tumen_orayi_alir() -> String:
+	var oyun: Oyun = _oyun()
+	oyun.birlikler.clear()
+	_savas(oyun, "TUR", "GRC")
+	_tumen(oyun, "TUR", "GRC_2")
+	oyun._yabanci_topraktakileri_isle(24)
+	if oyun.dunya.bolgeler["GRC_2"].sahip != "TUR":
+		return "Savunmasız düşman bölgesinde duran tümen orayı almalı."
+	return ""
+
+
 func sina_puan_yetmezse_reddedilir_odeyerek_kabul() -> String:
 	var oyun: Oyun = _oyun()
 	_savas(oyun, "TUR", "GRC")

@@ -120,6 +120,24 @@ func sina_yapay_zeka_borcta_terhis_eder() -> String:
 	return ""
 
 
+func sina_yapay_zeka_borcta_once_kanat_ve_filo_dagitir() -> String:
+	var oyun: Oyun = _oyun()
+	oyun.gun_basladi(24)
+	var tumen_once: int = oyun.birlikler.size()
+	oyun.donanma.filolar.clear()
+	oyun.hava.kanatlar.clear()
+	oyun.hava.kanat_ekle("DEU")
+	oyun.donanma.filo_ekle("DEU", oyun.donanma.en_iyi_us(oyun, "DEU"))
+	oyun.donanma.filo_ekle("DEU", oyun.donanma.en_iyi_us(oyun, "DEU"))
+	oyun.hazineler["DEU"] = -0.8 * oyun.ekonomi.borc_limiti(oyun, "DEU")
+	oyun._yz_terhis_dusun("DEU")
+	if not oyun.hava.kanatlar.is_empty() or not oyun.donanma.filolar.is_empty():
+		return "Borçtaki yapay zekâ önce kanatlarını ve filolarını dağıtmalı."
+	if oyun.birlikler.size() != tumen_once:
+		return "Günlük terhis sınırı dolunca tümen dağıtılmamalı."
+	return ""
+
+
 func sina_yapay_zeka_butcesini_acige_dusurmez() -> String:
 	var oyun: Oyun = _oyun()
 	var ulke_id: String = "DEU"

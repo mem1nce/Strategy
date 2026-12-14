@@ -63,7 +63,7 @@ func sina_karisik_yiginda_bonus_tur_payi_kadardir() -> String:
 func sina_karisik_yigin_tek_muharebede_cozulur() -> String:
 	var oyun: Oyun = _kurulu_oyun()
 	var bolge_id: String = "TUR_1"
-	oyun.savas_ilan_et("TUR", "FRA", 0)
+	oyun._savasa_gir("TUR", "FRA", 0)
 	for birlik: Birlik in oyun.bolgedeki_birlikler(bolge_id):
 		birlik.guc = 30.0
 	var saldiranlar: Array[Birlik] = [_birlik("FRA", "zirhli", 60.0), _birlik("FRA", "topcu", 60.0),

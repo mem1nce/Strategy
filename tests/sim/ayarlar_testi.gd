@@ -104,7 +104,7 @@ func sina_el_degistirme_ve_muharebe_olaylari_yayilir() -> String:
 	oyun._bolgeyi_devret(oyun.dunya.bolgeler["GRC_2"], "TUR", 0)
 	if not olaylar.has("el:GRC_2:GRC:TUR"):
 		return "Bölge el değiştirince bolge_el_degistirdi yayılmalı: %s" % [olaylar]
-	oyun.savas_ilan_et("TUR", "FRA", 0)
+	oyun._savasa_gir("TUR", "FRA", 0)
 	var saldiran: Birlik = Birlik.new()
 	saldiran.sahip = "FRA"
 	saldiran.guc = 1.0

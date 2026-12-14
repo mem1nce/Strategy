@@ -147,7 +147,7 @@ var _yz_seyrek_karar_araligi: int = 3
 ## Barışta ordusu en güçlü (müttefik olmayan) kara komşusunun bu katına ulaşan ülke tümen kurmaz.
 var _yz_baris_ordu_carpani: float = 1.0
 ## Koşullar sağlansa bile savaş ilan etme olasılığı ("küçük bir olasılıkla").
-var _yz_savas_ilani_olasiligi: float = 0.1
+var _yz_savas_ilani_olasiligi: float = 0.055
 var _yz_azami_eszamanli_savas: int = 2
 ## Oyun başından bu kadar gün geçmeden yapay zekâ oyuncuya savaş ilan etmez.
 var _yz_oyuncuya_dokunulmazlik_gun: int = 90
@@ -344,22 +344,32 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 	if tasinacaklar.is_empty():
 		return false
 	var kaynak_bolge_id: String = tasinacaklar[0].bolge_id
-	var kaynak_sahibi: Ulke = dunya.bolgenin_sahibi(kaynak_bolge_id)
+	# Emri veren, bastığı toprağın değil tümenin sahibidir (düşman toprağından da eve dönülebilir).
+	var sahip: String = tasinacaklar[0].sahip
 	var hedef_sahibi: Ulke = dunya.bolgenin_sahibi(hedef_bolge_id)
-	if kaynak_sahibi == null or hedef_sahibi == null:
+	if not dunya.bolgeler.has(kaynak_bolge_id) or hedef_sahibi == null:
 		return false
-	if kaynak_sahibi.id != hedef_sahibi.id and not savasta_mi(kaynak_sahibi.id, hedef_sahibi.id):
+	if sahip != hedef_sahibi.id and not savasta_mi(sahip, hedef_sahibi.id):
 		return false
-	var yol: Array[String] = _gecitleri_gozeterek_yol(kaynak_sahibi.id, kaynak_bolge_id, hedef_bolge_id)
+	var yol: Array[String] = _gecitleri_gozeterek_yol(sahip, kaynak_bolge_id, hedef_bolge_id)
 	if yol.size() < 2:
 		return false
+	_yola_cikar(tasinacaklar, yol, su_anki_saat)
+	return true
+
+
+## Tümenleri verilen yola çıkarır: varış saati en yavaş türe, Lojistik teknolojisine ve hareket
+## bonusuna göre hesaplanır.
+func _yola_cikar(tasinacaklar: Array[Birlik], yol: Array[String], su_anki_saat: int) -> void:
+	var sahip: String = tasinacaklar[0].sahip
+	var hedef_bolge_id: String = yol[yol.size() - 1]
 	var sure: float = dunya.yol_bulucu.yol_suresi(yol)
 	# Yığın en yavaş türünün hızıyla yürür; Lojistik teknolojisi süreyi kısaltır.
 	var carpan: float = 0.0
 	for birlik: Birlik in tasinacaklar:
 		carpan = maxf(carpan, BirlikTurleri.hareket_carpani(birlik.tur))
-	sure *= carpan / (Teknoloji.hiz_carpani(teknoloji_seviyesi(kaynak_sahibi.id, "lojistik"))
-			* (1.0 + UlkeBonuslari.deger(kaynak_sahibi.id, "hareket_hizi")))
+	sure *= carpan / (Teknoloji.hiz_carpani(teknoloji_seviyesi(sahip, "lojistik"))
+			* (1.0 + UlkeBonuslari.deger(sahip, "hareket_hizi")))
 	# Son adım deniz yoluysa, muharebede saldırgan deniz cezası alır (bkz. _muharebeyi_coz).
 	var onceki_bolge_id: String = yol[yol.size() - 2]
 	var denizden: bool = dunya.bolgeler[onceki_bolge_id].deniz_gecisleri.has(hedef_bolge_id)
@@ -374,7 +384,60 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 		birlik.son_adim_nehir_mi = nehirden
 	_en_yakin_varis = varis if _en_yakin_varis < 0 else mini(_en_yakin_varis, varis)
 	birlikler_degisti.emit()
-	return true
+
+
+## Gün başında yabancı topraktaki tümenler (TASARIM 8, "Eve dönüş"): savaşta olmadığı bir ülkenin
+## toprağında duran tümen kendi en yakın bölgesine döner; savaştığı ülkenin savunmasız bölgesinde
+## duran tümen orayı ele geçirir.
+func _yabanci_topraktakileri_isle(su_anki_saat: int) -> void:
+	var donecekler: Dictionary[String, Array] = {}  # "sahip|bölge" -> tümenler
+	var dusmandakiler: Array[Birlik] = []
+	for birlik: Birlik in birlikler:
+		if birlik.hedef_bolge_id != "":
+			continue
+		var bolge: Bolge = dunya.bolgeler.get(birlik.bolge_id)
+		if bolge == null or bolge.sahip == birlik.sahip:
+			continue
+		if savasta_mi(birlik.sahip, bolge.sahip):
+			dusmandakiler.append(birlik)
+		else:
+			(donecekler.get_or_add("%s|%s" % [birlik.sahip, bolge.id], []) as Array).append(birlik)
+	var oyuncununkiler: int = 0
+	var son_bolge: String = ""
+	for anahtar: String in donecekler:
+		var tumenler: Array[Birlik] = []
+		tumenler.assign(donecekler[anahtar])
+		var hedef: String = _en_yakin_kendi_bolgesi(tumenler[0].sahip, tumenler[0].bolge_id)
+		if hedef == "":
+			continue
+		if tumenler[0].sahip == oyuncu_ulkesi:
+			oyuncununkiler += tumenler.size()
+			son_bolge = tumenler[0].bolge_id
+		var yol: Array[String] = dunya.yol_bulucu.en_kisa_yol(tumenler[0].bolge_id, hedef)
+		if yol.size() >= 2:
+			_yola_cikar(tumenler, yol, su_anki_saat)
+		else:
+			for birlik: Birlik in tumenler:
+				birlik.bolge_id = hedef
+			_dizini_gecersiz_kil()
+	if oyuncununkiler > 0:
+		bildirim_gonder.emit("%d tümenin yabancı topraktan eve dönüyor." % oyuncununkiler, son_bolge)
+	if not dusmandakiler.is_empty():
+		if _saat_dizini_saati < 0:
+			_dizini_kur(su_anki_saat)
+		_bos_dusman_bolgelerini_isgal_et(dusmandakiler, su_anki_saat)
+
+
+func _en_yakin_kendi_bolgesi(ulke_id: String, bolge_id: String) -> String:
+	var konum: Vector2 = dunya.bolgeler[bolge_id].etiket
+	var secilen: String = ""
+	var en_yakin: float = INF
+	for bolge: Bolge in dunya.ulkenin_bolgeleri(ulke_id):
+		var uzaklik: float = konum.distance_squared_to(bolge.etiket)
+		if uzaklik < en_yakin:
+			en_yakin = uzaklik
+			secilen = bolge.id
+	return secilen
 
 
 ## Askeri hareket yolu: savaştığı bir ülkenin tuttuğu geçitten (bkz. Ticaret) geçemez. Böyle
@@ -574,7 +637,7 @@ func _muharebeleri_coz(dolu_bolgeler: Array[Bolge], su_anki_saat: int) -> bool:
 	var dizin: Dictionary[String, Array] = _saat_dizini
 	var cekismeliler: Dictionary[String, bool] = {}
 	for bolge: Bolge in dolu_bolgeler:
-		if not bolge.dizin_cekismeli:
+		if not bolge.dizin_cekismeli or not _muharebe_var_mi(bolge):
 			continue
 		muharebe_oldu = true
 		cekismeliler[bolge.id] = true
@@ -603,6 +666,22 @@ func _muharebeleri_coz(dolu_bolgeler: Array[Bolge], su_anki_saat: int) -> bool:
 	return muharebe_oldu
 
 
+## Bölgede hem sahibinin hem de onunla savaşan bir ülkenin duran tümeni var mı (dizinden)?
+func _muharebe_var_mi(bolge: Bolge) -> bool:
+	var savunan: bool = false
+	var saldiran: bool = false
+	for birlik: Birlik in (_saat_dizini.get(bolge.id, []) as Array):
+		if birlik.hedef_bolge_id != "":
+			continue
+		if birlik.sahip == bolge.sahip:
+			savunan = true
+		elif savasta_mi(birlik.sahip, bolge.sahip):
+			saldiran = true
+		if savunan and saldiran:
+			return true
+	return false
+
+
 ## Bir bölgedeki muharebeyi bir saat ilerletir: her iki taraf, karşı tarafın verdiği hasarla
 ## orantılı kayıp alır (bkz. _verilen_hasar: tür, üstünlük üçgeni, teknoloji, savunan
 ## avantajı, tahkimat ve deniz cezası orada hesaplanır). Aynı bölgedeki karışık yığın tek bir
@@ -615,7 +694,7 @@ func _muharebeyi_coz(bolge: Bolge, katilanlar: Array[Birlik], su_anki_saat: int)
 	for birlik: Birlik in katilanlar:
 		if birlik.sahip == bolge.sahip:
 			savunanlar.append(birlik)
-		else:
+		elif savasta_mi(birlik.sahip, bolge.sahip):
 			saldiranlar.append(birlik)
 	if savunanlar.is_empty() or saldiranlar.is_empty():
 		return
@@ -1131,6 +1210,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 func gun_basladi(su_anki_saat: int) -> void:
 	simdiki_saat = su_anki_saat
 	diplomasi.gunu_isle(self, su_anki_saat)
+	_yabanci_topraktakileri_isle(su_anki_saat)
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
 	gorevler.gunu_isle(self, _rng.randf)
@@ -1670,7 +1750,7 @@ func _yz_ordu_yeterli_mi(ulke_id: String) -> bool:
 ## Bütçesi tehlikedeyse tümen terhis eder: iflastaysa, borcu limitin `_yz_terhis_borc_orani`'nı
 ## (%50) geçtiyse ya da neti açıkken bu gidişle `_yz_terhis_ongoru_gun` (60) gün içinde borç
 ## limitine ulaşacaksa. Netini artıya çevirecek kadar, günde en çok `_yz_gunluk_azami_terhis`
-## tümen dağıtır: önce bakımı yüksek olanlar; cephedekiler ancak iflastayken. Başkentteki son
+## birlik dağıtır: önce kanatlar ve filolar, sonra bakımı yüksek tümenler; cephedekiler ancak iflastayken. Başkentteki son
 ## tümen kalır.
 func _yz_terhis_dusun(ulke_id: String) -> void:
 	var net: float = ekonomi.net(self, ulke_id)
@@ -1682,6 +1762,21 @@ func _yz_terhis_dusun(ulke_id: String) -> void:
 			or (net < 0.0 and gidisat > limit)
 	if not tehlike:
 		return
+	var borclu: bool = iflasta or borc >= _yz_terhis_borc_orani * limit
+	var kazanc: float = 0.0
+	var sayi: int = 0
+	var yer_carpani: float = 1.0 if _ulkenin_savasta_mi(ulke_id) else ekonomi.bakim_baris_kendi
+	var kanatlar: Array[Kanat] = hava.ulkenin_kanatlari(ulke_id)
+	while not kanatlar.is_empty() and sayi < _yz_gunluk_azami_terhis and (borclu or kazanc <= -net):
+		hava.terhis_et(self, kanatlar.pop_back())
+		kazanc += hava.bakim * yer_carpani
+		sayi += 1
+	var filolar: Array[Filo] = donanma.ulkenin_filolari(ulke_id)
+	while not filolar.is_empty() and sayi < _yz_gunluk_azami_terhis and (borclu or kazanc <= -net):
+		var tek: Array[Filo] = [filolar.pop_back()]
+		donanma.terhis_et(self, tek)
+		kazanc += donanma.bakim * yer_carpani
+		sayi += 1
 	var ulke: Ulke = dunya.ulkeler.get(ulke_id)
 	var adaylar: Array[Birlik] = []
 	var baskenttekiler: Array[Birlik] = []
@@ -1708,9 +1803,8 @@ func _yz_terhis_dusun(ulke_id: String) -> void:
 		adaylar.append(baskenttekiler[0])
 	adaylar.sort_custom(func(a: Birlik, b: Birlik) -> bool: return BirlikTurleri.bakim(a.tur) > BirlikTurleri.bakim(b.tur))
 	var secilen: Array[Birlik] = []
-	var kazanc: float = 0.0
 	for birlik: Birlik in adaylar:
-		if secilen.size() >= _yz_gunluk_azami_terhis or (kazanc > -net and not iflasta and borc < _yz_terhis_borc_orani * limit):
+		if sayi + secilen.size() >= _yz_gunluk_azami_terhis or (kazanc > -net and not borclu):
 			break
 		secilen.append(birlik)
 		kazanc += ekonomi.bakim_carpani(self, birlik, not _ulkenin_savasta_mi(ulke_id)) * BirlikTurleri.bakim(birlik.tur)

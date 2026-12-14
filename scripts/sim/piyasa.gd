@@ -41,6 +41,8 @@ var petrol_acigi_sanayi_etkisi: float = 0.5
 var petrol_acigi_zirhli_etkisi: float = 0.5
 var maden_acigi_insaat_etkisi: float = 1.0
 var asgari_insaat_hizi: float = 0.25
+## Borçlu ülkenin ithalata harcayabileceği en büyük gelir payı.
+var borclu_ithalat_payi: float = 0.5
 var yz_petrol_acigi_zirhli_esigi: float = 0.2
 var yz_petrol_acigi_zirhli_carpani: float = 0.3
 
@@ -81,6 +83,7 @@ func _init() -> void:
 	petrol_acigi_zirhli_etkisi = float(ayar.get("petrol_acigi_zirhli_etkisi", petrol_acigi_zirhli_etkisi))
 	maden_acigi_insaat_etkisi = float(ayar.get("maden_acigi_insaat_etkisi", maden_acigi_insaat_etkisi))
 	asgari_insaat_hizi = float(ayar.get("asgari_insaat_hizi", asgari_insaat_hizi))
+	borclu_ithalat_payi = float(ayar.get("borclu_ithalat_payi", borclu_ithalat_payi))
 	yz_petrol_acigi_zirhli_esigi = float(ayar.get("yz_petrol_acigi_zirhli_esigi", yz_petrol_acigi_zirhli_esigi))
 	yz_petrol_acigi_zirhli_carpani = float(ayar.get("yz_petrol_acigi_zirhli_carpani", yz_petrol_acigi_zirhli_carpani))
 
@@ -230,6 +233,9 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary[String, floa
 			continue  # Bölgesi yok (teslim olmuş).
 		var ticaret: Dictionary = {"ihracat": 0.0, "ithalat": 0.0}
 		var kaynak_durumu: Dictionary = {}
+		var ithalat_siniri: float = INF
+		if oyun.ekonomi.borc(oyun, ulke_id) > 0.0:
+			ithalat_siniri = borclu_ithalat_payi * oyun.ekonomi.gunluk_gelir(oyun, ulke_id)
 		for kaynak: String in KAYNAKLAR:
 			var uretim: float = float((uretimler[kaynak] as Dictionary).get(ulke_id, 0.0))
 			var talep: float = float(talepler[ulke_id][kaynak])
@@ -247,7 +253,14 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary[String, floa
 				if erisim.has(ulke_id) and not oyun.ekonomi.iflasta_mi(ulke_id):
 					ithal = -fark
 					var ucuz: float = minf(ithal, oyun.ticaret.ortak_fazlasi(ulke_id, fazlalar[kaynak]))
-					ticaret["ithalat"] += (ithal - ucuz * indirim) * fiyatlar[kaynak]
+					var tutar: float = (ithal - ucuz * indirim) * fiyatlar[kaynak]
+					var kalan_sinir: float = maxf(0.0, ithalat_siniri - float(ticaret["ithalat"]))
+					if tutar > kalan_sinir:
+						# Borçlu ülke yalnızca parasının yettiği kadarını alır.
+						ithal *= kalan_sinir / tutar
+						acik = -fark - ithal
+						tutar = kalan_sinir
+					ticaret["ithalat"] += tutar
 				else:
 					acik = -fark
 			kaynak_durumu[kaynak] = {"uretim": uretim, "talep": talep, "ithal": ithal, "ihrac": ihrac,
