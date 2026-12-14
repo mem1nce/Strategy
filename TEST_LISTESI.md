@@ -360,3 +360,8 @@ kaydırma, tekerlek = yakınlaştırma.
     kapatınca yeni oyun paneline dönmeli ve düğme "Başla" olmalı. Ayarlar → "Harita teması" her
     dokunuşta değişmeli, arkadaki harita hemen boyanmalı. "Denemeyi sıfırla" kilitleri geri koymalı,
     ücretli tema seçiliyse harita standarda dönmeli. Oyunu kapatıp açınca satın alım kalmalı.
+
+70. **Komşu ülkeler** — Türkiye'nin tümensiz bir bölgesine dokun → "Komşuları göster" → Yunanistan,
+    Bulgaristan, Gürcistan, Ermenistan, İran, Irak, Suriye bütün topraklarıyla yeşil-turkuaz;
+    yalnızca denizden komşu ülkeler turuncu olmalı. Türkiye'nin kendi bölgeleri boyanmamalı.
+    Paneldeki "Kara komşu" ve "Deniz komşu" sayıları boyanan ülke sayısıyla aynı olmalı.

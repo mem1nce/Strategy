@@ -4,7 +4,7 @@ extends PanelContainer
 ##
 ## İki görünümü vardır (STIL.md):
 ## - Bölge görünümü: bayraklı başlık (bölge adı, başkent / ilişki rozetleri, ülke ve kıta),
-##   simgeli istatistik satırları, ülke bonusu ve sağda düğmeler. Kara komşusu ve deniz geçişi
+##   simgeli istatistik satırları, ülke bonusu ve sağda düğmeler. Kara ve deniz komşusu (ülke)
 ##   sayıları haritadaki vurgu renkleriyle yazılır (renk açıklaması da olur).
 ## - Ülke seçimi (oyuncu henüz ülkesini seçmediyse): büyük bayrak, ülke adı, nüfus / sanayi /
 ##   ordu çubukları (dünyadaki en büyüğe göre) ve tek ana düğme "Bu ülkeyle oyna".
@@ -157,8 +157,8 @@ func _bolge_gorunumunu_kur(yatay: HBoxContainer) -> void:
 	_nufus = IstatistikSatiri.new("nufus", "Nüfus")
 	_gsyh = IstatistikSatiri.new("para", "Ülke GSYH")
 	_birlikler = IstatistikSatiri.new("ordu", "Birlikler")
-	_kara = IstatistikSatiri.new("alan", "Kara komşusu")
-	_deniz = IstatistikSatiri.new("baris", "Deniz geçişi")
+	_kara = IstatistikSatiri.new("alan", "Kara komşu")
+	_deniz = IstatistikSatiri.new("baris", "Deniz komşu")
 	_tahkimat = IstatistikSatiri.new("tahkimat", "Tahkimat")
 	_arazi = IstatistikSatiri.new("alan", "Arazi")
 	_isyan = IstatistikSatiri.new("savas", "İsyan")
@@ -243,6 +243,10 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 	else:
 		_bolgeyi_doldur(ulke, bolge, insa_dugmeleri_gorunur, savas_dugmesi_gorunur or baris_dugmesi_gorunur,
 				baris_dugmesi_gorunur)
+		# Ülkenin komşu ülke sayıları; renkleri "Komşuları göster"in haritadaki renkleridir.
+		var komsular: Dictionary[String, Array] = dunya.komsu_ulkeler(ulke.id)
+		_kara.deger_ayarla(str(komsular["kara"].size()), HaritaGorunumu.KARA_KOMSUSU_RENGI)
+		_deniz.deger_ayarla(str(komsular["deniz"].size()), HaritaGorunumu.DENIZ_GECISI_RENGI)
 		_arazi.deger_ayarla(_arazi_metni(dunya.arazi_turu(bolge.id)))
 		_isyan.deger_ayarla("%%%d" % ceili(bolge.isyan), ArayuzTemasi.TEHLIKE)
 		_isyan.visible = bolge.isyan > 0.0
@@ -273,8 +277,6 @@ func _bolgeyi_doldur(ulke: Ulke, bolge: Bolge, kendi: bool, yabanci_oyunda: bool
 	_ulke.text = "%s · %s" % [ulke.ad, ulke.kita]
 	_nufus.deger_ayarla(Bicim.nufus(bolge.nufus))
 	_gsyh.deger_ayarla(Bicim.para(ulke.gsyh_milyon_dolar))
-	_kara.deger_ayarla(str(bolge.kara_komsulari.size()), HaritaGorunumu.KARA_KOMSUSU_RENGI)
-	_deniz.deger_ayarla(str(bolge.deniz_gecisleri.size()), HaritaGorunumu.DENIZ_GECISI_RENGI)
 	_tahkimat.deger_ayarla("%d/%d" % [bolge.tahkimat, InsaDugmeleri.tahkimat_azami])
 	_tahkimat.visible = bolge.tahkimat > 0
 	_bonus.text = UlkeBonuslari.metin(ulke.id)

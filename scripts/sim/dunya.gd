@@ -183,6 +183,23 @@ func en_yakin_cokgen(nokta: Vector2, azami_uzaklik: float) -> Cokgen:
 	return en_iyi
 
 
+## Ülkenin şu anki topraklarına göre komşu ülkeleri: {"kara": kara sınırı olanlar, "deniz":
+## yalnızca deniz yoluyla komşu olanlar} (ülke id'leri). Sahiplik değişince sonuç da değişir.
+func komsu_ulkeler(ulke_id: String) -> Dictionary[String, Array]:
+	var kara: Dictionary[String, bool] = {}
+	var deniz: Dictionary[String, bool] = {}
+	for bolge: Bolge in ulkenin_bolgeleri(ulke_id):
+		for komsu_id: String in bolge.kara_komsulari:
+			kara[bolgeler[komsu_id].sahip] = true
+		for komsu_id: String in bolge.deniz_gecisleri:
+			deniz[bolgeler[komsu_id].sahip] = true
+	kara.erase(ulke_id)
+	deniz.erase(ulke_id)
+	for id: String in kara:
+		deniz.erase(id)
+	return {"kara": kara.keys(), "deniz": deniz.keys()}
+
+
 ## İki ülkenin kara ya da deniz yoluyla doğrudan komşu olup olmadığını, o anki bölge
 ## sahipliklerine bakarak söyler (savaş yalnızca doğrudan komşu ülkelere ilan edilebilir;
 ## üçüncü bir ülkenin toprağından "geçerek" ulaşmak sayılmaz).

@@ -143,6 +143,11 @@ func _calistir() -> void:
 	oyun.dunya.bolgeler[bos].fabrika_sanayisi = 2.0
 	_ana.call("_bolgeyi_sec", bos)
 	await _cek("07_bolge_paneli")
+	arayuz.get("_bolge_paneli").get("_komsular").button_pressed = true
+	await _odaklan(bos, Vector2(420, 210))
+	await _cek("45_komsu_ulkeler")
+	arayuz.get("_bolge_paneli").get("_komsular").button_pressed = false
+	await _odaklan("TUR_2", Vector2(200, 100))
 	arayuz.call("_insa_basildi", "tumen")
 	await _cek("09_tumen_secimi")
 	arayuz.get("_tumen_secim_paneli").hide()

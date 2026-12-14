@@ -294,10 +294,10 @@ Menü kapanınca (Yeni oyun ya da Devam et) aşağıdaki ülke seçimi akışı 
 
 - Üst satır: bölgenin adı, başkentse "Başkent" yazısı, bölgenin nüfusu.
 - Orta satır: ülkenin adı, kıtası, toplam nüfusu ("83,4 milyon") ve GSYH'si ("761 milyar $").
-- Alt satır: kara komşusu ve deniz geçişi sayıları; yanlarındaki renkli kutular haritadaki
-  vurgu renkleridir.
-- **"Komşuları göster"** düğmesi: basınca seçili bölgenin kara komşuları yeşil-turkuaz,
-  deniz geçişleri turuncu boyanır; tekrar basınca kapanır. Açıkken başka bölge seçilirse
+- Alt satır: bölgenin ülkesinin kara komşusu ve deniz komşusu (yalnızca deniz yoluyla komşu)
+  **ülke** sayıları (`Dunya.komsu_ulkeler()`); sayıların renkleri haritadaki vurgu renkleridir.
+- **"Komşuları göster"** düğmesi: basınca seçili bölgenin ülkesine kara komşusu olan ülkeler
+  bütün topraklarıyla yeşil-turkuaz, yalnızca deniz yoluyla komşu olanlar turuncu boyanır; tekrar basınca kapanır. Açıkken başka bölge seçilirse
   vurgu yeni bölgeye geçer.
 
 **Üst çubuk:** solda oyuncunun ülkesi, tarih-saat, hazine ve (varsa) **üretim göstergesi**

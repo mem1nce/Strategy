@@ -399,7 +399,7 @@ func oyuncuyu_ayarla(ulke_id: String) -> void:
 	_ust_katmani_yenile()
 
 
-## Seçili bölgenin kara komşularını ve deniz geçişlerini renkle vurgular ya da vurguyu kaldırır.
+## Seçili bölgenin ülkesine kara ve deniz komşusu ülkeleri renkle vurgular ya da vurguyu kaldırır.
 func komsulari_goster(acik: bool) -> void:
 	_komsular_gorunur = acik
 	_vurgu_agini_kur()
@@ -748,19 +748,22 @@ func _vurgu_agini_kur() -> void:
 		return
 	var siralar: PackedInt32Array = PackedInt32Array()
 	var renkler: PackedColorArray = PackedColorArray()
-	_vurguya_ekle(_dunya.bolgeler[_secili_bolge].kara_komsulari, KARA_KOMSUSU_RENGI, siralar, renkler)
-	_vurguya_ekle(_dunya.bolgeler[_secili_bolge].deniz_gecisleri, DENIZ_GECISI_RENGI, siralar, renkler)
+	var komsular: Dictionary[String, Array] = _dunya.komsu_ulkeler(_dunya.bolgeler[_secili_bolge].sahip)
+	_vurguya_ekle(komsular["kara"], KARA_KOMSUSU_RENGI, siralar, renkler)
+	_vurguya_ekle(komsular["deniz"], DENIZ_GECISI_RENGI, siralar, renkler)
 	_vurgu_agi = _ucgen_agi(siralar, renkler)
 
 
-func _vurguya_ekle(bolge_idleri: PackedStringArray, renk: Color, siralar: PackedInt32Array, renkler: PackedColorArray) -> void:
+## Verilen ülkelerin bütün bölgelerini vurguya ekler.
+func _vurguya_ekle(ulke_idleri: Array, renk: Color, siralar: PackedInt32Array, renkler: PackedColorArray) -> void:
 	var saydam: Color = Color(renk, VURGU_OPAKLIGI)
-	for bolge_id: String in bolge_idleri:
-		if not _bolge_cokgenleri.has(bolge_id):
-			continue
-		for sira: int in _bolge_cokgenleri[bolge_id]:
-			siralar.append(sira)
-			renkler.append(saydam)
+	for ulke_id: String in ulke_idleri:
+		for bolge: Bolge in _dunya.ulkenin_bolgeleri(ulke_id):
+			if not _bolge_cokgenleri.has(bolge.id):
+				continue
+			for sira: int in _bolge_cokgenleri[bolge.id]:
+				siralar.append(sira)
+				renkler.append(saydam)
 
 
 # --- Sınır çizgileri -------------------------------------------------------

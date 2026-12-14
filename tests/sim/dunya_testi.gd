@@ -5,6 +5,27 @@ extends RefCounted
 ## (Bolge/Ulke/Dunya) aynı veriyi doğru okuyup sorgulayabildiğidir.
 
 
+## Komşu ülkeler: kara ve yalnızca deniz yoluyla; sahiplik değişince güncellenir.
+func sina_komsu_ulkeler() -> String:
+	var dunya: Dunya = Dunya.yukle()
+	var komsular: Dictionary[String, Array] = dunya.komsu_ulkeler("TUR")
+	for id: String in ["GRC", "BGR", "GEO", "ARM", "IRN", "IRQ", "SYR"]:
+		if not komsular["kara"].has(id):
+			return "%s Türkiye'nin kara komşusu olmalı: %s" % [id, str(komsular["kara"])]
+	for id: String in komsular["deniz"]:
+		if komsular["kara"].has(id) or id == "TUR":
+			return "Deniz listesi yalnızca deniz yoluyla komşuları içermeli: %s" % id
+	for tur: String in komsular:
+		for id: String in komsular[tur]:
+			if not dunya.ulkeler_komsu_mu("TUR", id):
+				return "%s komşu sayılmamalı." % id
+	for bolge: Bolge in dunya.ulkenin_bolgeleri("BGR").duplicate():
+		bolge.sahip = "GRC"
+	if dunya.komsu_ulkeler("TUR")["kara"].has("BGR"):
+		return "Toprağı kalmayan ülke komşu görünmemeli."
+	return ""
+
+
 func sina_dunya_yuklenir() -> String:
 	var dunya: Dunya = Dunya.yukle()
 	if dunya == null:
