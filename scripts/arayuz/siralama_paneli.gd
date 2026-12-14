@@ -1,15 +1,16 @@
 class_name SiralamaPaneli
 extends PanelContainer
-## Üst çubuktaki "Sıralama" düğmesiyle açılıp kapanan başlıklı panel; iki sekmesi vardır:
+## Üst çubuktaki "Sıralama" düğmesiyle açılıp kapanan başlıklı panel; üç sekmesi vardır:
 ## - Güç: ilk 10 ülke (sıra, bayrak, ad, güç çubuğu ve değeri).
 ## - Ekonomi: günlük gelirine göre ilk 10 ülke (gelir çubuğu ve değeri, yanında günlük ticaret geliri).
+## - Ülkem: oyun özeti (bkz. OzetGorunumu).
 ## Oyuncunun ülkesi ilk 10'da değilse ayrıca bir ayraçla gösterilir; oyuncunun satırı vurgu
 ## renginde bir kartla çizilir.
 
 const GENISLIK: float = 900.0
 const BAYRAK_YUKSEKLIGI: float = 30.0
 const CUBUK_GENISLIGI: float = 140.0
-const SEKMELER: Array[String] = ["Güç", "Ekonomi"]
+const SEKMELER: Array[String] = ["Güç", "Ekonomi", "Ülkem"]
 
 var _govde: VBoxContainer = null
 var _liste: VBoxContainer = null
@@ -19,6 +20,7 @@ var _guc: Array[Dictionary] = []
 var _ekonomi: Array[Dictionary] = []
 var _dunya: Dunya = null
 var _oyuncu: String = ""
+var _ozet: Dictionary = {}
 
 
 func _ready() -> void:
@@ -46,7 +48,8 @@ func _ready() -> void:
 ## `siralama`, Oyun.guc_siralamasi()'nin; `ekonomi`, Ekonomi.ekonomi_siralamasi()'nın
 ## döndürdüğü listedir (büyükten küçüğe sıralı).
 func goster(siralama: Array[Dictionary], dunya: Dunya, oyuncu_ulkesi: String,
-		ekonomi: Array[Dictionary] = []) -> void:
+		ekonomi: Array[Dictionary] = [], ozet: Dictionary = {}) -> void:
+	_ozet = ozet
 	_guc = siralama
 	_ekonomi = ekonomi
 	_dunya = dunya
@@ -59,6 +62,12 @@ func _listeyi_kur() -> void:
 	for cocuk: Node in _liste.get_children():
 		_liste.remove_child(cocuk)
 		cocuk.queue_free()
+	if _sekme == 2:
+		if not _ozet.is_empty():
+			var gorunum: OzetGorunumu = OzetGorunumu.new()
+			_liste.add_child(gorunum)
+			gorunum.goster(_ozet)
+		return
 	var ekonomi: bool = _sekme == 1
 	var liste: Array[Dictionary] = _ekonomi if ekonomi else _guc
 	var alan: String = "gelir" if ekonomi else "guc"

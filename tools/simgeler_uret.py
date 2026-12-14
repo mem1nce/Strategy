@@ -75,6 +75,9 @@ SIMGELER = {
     "ambargo": ['<circle cx="12" cy="12" r="8"/>', '<path d="M6.5 6.5l11 11"/>'],
     # --- Hava kuvvetleri ---
     "ucak": ['<path d="M12 3c.9 0 1.5.8 1.5 2v4.5l7 4v2l-7-2v4l2 1.5V21l-3.5-1-3.5 1v-2l2-1.5v-4l-7 2v-2l7-4V5c0-1.2.6-2 1.5-2z"/>'],
+    # --- Dünya haberleri ---
+    "haber": ['<path d="M4 5h13v14a1.5 1.5 0 0 0 1.5 1.5H5.5A1.5 1.5 0 0 1 4 19z"/>',
+              '<path d="M17 9h3v10a1.5 1.5 0 0 1-3 0"/>', '<path d="M7 9h7M7 12.5h7M7 16h4"/>'],
     # --- Mağaza ---
     "magaza": ['<path d="M5 8h14l1 12H4z"/>', '<path d="M8.5 11V7a3.5 3.5 0 0 1 7 0v4"/>'],
     # --- Görevler ve başarımlar ---

@@ -1,14 +1,16 @@
 class_name ModelKatmani
 extends Sprite2D
-## Haritanın üstündeki 3B birlik modelleri (TASARIM.md 10d-1). Modeller saydam bir SubViewport'ta
+## Haritanın üstündeki 3B birlik ve bina modelleri (TASARIM.md 10d-1). Modeller saydam bir SubViewport'ta
 ## eğik bakan tek bir ortografik kamerayla çizilir; sonuç bu sprite'la haritaya oturtulur. Her
 ## model türü tek MultiMesh'tir. Nerede ne duracağını HaritaGorunumu ve FiloKatmani söyler;
 ## uçaklar burada hesaplanır.
 ##
 ## Bir yer: {"tur": model adı, "konum": harita noktası, "kayma": ekran pikseli, "renk": Color,
-## "yan": yana kayma (model birimi; yoksa 0), "aci": baktığı yön (radyan), "yuruyor": bool, "ates": bool}.
+## "yan": yana kayma (model birimi; yoksa 0), "aci": baktığı yön (radyan), "yuruyor": bool, "ates": bool,
+## "olcek": ek büyüklük (yoksa 1)}.
 
-const TURLER: Array[String] = ["piyade", "zirhli", "topcu", "gemi", "ucak", "alev"]
+const TURLER: Array[String] = ["piyade", "zirhli", "topcu", "gemi", "ucak", "alev",
+	"baskent", "fabrika", "liman", "kale_1", "kale_2", "kale_3"]
 ## Modeller bu yakınlıktan sonra görünür; uzakta kartlar yeter ve harita sade kalır.
 const GORUNME_YAKINLIGI: float = 5.0
 ## Bir model biriminin ekran pikseli: yakınlaştıkça biraz büyür.
@@ -44,6 +46,7 @@ var _ekran: Vector2 = Vector2.ONE
 var _gorunen: Rect2 = Rect2()
 var _kara: Array[Dictionary] = []
 var _deniz: Array[Dictionary] = []
+var _binalar: Array[Dictionary] = []
 
 
 func kur(dunya: Dunya, oyun: Oyun) -> void:
@@ -91,8 +94,9 @@ func gorunumu_ayarla(merkez: Vector2, yakinlik: float, ekran: Vector2, gorunen: 
 	scale = ekran / Vector2(_tuval.size) / yakinlik
 
 
-func karayi_ayarla(yerler: Array[Dictionary]) -> void:
+func karayi_ayarla(yerler: Array[Dictionary], binalar: Array[Dictionary] = []) -> void:
 	_kara = yerler
+	_binalar = binalar
 	guncelle()
 
 
@@ -114,7 +118,7 @@ func guncelle() -> void:
 		return
 	var ornekler: Dictionary[String, Array] = {}
 	if acik_mi():
-		for yer: Dictionary in _kara + _deniz:
+		for yer: Dictionary in _binalar + _kara + _deniz:
 			_yeri_ekle(yer, ornekler)
 		_ucaklari_ekle(ornekler)
 	for tur: String in TURLER:
@@ -143,7 +147,7 @@ func _yer(konum: Vector2, kayma: Vector2) -> Vector3:
 
 func _yeri_ekle(yer: Dictionary, ornekler: Dictionary[String, Array]) -> void:
 	var tur: String = yer["tur"]
-	var olcek: float = _olcek()
+	var olcek: float = _olcek() * float(yer.get("olcek", 1.0))
 	var yon: Basis = Basis(Vector3.UP, float(yer["aci"]))
 	var konum: Vector3 = _yer(yer["konum"], yer["kayma"] + Vector2(float(yer.get("yan", 0.0)) * olcek, 0.0))
 	var sn: float = Time.get_ticks_msec() / 1000.0

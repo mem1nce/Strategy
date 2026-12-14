@@ -69,6 +69,7 @@ func baslat(oyun: Oyun, olay_id: String, su_anki_saat: int) -> bool:
 		oyun.ticaret.gecidi_kapat(gecit_id, bitis)
 		metin = metin % str(oyun.ticaret.gecit_sozlugu[gecit_id]["ad"])
 	suren = {"id": olay_id, "bitis_saati": bitis, "gecit": gecit_id}
+	oyun.haberler.ekle(oyun, Haberler.OLAY, metin, "", [], su_anki_saat)
 	if oyun.oyuncu_ulkesi != "":
 		oyun.bildirim_gonder.emit(metin, "")
 	return true

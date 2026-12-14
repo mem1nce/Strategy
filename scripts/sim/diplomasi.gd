@@ -186,6 +186,10 @@ func ittifak_kur(oyun: Oyun, a: String, b: String) -> bool:
 	ittifaklar[anahtar(a, b)] = true
 	_dizini_kur()
 	_teklifleri_temizle(a, b)
+	# Senaryonun oyun kurulurken dağıttığı ittifaklar haber değildir.
+	if oyun.simdiki_saat > 0:
+		oyun.haberler.ekle(oyun, Haberler.ITTIFAK, "%s ile %s ittifak kurdu." % [oyun.dunya.ulkeler[a].ad,
+				oyun.dunya.ulkeler[b].ad], oyun.dunya.ulkeler[a].baskent_bolgesi, [a, b], oyun.simdiki_saat)
 	oyun.diplomasi_degisti.emit()
 	return true
 

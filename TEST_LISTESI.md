@@ -381,3 +381,20 @@ kaydırma, tekerlek = yakınlaştırma.
 74. **Zorluk** — Yeni oyun → "Zorluk" düğmesi Kolay / Normal / Zor arasında dönmeli, açıklama
     değişmeli, panel ekrana sığmalı. Zor'da aynı ülkenin başlangıç parası Kolay'dakinden belirgin az
     olmalı. Kaydedip açınca para yeniden değişmemeli.
+
+75. **Dünya haberleri** — Oyunu başlatıp birkaç ay ilerlet → soldaki gazete düğmesinin köşesinde
+    okunmamış sayısı artmalı, komşularınla ilgili haberler düğmenin yanında kısa bir şeritte
+    belirmeli. Düğmeye bas → liste açılmalı, sayı sıfırlanmalı; "Çevrem" yalnızca yakınındaki
+    ülkeleri göstermeli; bir habere dokununca harita oraya gitmeli. Geri tuşu paneli kapatmalı.
+
+76. **Oyun özeti** — Sıralama → "Ülkem": başta → şimdi bölge, gelir ve güç sırası; Bölge / Gelir /
+    Güç düğmeleri grafiği değiştirmeli. Zaferde ve teslim olunca aynı özet ortada çıkmalı,
+    bildirim kartları üstüne binmemeli.
+
+77. **Biten savaş** — Savaştığın bir ülke teslim olunca savaş bitmeli: müzik barış müziğine dönmeli,
+    ülke diplomasi haritasında kırmızı kalmamalı.
+
+78. **Şehir binaları** — Haritaya iyice yakınlaş → başkentlerde kubbeli bina, liman olan yerde vinç;
+    fabrika ya da tahkimat kurunca o bölgede fabrika ve kale (seviye kadar kule) belirmeli. Bölge el
+    değiştirince çatı ve bayrak yeni sahibin rengine dönmeli. "3B modeller: Kapalı" iken eski küçük
+    işaretler geri gelmeli.

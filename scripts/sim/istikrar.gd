@@ -141,6 +141,9 @@ func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker_var: bool, su_anki_saat: in
 	if eski_sahip == oyun.oyuncu_ulkesi:
 		oyun.bildirim_gonder.emit("%s isyanla elinden çıktı: %s'a katıldı." % [bolge.ad,
 				oyun.dunya.ulkeler[bolge.ev_sahibi].ad], bolge.id)
+	oyun.haberler.ekle(oyun, Haberler.ISYAN, "%s isyanla %s yönetiminden çıkıp %s ülkesine döndü." % [bolge.ad,
+			oyun.dunya.ulkeler[eski_sahip].ad, oyun.dunya.ulkeler[bolge.ev_sahibi].ad], bolge.id,
+			[eski_sahip, bolge.ev_sahibi], su_anki_saat)
 	oyun._bolgeyi_devret(bolge, bolge.ev_sahibi, su_anki_saat)
 	oyun.isyan_degisti.emit()
 

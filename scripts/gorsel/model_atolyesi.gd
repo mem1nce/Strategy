@@ -1,13 +1,15 @@
 class_name ModelAtolyesi
 extends RefCounted
-## Haritadaki 3B birlik modellerini basit şekillerden kurar (TASARIM.md 10d-1). Her modelin
-## yüzeyleri: ülke renginde gövde, koyu metal ayrıntılar, (askerde) ten ve yerdeki gölge. Modeller +X
+## Haritadaki 3B birlik ve bina modellerini basit şekillerden kurar (TASARIM.md 10d-1). Her modelin
+## yüzeyleri: ülke renginde gövde, koyu metal ayrıntılar, (askerde) ten,
+## (binada) taş ve yerdeki gölge. Modeller +X
 ## yönüne bakar, tabanları y = 0'dadır ve yaklaşık 2 birim uzunluğundadır.
 
-enum Yuzey { GOVDE, METAL, TEN, GOLGE }
+enum Yuzey { GOVDE, METAL, TEN, TAS, GOLGE }
 
 const METAL_RENGI: Color = Color("#2B313B")
 const TEN_RENGI: Color = Color("#D9A77E")
+const TAS_RENGI: Color = Color("#CFC8B8")
 const GOLGE_RENGI: Color = Color(0.0, 0.0, 0.0, 0.38)
 const ALEV_RENGI: Color = Color("#FFC15A")
 const DAIRE_BOLUMU: int = 12
@@ -75,6 +77,18 @@ static func model(ad: String) -> ArrayMesh:
 			m._gemi()
 		"ucak":
 			m._ucak()
+		"baskent":
+			m._baskent()
+		"fabrika":
+			m._fabrika()
+		"liman":
+			m._liman()
+		"kale_1":
+			m._kale(1)
+		"kale_2":
+			m._kale(2)
+		"kale_3":
+			m._kale(3)
 		"alev":
 			return m._alev()
 	return m._bitir()
@@ -185,6 +199,71 @@ func _ucak() -> void:
 	_kutu(Yuzey.GOVDE, Vector3(0.32, 0.45, 0.06), Vector3(-0.7, 0.28, 0.0), Vector3(0.0, 0.0, 0.3))
 
 
+## Hükûmet binası: basamaklı taş taban, sütunlu ön yüz, ülke renginde kubbe ve bayrak.
+func _baskent() -> void:
+	_kutu(Yuzey.TAS, Vector3(2.1, 0.14, 1.5), Vector3(0.0, 0.07, 0.0))
+	_kutu(Yuzey.TAS, Vector3(1.8, 0.7, 1.0), Vector3(0.0, 0.49, -0.1))
+	for i: int in 5:
+		_silindir(Yuzey.TAS, 0.08, 0.08, 0.66, Vector3(-0.7 + i * 0.35, 0.47, 0.55))
+	_kutu(Yuzey.METAL, Vector3(0.24, 0.42, 0.06), Vector3(0.0, 0.35, 0.42))
+	_kutu(Yuzey.TAS, Vector3(1.95, 0.16, 1.4), Vector3(0.0, 0.88, 0.0))
+	_silindir(Yuzey.TAS, 0.5, 0.48, 0.3, Vector3(0.0, 1.1, 0.0))
+	_kure(Yuzey.GOVDE, 0.47, Vector3(0.0, 1.26, 0.0))
+	_bayrak(Vector3(0.0, 1.7, 0.0), 0.6)
+	_golge(Vector2(1.35, 0.95))
+
+
+## Fabrika: testere dişli çatılı salon ve iki baca.
+func _fabrika() -> void:
+	_kutu(Yuzey.TAS, Vector3(1.7, 0.6, 1.0), Vector3(-0.1, 0.3, 0.0))
+	for i: int in 3:
+		_kutu(Yuzey.GOVDE, Vector3(0.5, 0.2, 1.04), Vector3(-0.65 + i * 0.55, 0.68, 0.0), Vector3(0.0, 0.0, 0.42))
+	for x: float in [-0.6, -0.1, 0.4]:
+		_kutu(Yuzey.METAL, Vector3(0.28, 0.22, 0.04), Vector3(x, 0.34, 0.51))
+	for z: float in [-0.25, 0.2]:
+		_silindir(Yuzey.METAL, 0.16, 0.11, 1.5, Vector3(0.95, 0.75, z))
+		_silindir(Yuzey.GOVDE, 0.14, 0.14, 0.12, Vector3(0.95, 1.42, z))
+	_golge(Vector2(1.3, 0.8))
+
+
+## Liman: taş rıhtım, ülke renginde konteynerler ve vinç.
+func _liman() -> void:
+	_kutu(Yuzey.TAS, Vector3(1.9, 0.16, 1.1), Vector3(0.0, 0.08, 0.0))
+	_kutu(Yuzey.GOVDE, Vector3(0.6, 0.28, 0.3), Vector3(-0.55, 0.3, 0.2))
+	_kutu(Yuzey.METAL, Vector3(0.6, 0.28, 0.3), Vector3(-0.55, 0.3, -0.2))
+	_kutu(Yuzey.GOVDE, Vector3(0.6, 0.28, 0.3), Vector3(-0.5, 0.58, 0.0))
+	for yan: float in [-0.3, 0.3]:
+		_kutu(Yuzey.METAL, Vector3(0.1, 1.3, 0.1), Vector3(0.3, 0.8, yan))
+		_kutu(Yuzey.METAL, Vector3(0.1, 1.3, 0.1), Vector3(0.75, 0.8, yan))
+	_kutu(Yuzey.GOVDE, Vector3(1.9, 0.14, 0.24), Vector3(0.6, 1.5, 0.0))
+	_kutu(Yuzey.METAL, Vector3(0.3, 0.26, 0.34), Vector3(0.5, 1.3, 0.0))
+	_kutu(Yuzey.METAL, Vector3(0.04, 0.6, 0.04), Vector3(1.35, 1.15, 0.0))
+	_golge(Vector2(1.25, 0.8))
+
+
+## Kale: mazgallı sur ve seviyesi kadar kule (en yükseği bayraklı).
+func _kale(seviye: int) -> void:
+	_kutu(Yuzey.TAS, Vector3(1.6, 0.55, 0.9), Vector3(0.0, 0.28, 0.0))
+	for i: int in 5:
+		for z: float in [-0.4, 0.4]:
+			_kutu(Yuzey.TAS, Vector3(0.18, 0.16, 0.12), Vector3(-0.66 + i * 0.33, 0.63, z))
+	_kutu(Yuzey.METAL, Vector3(0.3, 0.38, 0.05), Vector3(0.0, 0.2, 0.46))
+	var yerler: Array[Vector3] = [Vector3(-0.8, 0.0, 0.2), Vector3(0.8, 0.0, 0.2), Vector3(0.0, 0.0, -0.4)]
+	for i: int in seviye:
+		var boy: float = 1.45 if i == 2 else 1.05
+		_silindir(Yuzey.TAS, 0.28, 0.25, boy, yerler[i] + Vector3(0.0, boy * 0.5, 0.0))
+		_silindir(Yuzey.GOVDE, 0.36, 0.02, 0.4, yerler[i] + Vector3(0.0, boy + 0.2, 0.0))
+	var bayrakli: Vector3 = yerler[seviye - 1]
+	_bayrak(bayrakli + Vector3(0.0, (1.45 if seviye == 3 else 1.05) + 0.35, 0.0), 0.45)
+	_golge(Vector2(1.25, 0.75))
+
+
+## Direk ve ülke renginde bayrak; `yer` direğin dibidir.
+func _bayrak(yer: Vector3, boy: float) -> void:
+	_silindir(Yuzey.METAL, 0.025, 0.025, boy, yer + Vector3(0.0, boy * 0.5, 0.0))
+	_kutu(Yuzey.GOVDE, Vector3(0.42, 0.24, 0.03), yer + Vector3(0.22, boy - 0.12, 0.0))
+
+
 ## Namlu alevi: kendinden ışıklı, iki kat küre.
 func _alev() -> ArrayMesh:
 	var sekil: SphereMesh = SphereMesh.new()
@@ -233,6 +312,9 @@ func _bitir() -> ArrayMesh:
 				malzeme.next_pass = _kontur()
 			Yuzey.TEN:
 				malzeme.albedo_color = TEN_RENGI
+			Yuzey.TAS:
+				malzeme.albedo_color = TAS_RENGI
+				malzeme.next_pass = _kontur()
 			Yuzey.GOLGE:
 				malzeme.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				malzeme.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA

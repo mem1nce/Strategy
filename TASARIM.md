@@ -1033,6 +1033,11 @@ sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
   görev bölgesinin üstünde daire çizer. Savaş sisine uyar.
 - **"Tümen kur" paneli:** seçeneklerin simgesi, aynı modellerin oyuncunun renginde durağan
   resmidir (`gorsel/model_resmi.gd`; bir kez çizilir). 3B modeller kapalıyken de görünür.
+- **Şehir binaları:** aynı yakınlıkta bölge adının altında yan yana durur: başkentte hükûmet
+  binası, fabrikası olan bölgede fabrika, limanı olan bölgede liman vinci, tahkim edilmiş bölgede
+  seviyesi kadar kuleli (1-3) kale. Duvarlar taş, çatı ve bayraklar bölge sahibinin rengindedir.
+  Fabrika ve kale, 2B işaretleri gibi savaş sisine uyar ve binalar görünürken o 2B işaretlerin
+  yerini alır. Sayısal bilgi bölge panelindedir.
 - Ayarlar → **"3B modeller: Açık / Kapalı"** (haritadakiler). "Animasyonlar: Azaltılmış" modelleri durdurur.
 
 ## 10e. Android
@@ -1181,7 +1186,30 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
   başkentine odaklar), bölge kaybı/kazancı, üretim bitti (tümen/fabrika). Karta dokunmak
   onu kapatır VE kamerayı `HaritaKamerasi.odaklan()` ile ilgili bölgeye götürür
   (`Bolge.sinir_kutusu()`). Zamanı durdurmaz, oyuncunun KENDİ ülkesini ilgilendirmeyen
-  olaylar (ör. iki YZ ülkesi arasında savaş) bildirim üretmez.
+  olaylar (ör. iki YZ ülkesi arasında savaş) bildirim üretmez; onlar haberlerdedir (bkz. 12a).
+- **Oyun özeti** (`Tarihce`, `OzetGorunumu`): zafer ve kaybetme ekranında, ayrıca istenen her an
+  Sıralama panelinin **"Ülkem"** sekmesinde. Başta → şimdi bölge sayısı, günlük gelir ve güç sırası;
+  ele geçirilen ve kaybedilen bölgeler; girilen, kazanılan ve kaybedilen savaşlar; teslim alınan
+  ülkeler; geçen süre ve zorluk. Altında bölge / gelir / güç arasında değişen bir çizgi grafik.
+  - Grafik noktaları 15 günde bir alınır; 72 noktayı geçince her ikincisi silinip aralık iki katına
+    çıkar. Kayda yazılır.
+  - Kazanılan savaş: savaştığın ülke teslim oldu ya da barış yapılırken ondan, onun senden
+    aldığından çok bölge almıştın. Tersi kaybedilen savaştır; eşitlik ikisine de yazılmaz.
+
+## 12a. Dünya haberleri
+
+`sim/haberler.gd` (Haberler, `oyun.haberler`). Dünyada olan bitenin günlüğü; oyunu etkilemez.
+
+- Haber olan olaylar: savaş ilanı (ve ittifakla savaşa giren), barış, başkentin düşmesi, teslim,
+  iflas, ittifak kurulması, isyanla ev sahibine dönen bölge, dünya ekonomisi olayları. Son 80 haber
+  tutulur ve kaydedilir.
+- Soldaki harita modu düğmelerinin altında **Haberler** düğmesi durur; üstündeki rozet okunmamış
+  haber sayısıdır. Dokununca haber listesi açılır: tarih, simge ve metin; iki sekme: **Tümü** ve
+  **Çevrem** (komşuların, müttefiklerin, savaştığın ülkeler, ticaret ortakların). Bir habere
+  dokununca kamera olayın yerine gider.
+- Çevrendeki haberler ve uzaktaki önemli olaylar (teslim, başkentin düşmesi, iflas) düğmenin
+  yanında birkaç saniye tek satırlık bir şerit olarak da görünür. Kendi olayların zaten bildirim
+  kartıdır, şeritte yinelenmez. Haberler zamanı durdurmaz.
 
 ## 13. Kod mimarisi
 
@@ -1265,6 +1293,8 @@ istenen aşama yapılır.
 | 7k | ✅ | **Hava kuvvetleri** | Hava kanatları, menzil, görev (destek, bombardıman), hava muharebesi ve üstünlük, YZ'nin kullanması (bkz. 8f-1) |
 | 7l | ◐ | **Mağaza** | Ürünler, kilitler, mağaza ekranı, harita temaları ve deneme ödemesi hazır; Google Play ödemesi bekliyor (bkz. 10e-2) |
 | 7m | ✅ | **Zorluk seviyesi** | Kolay, Normal, Zor; yalnızca oyuncuyu etkileyen çarpanlar (bkz. 5b) |
+| 7n | ✅ | **Dünya haberleri ve oyun özeti** | Haber günlüğü, okunmamış rozeti ve haber şeridi; zafer/kaybetme ekranında ve Sıralama panelinde grafikli oyun özeti (bkz. 12, 12a) |
+| 7o | ✅ | **3B modeller ve şehir binaları** | Yakın görünümde birlik modelleri; başkent, fabrika, liman ve kale binaları (bkz. 10d-1) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

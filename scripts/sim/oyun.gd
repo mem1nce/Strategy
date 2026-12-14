@@ -64,6 +64,10 @@ signal filolar_degisti
 signal deniz_muharebesi_basladi(bolge_id: String)
 ## Yapay zekâ oyuncuya pakt ya da ittifak teklif etti (`tur`: Diplomasi.PAKT / ITTIFAK).
 signal diplomasi_teklifi_geldi(kimden: String, tur: String)
+## Dünya haberlerine yeni bir haber eklendi (bkz. Haberler).
+signal haber_eklendi(haber: Dictionary)
+## Teslim olan bir ülkenin savaşları düştü (barış yapılmadan biten savaşlar).
+signal savaslar_dustu
 
 const DENGE_DOSYASI: String = "res://data/balance.json"
 ## Tümenin güç altına düştüğünde yok sayıldığı eşik.
@@ -218,6 +222,11 @@ var insan_gucu: InsanGucu = InsanGucu.new()
 var gorevler: Gorevler = Gorevler.new()
 ## Oyunun başladığı senaryo (bkz. Senaryo; yalnızca bilgi, etkileri oyun durumundadır).
 var senaryo: String = "serbest"
+## Dünya haberleri (bkz. Haberler) ve oyuncunun büyüme grafiği (bkz. Tarihce).
+var haberler: Haberler = Haberler.new()
+var tarihce: Tarihce = Tarihce.new()
+## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
+var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
 var zorluk: String = Zorluk.VARSAYILAN:
 	set(deger):
@@ -429,6 +438,7 @@ func yariya_ayir(stok: Array[Birlik]) -> Array[Birlik]:
 ## Bu işlev her oyun saatinde bütün tümenleri gezer; varışlar, bölge dizini ve çekişmeli
 ## bölgeler tek geçişte bulunur (bkz. _dizini_kur).
 func saat_ilerledi(su_anki_saat: int) -> void:
+	simdiki_saat = su_anki_saat
 	# Tam tarama: dizin geçersizse (terhis, iflas, teslim, yükleme), tümen sayısı dizine işlenmeden
 	# değiştiyse, tümen varıyorsa ya da 24 saat geçtiyse. Yeni kurulan tümen ve muharebe kayıpları
 	# dizine işlenir ve sayaç güncellenir; onlar tarama gerektirmez.
@@ -770,7 +780,13 @@ func _bolgeyi_devret(bolge: Bolge, yeni_sahip: String, su_anki_saat: int) -> voi
 			sayac_artir("ele_gecirilen")
 			bildirim_gonder.emit("%s bölgesini ele geçirdin." % bolge.ad, bolge.id)
 		elif eski_sahip == oyuncu_ulkesi:
+			sayac_artir("kaybedilen")
 			bildirim_gonder.emit("%s bölgesini kaybettin." % bolge.ad, bolge.id)
+	# Son bölgesi olan ülkenin başkenti düşünce yalnızca teslim haberi yazılır.
+	if eski_sahip != yeni_sahip and dunya.ulkeler.has(eski_sahip) and dunya.ulkeler[eski_sahip].baskent_bolgesi == bolge.id \
+			and dunya.ulkenin_bolge_sayisi(eski_sahip) > 0:
+		haberler.ekle(self, Haberler.BASKENT, "%s düştü: %s başkentini %s ele geçirdi." % [bolge.ad,
+				dunya.ulkeler[eski_sahip].ad, dunya.ulkeler[yeni_sahip].ad], bolge.id, [eski_sahip, yeni_sahip], su_anki_saat)
 	_teslimi_kontrol_et(eski_sahip, su_anki_saat)
 	_zaferi_kontrol_et()
 
@@ -824,12 +840,30 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	hazineler[ulke_id] = 0.0
 	if galip_id == oyuncu_ulkesi:
 		sayac_artir("teslim_alinan")
+	if savasta_mi(oyuncu_ulkesi, ulke_id):
+		sayac_artir("savas_kazanilan")
+	elif ulke_id == oyuncu_ulkesi:
+		sayac_artir("savas_kaybedilen", _ulkenin_savas_sayisi(ulke_id))
+	haberler.ekle(self, Haberler.TESLIM, "%s, %s karşısında teslim oldu." % [ulke.ad, dunya.ulkeler[galip_id].ad],
+			ulke.baskent_bolgesi, [ulke_id, galip_id], su_anki_saat)
 	bolge_sahipligi_degisti.emit()
 	birlikler_degisti.emit()
 	ulke_teslim_oldu.emit(ulke_id, galip_id)
+	_savaslarini_dusur(ulke_id)
 	if ulke_id == oyuncu_ulkesi:
 		oyun_kaybedildi.emit()
 	_zaferi_kontrol_et()
+
+
+## Teslim olan ülkenin bütün savaşları biter: galipler savaş bakımı ödemeyi ve yeni savaş
+## sınırına takılmayı sürdürmesin.
+func _savaslarini_dusur(ulke_id: String) -> void:
+	for dusman: Variant in (_ulke_savaslari.get(ulke_id, {}) as Dictionary).keys():
+		_savaslar.erase(_savas_anahtari(ulke_id, str(dusman)))
+		savas_kayiplari.erase("%s>%s" % [ulke_id, dusman])
+		savas_kayiplari.erase("%s>%s" % [dusman, ulke_id])
+	_savas_dizinini_kur()
+	savaslar_dustu.emit()
 
 
 ## Oyuncunun kıtasındaki bölgelerin ZAFER_ORANI (×0,6) kadarı kendisinin olunca bir kez
@@ -925,10 +959,14 @@ func savas_ilan_et(ilan_eden: String, hedef: String, su_anki_saat: int) -> bool:
 	var ilan_eden_ulke: Ulke = dunya.ulkeler[ilan_eden]
 	if hedef == oyuncu_ulkesi and ilan_eden != oyuncu_ulkesi:
 		bildirim_gonder.emit("%s sana savaş ilan etti." % ilan_eden_ulke.ad, ilan_eden_ulke.baskent_bolgesi)
+	haberler.ekle(self, Haberler.SAVAS, "%s, %s ülkesine savaş ilan etti." % [ilan_eden_ulke.ad, dunya.ulkeler[hedef].ad],
+			dunya.ulkeler[hedef].baskent_bolgesi, [ilan_eden, hedef], su_anki_saat)
 	# Savunma ittifakı: hedefin müttefikleri saldırgana karşı savaşa girer (komşu olmasalar da).
 	for muttefik: String in diplomasi.savasa_girecek_muttefikler(self, ilan_eden, hedef):
 		_savasa_gir(muttefik, ilan_eden, su_anki_saat)
 		var hedef_ulke: Ulke = dunya.ulkeler[hedef]
+		haberler.ekle(self, Haberler.SAVAS, "%s, müttefiki %s için %s ile savaşa girdi." % [dunya.ulkeler[muttefik].ad,
+				hedef_ulke.ad, ilan_eden_ulke.ad], dunya.ulkeler[muttefik].baskent_bolgesi, [muttefik, hedef, ilan_eden], su_anki_saat)
 		if muttefik == oyuncu_ulkesi:
 			bildirim_gonder.emit("Müttefikin %s saldırıya uğradı: sen de %s ile savaştasın." % [hedef_ulke.ad, ilan_eden_ulke.ad],
 					hedef_ulke.baskent_bolgesi)
@@ -945,6 +983,8 @@ func _savasa_gir(a: String, b: String, su_anki_saat: int) -> void:
 	savas_kayiplari.erase("%s>%s" % [b, a])
 	_savas_dizinini_kur()
 	ticaret.savas_basladi(self, a, b)
+	if oyuncu_ulkesi != "" and oyuncu_ulkesi in [a, b]:
+		sayac_artir("savas")
 	savas_ilan_edildi.emit(a, b)
 
 
@@ -972,6 +1012,12 @@ func savas_ilan_saati(a: String, b: String) -> int:
 ## bölgesine çekilir), şarttaki tazminat başlar, ticaret ilişkileri yenilenir, diplomasi
 ## hafızasına yazılır. `sart` boşsa beyaz barış (bkz. Baris.sart_ozeti).
 func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart: Dictionary = {}) -> void:
+	if oyuncu_ulkesi != "" and oyuncu_ulkesi in [teklif_eden, hedef]:
+		var karsi: String = hedef if teklif_eden == oyuncu_ulkesi else teklif_eden
+		var fark: int = int(savas_kayiplari.get("%s>%s" % [karsi, oyuncu_ulkesi], 0)) \
+				- int(savas_kayiplari.get("%s>%s" % [oyuncu_ulkesi, karsi], 0))
+		if fark != 0:
+			sayac_artir("savas_kazanilan" if fark > 0 else "savas_kaybedilen")
 	_savaslar.erase(_savas_anahtari(teklif_eden, hedef))
 	_savas_dizinini_kur()
 	ticaret.iliskiler_degisti(teklif_eden, hedef)
@@ -998,6 +1044,8 @@ func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart:
 		ekonomi.tazminat_baslat(self, oduyen, teklif_eden if oduyen == hedef else hedef,
 				absf(float(tazminat)) / 100.0, su_anki_saat)
 	diplomasi.baris_yapildi(teklif_eden, hedef, su_anki_saat)
+	haberler.ekle(self, Haberler.BARIS, "%s ile %s barış yaptı." % [dunya.ulkeler[teklif_eden].ad, dunya.ulkeler[hedef].ad],
+			dunya.ulkeler[hedef].baskent_bolgesi, [teklif_eden, hedef], su_anki_saat)
 	baris_yapildi.emit(teklif_eden, hedef)
 
 
@@ -1081,6 +1129,7 @@ func _savas_anahtari(ulke_a: String, ulke_b: String) -> String:
 ## gider kalemleri, faiz, iflas; bkz. Ekonomi) işlenir. `su_anki_saat`, gün başındaki
 ## Zaman.toplam_saat değeridir.
 func gun_basladi(su_anki_saat: int) -> void:
+	simdiki_saat = su_anki_saat
 	diplomasi.gunu_isle(self, su_anki_saat)
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
@@ -1089,6 +1138,7 @@ func gun_basladi(su_anki_saat: int) -> void:
 	donanma.gunu_isle(self)
 	hava.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
+	tarihce.gunu_isle(self, su_anki_saat)
 	_ulke_birlik_bolgelerini_hesapla()
 	hazine_degisti.emit()
 	birlikler_degisti.emit()
@@ -1893,6 +1943,10 @@ func oyuncu_bolgeyi_goruyor_mu(bolge_id: String) -> bool:
 
 func _oyuncu_secilince(ulke_id: String) -> void:
 	hazineler[ulke_id] = float(hazineler.get(ulke_id, 0.0)) * zorluk_carpani("hazine")
+	# Savaşla başlayan senaryolarda ("Ateş çemberi") ülkenin hazır savaşları da sayılır.
+	if _ulkenin_savasta_mi(ulke_id):
+		sayac_artir("savas", _ulkenin_savas_sayisi(ulke_id))
+	tarihce.kaydet(self, simdiki_saat)
 	_oyuncu_gorunurlugunu_guncelle()
 	gorevler.doldur(self, _rng.randf)
 
@@ -1991,6 +2045,9 @@ func kaydet_icin_veri() -> Dictionary:
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
 		"zorluk": zorluk,
+		"haberler": haberler.kayit_verisi(),
+		"tarihce": tarihce.kayit_verisi(),
+		"simdiki_saat": simdiki_saat,
 	}
 
 
@@ -2086,6 +2143,9 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
+	haberler.kayittan_yukle(veri.get("haberler", []))
+	tarihce.kayittan_yukle(veri.get("tarihce", {}))
+	simdiki_saat = int(veri.get("simdiki_saat", 0))
 	sayaclar = {}
 	var sayac_verisi: Dictionary = veri.get("sayaclar", {})
 	for ad: String in sayac_verisi:

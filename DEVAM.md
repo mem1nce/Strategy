@@ -1113,6 +1113,23 @@ Adımlar:
   yalnızca oyuncuya uygulanır, uzun koşu etkilenmez. Yeni oyun paneli iki sütunlu oldu.
 - `tests/sim/zorluk_testi.gd` (5 sınama).
 
+### Dünya haberleri ve oyun özeti ✅
+- TASARIM 12, 12a. `sim/haberler.gd` (son 80 haber, `Oyun.haber_eklendi`), `sim/tarihce.gd` (büyüme
+  noktaları), `arayuz/haber_dugmesi.gd`, `haber_paneli.gd`, `ozet_gorunumu.gd`, `ozet_grafigi.gd`.
+- Yeni sayaçlar: kaybedilen, savas, savas_kazanilan, savas_kaybedilen. `Oyun.simdiki_saat` kayıtta.
+- Düzeltilen hata: teslim olan ülkeyle savaş bitmiyordu (oyuncuda hiç, yapay zekâda 60 gün sonra);
+  galip savaş bakımı ödemeyi sürdürüyordu. Artık `_savaslarini_dusur()` hemen bitirir.
+- Sınamalarda yalnızca bir dosya çalıştırmak için: `calistirici.gd -- --yalniz haber`.
+- `tests/sim/haber_testi.gd` (7 sınama).
+
+### Şehir binaları ✅
+- TASARIM 10d-1. `ModelAtolyesi`: baskent, fabrika, liman, kale_1..3 ve yeni TAS yüzeyi;
+  `HaritaGorunumu._bina_yerleri()` yerlerini, `ModelKatmani` çizimini yapar. Binalar görünürken kale
+  ve fabrikanın 2B işaretleri gizlenir; limanında filo olan bölgede binalar aşağı kayar.
+- Hız: yürüyüş ya da muharebe sürerken bütün adlar ve kartlar her karede yeniden çiziliyordu
+  (savaş sahnesinde ~20 ms/kare). Üst katman dörde ayrıldı; animasyonda yalnızca yollar ve
+  hareketliler çizilir (3B kapalı ~3 ms, açık ~5 ms; `model_cek.gd` ölçer).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

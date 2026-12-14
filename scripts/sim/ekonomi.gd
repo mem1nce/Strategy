@@ -310,6 +310,8 @@ func _iflasi_guncelle(oyun: Oyun, ulke_id: String) -> void:
 	var limit: float = borc_limiti(oyun, ulke_id)
 	if not iflaslar.has(ulke_id) and b > limit:
 		iflaslar[ulke_id] = true
+		oyun.haberler.ekle(oyun, Haberler.IFLAS, "%s iflas etti." % oyun.dunya.ulkeler[ulke_id].ad,
+				oyun.dunya.ulkeler[ulke_id].baskent_bolgesi, [ulke_id], oyun.simdiki_saat)
 		if ulke_id == oyun.oyuncu_ulkesi:
 			oyun.bildirim_gonder.emit("İflas ettin: borç limiti aşıldı. İnşaat durdu, tümenler güç kaybediyor.",
 					oyun.dunya.ulkeler[ulke_id].baskent_bolgesi)

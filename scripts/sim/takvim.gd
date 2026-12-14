@@ -27,6 +27,11 @@ static func saat(toplam_saat: int) -> int:
 	return toplam_saat % GUNDEKI_SAAT
 
 
+## Örnek: "1 Ocak 2026"
+static func gun_metni(baslangic_unix: int, toplam_saat: int) -> String:
+	return metin(baslangic_unix, toplam_saat).get_slice(",", 0)
+
+
 ## Örnek: "1 Ocak 2026, 00:00"
 static func metin(baslangic_unix: int, toplam_saat: int) -> String:
 	var tarih: Dictionary = Time.get_datetime_dict_from_unix_time(baslangic_unix + toplam_saat * SAATTEKI_SANIYE)

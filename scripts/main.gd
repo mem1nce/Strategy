@@ -128,6 +128,10 @@ func _ready() -> void:
 			_ses.cal("isyan"))
 	_oyun.gorev_tamamlandi.connect(func() -> void: _ses.cal("gorev"))
 	_oyun.ulke_teslim_oldu.connect(_ulke_teslim_oldu)
+	_oyun.savaslar_dustu.connect(func() -> void:
+		_muzigi_guncelle()
+		_harita.savaslari_yenile()
+		_diplomasi_panelini_yenile())
 	_oyun.ticaret_degisti.connect(_ticaret_degisti)
 	_oyun.ticaret_degisti.connect(_harita.ticareti_yenile)
 	_oyun.ticaret_teklifi_geldi.connect(_ticaret_teklifi_geldi)
@@ -199,7 +203,12 @@ func _ready() -> void:
 	_oyun.oyun_kazanildi.connect(_basarimlari_denetle)
 	_arayuz.yz_yonetimi_degisti.connect(func(acik: bool) -> void: _oyun.yz_oyuncuyu_yonetsin = acik)
 	_arayuz.siralama_istendi.connect(func() -> void:
-		_arayuz.siralamayi_goster(_oyun.guc_siralamasi(), _oyun.oyuncu_ulkesi, _oyun.ekonomi.ekonomi_siralamasi(_oyun)))
+		_arayuz.siralamayi_goster(_oyun.guc_siralamasi(), _oyun.oyuncu_ulkesi, _oyun.ekonomi.ekonomi_siralamasi(_oyun),
+				_oyun_ozeti()))
+	_arayuz.haberler_istendi.connect(func() -> void: _arayuz.haberleri_goster(_haber_ozeti()))
+	_oyun.haber_eklendi.connect(func(haber: Dictionary) -> void:
+		if _oyun.oyuncu_secildi_mi():
+			_arayuz.haber_geldi(haber, Haberler.seritte_mi(_oyun, haber)))
 	_arayuz.bildirime_dokunuldu.connect(_bildirime_dokunuldu)
 	_arayuz.harita_modu_degisti.connect(_harita.modu_ayarla)
 	_arayuz.harita_modu_degisti.connect(func(mod: HaritaPaleti.Mod) -> void:
@@ -271,7 +280,6 @@ func _muharebe_basladi(bolge_id: String) -> void:
 
 ## Oyuncunun savaştığı bir ülke teslim olunca tam ekran şerit ve ses.
 func _ulke_teslim_oldu(ulke_id: String, _galip_id: String) -> void:
-	_muzigi_guncelle()
 	if ulke_id == _oyun.oyuncu_ulkesi or not _oyun.savasta_mi(_oyun.oyuncu_ulkesi, ulke_id):
 		return
 	_arayuz.serit_goster("%s TESLİM OLDU" % _oyun.dunya.ulkeler[ulke_id].ad.to_upper(), ArayuzTemasi.ETKIN_RENK)
@@ -1046,14 +1054,35 @@ func _terhis_istendi() -> void:
 ## Oyuncu zafer kazanınca (kıtasının %60'ı kendisinin olunca) çağrılır. Önemli bir olay
 ## olduğu için oyun durur; oyuncu "Kapat"tan sonra "Devam"a basarak sürdürebilir.
 func _oyun_kazanildi() -> void:
-	_arayuz.zaferi_goster()
+	_arayuz.zaferi_goster(_oyun_ozeti())
 	_ses.cal("zafer")
 	Zaman.durdur()
 
 
+## Özet ekranının verisi (bkz. Tarihce.ozet, OzetGorunumu.goster).
+func _oyun_ozeti() -> Dictionary:
+	var ozet: Dictionary = _oyun.tarihce.ozet(_oyun, Zaman.toplam_saat)
+	ozet["ilk_tarih"] = Zaman.gun_metni(int(ozet["ilk"]["saat"]))
+	ozet["son_tarih"] = Zaman.gun_metni(int(ozet["son"]["saat"]))
+	return ozet
+
+
+## Haber panelinin listesi: tarihi yazılmış, oyuncunun çevresinden olup olmadığı işaretli.
+func _haber_ozeti() -> Array:
+	var cevre: Dictionary[String, bool] = Haberler.cevre_ulkeleri(_oyun)
+	var sonuc: Array = []
+	for haber: Dictionary in _oyun.haberler.liste:
+		var yakin: bool = (haber["ulkeler"] as Array).is_empty()
+		for ulke_id: Variant in (haber["ulkeler"] as Array):
+			yakin = yakin or cevre.has(str(ulke_id))
+		sonuc.append({"tur": haber["tur"], "metin": haber["metin"], "bolge": haber["bolge"],
+			"tarih": Zaman.gun_metni(int(haber["saat"])), "yakin": yakin})
+	return sonuc
+
+
 ## Oyuncunun ülkesi teslim olunca çağrılır.
 func _oyun_kaybedildi() -> void:
-	_arayuz.kaybi_goster()
+	_arayuz.kaybi_goster(_oyun_ozeti())
 	_ses.cal("kaybetme")
 	Zaman.durdur()
 

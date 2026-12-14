@@ -34,6 +34,12 @@ func _init() -> void:
 	_aciklama.add_child(_aciklama_icerigi)
 
 
+## Mod düğmeleri ile açıklama kartı arasına bir düğüm koyar (ör. Haberler düğmesi).
+func araya_ekle(dugum: Control) -> void:
+	add_child(dugum)
+	move_child(dugum, 1)
+
+
 func _secildi(sira: int) -> void:
 	var mod: HaritaPaleti.Mod = sira as HaritaPaleti.Mod
 	_aciklamayi_kur(mod)

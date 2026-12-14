@@ -172,6 +172,14 @@ const BIRLIK_KONUM_PAYI: Vector2 = Vector2(0.0, -46.0)
 const MODEL_PAYI: Vector2 = Vector2(0.0, -34.0)
 const MODEL_ARALIGI: float = 2.35
 const MODEL_MUHAREBE_PAYI: float = 1.9
+## Şehir binaları (bkz. ModelKatmani): bölge adının altındaki yeri (ekran pikseli), yan yana
+## aralığı (model birimi), birliklere göre büyüklüğü ve baktığı yön.
+const BINA_PAYI: float = 62.0
+## Limanında filo duran bölgede binalar filo kartının ve geminin altına iner.
+const BINA_FILO_PAYI: float = 105.0
+const BINA_ARALIGI: float = 2.5
+const BINA_OLCEGI: float = 0.8
+const BINA_ACISI: float = -0.4
 ## Kutu için denenen yedek kat sayısı (her katta üst, sol ve sağ).
 const BIRLIK_YEDEK_KAT_SAYISI: int = 4
 ## Tümen kutuları, bölge ayrıntıları (sınırlar, adlar) en az bu oranda belirince çizilir;
@@ -227,11 +235,25 @@ var _parlamalar: Dictionary[String, Dictionary] = {}
 ## Yürüyen tümenler (kayarak çizilir): "kaynak>hedef|sahip" -> özet.
 var _yuruyen_ozetler: Dictionary[String, Dictionary] = {}
 ## Son çizimde ekranda süren bir animasyon (kayan tümen, atan muharebe işareti, parlama)
-## vardı mı? Varsa üst katman her kare yeniden çizilir; yoksa yalnızca bir şey değişince.
+## vardı mı? Varsa hareketli katmanlar her kare yeniden çizilir; yoksa yalnızca bir şey değişince.
 var _animasyon_suruyor: bool = false
 var _ag: ArrayMesh = null
 var _vurgu_agi: ArrayMesh = null
 var _ust_katman: Node2D = null
+## Üst katmanın çocukları (sırayla üst üste): yollar ve parlamalar, yazılar ve kartlar, yürüyen
+## kartlar ve muharebe işaretleri. Animasyon sürerken yalnızca hareketli iki katman yeniden çizilir;
+## yüzlerce ad ve kart ancak bir şey değişince.
+var _yol_katmani: Node2D = null
+var _yazi_katmani: Node2D = null
+var _hareket_katmani: Node2D = null
+## Çizim yardımcılarının o an çizdiği katman (her katmanın çiziminin başında ayarlanır).
+var _cizim: Node2D = null
+## Ekrandaki tümenlerin özeti, kartlarının yeri ve binalar; `_ozet_eski` iken yeniden hesaplanır.
+var _ozetler: Dictionary[String, Dictionary] = {}
+var _kutu_yerleri: Dictionary[String, Vector2] = {}
+var _kutu_alanlari: Array[Rect2] = []
+var _binalar: Array[Dictionary] = []
+var _ozet_eski: bool = true
 var _ticaret_katmani: TicaretKatmani = null
 var _filo_katmani: FiloKatmani = null
 var _model_katmani: ModelKatmani = null
@@ -354,6 +376,9 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	_ust_katman.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_ust_katman)
 	_ust_katman.draw.connect(_ust_katmani_ciz)
+	_yol_katmani = _alt_katman_ekle(_yol_katmanini_ciz)
+	_yazi_katmani = _alt_katman_ekle(_yazi_katmanini_ciz)
+	_hareket_katmani = _alt_katman_ekle(_hareket_katmanini_ciz)
 
 	# Filolar adların ve tümen kartlarının üstünde çizilir (bkz. FiloKatmani).
 	_filo_katmani = FiloKatmani.new()
@@ -431,7 +456,10 @@ func sisi_yenile() -> void:
 
 func _process(delta: float) -> void:
 	if _animasyon_suruyor:
-		_ust_katmani_yenile()
+		# Hâlâ süren animasyon, çizilirken bayrağı yeniden kaldırır.
+		_animasyon_suruyor = false
+		_yol_katmani.queue_redraw()
+		_hareket_katmani.queue_redraw()
 	# Dalgalar yalnızca oyun akarken kıpırdar: dururken ekran yeniden çizilmez ve işlemci
 	# dinlenir (bkz. main.gd, _guc_modunu_guncelle).
 	if _deniz != null and not Zaman.durdu and not Zaman.kilitli and not Ayarlar.animasyonlar_azaltilmis \
@@ -519,7 +547,7 @@ func _parlamalari_ciz() -> void:
 		if t >= 1.0:
 			_parlamalar.erase(bolge_id)
 			continue
-		_ust_katman.draw_mesh(_parlamalar[bolge_id]["ag"], null, Transform2D.IDENTITY,
+		_cizim.draw_mesh(_parlamalar[bolge_id]["ag"], null, Transform2D.IDENTITY,
 				Color(1.0, 1.0, 1.0, PARLAMA_OPAKLIGI * (1.0 - t)))
 		_animasyon_suruyor = true
 
@@ -579,8 +607,18 @@ func yenile() -> void:
 
 
 func _ust_katmani_yenile() -> void:
-	if _ust_katman != null:
-		_ust_katman.queue_redraw()
+	if _ust_katman == null:
+		return
+	_ozet_eski = true
+	for katman: Node2D in [_ust_katman, _yol_katmani, _yazi_katmani, _hareket_katmani]:
+		katman.queue_redraw()
+
+
+func _alt_katman_ekle(cizen: Callable) -> Node2D:
+	var katman: Node2D = Node2D.new()
+	_ust_katman.add_child(katman)
+	katman.draw.connect(cizen)
+	return katman
 
 
 func _draw() -> void:
@@ -1067,43 +1105,86 @@ func _cerceveleri_guncelle() -> void:
 
 func _cerceve_ciz(sinir_siralari: PackedInt32Array, renk: Color, kalinlik: float, olcek: float) -> void:
 	for i: int in sinir_siralari:
-		_ust_katman.draw_polyline(_dunya.sinirlar[i].noktalar, CERCEVE_ALT_RENGI,
+		_cizim.draw_polyline(_dunya.sinirlar[i].noktalar, CERCEVE_ALT_RENGI,
 				(kalinlik + CERCEVE_ALT_PAYI) * olcek, true)
 	for i: int in sinir_siralari:
-		_ust_katman.draw_polyline(_dunya.sinirlar[i].noktalar, renk, kalinlik * olcek, true)
+		_cizim.draw_polyline(_dunya.sinirlar[i].noktalar, renk, kalinlik * olcek, true)
 
 
 # --- Üst katman ------------------------------------------------------------
 
+## Ekranda görünen alan (kenardaki yazılar için biraz payla), harita biriminde.
+func _gorunen_alan() -> Rect2:
+	var olcek: float = 1.0 / _yakinlik
+	return Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
+
+
+## Vurgular ve ülke/bölge çerçeveleri.
 func _ust_katmani_ciz() -> void:
 	if _dunya == null:
 		return
+	_cizim = _ust_katman
 	var olcek: float = 1.0 / _yakinlik
-	var gorunen: Rect2 = Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
-
-	_animasyon_suruyor = false
-	if not _parlamalar.is_empty():
-		_parlamalari_ciz()
 	if _vurgu_agi != null:
-		_ust_katman.draw_mesh(_vurgu_agi, null)
+		_cizim.draw_mesh(_vurgu_agi, null)
 	_cerceve_ciz(_savastaki_ulke_sinirlari, SAVAS_RENGI, SAVAS_KALINLIGI, olcek)
 	_cerceve_ciz(_isgalli_bolge_sinirlari, ISGAL_RENGI, ISGAL_KALINLIGI, olcek)
 	_cerceve_ciz(_oyuncu_sinirlari, OYUNCU_RENGI, OYUNCU_KALINLIGI, olcek)
 	_cerceve_ciz(_secili_ulke_sinirlari, SECILI_ULKE_RENGI, SECILI_ULKE_KALINLIGI, olcek)
 	_cerceve_ciz(_secili_bolge_sinirlari, SECIM_RENGI, SECIM_KALINLIGI, olcek)
-	_yol_cizgilerini_ciz(olcek)
 
-	# Önce tümen kutularının yeri belirlenir; bölge adları kutulara çarpıyorsa yazılmaz
-	# (tümen bilgisi bölge adından önemlidir; ad yakınlaşınca yine görünür).
-	var kutu_alanlari: Array[Rect2] = []
-	var ozetler: Dictionary[String, Dictionary] = _birlik_ozetleri(gorunen)
-	var kutu_yerleri: Dictionary[String, Vector2] = _birlik_kutularini_yerlestir(ozetler, kutu_alanlari)
+
+## El değiştiren bölgelerin parlaması ve yürüyüş yolları (hareketli).
+func _yol_katmanini_ciz() -> void:
+	if _dunya == null:
+		return
+	_cizim = _yol_katmani
+	if not _parlamalar.is_empty():
+		_parlamalari_ciz()
+	_yol_cizgilerini_ciz(1.0 / _yakinlik)
+
+
+## Ülke ve bölge adları, şehir işaretleri, duran tümen kartları.
+func _yazi_katmanini_ciz() -> void:
+	if _dunya == null:
+		return
+	_ozetleri_hazirla()
+	_cizim = _yazi_katmani
+	var olcek: float = 1.0 / _yakinlik
+	var gorunen: Rect2 = _gorunen_alan()
 	_ulke_adlarini_ciz(gorunen, olcek)
-	_bolge_adlarini_ciz(gorunen, olcek, kutu_alanlari)
-	_birlikleri_ciz(olcek, ozetler, kutu_yerleri)
+	_bolge_adlarini_ciz(gorunen, olcek, _kutu_alanlari)
+	_birlikleri_ciz(olcek, _ozetler, _kutu_yerleri)
+
+
+## Muharebe işaretleri, yürüyen tümen kartları ve 3B modeller (hareketli).
+func _hareket_katmanini_ciz() -> void:
+	if _dunya == null:
+		return
+	_ozetleri_hazirla()
+	_cizim = _hareket_katmani
+	var olcek: float = 1.0 / _yakinlik
+	var gorunen: Rect2 = _gorunen_alan()
+	for bolge_id: String in _ozetler:
+		if (_ozetler[bolge_id]["sahipler"] as Dictionary).size() > 1:
+			var bolge: Bolge = _dunya.bolgeler[bolge_id]
+			_cizim.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
+			_muharebe_isareti_ciz(_kutu_yerleri.get(bolge_id, BIRLIK_KONUM_PAYI), _ozetler[bolge_id], bolge)
 	_yuruyenleri_ciz(gorunen, olcek)
-	_ust_katman.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_modelleri_yerlestir(gorunen, ozetler, kutu_yerleri)
+	_modelleri_yerlestir(gorunen, _ozetler, _kutu_yerleri)
+
+
+## Tümen özetlerini ve kartların yerini bir kez hesaplar. Bölge adları kartlara çarpıyorsa yazılmaz
+## (tümen bilgisi bölge adından önemlidir; ad yakınlaşınca yine görünür).
+func _ozetleri_hazirla() -> void:
+	if not _ozet_eski:
+		return
+	_ozet_eski = false
+	var gorunen: Rect2 = _gorunen_alan()
+	_kutu_alanlari = []
+	_ozetler = _birlik_ozetleri(gorunen)
+	_kutu_yerleri = _birlik_kutularini_yerlestir(_ozetler, _kutu_alanlari)
+	_binalar = _bina_yerleri(gorunen)
 
 
 ## Tümen kartlarının üstünde duracak 3B modelleri bildirir (bkz. ModelKatmani).
@@ -1133,7 +1214,41 @@ func _modelleri_yerlestir(gorunen: Rect2, ozetler: Dictionary[String, Dictionary
 			var ozet: Dictionary = _yuruyen_ozetler[anahtar]
 			if ozet.has("konum") and gorunen.has_point(ozet["konum"]):
 				_modelleri_diz(yerler, ozet, ozet["baskin"], ozet["konum"], MODEL_PAYI, ozet["aci"], 1, true, false)
-	_model_katmani.karayi_ayarla(yerler)
+	_model_katmani.karayi_ayarla(yerler, _binalar)
+
+
+## Görünen bölgelerin binaları: kale, başkent, fabrika, liman sırasıyla yan yana (TASARIM 10d-1).
+func _bina_yerleri(gorunen: Rect2) -> Array[Dictionary]:
+	var sonuc: Array[Dictionary] = []
+	if not _model_katmani.acik_mi():
+		return sonuc
+	var filolu: Dictionary[String, bool] = {}
+	for filo: Filo in _oyun.donanma.filolar:
+		if not filo.yuruyor_mu():
+			filolu[filo.bolge_id] = true
+	for bolge: Bolge in _dunya.bolge_listesi:
+		if not gorunen.has_point(bolge.etiket):
+			continue
+		var gorunur: bool = _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
+		var turler: Array[String] = []
+		if bolge.tahkimat > 0 and gorunur:
+			turler.append("kale_%d" % clampi(bolge.tahkimat, 1, 3))
+		if bolge.baskent:
+			turler.append("baskent")
+		if bolge.fabrika_sanayisi > 0.0 and gorunur:
+			turler.append("fabrika")
+		if bolge.liman > 0:
+			turler.append("liman")
+		if turler.is_empty():
+			continue
+		var renk: Color = ulke_rengi(_dunya.ulkeler[bolge.sahip])
+		var pay: float = BINA_PAYI + (YILDIZ_YARICAPI if bolge.baskent else 0.0) \
+				+ (BINA_FILO_PAYI if filolu.has(bolge.id) else 0.0)
+		for i: int in turler.size():
+			sonuc.append({"tur": turler[i], "konum": bolge.etiket, "renk": renk, "aci": BINA_ACISI,
+				"olcek": BINA_OLCEGI, "kayma": Vector2(0.0, pay),
+				"yan": (i - (turler.size() - 1) * 0.5) * BINA_ARALIGI})
+	return sonuc
 
 
 ## Bir ülkenin özetteki türlerinden en kalabalık `azami` tanesini yan yana dizer.
@@ -1378,7 +1493,7 @@ func _ulke_adlarini_ciz(gorunen: Rect2, _olcek: float) -> void:
 				continue
 		dolu_alanlar.append(alan)
 		var harita_olcusu: float = olcu / _yakinlik
-		_ust_katman.draw_set_transform(merkez, aci, Vector2(harita_olcusu, harita_olcusu))
+		_cizim.draw_set_transform(merkez, aci, Vector2(harita_olcusu, harita_olcusu))
 		# Diğer modlarda dolgu ülke rengi olmadığı için ad nötr koyu mürekkeple yazılır.
 		var murekkep_rengi: Color = ULKE_ADI_NOTR_MUREKKEP
 		if _mod == HaritaPaleti.Mod.SIYASI:
@@ -1387,7 +1502,7 @@ func _ulke_adlarini_ciz(gorunen: Rect2, _olcek: float) -> void:
 		var genislikler: PackedFloat32Array = yerlesim["satir_genislikleri"]
 		for i: int in satir_sayisi:
 			var taban_y: float = ULKE_ADI_TABAN_BOYUTU * (0.35 + ULKE_ADI_SATIR_ARALIGI * (i - (satir_sayisi - 1) * 0.5))
-			_ust_katman.draw_string(_ad_yazi_tipi, Vector2(-genislikler[i] * 0.5, taban_y), satirlar[i],
+			_cizim.draw_string(_ad_yazi_tipi, Vector2(-genislikler[i] * 0.5, taban_y), satirlar[i],
 					HORIZONTAL_ALIGNMENT_LEFT, -1.0, ULKE_ADI_TABAN_BOYUTU, murekkep)
 
 
@@ -1471,6 +1586,8 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 	var opaklik: float = _bolge_gorunurlugu()
 	if opaklik <= 0.0:
 		return
+	# 3B binalar görünürken kale ve fabrikanın 2B işaretleri çizilmez.
+	var binalar: bool = _model_katmani.acik_mi()
 	for i: int in _dunya.bolge_listesi.size():
 		var bolge: Bolge = _dunya.bolge_listesi[i]
 		var secili: bool = bolge.id == _secili_bolge
@@ -1486,7 +1603,7 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 				if kutu.intersects(ad_alani):
 					ad_gorunur = false
 					break
-		var fabrikali: bool = bolge.fabrika_sanayisi > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
+		var fabrikali: bool = not binalar and bolge.fabrika_sanayisi > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
 		var isyanda: bool = bolge.isyan > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
 		var hava: Dictionary = _oyun.hava.bolgedeki_guc(bolge.id) if _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id) else {}
 		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali and not isyanda \
@@ -1494,8 +1611,8 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 			continue
 		var oge_opakligi: float = 1.0 if secili else opaklik
 
-		_ust_katman.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
-		if bolge.tahkimat > 0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id):
+		_cizim.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
+		if not binalar and bolge.tahkimat > 0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id):
 			# Ad yazılıyorsa solunda, yazılmıyorsa etiket noktasının biraz altında durur.
 			var tahkimat_yeri: Vector2 = Vector2(0.0, TAHKIMAT_ISARETI_BOYUTU)
 			if ad_gorunur:
@@ -1579,7 +1696,7 @@ func _yol_oku_ciz(bas: Vector2, son: Vector2, olcek: float) -> void:
 			var a: float = maxf(t, 0.0)
 			var b: float = minf(t + YOL_KESIK_BOYU, ok_dibi)
 			if b > a:
-				_ust_katman.draw_line(bas + yon * a * olcek, bas + yon * b * olcek, renk, kalinlik, true)
+				_cizim.draw_line(bas + yon * a * olcek, bas + yon * b * olcek, renk, kalinlik, true)
 			t += adim
 		var uc: Vector2 = bas + yon * bitis * olcek
 		var dik: Vector2 = yon.orthogonal() * YOL_OK_BOYU * 0.55 * olcek
@@ -1589,7 +1706,7 @@ func _yol_oku_ciz(bas: Vector2, son: Vector2, olcek: float) -> void:
 			# Alt katman oktan biraz taşar.
 			var tas: float = 2.5 * olcek
 			ok = PackedVector2Array([uc + yon * tas, dip + dik * 1.25 - yon * tas, dip - dik * 1.25 - yon * tas])
-		_ust_katman.draw_colored_polygon(ok, renk)
+		_cizim.draw_colored_polygon(ok, renk)
 
 
 ## Ekrandaki her tümenli bölgenin özeti: bölge id'si -> {"guc": toplam güç, "sayilar": tür ->
@@ -1676,7 +1793,7 @@ func _yuruyenleri_ciz(gorunen: Rect2, olcek: float) -> void:
 		ozet["genislik"] = _birlik_kutusu_genisligi(ozet)
 		ozet["konum"] = konum
 		ozet["aci"] = ModelKatmani.yon_acisi(hedef.etiket - kaynak.etiket)
-		_ust_katman.draw_set_transform(konum, 0.0, Vector2(olcek, olcek))
+		_cizim.draw_set_transform(konum, 0.0, Vector2(olcek, olcek))
 		_birlik_kutusu_ciz(ozet, Vector2.ZERO, false)
 		if not Zaman.durdu:
 			_animasyon_suruyor = true
@@ -1710,14 +1827,12 @@ func _birlikleri_ciz(olcek: float, ozetler: Dictionary[String, Dictionary],
 	for bolge_id: String in ozetler:
 		var bolge: Bolge = _dunya.bolgeler[bolge_id]
 		var yer: Vector2 = kutu_yerleri.get(bolge_id, BIRLIK_KONUM_PAYI)
-		_ust_katman.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
+		_cizim.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
 		if yer != BIRLIK_KONUM_PAYI:
 			# Kutu kalabalık yüzünden bölgesinden uzaklaştı: hangi bölgenin olduğu belli olsun.
-			_ust_katman.draw_line(Vector2.ZERO, yer + Vector2(0.0, BIRLIK_KUTU_BOYUTU.y * 0.5),
+			_cizim.draw_line(Vector2.ZERO, yer + Vector2(0.0, BIRLIK_KUTU_BOYUTU.y * 0.5),
 					BIRLIK_BAG_CIZGISI_RENGI, BIRLIK_BAG_CIZGISI_KALINLIGI, true)
 		_birlik_kutusu_ciz(ozetler[bolge_id], yer, bolge_id == _secili_birlik_bolgesi)
-		if ozetler[bolge_id]["sahipler"].size() > 1:
-			_muharebe_isareti_ciz(yer, ozetler[bolge_id], bolge)
 
 
 ## Ekrandaki tümen kutularına, birbirlerinin üstüne binmeyecek yerler seçer: güçlü bölgeden
@@ -1768,34 +1883,34 @@ func _birlik_kutusu_ciz(ozet: Dictionary, merkez: Vector2 = BIRLIK_KONUM_PAYI, s
 	var alan: Rect2 = Rect2(merkez - yarim, yarim * 2.0)
 	var sahip: Ulke = _dunya.ulkeler.get(ozet.get("baskin", ""))
 	var renk: Color = ulke_rengi(sahip) if sahip != null else Color.GRAY
-	_ust_katman.draw_style_box(_kart_kutusu(renk), alan)
+	_cizim.draw_style_box(_kart_kutusu(renk), alan)
 	if secili:
-		_ust_katman.draw_style_box(_secim_halkasi, alan)
+		_cizim.draw_style_box(_secim_halkasi, alan)
 
 	# Üst sıra: bayrak, tür simgeleri, tümen sayısı (kartın üst kısmında, altta çubuğa yer kalır).
 	var orta_y: float = merkez.y - GUC_SERIDI_YUKSEKLIGI * 0.5 - 1.0
 	var x: float = alan.position.x + BIRLIK_KUTU_IC_BOSLUGU
 	if sahip != null:
 		var bayrak: Rect2 = Rect2(Vector2(x, orta_y - BIRLIK_BAYRAK_BOYUTU.y * 0.5), BIRLIK_BAYRAK_BOYUTU)
-		_ust_katman.draw_texture_rect(Bayraklar.doku(sahip), bayrak, false)
-		_ust_katman.draw_rect(bayrak, Color(0.0, 0.0, 0.0, 0.5), false, 1.0)
+		_cizim.draw_texture_rect(Bayraklar.doku(sahip), bayrak, false)
+		_cizim.draw_rect(bayrak, Color(0.0, 0.0, 0.0, 0.5), false, 1.0)
 	x += BIRLIK_BAYRAK_BOYUTU.x + BIRLIK_KUTU_IC_BOSLUGU
 	for tur: String in BirlikTurleri.SIRA:
 		if int(ozet["sayilar"].get(tur, 0)) == 0:
 			continue
-		_ust_katman.draw_texture_rect(Simgeler.doku(tur),
+		_cizim.draw_texture_rect(Simgeler.doku(tur),
 				Rect2(Vector2(x, orta_y - TUR_ISARETI_BOYUTU * 0.5), Vector2.ONE * TUR_ISARETI_BOYUTU), false, BIRLIK_YAZI_RENGI)
 		x += TUR_ISARETI_BOYUTU + TUR_ISARETI_ARALIGI
 	x += 2.0
-	_ust_katman.draw_string(_kalin_yazi_tipi, Vector2(x, orta_y + BIRLIK_YAZI_BOYUTU * 0.36), str(_tumen_sayisi(ozet)),
+	_cizim.draw_string(_kalin_yazi_tipi, Vector2(x, orta_y + BIRLIK_YAZI_BOYUTU * 0.36), str(_tumen_sayisi(ozet)),
 			HORIZONTAL_ALIGNMENT_LEFT, -1.0, BIRLIK_YAZI_BOYUTU, BIRLIK_YAZI_RENGI)
 
 	# Alt: ortalama güç çubuğu.
 	var oran: float = clampf(float(ozet["guc"]) / maxf(_tumen_sayisi(ozet) * TAM_GUC, 1.0), 0.0, 1.0)
 	var cubuk: Rect2 = Rect2(alan.position.x + BIRLIK_KUTU_IC_BOSLUGU, alan.end.y - GUC_SERIDI_YUKSEKLIGI - 5.0,
 			alan.size.x - BIRLIK_KUTU_IC_BOSLUGU * 2.0, GUC_SERIDI_YUKSEKLIGI)
-	_ust_katman.draw_rect(cubuk, GUC_SERIDI_ZEMINI)
-	_ust_katman.draw_rect(Rect2(cubuk.position, Vector2(cubuk.size.x * oran, cubuk.size.y)), _guc_rengi(oran))
+	_cizim.draw_rect(cubuk, GUC_SERIDI_ZEMINI)
+	_cizim.draw_rect(Rect2(cubuk.position, Vector2(cubuk.size.x * oran, cubuk.size.y)), _guc_rengi(oran))
 
 
 static func _guc_rengi(oran: float) -> Color:
@@ -1835,9 +1950,9 @@ func _tahkimat_isareti_ciz(merkez: Vector2, seviye: int, opaklik: float) -> void
 ## okunaklılık için).
 func _harita_simgesi_ciz(ad: String, merkez: Vector2, renk: Color, opaklik: float) -> void:
 	var r: float = TAHKIMAT_ISARETI_BOYUTU * 0.5
-	_ust_katman.draw_circle(merkez, r + 2.0, Color(BASKENT_ROZETI_RENGI, BASKENT_ROZETI_RENGI.a * opaklik))
+	_cizim.draw_circle(merkez, r + 2.0, Color(BASKENT_ROZETI_RENGI, BASKENT_ROZETI_RENGI.a * opaklik))
 	var boyut: float = TAHKIMAT_ISARETI_BOYUTU * 0.78
-	_ust_katman.draw_texture_rect(Simgeler.doku(ad), Rect2(merkez - Vector2.ONE * boyut * 0.5, Vector2.ONE * boyut),
+	_cizim.draw_texture_rect(Simgeler.doku(ad), Rect2(merkez - Vector2.ONE * boyut * 0.5, Vector2.ONE * boyut),
 			false, renk)
 
 
@@ -1851,11 +1966,11 @@ func _muharebe_isareti_ciz(kutu_merkezi: Vector2, ozet: Dictionary, bolge: Bolge
 	if _animasyon_acik():
 		yaricap *= 1.0 + MUHAREBE_ATIS_GENLIGI * sin(Time.get_ticks_msec() / 1000.0 * MUHAREBE_ATIS_HIZI)
 		_animasyon_suruyor = true
-	_ust_katman.draw_circle(merkez + Vector2(0.0, 2.0), yaricap + 1.5, BIRLIK_GOLGE_RENGI)
-	_ust_katman.draw_circle(merkez, yaricap, MUHAREBE_ISARETI_RENGI)
-	_ust_katman.draw_arc(merkez, yaricap, 0.0, TAU, 28, Color.WHITE, 2.0, true)
+	_cizim.draw_circle(merkez + Vector2(0.0, 2.0), yaricap + 1.5, BIRLIK_GOLGE_RENGI)
+	_cizim.draw_circle(merkez, yaricap, MUHAREBE_ISARETI_RENGI)
+	_cizim.draw_arc(merkez, yaricap, 0.0, TAU, 28, Color.WHITE, 2.0, true)
 	var simge: float = yaricap * 1.25
-	_ust_katman.draw_texture_rect(Simgeler.doku("muharebe"),
+	_cizim.draw_texture_rect(Simgeler.doku("muharebe"),
 			Rect2(merkez - Vector2.ONE * simge * 0.5, Vector2.ONE * simge), false, Color.WHITE)
 
 	var gucler: Dictionary = ozet["sahipler"]
@@ -1872,26 +1987,26 @@ func _muharebe_isareti_ciz(kutu_merkezi: Vector2, ozet: Dictionary, bolge: Bolge
 	var sol_ust: Vector2 = merkez + Vector2(-GUC_CUBUGU_BOYUTU.x * 0.5, MUHAREBE_ISARETI_YARICAPI + 6.0)
 	var savunan_payi: float = GUC_CUBUGU_BOYUTU.x * clampf(savunan_guc / toplam, 0.0, 1.0)
 	var cubuk: Rect2 = Rect2(sol_ust, GUC_CUBUGU_BOYUTU)
-	_ust_katman.draw_rect(cubuk.grow(2.0), BIRLIK_KUTU_KENAR_RENGI)
-	_ust_katman.draw_rect(cubuk, saldiran_rengi)
-	_ust_katman.draw_rect(Rect2(sol_ust, Vector2(savunan_payi, GUC_CUBUGU_BOYUTU.y)), savunan_rengi)
+	_cizim.draw_rect(cubuk.grow(2.0), BIRLIK_KUTU_KENAR_RENGI)
+	_cizim.draw_rect(cubuk, saldiran_rengi)
+	_cizim.draw_rect(Rect2(sol_ust, Vector2(savunan_payi, GUC_CUBUGU_BOYUTU.y)), savunan_rengi)
 	# Taraflar arasındaki ince beyaz çizgi: hangi rengin nerede bittiği net görünsün.
-	_ust_katman.draw_line(sol_ust + Vector2(savunan_payi, 0.0), sol_ust + Vector2(savunan_payi, GUC_CUBUGU_BOYUTU.y),
+	_cizim.draw_line(sol_ust + Vector2(savunan_payi, 0.0), sol_ust + Vector2(savunan_payi, GUC_CUBUGU_BOYUTU.y),
 			Color.WHITE, 2.0)
 
 
 ## Yazıyı okunaklı olsun diye koyu kenarlıkla çizer. `konum`, yazının sol alt köşesidir.
 func _yazi_ciz(metin: String, konum: Vector2, boyut: int, opaklik: float) -> void:
-	_ust_katman.draw_string_outline(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
+	_cizim.draw_string_outline(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
 			maxi(4, roundi(boyut * 0.22)), Color(YAZI_KENAR_RENGI, YAZI_KENAR_RENGI.a * opaklik))
-	_ust_katman.draw_string(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
+	_cizim.draw_string(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
 			Color(YAZI_RENGI, opaklik))
 
 
 ## Başkent rozeti (bkz. YILDIZ_YARICAPI).
 func _yildiz_ciz(konum: Vector2, opaklik: float) -> void:
-	_ust_katman.draw_circle(konum, YILDIZ_YARICAPI, Color(BASKENT_ROZETI_RENGI, BASKENT_ROZETI_RENGI.a * opaklik))
+	_cizim.draw_circle(konum, YILDIZ_YARICAPI, Color(BASKENT_ROZETI_RENGI, BASKENT_ROZETI_RENGI.a * opaklik))
 	# Simgenin kendi halkası (24'lük kutuda yarıçap 9) rozetin kenarına oturur.
 	var boyut: float = (YILDIZ_YARICAPI - 1.5) / 0.375
-	_ust_katman.draw_texture_rect(Simgeler.doku("baskent"), Rect2(konum - Vector2.ONE * boyut * 0.5, Vector2.ONE * boyut),
+	_cizim.draw_texture_rect(Simgeler.doku("baskent"), Rect2(konum - Vector2.ONE * boyut * 0.5, Vector2.ONE * boyut),
 			false, Color(BASKENT_HALKASI_RENGI, opaklik))

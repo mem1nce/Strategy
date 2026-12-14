@@ -77,6 +77,12 @@ func _calistir() -> void:
 		if oyun.donanma.filolar.is_empty() and oyun.ticaret.kiyi_bolgeleri.has(bolge.id) and bolge.id != evde:
 			oyun.donanma.filo_ekle("TUR", bolge.id)
 	oyun._dizini_gecersiz_kil()
+	# Binalar: üç kale seviyesi, fabrikalar; başkent ve limanlar zaten var.
+	var sira: int = 0
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
+		bolge.tahkimat = sira % 4
+		bolge.fabrika_sanayisi = 2.0 if sira % 2 == 0 else 0.0
+		sira += 1
 	oyun.filolar_degisti.emit()
 	var b: Bolge = oyun.dunya.bolgeler[sinir]
 	await _odak(b.etiket + Vector2(50, 10), Vector2(220, 110))
@@ -95,11 +101,15 @@ func _calistir() -> void:
 	oyun.birlikleri_yurut(yuruyen, oyun.dunya.bolgeler["TUR_1"].kara_komsulari[0], zaman.toplam_saat)
 	await _bekle(160)
 	await _cek("3_yuruyus")
+	for yer: Array in [["5_baskent", oyun.dunya.ulkeler["TUR"].baskent_bolgesi], ["6_bina", "TUR_3"]]:
+		await _odak(oyun.dunya.bolgeler[yer[1]].etiket, Vector2(130, 65))
+		await _cek(yer[0])
 	var d: Filo = oyun.donanma.filolar[0]
 	await _odak(oyun.dunya.bolgeler[d.bolge_id].etiket, Vector2(90, 45))
 	await _cek("4_gemi")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-	await _odak(b.etiket + Vector2(50, 10), Vector2(220, 110))
+	await _odak(b.etiket + Vector2(50, 10), Vector2(190, 95))
+	print("ölçüm yakınlığı %.1f" % _ana.get("_kamera").zoom.x)
 	for acik: bool in [false, true, false, true]:
 		Ayarlar.modeller_3b = acik
 		_ana.get("_harita").call("modelleri_uygula")

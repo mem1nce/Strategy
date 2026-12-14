@@ -3,6 +3,7 @@ extends SceneTree
 ##
 ## Çalıştırmak için (proje klasöründen):
 ##   Godot --headless --path . --script res://tests/calistirici.gd
+## Yalnızca adında "haber" geçen sınama dosyaları: ... -- --yalniz haber
 ##
 ## Her sınama sınıfındaki "sina_" ile başlayan işlevler sırayla çağrılır. İşlev boş metin
 ## döndürürse sınama geçmiştir; aksi hâlde döndürdüğü metin hata açıklamasıdır.
@@ -47,6 +48,7 @@ const SINAMA_SINIFLARI: Array[Script] = [
 	preload("res://tests/sim/hava_testi.gd"),
 	preload("res://tests/sim/magaza_testi.gd"),
 	preload("res://tests/sim/zorluk_testi.gd"),
+	preload("res://tests/sim/haber_testi.gd"),
 ]
 
 
@@ -69,7 +71,12 @@ func _init() -> void:
 	Magaza.dosya = SINAMA_SATIN_ALIM_DOSYASI
 	var toplam: int = 0
 	var basarisiz: int = 0
+	var argumanlar: PackedStringArray = OS.get_cmdline_user_args()
+	var sira: int = argumanlar.find("--yalniz")
+	var aranan: String = argumanlar[sira + 1] if sira != -1 and sira + 1 < argumanlar.size() else ""
 	for sinif: Script in SINAMA_SINIFLARI:
+		if aranan != "" and not sinif.resource_path.get_file().contains(aranan):
+			continue
 		var sinama: Object = sinif.new()
 		for yontem: Dictionary in sinama.get_method_list():
 			var ad: String = yontem.name

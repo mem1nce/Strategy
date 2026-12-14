@@ -109,6 +109,11 @@ func tarih_metni() -> String:
 	return Takvim.metin(_baslangic_unix, toplam_saat)
 
 
+## Verilen oyun saatinin günü (ör. haberlerin tarihi).
+func gun_metni(saat: int) -> String:
+	return Takvim.gun_metni(_baslangic_unix, saat)
+
+
 ## Kayıt için zamanın durumunu düz bir sözlük olarak döndürür.
 func durumu_al() -> Dictionary:
 	return {"toplam_saat": toplam_saat, "durdu": durdu, "hiz": hiz, "kilitli": kilitli}

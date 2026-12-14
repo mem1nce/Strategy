@@ -59,6 +59,8 @@ signal filo_ayir_istendi
 signal filo_terhis_istendi
 ## Rehber kartında "Anladım" / "Rehberi kapat" basıldı.
 signal rehber_anladim
+## Haberler düğmesine basıldı; main.gd listeyi hazırlayıp haberleri_goster() çağırır.
+signal haberler_istendi
 signal rehber_kapat
 ## Barış panelinde şart değişti ya da "Teklif et" basıldı (bkz. BarisPaneli).
 signal baris_sarti_degisti(ulke_id: String, tazminat: int, bolge: int)
@@ -95,6 +97,8 @@ var _filo_paneli: FiloPaneli = null
 var _sonuc_paneli: SonucPaneli = null
 var _siralama_paneli: SiralamaPaneli = null
 var _gorev_paneli: GorevPaneli = null
+var _haber_paneli: HaberPaneli = null
+var _haber_dugmesi: HaberDugmesi = null
 var _bildirim_kutusu: BildirimKutusu = null
 var _tumen_secim_paneli: TumenSecimPaneli = null
 var _teknoloji_paneli: TeknolojiPaneli = null
@@ -176,6 +180,9 @@ func kur(dunya: Dunya) -> void:
 	orta.add_child(mod_yeri)
 	mod_yeri.add_child(_mod_secici)
 	_mod_secici.mod_secildi.connect(func(mod: HaritaPaleti.Mod) -> void: harita_modu_degisti.emit(mod))
+	_haber_dugmesi = HaberDugmesi.new()
+	_mod_secici.araya_ekle(_haber_dugmesi)
+	_haber_dugmesi.basildi.connect(_haber_dugmesine_basildi)
 
 	_bolge_paneli = BolgePaneli.new()
 	dikey.add_child(_bolge_paneli)
@@ -225,6 +232,12 @@ func kur(dunya: Dunya) -> void:
 	_gorev_paneli = GorevPaneli.new()
 	siralama_ortalayici.add_child(_gorev_paneli)
 	_gorev_paneli.kapat_basildi.connect(_gorev_panelini_kapat)
+	_haber_paneli = HaberPaneli.new()
+	siralama_ortalayici.add_child(_haber_paneli)
+	_haber_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_haber_paneli))
+	_haber_paneli.habere_dokunuldu.connect(func(bolge_id: String) -> void:
+		Gecis.kapat(_haber_paneli)
+		bildirime_dokunuldu.emit(bolge_id))
 
 	var teknoloji_ortalayici: CenterContainer = CenterContainer.new()
 	teknoloji_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -318,6 +331,8 @@ func kur(dunya: Dunya) -> void:
 		else:
 			diplomasi_teklifi_yanitlandi.emit(ulke_id, tur, kabul))
 
+	# Oyun sonu paneli bildirimlerin ve öteki panellerin üstünde çizilir.
+	kok.move_child(sonuc_ortalayici, -1)
 	_serit = SeritPaneli.new()
 	kok.add_child(_serit)
 
@@ -353,6 +368,9 @@ func acik_paneli_kapat() -> bool:
 	if _teknoloji_paneli.visible:
 		_teknoloji_panelini_kapat()
 		return true
+	if _haber_paneli.visible:
+		Gecis.kapat(_haber_paneli)
+		return true
 	if _gorev_paneli.visible:
 		_gorev_panelini_kapat()
 		return true
@@ -387,17 +405,18 @@ func serit_goster(metin: String, renk: Color) -> void:
 
 
 ## Zafer bildirimini ortada gösterir. Oyun kilitlenmez; "sonrasında oynamaya devam edilebilir".
-func zaferi_goster() -> void:
+## `ozet`: main.gd, _oyun_ozeti() (bkz. OzetGorunumu.goster).
+func zaferi_goster(ozet: Dictionary) -> void:
 	serit_goster("ZAFER", ArayuzTemasi.ETKIN_RENK)
 	_sonuc_paneli.goster("Zafer!",
-			"Kıtandaki bölgelerin en az %%%d'i artık senin. Oynamaya devam edebilirsin." % roundi(Oyun.ZAFER_ORANI * 100),
-			ArayuzTemasi.ETKIN_RENK)
+			"Kıtandaki bölgelerin en az %%%d'ı artık senin. Oynamaya devam edebilirsin." % roundi(Oyun.ZAFER_ORANI * 100),
+			ArayuzTemasi.ETKIN_RENK, ozet)
 
 
 ## Kaybetme bildirimini ortada gösterir.
-func kaybi_goster() -> void:
+func kaybi_goster(ozet: Dictionary) -> void:
 	serit_goster("ÜLKEN TESLİM OLDU", KAYBETME_RENGI)
-	_sonuc_paneli.goster("Kaybettin", "Ülken teslim oldu.", KAYBETME_RENGI)
+	_sonuc_paneli.goster("Kaybettin", "Ülken teslim oldu.", KAYBETME_RENGI, ozet)
 
 
 ## Alt panelde verilen bölgeyi ve ülkesini gösterir. Null verilirse panel gizlenir.
@@ -613,8 +632,36 @@ func yz_yonetimini_goster(acik: bool) -> void:
 
 
 ## Güç sıralamasını ortada gösterir. `siralama`, Oyun.guc_siralamasi()'nin döndürdüğü listedir.
-func siralamayi_goster(siralama: Array[Dictionary], oyuncu_ulkesi: String, ekonomi: Array[Dictionary] = []) -> void:
-	_siralama_paneli.goster(siralama, _dunya, oyuncu_ulkesi, ekonomi)
+func siralamayi_goster(siralama: Array[Dictionary], oyuncu_ulkesi: String, ekonomi: Array[Dictionary] = [],
+		ozet: Dictionary = {}) -> void:
+	_siralama_paneli.goster(siralama, _dunya, oyuncu_ulkesi, ekonomi, ozet)
+
+
+## Haberler düğmesi: açıksa kapatır, değilse öteki orta panelleri kapatıp listeyi ister.
+func _haber_dugmesine_basildi() -> void:
+	if _haber_paneli.visible:
+		Gecis.kapat(_haber_paneli)
+		return
+	Gecis.kapat(_siralama_paneli)
+	_ust_cubuk.siralama_dugmesini_kapat()
+	_gorev_panelini_kapat()
+	_teknoloji_panelini_kapat()
+	_ticaret_panelini_kapat()
+	for panel: Control in [_butce_paneli, _diplomasi_paneli, _baris_paneli]:
+		Gecis.kapat(panel)
+	haberler_istendi.emit()
+
+
+## Haber panelini açar; bütün haberler okunmuş sayılır (bkz. HaberPaneli.goster).
+func haberleri_goster(haberler: Array) -> void:
+	_haber_dugmesi.okundu()
+	_haber_paneli.goster(haberler)
+
+
+## Yeni haber: rozet artar, `seritte` ise düğmenin yanında kısa bir şerit belirir.
+func haber_geldi(haber: Dictionary, seritte: bool) -> void:
+	var gorunum: Array = HaberPaneli.gorunum(str(haber["tur"]))
+	_haber_dugmesi.haber_geldi(str(haber["metin"]), gorunum[0], gorunum[1], seritte and not _haber_paneli.visible)
 
 
 ## Yeni bir bildirim kartı gösterir (bkz. Oyun.bildirim_gonder).
@@ -694,13 +741,16 @@ func _gorevler_degisti(acik: bool) -> void:
 		Gecis.kapat(_butce_paneli)
 		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_baris_paneli)
+		Gecis.kapat(_haber_paneli)
 		gorevler_istendi.emit()
 	else:
 		Gecis.kapat(_gorev_paneli)
 
 
+## Görev panelini ve aynı yerde duran haber panelini kapatır (başka bir orta panel açılırken).
 func _gorev_panelini_kapat() -> void:
 	Gecis.kapat(_gorev_paneli)
+	Gecis.kapat(_haber_paneli)
 	_ust_cubuk.gorevler_dugmesini_kapat()
 
 
