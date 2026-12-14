@@ -458,6 +458,7 @@ func filo_secenegini_ayarla(gorunur: bool, maliyet: float, sure_saat: int) -> vo
 ## Oyuncunun ülkesini üst çubuğa yazar.
 func oyuncuyu_goster(ulke: Ulke) -> void:
 	_ust_cubuk.oyuncuyu_goster(ulke)
+	_tumen_secim_paneli.ulkeyi_ayarla(ulke)
 	_mod_secici.show()
 
 

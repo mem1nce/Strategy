@@ -11,6 +11,13 @@ const TEN_RENGI: Color = Color("#D9A77E")
 const GOLGE_RENGI: Color = Color(0.0, 0.0, 0.0, 0.38)
 const ALEV_RENGI: Color = Color("#FFC15A")
 const DAIRE_BOLUMU: int = 12
+## Kameranın yere bakış açısı ve merkeze uzaklığı (ortografik; uzaklık boyu etkilemez).
+const KAMERA_EGIMI: float = deg_to_rad(38.0)
+const KAMERA_UZAKLIGI: float = 2000.0
+const ISIK_YONU: Vector3 = Vector3(-50.0, -35.0, 0.0)
+const ISIK_GUCU: float = 1.1
+const ORTAM_RENGI: Color = Color("#AEBBD0")
+const ORTAM_GUCU: float = 0.5
 ## Modelleri zeminden ayıran koyu kontur: kalınlığı model biriminde.
 const KONTUR_RENGI: Color = Color("#10151D")
 const KONTUR_KALINLIGI: float = 0.045
@@ -25,6 +32,32 @@ func _init() -> void:
 		var arac: SurfaceTool = SurfaceTool.new()
 		arac.begin(Mesh.PRIMITIVE_TRIANGLES)
 		_araclar.append(arac)
+
+
+## Saydam bir 3B tuval hazırlar: merkeze eğik bakan ortografik kamera, ışık ve ortam. Kamerayı
+## döndürür (boyunu çağıran verir).
+static func kamera_ve_isik_ekle(tuval: SubViewport) -> Camera3D:
+	tuval.own_world_3d = true
+	tuval.transparent_bg = true
+	tuval.msaa_3d = Viewport.MSAA_4X
+	var kamera: Camera3D = Camera3D.new()
+	kamera.projection = Camera3D.PROJECTION_ORTHOGONAL
+	kamera.basis = Basis(Vector3.RIGHT, -KAMERA_EGIMI)
+	kamera.position = kamera.basis.z * KAMERA_UZAKLIGI
+	kamera.near = 1.0
+	kamera.far = KAMERA_UZAKLIGI * 2.0
+	var ortam: Environment = Environment.new()
+	ortam.background_mode = Environment.BG_CLEAR_COLOR
+	ortam.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ortam.ambient_light_color = ORTAM_RENGI
+	ortam.ambient_light_energy = ORTAM_GUCU
+	kamera.environment = ortam
+	tuval.add_child(kamera)
+	var isik: DirectionalLight3D = DirectionalLight3D.new()
+	isik.rotation_degrees = ISIK_YONU
+	isik.light_energy = ISIK_GUCU
+	tuval.add_child(isik)
+	return kamera
 
 
 static func model(ad: String) -> ArrayMesh:

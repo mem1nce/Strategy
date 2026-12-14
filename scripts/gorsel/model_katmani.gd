@@ -16,9 +16,6 @@ const BIRIM_PIKSEL: float = 34.0
 const EN_KUCUK_OLCEK: float = 0.85
 const EN_BUYUK_OLCEK: float = 1.7
 const TAM_OLCEK_YAKINLIGI: float = 7.0
-## Kameranın yere bakış açısı.
-const KAMERA_EGIMI: float = deg_to_rad(38.0)
-const KAMERA_UZAKLIGI: float = 2000.0
 ## Duran birliğin baktığı yön: sağ öne, hafif kameraya.
 const DURUS_ACISI: float = -0.55
 const NAMLU_UCU: Dictionary[String, Vector3] = {
@@ -35,10 +32,6 @@ const UCAK_HIZI: float = 0.9
 const UCAK_YATISI: float = 0.4
 ## Uçaklar kameraya bu kadar yakın durur ki yerdeki modellerin içinden geçmesin.
 const UCAK_ONE_PAYI: float = 400.0
-const ISIK_YONU: Vector3 = Vector3(-50.0, -35.0, 0.0)
-const ISIK_GUCU: float = 1.1
-const ORTAM_RENGI: Color = Color("#AEBBD0")
-const ORTAM_GUCU: float = 0.5
 
 var _dunya: Dunya = null
 var _oyun: Oyun = null
@@ -57,28 +50,9 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	_dunya = dunya
 	_oyun = oyun
 	_tuval = SubViewport.new()
-	_tuval.own_world_3d = true
-	_tuval.transparent_bg = true
-	_tuval.msaa_3d = Viewport.MSAA_4X
 	_tuval.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(_tuval)
-	_kamera = Camera3D.new()
-	_kamera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	_kamera.basis = Basis(Vector3.RIGHT, -KAMERA_EGIMI)
-	_kamera.position = _kamera.basis.z * KAMERA_UZAKLIGI
-	_kamera.near = 1.0
-	_kamera.far = KAMERA_UZAKLIGI * 2.0
-	var ortam: Environment = Environment.new()
-	ortam.background_mode = Environment.BG_CLEAR_COLOR
-	ortam.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	ortam.ambient_light_color = ORTAM_RENGI
-	ortam.ambient_light_energy = ORTAM_GUCU
-	_kamera.environment = ortam
-	_tuval.add_child(_kamera)
-	var isik: DirectionalLight3D = DirectionalLight3D.new()
-	isik.rotation_degrees = ISIK_YONU
-	isik.light_energy = ISIK_GUCU
-	_tuval.add_child(isik)
+	_kamera = ModelAtolyesi.kamera_ve_isik_ekle(_tuval)
 	for tur: String in TURLER:
 		var ag: MultiMesh = MultiMesh.new()
 		ag.transform_format = MultiMesh.TRANSFORM_3D
@@ -87,7 +61,8 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 		var dugum: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		dugum.multimesh = ag
 		# Örnekler bütün ekrana dağılır; kırpma kutusu elle hesaplanmaz.
-		dugum.custom_aabb = AABB(Vector3.ONE * -KAMERA_UZAKLIGI, Vector3.ONE * KAMERA_UZAKLIGI * 2.0)
+		dugum.custom_aabb = AABB(Vector3.ONE * -ModelAtolyesi.KAMERA_UZAKLIGI,
+				Vector3.ONE * ModelAtolyesi.KAMERA_UZAKLIGI * 2.0)
 		_tuval.add_child(dugum)
 		_aglar[tur] = ag
 	texture = _tuval.get_texture()

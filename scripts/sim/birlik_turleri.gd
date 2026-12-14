@@ -90,9 +90,9 @@ static func ustunluk_bonusu() -> float:
 	return _ustunluk_bonusu
 
 
-## Arayüzdeki kısa açıklama, ör. "Piyadeye karşı güçlü".
+## Arayüzdeki kısa açıklama, ör. "Yener: Piyade".
 static func guclu_oldugu_metin(tur: String) -> String:
 	var hedef: String = yener(tur)
 	if hedef == "":
 		return ""
-	return "%s birliklerine karşı güçlü" % ad(hedef)
+	return "Yener: %s" % ad(hedef)

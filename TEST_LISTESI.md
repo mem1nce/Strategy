@@ -370,3 +370,6 @@ kaydırma, tekerlek = yakınlaştırma.
     top modelleri belirmeli, uzaklaşınca kaybolmalı. Tümen yürüt → model gittiği yöne dönmeli.
     Savaşta iki taraf karşı karşıya durup ateş etmeli; hava görevi verilen bölgede uçak dönmeli.
     Ayarlar → "3B modeller: Kapalı" hepsini kaldırmalı. Telefonda akıcılığa ve ısınmaya bak.
+
+72. **Tümen kur resimleri** — Kendi bölgende "Tümen kur" → her seçenekte asker, tank, top, uçak
+    (limanlı bölgede gemi de) resmi, ülkenin renginde görünmeli; yazılar sığmalı.

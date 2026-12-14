@@ -1014,7 +1014,9 @@ sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
 - Bölgede her tür için bir model; yürüyen birlik ve filo gittiği yöne bakar, asker yürürken
   sallanır. Muharebede iki tarafın en kalabalık türleri karşı karşıya durup ateş eder. Uçak
   görev bölgesinin üstünde daire çizer. Savaş sisine uyar.
-- Ayarlar → **"3B modeller: Açık / Kapalı"**. "Animasyonlar: Azaltılmış" modelleri durdurur.
+- **"Tümen kur" paneli:** seçeneklerin simgesi, aynı modellerin oyuncunun renginde durağan
+  resmidir (`gorsel/model_resmi.gd`; bir kez çizilir). 3B modeller kapalıyken de görünür.
+- Ayarlar → **"3B modeller: Açık / Kapalı"** (haritadakiler). "Animasyonlar: Azaltılmış" modelleri durdurur.
 
 ## 10e. Android
 
@@ -1200,7 +1202,7 @@ tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 | `arayuz/arayuz.gd` | Arayüzün kökü ve güvenli alan |
 | `arayuz/ust_cubuk.gd`, `bolge_paneli.gd` | Üst çubuk, alt panel |
 | `arayuz/arayuz_temasi.gd`, `bicim.gd` | Ortak görünüm, sayı biçimleme |
-| `arayuz/tumen_secim_paneli.gd` | "Tümen kur"un üç seçenekli tür seçimi |
+| `arayuz/tumen_secim_paneli.gd` | "Tümen kur"un tür seçimi (3B model resimli seçenekler) |
 | `arayuz/teknoloji_paneli.gd` | Teknoloji paneli (4 dal × 3 seviye, ilerleme çubuğu) |
 | `tests/uzun_kosu.gd` | 5 yıllık tam YZ koşusu ve denge hedefleri raporu |
 
