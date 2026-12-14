@@ -1000,6 +1000,22 @@ Animasyonlar ve sesler yalnızca sunumdur; simülasyonu değiştirmez ve yavaşl
   parça değişince 2 saniyede yumuşak geçiş olur. Ayarlar'da **"Müzik: Açık / Kapalı"**; müzik
   düzeyi ses düzeyinin `MUZIK_ORANI` (0,5) katıdır, "Sessiz" müziği de keser.
 
+## 10d-1. 3B birlik modelleri (deneme)
+
+Harita 2B kalır; yakınlaşınca (`ModelKatmani.GORUNME_YAKINLIGI`) tümen kartlarının üstünde, filo
+kartlarının altında ve hava görevi olan bölgelerin üstünde küçük 3B modeller belirir. Yalnızca
+sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
+
+- **Modeller** (`gorsel/model_atolyesi.gd`): asker grubu, tank, top, savaş gemisi, uçak. Kodda
+  basit şekillerden kurulur; dışarıdan model yoktur. Gövde ülke renginde, ayrıntılar koyu metal.
+- **Çizim** (`gorsel/model_katmani.gd`): saydam bir SubViewport'taki tek ortografik kamera; her
+  model türü tek bir MultiMesh'tir. Ekranda model yokken hiç çizilmez, hareket yokken yalnızca
+  bir şey değişince çizilir.
+- Bölgede her tür için bir model; yürüyen birlik ve filo gittiği yöne bakar, asker yürürken
+  sallanır. Muharebede iki tarafın en kalabalık türleri karşı karşıya durup ateş eder. Uçak
+  görev bölgesinin üstünde daire çizer. Savaş sisine uyar.
+- Ayarlar → **"3B modeller: Açık / Kapalı"**. "Animasyonlar: Azaltılmış" modelleri durdurur.
+
 ## 10e. Android
 
 - Dışa aktarma ön ayarı `export_presets.cfg` → "Android": hiçbir izin yok (internet de),

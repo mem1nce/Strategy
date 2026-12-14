@@ -221,6 +221,7 @@ func _ready() -> void:
 	_ana_menu.devam_istendi.connect(_devam_secildi)
 	_ana_menu.grafik_degisti.connect(_harita.grafigi_uygula)
 	_ana_menu.tema_degisti.connect(_harita.temayi_uygula)
+	_ana_menu.modeller_degisti.connect(_harita.modelleri_uygula)
 	_muzik.cal("menu")
 	_ana_menu.goster(not _bekleyen_kayit.is_empty(),
 			_bekleyen_kayit.is_empty() and KayitYoneticisi.eski_kayit_mi())

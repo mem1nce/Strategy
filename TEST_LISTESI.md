@@ -365,3 +365,8 @@ kaydırma, tekerlek = yakınlaştırma.
     Bulgaristan, Gürcistan, Ermenistan, İran, Irak, Suriye bütün topraklarıyla yeşil-turkuaz;
     yalnızca denizden komşu ülkeler turuncu olmalı. Türkiye'nin kendi bölgeleri boyanmamalı.
     Paneldeki "Kara komşu" ve "Deniz komşu" sayıları boyanan ülke sayısıyla aynı olmalı.
+
+71. **3B modeller (deneme)** — Haritaya iyice yakınlaş → tümen kartlarının üstünde asker, tank ve
+    top modelleri belirmeli, uzaklaşınca kaybolmalı. Tümen yürüt → model gittiği yöne dönmeli.
+    Savaşta iki taraf karşı karşıya durup ateş etmeli; hava görevi verilen bölgede uçak dönmeli.
+    Ayarlar → "3B modeller: Kapalı" hepsini kaldırmalı. Telefonda akıcılığa ve ısınmaya bak.

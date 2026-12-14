@@ -23,6 +23,8 @@ static var grafik_dusuk: bool = false
 static var rehber_adimi: int = 0
 ## Seçili harita teması (data/map_themes.json id'si; bkz. HaritaPaleti).
 static var harita_temasi: String = "standart"
+## Yakınlaşınca haritada 3B birlik modelleri (bkz. ModelKatmani).
+static var modeller_3b: bool = true
 
 
 static func kaydet() -> void:
@@ -38,6 +40,7 @@ static func kaydet() -> void:
 		"grafik_dusuk": grafik_dusuk,
 		"rehber_adimi": rehber_adimi,
 		"harita_temasi": harita_temasi,
+		"modeller_3b": modeller_3b,
 	}))
 	dosya.close()
 
@@ -51,6 +54,7 @@ static func yukle() -> void:
 	grafik_dusuk = false
 	rehber_adimi = 0
 	harita_temasi = "standart"
+	modeller_3b = true
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -65,3 +69,4 @@ static func yukle() -> void:
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
 	harita_temasi = str(sozluk.get("harita_temasi", "standart"))
+	modeller_3b = bool(sozluk.get("modeller_3b", true))

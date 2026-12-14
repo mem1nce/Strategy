@@ -8,6 +8,17 @@ func _dosyayi_sil() -> void:
 		DirAccess.remove_absolute(Ayarlar.ayar_dosyasi)
 
 
+func sina_3b_model_ayari_kalici() -> String:
+	Ayarlar.modeller_3b = false
+	Ayarlar.kaydet()
+	Ayarlar.modeller_3b = true
+	Ayarlar.yukle()
+	var tamam: bool = not Ayarlar.modeller_3b
+	Ayarlar.modeller_3b = true
+	Ayarlar.kaydet()
+	return "" if tamam else "3B model ayarı kalıcı olmalı."
+
+
 func sina_ayarlar_kaydedilip_geri_yuklenir() -> String:
 	_dosyayi_sil()
 	Ayarlar.animasyonlar_azaltilmis = true
