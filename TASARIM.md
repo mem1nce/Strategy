@@ -51,11 +51,11 @@ kaybetme koşulları vardır; ana menü ve Android dışa aktarma henüz yoktur
 Her bölge bir şehrin çevresidir ve o şehrin adını taşır.
 
 - **Bölge sayısı:** hedef = sabit + a × karekök(yüzölçümü km² / 1000) + b × karekök(nüfus /
-  1 milyon), yuvarlanır, en az 1, en çok 40. Yüzölçümü projeksiyondan bağımsız gerçek alandır
+  1 milyon), yuvarlanır, en az 1, en çok 60. Yüzölçümü projeksiyondan bağımsız gerçek alandır
   (eşit alanlı izdüşümle hesaplanır; Miller'ın kutuplara doğru büyütmesi sayıyı şişirmez).
-  Şu anki katsayılar: sabit −0,5, a = 0,27, b = 0,32. Sonuç: Rusya, ABD, Çin, Kanada, Brezilya,
-  Hindistan, Avustralya 25-36; Türkiye, Fransa, Almanya, İran, Meksika, Mısır 9-15;
-  Yunanistan, Hollanda, Portekiz, Suriye 3-4; çok küçük ülkeler 1-2.
+  Şu anki katsayılar: sabit −0,5, a = 0,4, b = 0,5. Sonuç: Rusya, ABD, Çin, Kanada, Brezilya,
+  Hindistan, Avustralya 35-56; Türkiye, Fransa, Almanya, İran, Meksika, Mısır 12-22;
+  Yunanistan, Hollanda, Portekiz, Suriye 4-6; çok küçük ülkeler 1-2.
 - **Tohum şehirler:** Her ülkede başkent her zaman seçilir. Sonra, seçilmişlere en uzak
   ve en kalabalık şehir eklenerek devam edilir (puan = en yakın tohuma uzaklık × nüfus^0,35);
   böylece bölgeler ülkenin her yanına yayılır. İki tohum arasındaki en az uzaklık ülkenin
@@ -96,8 +96,8 @@ Her bölge bir şehrin çevresidir ve o şehrin adını taşır.
 - **Sınır çizgileri:** İki bölge arasındaki ya da bölge ile deniz arasındaki her kesintisiz
   çizgi ayrıca yazılır. Harita sınırları bunlardan çizer.
 
-Şu anki sonuç: **1095 bölge**, 32 tek bölgeli ülke, 2580 kara komşuluğu, 538 kıyı bölgesi,
-881 deniz yolu.
+Şu anki sonuç: **1671 bölge**, 16 tek bölgeli ülke, 4111 kara komşuluğu, 727 kıyı bölgesi,
+1255 deniz yolu.
 
 ### Doğrulama
 
@@ -535,11 +535,11 @@ Arazi verisi data/terrain.json (← `tools/arazi_uret.py`, Natural Earth "geogra
 "rivers"); `Dunya` yükler. Sayılar data/balance.json → "arazi" ve "ikmal".
 
 - **Arazi türü:** bölge alanının en az %30'u dağ sırasıysa **dağ**, en az %50'si çölse **çöl**,
-  değilse **düz** (orman verisi Natural Earth'te yok). 269 dağ, 119 çöl bölge.
+  değilse **düz** (orman verisi Natural Earth'te yok). 417 dağ, 176 çöl bölge.
   - Dağ: savunan ×1,3 güçlü; bölgeye girip çıkmak ×1,5 sürer.
   - Çöl: yürüyüş ×1,2 sürer; ikmalsiz tümen çölde iki kat güç kaybeder.
 - **Nehir:** iki bölge arasındaki sınırın en az %30'u boyunca büyük bir nehir akıyorsa sınır
-  nehirlidir (275 sınır). Son adımda nehirli sınırı geçerek saldıran tümen ×0,8 güçle savaşır
+  nehirlidir (432 sınır). Son adımda nehirli sınırı geçerek saldıran tümen ×0,8 güçle savaşır
   (deniz cezası gibi; ikisi birlikte de olabilir). Büyük nehirler haritada ince mavi çizgiyle
   çizilir (yakınlaşınca).
 - **İkmal:** her gün başında, duran her tümen için: bölgesi kendisinin ya da müttefikinin ise,
@@ -1108,10 +1108,10 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
   Hollanda "Ticaret limanları" (gelir +%10), Suudi Arabistan "Petrol gelirleri" (gelir +%10),
   Türkiye "İki kıta arasında kara köprüsü" (tümenler %10 hızlı).
 - **Diğer ülkeler** verilerine göre dört genel bonustan ilk tutanı alır: kara komşusu yoksa ya
-  da bölgelerinin en az %80'i kıyıdaysa "Kıyı ülkesi" (deniz %10); kişi başı GSYH 20 000 $'ı
+  da bölgelerinin en az yarısı kıyıdaysa "Kıyı ülkesi" (deniz %10); kişi başı GSYH 20 000 $'ı
   geçiyorsa "Güçlü ekonomi" (gelir +%5); km² başına 30 kişiden azsa "Geniş topraklar" (savunma
-  +%10); yoksa "Kalabalık nüfus" (piyade %10). Şu an: 64 kalabalık nüfus, 61 kıyı ülkesi,
-  26 geniş topraklar, 6 güçlü ekonomi.
+  +%10); yoksa "Kalabalık nüfus" (piyade %10). Şu an: 78 kıyı ülkesi, 51 kalabalık nüfus,
+  22 geniş topraklar, 5 güçlü ekonomi.
 - Bonus, bölge panelinde (ülke seçim ekranı da budur) ülke satırının altında tek satırla yazar:
   "Bonus · Geniş topraklar: kendi toprağında savunma +%10". Oyuncunun fabrika/piyade fiyatları
   ve araştırma süreleri panellerde bonuslu yazılır.
@@ -1128,10 +1128,9 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
   hazineler; inşa kuyrukları; teknoloji seviyeleri ve süren araştırmalar.
   Zaman durumu (`Zaman.durumu_al()`) ayrıca eklenir; `KayitYoneticisi` Zaman autoload'ına
   bağlı olmasın diye bu, çağıran taraftan (main.gd) parametre olarak verilir.
-- **Sürüm:** dosyada bir `surum` sayısı durur (`KayitYoneticisi.SURUM`, şu an 4; 4. sürümde
-  savaş sisi tercihi eklendi, 3. sürüm kayıt da açılır ve sis açık sayılır). 3. sürümde
-  bölgeler yeniden üretildi ve bölge kimlikleri değişti; bu yüzden yalnızca 3. sürüm açılır.
-  Daha eski bir kayıt bulunursa ana menüde "Bu kayıt eski bir sürüme ait. Yeni oyun başlat."
+- **Sürüm:** dosyada bir `surum` sayısı durur (`KayitYoneticisi.SURUM`, şu an 6). 6. sürümde
+  şehir sayısı artırıldı ve bölge kimlikleri değişti; bu yüzden daha eski sürümler açılmaz.
+  Eski bir kayıt bulunursa ana menüde "Bu kayıt eski bir sürüme ait. Yeni oyun başlat."
   yazar, "Devam et" kapalı kalır, "Yeni oyun" onay sormadan eski kaydı silip başlar. Oyun
   çökmez; eski bir kayıt sessizce bozuk davranışa yol açmaz.
 - **Otomatik kayıt:** her oyun günü başında (`Zaman.gun_basladi`) ve uygulama arka plana

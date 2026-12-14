@@ -64,7 +64,7 @@ OZEL = {
 }
 
 # Genel bonuslar ve seçim eşikleri.
-KIYI_PAYI_ESIGI = 0.8          # Bölgelerinin bu kadarı kıyıdaysa (ya da kara komşusu yoksa) kıyı ülkesi.
+KIYI_PAYI_ESIGI = 0.5          # Bölgelerinin bu kadarı kıyıdaysa (ya da kara komşusu yoksa) kıyı ülkesi.
 GUCLU_EKONOMI_ESIGI = 20000.0  # Kişi başı GSYH ($) bundan büyükse güçlü ekonomi.
 GENIS_TOPRAK_YOGUNLUGU = 30.0  # Kişi/km² bundan azsa geniş topraklar.
 GENEL = {

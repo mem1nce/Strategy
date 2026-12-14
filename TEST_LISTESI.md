@@ -238,7 +238,7 @@ kaydırma, tekerlek = yakınlaştırma.
     varsa kırmızı "Anlaşmayı bitir") ve "Ambargo uygula" düğmeleri olmalı. Ambargo uygula →
     o ülkeyle anlaşma bitmeli, düğme "Ambargo kaldır"a dönmeli, teklif düğmesi kaybolmalı.
 
-44. **Liman** — Kendi kıyı bölgene dokun → "Liman kur" ya da "Liman 2/3 Geliştir (450)" düğmesi
+44. **Liman** — Kendi kıyı bölgene dokun → "Liman kur" ya da "Liman 2/3 Kur (450)" düğmesi
     olmalı (iç bölgede olmamalı). Bas → üst çubukta "Liman · … sa" üretimi görünmeli; bitince
     seviye artmalı.
 
@@ -373,3 +373,7 @@ kaydırma, tekerlek = yakınlaştırma.
 
 72. **Tümen kur resimleri** — Kendi bölgende "Tümen kur" → her seçenekte asker, tank, top, uçak
     (limanlı bölgede gemi de) resmi, ülkenin renginde görünmeli; yazılar sığmalı.
+
+73. **Yeni şehirler** — Yeni oyun, Türkiye → 15 şehir; Konya, Kayseri, Eskişehir, Erzurum ve
+    Denizli haritada ayrı bölgeler olmalı. Eski kayıt varsa ana menüde "Bu kayıt eski bir sürüme
+    ait" yazmalı ve yeni oyun sorunsuz başlamalı. Adlar yakınlaşınca okunmalı, üst üste binmemeli.

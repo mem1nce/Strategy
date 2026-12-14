@@ -95,4 +95,4 @@ static func _yaziyi_yenile(dugme: Button) -> void:
 			elif _liman_maliyeti < 0.0:
 				dugme.text = ust
 			else:
-				dugme.text = ust + ("\nGeliştir (%d)" if _liman_seviyesi > 0 else "\n(%d)") % roundi(_liman_maliyeti)
+				dugme.text = ust + ("\nKur (%d)" if _liman_seviyesi > 0 else "\n(%d)") % roundi(_liman_maliyeti)

@@ -1087,13 +1087,24 @@ Adımlar:
 - Sahiplik telefonda düz dosyadadır; değiştirilebilir. Play sağlayıcısı açılışta Play'den tazeler.
 - `tests/sim/magaza_testi.gd` (8 sınama). Görsel çekim 42-44.
 
-### Deneme: 3B birlik modelleri (dal: deneme-3b)
+### 3B birlik modelleri ✅
 - TASARIM 10d-1. `gorsel/model_atolyesi.gd` (modeller kodda basit şekillerden),
   `gorsel/model_katmani.gd` (saydam SubViewport + MultiMesh). Ayarlar'da "3B modeller".
 - Görüntü ve kare süresi: `Godot --path . --resolution 1600x900 --script
   res://tests/model_cek.gd -- <klasör>`. Bu bilgisayarda 3B açıkken kare başına ~1 ms fazla
   (1,7 → 2,6 ms); telefonda ölçülmedi.
-- Beğenilirse main'e birleştirilecek.
+- main'e birleştirildi.
+
+### Şehir sayısı artırıldı (1095 → 1671 bölge) ✅
+- `tools/bolge_ayarlari.json`: alan katsayısı 0,27 → 0,4, nüfus katsayısı 0,32 → 0,5, en çok 40 → 60.
+  Türkiye 10 → 15 (Konya, Kayseri, Eskişehir, Erzurum, Denizli eklendi), 32 → 16 tek bölgeli ülke.
+- Bölge kimlikleri değişti: dunya_donustur'dan sonra ticaret_uret, kaynak_uret, arazi_uret ve
+  bonus_uret de çalıştırıldı. Kayıt sürümü 6; eski kayıtlar açılmaz.
+- "Kıyı ülkesi" bonusunun eşiği %80 → %50 (iç bölge çoğalınca kıyı ülkeleri düşüyordu).
+- Denge (son hâl): teslim 28/23/33 (hedef ≤30), iflas 12/10/14 (hedef ≤10). Denenip geri alınanlar: tahkimat 40 → 27
+  (iflas 14/14/15) ve `terhis_borc_orani` 0,5 → 0,25 (10/11/14); ikisi de belirgin etki etmedi.
+  İflas artışının olası nedeni: zayıf ülke daha çok bölgesi olduğu için teslim olmadan önce
+  gelirini yavaş yavaş kaybedip borca batıyor.
 
 ## Kararlar
 
