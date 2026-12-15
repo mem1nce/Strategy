@@ -238,6 +238,8 @@ var haberler: Haberler = Haberler.new()
 var tarihce: Tarihce = Tarihce.new()
 ## Sınırların zaman içindeki değişimi (bkz. Tekrar).
 var tekrar: Tekrar = Tekrar.new()
+## Serbest mod ve kendi ülken (bkz. HaritaDuzeni, TASARIM 5f).
+var duzen: HaritaDuzeni = HaritaDuzeni.new()
 ## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
 var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
@@ -1616,11 +1618,12 @@ func zorluk_carpani(alan: String) -> float:
 func bolge_sanayisi(bolge: Bolge, su_anki_saat: int) -> float:
 	# Taban sanayi yalnızca ev sahibi ülkenin verisine bağlıdır, hiç değişmez: bir kez hesaplanır.
 	if bolge.taban_sanayi < 0.0:
-		var ev_ulke: Ulke = _bolge_ev_sahibi(bolge)
+		# Özgün ülkenin özgün verisi: harita düzenlense de bölgenin sanayisi değişmez (TASARIM 5f).
+		var koken: Ulke = dunya.ulkeler.get(bolge.koken)
 		bolge.taban_sanayi = 0.0
-		if ev_ulke != null and ev_ulke.nufus > 0:
-			var ulke_sanayisi: float = sqrt(float(ev_ulke.gsyh_milyon_dolar) / _sanayi_gsyh_bolen)
-			bolge.taban_sanayi = ulke_sanayisi * (float(bolge.nufus) / float(ev_ulke.nufus))
+		if koken != null and koken.ozgun_nufus > 0:
+			var ulke_sanayisi: float = sqrt(float(koken.ozgun_gsyh) / _sanayi_gsyh_bolen)
+			bolge.taban_sanayi = ulke_sanayisi * (float(bolge.nufus) / float(koken.ozgun_nufus))
 	if bolge.isyan > 0.0:
 		return 0.0  # İsyandaki bölge üretmez.
 	var sanayi: float = bolge.taban_sanayi + bolge.fabrika_sanayisi
@@ -2326,6 +2329,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"haberler": haberler.kayit_verisi(),
 		"tarihce": tarihce.kayit_verisi(),
 		"tekrar": tekrar.kayit_verisi(),
+		"duzen": duzen.kayit_verisi(),
 		"simdiki_saat": simdiki_saat,
 	}
 
@@ -2336,6 +2340,8 @@ func kaydet_icin_veri() -> Dictionary:
 ## tahkimat sıfır.
 func kayittan_yukle(veri: Dictionary) -> void:
 	oyuncu_ulkesi = str(veri.get("oyuncu_ulkesi", ""))
+	# Düzenlenmiş harita önce: kendi ülken ve yeni ev sahipleri, sahiplikler bunun üstüne uygulanır.
+	duzen.kayittan_yukle(self, veri.get("duzen", {}))
 
 	for b: Dictionary in (veri.get("bolgeler", []) as Array):
 		var bolge: Bolge = dunya.bolgeler.get(str(b.get("id", "")))

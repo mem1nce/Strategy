@@ -8,6 +8,9 @@ Dışarıdan hiçbir dosya indirilmez; her ses birkaç sinüs dalgası, yumuşak
 yükseliş, üstel sönüm) ve gerektiğinde az miktarda süzülmüş gürültüden üretilir. Sesler
 kısa (0,05-1,1 sn), alçak sesli ve tok tutulur ki üst üste çaldığında rahatsız etmesin.
 Çıktı: 22 050 Hz, tek kanal, 16 bit.
+
+"Seyir" ses paketi (premium, bkz. TASARIM.md 10e-3) aynı seslerden türetilir ve sounds/seyir/'e
+yazılır: pesleştirilir (yavaşlatılarak), yumuşatılır (alçak geçiren) ve hafif yankı eklenir.
 """
 
 import math
@@ -199,11 +202,34 @@ def yaz(yol, dalga):
         dosya.writeframes(ornekler.tobytes())
 
 
+# Seyir paketinde perde oranı (<1 pes) ve yankı gecikmeleri (sn, kazanç).
+SEYIR_PERDE = 0.84
+SEYIR_YANKI = ((0.045, 0.35), (0.083, 0.22), (0.131, 0.12))
+
+
+def seyir(dalga):
+    """Standart sesten Seyir paketi sesi: pes, yumuşak, hafif yankılı."""
+    dalga = np.asarray(dalga, dtype=float)
+    # Pesleştirme: örnekler 1/SEYIR_PERDE kat yavaş okunur (doğrusal ara değer).
+    yeni_uzunluk = int(len(dalga) / SEYIR_PERDE)
+    konum = np.arange(yeni_uzunluk) * SEYIR_PERDE
+    pes = np.interp(konum, np.arange(len(dalga)), dalga)
+    yumusak = np.convolve(pes, np.ones(5) / 5.0, mode="same")
+    kuyruk = int(max(g for g, _ in SEYIR_YANKI) * ORNEKLEME) + 1
+    sonuc = np.concatenate([yumusak, np.zeros(kuyruk)])
+    for gecikme, kazanc in SEYIR_YANKI:
+        g = int(gecikme * ORNEKLEME)
+        sonuc[g:g + len(yumusak)] += kazanc * yumusak
+    return sonuc
+
+
 def main():
     CIKTI.mkdir(exist_ok=True)
+    (CIKTI / "seyir").mkdir(exist_ok=True)
     for ad, uretici in SESLER.items():
         dalga = uretici()
         yaz(CIKTI / (ad + ".wav"), dalga)
+        yaz(CIKTI / "seyir" / (ad + ".wav"), seyir(dalga))
         print("%-11s %.2f sn" % (ad + ".wav", len(dalga) / ORNEKLEME))
 
 

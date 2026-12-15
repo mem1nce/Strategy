@@ -1,0 +1,9 @@
+{
+	"not": "Kendi ülken ve serbest mod (bkz. TASARIM.md 5f). renkler: harita rengi ve bayrak şeritleri için seçenekler.",
+	"varsayilan_ad": "Yeni Devlet",
+	"ad_azami_harf": 24,
+	"ucretsiz_azami_bolge": 8,
+	"renkler": ["#C0392B", "#E67E22", "#F1C40F", "#27AE60", "#16A085", "#2E86C1", "#8E44AD", "#F4F1E8"],
+	"varsayilan_renk": 5,
+	"varsayilan_bayrak": {"yon": "yatay", "renkler": [5, 7, 0]}
+}

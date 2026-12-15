@@ -5,10 +5,11 @@ extends Node
 ## arasında GECIS_SN saniyede yumuşak geçiş yapılır. Düzey her karede ayarlardan okunur:
 ## müzik kapalıysa ya da "Sessiz" açıksa susar.
 
+## Parça -> dosya adı; klasörü seçili ses paketinden gelir (bkz. SesPaketleri).
 const PARCALAR: Dictionary[String, String] = {
-	"menu": "res://music/menu.wav",
-	"baris": "res://music/baris.wav",
-	"savas": "res://music/savas.wav",
+	"menu": "menu.wav",
+	"baris": "baris.wav",
+	"savas": "savas.wav",
 }
 ## Müzik düzeyi, ses düzeyinin bu katıdır (efektlerin altında kalsın).
 const MUZIK_ORANI: float = 0.5
@@ -43,7 +44,7 @@ func _exit_tree() -> void:
 func cal(ad: String) -> void:
 	if ad == _parca or not PARCALAR.has(ad):
 		return
-	var akis: AudioStream = load(PARCALAR[ad])
+	var akis: AudioStream = load(SesPaketleri.yol("muzik", PARCALAR[ad]))
 	if akis == null:
 		return
 	_parca = ad
@@ -54,6 +55,14 @@ func cal(ad: String) -> void:
 	yeni.play()
 	# Animasyonlar azaltılmışsa geçiş anında olur.
 	_gecis = 1.0 if Ayarlar.animasyonlar_azaltilmis else 0.0
+
+
+## Ses paketi değişti: çalan parça yeni paketten (yumuşak geçişle) sürer.
+func paketi_uygula() -> void:
+	var parca: String = _parca
+	_parca = ""
+	if parca != "":
+		cal(parca)
 
 
 func calan_parca() -> String:

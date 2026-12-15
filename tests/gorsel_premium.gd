@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -53,6 +53,10 @@ func _calistir() -> void:
 			await _tekrar(ana, menu)
 		"sefer":
 			await _sefer(ana, menu)
+		"duzen":
+			await _duzen(ana, menu)
+		"gorunum":
+			await _gorunum(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -103,6 +107,86 @@ func _sefer(ana: Node, menu: AnaMenu) -> void:
 		zaman.bir_saat_ilerle()
 	ana.call("_bolgeyi_sec", "")
 	await _cek("s6_altmis_gun", 60)
+
+
+## Serbest mod ve kendi ülken (TASARIM 5f): düzenleme çubuğu, kendi ülken paneli, boyanmış harita,
+## ücretsiz sınır uyarısı, serbest modda başka fırça, ülke seçimi ve oyun içi.
+func _duzen(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _cek("d0_ulke_sec", 90)
+	ana.call("_duzenlemeyi_ac")
+	await _cek("d1_cubuk")
+	var cubuk: Node = ana.get("_duzenleyici")
+	cubuk.call("_paneli_ac")
+	var panel: Node = cubuk.get("_panel")
+	(panel.get("_ad") as LineEdit).text = "Anadolu Birliği"
+	panel.set("_renk", 6)
+	panel.set("_dikey", true)
+	panel.call("_yenile")
+	await _cek("d2_panel")
+	panel.emit_signal("tamam_basildi", "Anadolu Birliği", HaritaDuzeni.renkler()[6], panel.call("bayrak"))
+	var oyun: Oyun = ana.get("_oyun")
+	var tur: Ulke = oyun.dunya.ulkeler["TUR"]
+	for i: int in 9:
+		ana.call("_duzenlenen_bolgeye_dokunuldu", tur.baslangic_bolgeleri[i])
+	var kamera: Node = ana.get("_kamera")
+	kamera.call("odaklan", tur.anakara_kutusu.grow(150.0))
+	await _cek("d3_sinir_uyarisi", 90)
+	Magaza.sahip_olunanlar = {"serbest_mod": true}
+	ana.call("_firca_sec_basildi")
+	ana.call("_duzenlenen_bolgeye_dokunuldu", "GRC_1")
+	for i: int in range(9, mini(13, tur.baslangic_bolgeleri.size())):
+		ana.call("_duzenlenen_bolgeye_dokunuldu", tur.baslangic_bolgeleri[i])
+	ana.call("_duzenleyici_cubugunu_guncelle")
+	await _cek("d4_serbest_firca", 60)
+	ana.call("_duzenlemeyi_kapat")
+	ana.call("_bolgeyi_sec", tur.baslangic_bolgeleri[0])
+	await _cek("d5_ulke_secimi", 60)
+	oyun.oyuncuyu_sec(HaritaDuzeni.ID)
+	await _cek("d6_oyunda", 90)
+
+
+## Görünüm paketi (TASARIM 10e-3): mağaza kartı, ayarlarda ses paketi, Buzul ve Çöl temalarıyla harita.
+func _gorunum(ana: Node, menu: AnaMenu) -> void:
+	menu.call("_sahiplik_degisti")
+	menu.call("_magazayi_ac", null)
+	var kaydirma: ScrollContainer = _ilk_kaydirma(menu)
+	if kaydirma != null:
+		await _bekle(10)
+		kaydirma.scroll_vertical = int(kaydirma.get_v_scroll_bar().max_value)
+	await _cek("g1_magaza")
+	menu.call("_magazayi_kapat")
+	Magaza.sahip_olunanlar = {"gorunum_paketi": true}
+	Ayarlar.ses_paketi = "seyir"
+	menu.call("_sahiplik_degisti")
+	menu.call("_alt_paneli_ac", menu.get("_ayarlar_paneli"))
+	await _cek("g2_ayarlar")
+	menu.call("_alt_paneli_kapat", menu.get("_ayarlar_paneli"))
+	var muzik: Node = ana.get("_muzik")
+	print("müzik parçası: ", muzik.call("calan_parca"), " · ", SesPaketleri.yol("muzik", "menu.wav"))
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	var oyun: Oyun = ana.get("_oyun")
+	var harita: Node = ana.get("_harita")
+	var kamera: Node = ana.get("_kamera")
+	for tema: String in ["buzul", "col"]:
+		Ayarlar.harita_temasi = tema
+		harita.call("temayi_uygula")
+		kamera.call("odaklan", oyun.dunya.ulkeler["DEU"].anakara_kutusu.grow(600.0))
+		await _cek("g3_" + tema, 90)
+	Ayarlar.harita_temasi = "standart"
+	Ayarlar.ses_paketi = "standart"
+
+
+func _ilk_kaydirma(dugum: Node) -> ScrollContainer:
+	for cocuk: Node in dugum.get_children():
+		if cocuk is ScrollContainer and (cocuk as Control).is_visible_in_tree():
+			return cocuk
+		var bulunan: ScrollContainer = _ilk_kaydirma(cocuk)
+		if bulunan != null:
+			return bulunan
+	return null
 
 
 ## Bir yıllık hızlı oyun (oyuncunun ülkesini yapay zekâ yönetir), sonra Sıralama → Ülkem →

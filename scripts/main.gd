@@ -34,6 +34,12 @@ var _arayuz: Arayuz = null
 var _tekrar_katmani: TekrarKatmani = null
 var _tekrar_cubugu: TekrarCubugu = null
 var _tekrar: TekrarOynatici = null
+## Harita düzenleme (TASARIM 5f): açıkken haritaya dokunmak bölgeyi fırçanın ülkesine verir.
+var _duzenleyici: DuzenleyiciCubugu = null
+var _duzenleniyor: bool = false
+var _firca: String = ""
+## "Fırça seç"e basıldı: sonraki dokunuş fırçayı seçer.
+var _firca_seciliyor: bool = false
 var _ana_menu: AnaMenu = null
 ## Mücadele sonucunun gösterildiği saat; aynı saatteki kaybetme paneli yinelenmez.
 var _mucadele_sonucu_saati: int = -1
@@ -196,6 +202,16 @@ func _ready() -> void:
 	_tekrar.goruntu_kaydedildi.connect(func(yol: String) -> void:
 		_tekrar_cubugu.mesaj_goster(Dil.m("Görüntü kaydedildi: %s") % yol if yol != "" else tr("Görüntü kaydedilemedi.")))
 	_arayuz.tekrar_istendi.connect(_tekrar_istendi)
+	_duzenleyici = DuzenleyiciCubugu.new()
+	_duzenleyici.name = "DuzenleyiciCubugu"
+	add_child(_duzenleyici)
+	_arayuz.duzenle_istendi.connect(_duzenlemeyi_ac)
+	_duzenleyici.kendi_ulken_tamam.connect(_kendi_ulken_tanimlandi)
+	_duzenleyici.firca_sec_basildi.connect(_firca_sec_basildi)
+	_duzenleyici.geri_al_basildi.connect(func() -> void:
+		if _oyun.duzen.geri_al(_oyun):
+			_duzenleme_degisti())
+	_duzenleyici.bitti_basildi.connect(_duzenlemeyi_kapat)
 	_arayuz.oyna_istendi.connect(_oyun.oyuncuyu_sec)
 	_arayuz.karar_secildi.connect(_karar_secildi)
 	_arayuz.komsular_degisti.connect(_harita.komsulari_goster)
@@ -279,6 +295,9 @@ func _ready() -> void:
 	_ana_menu.devam_istendi.connect(_devam_secildi)
 	_ana_menu.grafik_degisti.connect(_harita.grafigi_uygula)
 	_ana_menu.tema_degisti.connect(_harita.temayi_uygula)
+	_ana_menu.ses_paketi_degisti.connect(func() -> void:
+		_muzik.paketi_uygula()
+		_ses.paketi_uygula())
 	_ana_menu.modeller_degisti.connect(_harita.modelleri_uygula)
 	_muzik.cal("menu")
 	_ana_menu.goster(not _bekleyen_kayit.is_empty(),
@@ -380,6 +399,12 @@ func _notification(what: int) -> void:
 func _geri_istendi() -> void:
 	if _tekrar.suruyor:
 		_tekrar.kapat()
+		return
+	if _duzenleniyor:
+		if _duzenleyici.panel_acik_mi():
+			_duzenleyici.paneli_kapat()
+		else:
+			_duzenlemeyi_kapat()
 		return
 	if _ana_menu.gorunur_mu():
 		if not _ana_menu.geri_basildi():
@@ -508,6 +533,13 @@ func _gorunum_degisti() -> void:
 func _haritaya_dokunuldu(dunya_konumu: Vector2) -> void:
 	# Tekrar izlenirken haritaya dokunmak bir şey seçmez (kaydırma ve yakınlaştırma çalışır).
 	if _tekrar.suruyor:
+		return
+	if _duzenleniyor:
+		var bolge_cokgeni: Cokgen = _oyun.dunya.noktadaki_cokgen(dunya_konumu)
+		if bolge_cokgeni == null:
+			bolge_cokgeni = _oyun.dunya.en_yakin_cokgen(dunya_konumu, YAKIN_DOKUNMA_YARICAPI / _kamera.zoom.x)
+		if bolge_cokgeni != null:
+			_duzenlenen_bolgeye_dokunuldu(bolge_cokgeni.bolge_id)
 		return
 	# Oyuncunun filo kartına dokunmak filo kartını açar (birlik kartı açıkken değil).
 	if _oyun.oyuncu_secildi_mi() and _secili_birlikler.is_empty():
@@ -1254,6 +1286,79 @@ func _tekrar_istendi() -> void:
 	_harita.tekrar_modu(true)
 	_kamera.dunyayi_goster()
 	OS.low_processor_usage_mode = false
+
+
+## Ülke seçiminde "Haritayı düzenle" (TASARIM 5f): arayüz gizlenir, düzenleme çubuğu açılır.
+func _duzenlemeyi_ac() -> void:
+	if _oyun.oyuncu_secildi_mi():
+		return
+	_bolgeyi_sec("")
+	_duzenleniyor = true
+	_firca_seciliyor = false
+	if _firca == "" and _oyun.dunya.ulkeler.has(HaritaDuzeni.ID):
+		_firca = HaritaDuzeni.ID
+	_arayuz.visible = false
+	_duzenleyici.paneli_doldur(_oyun.duzen.ozel)
+	_duzenleyici.show()
+	_duzenleyici_cubugunu_guncelle()
+
+
+func _duzenlemeyi_kapat() -> void:
+	_duzenleniyor = false
+	_firca_seciliyor = false
+	_oyun.duzen.bitir(_oyun)
+	if not _oyun.dunya.ulkeler.has(_firca):
+		_firca = ""
+	_duzenleyici.hide()
+	_arayuz.visible = true
+	_harita.yenile()
+	_harita.birlikleri_yenile()
+
+
+func _serbest_mod_acik() -> bool:
+	return Magaza.acik_mi("ozellik", "serbest_mod")
+
+
+func _kendi_ulken_tanimlandi(ad: String, renk: Color, bayrak: Dictionary) -> void:
+	_oyun.duzen.ozel_ulkeyi_tanimla(_oyun, ad, renk, bayrak)
+	Bayraklar.unut(HaritaDuzeni.ID)
+	_firca = HaritaDuzeni.ID
+	_firca_seciliyor = false
+	_duzenleme_degisti()
+
+
+func _firca_sec_basildi() -> void:
+	if not _serbest_mod_acik():
+		_duzenleyici.mesaj_goster(tr("Başka ülkelerin sınırlarını değiştirmek serbest modla açılır (Ana menü → Mağaza)."))
+		return
+	_firca_seciliyor = true
+	_duzenleyici.firca_seciliyor()
+
+
+func _duzenlenen_bolgeye_dokunuldu(bolge_id: String) -> void:
+	if _firca_seciliyor:
+		_firca = _oyun.dunya.bolgeler[bolge_id].sahip
+		_firca_seciliyor = false
+		_duzenleyici_cubugunu_guncelle()
+		return
+	var neden: String = _oyun.duzen.boya(_oyun, bolge_id, _firca, _serbest_mod_acik())
+	if neden != "":
+		_duzenleyici.mesaj_goster(tr(neden))
+		return
+	_ses.cal("emir")
+	_duzenleme_degisti()
+
+
+func _duzenleme_degisti() -> void:
+	_harita.yenile()
+	_harita.birlikleri_yenile()
+	_duzenleyici_cubugunu_guncelle()
+
+
+func _duzenleyici_cubugunu_guncelle() -> void:
+	var ulke: Ulke = _oyun.dunya.ulkeler.get(_firca)
+	_duzenleyici.firca_goster(ulke, _oyun.dunya.ulkenin_bolge_sayisi(_firca) if ulke != null else 0)
+	_duzenleyici.dugmeleri_ayarla(_serbest_mod_acik(), _oyun.duzen.geri_alinabilir_mi())
 
 
 func _tekrar_kapandi() -> void:

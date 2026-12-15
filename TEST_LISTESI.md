@@ -499,3 +499,32 @@ kaydırma, tekerlek = yakınlaştırma.
     - Kıtadaki bölgelerin yarısını al → "Zafer!" ve "Kıtandaki bölgelerin %50 ya da fazlası…".
     - Kaydet, çık, devam et → sefer sürmeli (öteki kıtalar yine gri).
     - İngilizcede "Map: South America", "Out of campaign".
+90. **Serbest mod ve kendi ülken** — Yeni oyun → "Ülkeni seç"in yanında "Haritayı düzenle". Bas →
+    arayüz kaybolmalı, altta "Haritayı düzenle" kartı, "Fırça: yok" ve dört düğme olmalı.
+    - "Kendi ülken" → ad yaz (klavye açılmalı), harita rengi seç (seçilen kare sarı kenarlı),
+      "Şeritler: Yatay/Dikey" ve üç şeride dokunarak bayrağı değiştir; önizleme hemen değişmeli.
+      "Tamam" → fırça kendi ülken olmalı ("… · 0 bölge").
+    - Haritada bölgelere dokun → seçtiğin renge boyanmalı, bölge sayısı artmalı. 9. bölgede "Ücretsiz
+      sürümde kendi ülken en çok 8 bölge alır." yazmalı. "Geri al" son boyamayı kaldırmalı.
+    - Bir ülkenin başkentini al → o ülkenin başkenti başka bölgesine geçmeli (başkent işareti).
+    - Tek bölgeli bir ülkeye (ör. Lüksemburg) dokun → "Bir ülkenin son bölgesi alınamaz."
+    - "Fırça seç (kilitli)" → mağaza uyarısı. Deneme modunda "Serbest mod"u al (Ana menü → Mağaza),
+      yeniden düzenle: "Fırça seç" → bir ülkeye dokun → fırça o ülke olmalı; başka ülkenin bölgesine
+      dokun → ona geçmeli. Kendi ülkene 8'den fazla bölge verilebilmeli.
+    - "Düzenlemeyi bitir" → arayüz dönmeli. Kendi ülkenin bölgesine dokun → panelde adı, bayrağı,
+      nüfusu ve "Bu ülkeyle oyna" olmalı. Oyna → üst çubukta kendi bayrağın ve adın olmalı, kamera
+      ülkene gitmeli; başkentindeki tümenler senin olmalı.
+    - Birkaç gün oynat, kaydet, çık, devam et → harita, kendi ülkenin adı/rengi/bayrağı aynı olmalı.
+    - Düzenlenmiş haritada başarım açılmamalı. Mücadelede "Haritayı düzenle" görünmemeli.
+    - Kıta seferinde yalnızca kıtanın bölgeleri boyanmalı ("Bu bölge seferin dışında.").
+    - İngilizcede "Edit map", "Your own country", "Pick brush", "Undo", "Finish editing".
+91. **Görünüm paketi** — Ana menü → Mağaza → listenin altında "Görünüm paketi" (Buzul ve Çöl renk
+    örnekleri). Ayarlar → "Ses paketi: Standart"; basınca değişmemeli (Seyir kilitli). Deneme modunda
+    "Görünüm paketi"ni al:
+    - Ayarlar → "Ses paketi: Seyir" → menü müziği yumuşakça başka bir parçaya geçmeli. Bir düğmeye
+      bas → tıklama sesi daha pes ve yumuşak olmalı. Yeniden bas → "Standart"a dönmeli.
+    - "Harita teması" artık Buzul ve Çöl'e de geçmeli; harita renkleri (buz mavisi deniz / kum tonları)
+      değişmeli, ülkeler ayırt edilebilmeli.
+    - Oyunda savaşa gir → savaş müziği de Seyir paketinden çalmalı.
+    - "Denemeyi sıfırla" → ses paketi ve tema Standart'a dönmeli.
+    - İngilizcede "Sound pack: Voyage", "Glacier", "Desert", "Look pack".

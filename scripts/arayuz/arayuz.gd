@@ -29,6 +29,8 @@ signal hava_istendi(geri: bool)
 signal sonuc_kapatildi
 ## Özetteki (sonuç ekranı ya da Sıralama → Ülkem) "Tekrarı izle"ye basıldı.
 signal tekrar_istendi
+## Ülke seçiminde "Haritayı düzenle" (TASARIM 5f).
+signal duzenle_istendi
 ## Ülke olayı kartında bir seçenek seçildi (bkz. KararPaneli).
 signal karar_secildi(sira: int)
 ## Oyuncu "Ordu: YZ" düğmesini açıp kapadığında yayılır.
@@ -162,6 +164,7 @@ func kur(dunya: Dunya) -> void:
 	dikey.add_child(_ust_cubuk)
 	_ust_cubuk.yz_yonetimi_degisti.connect(func(acik: bool) -> void: yz_yonetimi_degisti.emit(acik))
 	_ust_cubuk.siralama_degisti.connect(_siralama_degisti)
+	_ust_cubuk.duzenle_istendi.connect(func() -> void: duzenle_istendi.emit())
 	_ust_cubuk.gorevler_degisti.connect(_gorevler_degisti)
 	_ust_cubuk.butce_istendi.connect(func() -> void:
 		if _butce_paneli.visible:

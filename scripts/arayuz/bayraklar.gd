@@ -36,7 +36,9 @@ static func doku(ulke: Ulke) -> Texture2D:
 		return _dokular[ulke.id]
 	_yukle()
 	var sonuc: Texture2D = null
-	if _atlas != null and _sira.has(ulke.id):
+	if not ulke.ozel_bayrak.is_empty():
+		sonuc = uc_serit(ulke.ozel_bayrak)
+	elif _atlas != null and _sira.has(ulke.id):
 		var sira: int = int(_sira[ulke.id])
 		var parca: AtlasTexture = AtlasTexture.new()
 		parca.atlas = _atlas
@@ -47,6 +49,26 @@ static func doku(ulke: Ulke) -> Texture2D:
 		sonuc = _yedek(HaritaPaleti.ulke_rengi(ulke))
 	_dokular[ulke.id] = sonuc
 	return sonuc
+
+
+## Oyuncunun kurduğu ülkenin bayrağı (TASARIM 5f): üç eşit şerit. `bayrak`: {"yon": "yatay" | "dikey",
+## "renkler": [üç renk metni]}.
+static func uc_serit(bayrak: Dictionary) -> Texture2D:
+	var resim: Image = Image.create_empty(YEDEK_BOYUT.x, YEDEK_BOYUT.y, false, Image.FORMAT_RGBA8)
+	var renkler: Array = bayrak.get("renkler", [])
+	var dikey: bool = str(bayrak.get("yon", "yatay")) == "dikey"
+	for i: int in 3:
+		var renk: Color = Color(str(renkler[i])) if i < renkler.size() else Color.WHITE
+		@warning_ignore("integer_division")
+		var serit: Rect2i = Rect2i(i * YEDEK_BOYUT.x / 3, 0, YEDEK_BOYUT.x / 3 + 1, YEDEK_BOYUT.y) if dikey \
+				else Rect2i(0, i * YEDEK_BOYUT.y / 3, YEDEK_BOYUT.x, YEDEK_BOYUT.y / 3 + 1)
+		resim.fill_rect(serit, renk)
+	return ImageTexture.create_from_image(resim)
+
+
+## Önbellekteki bayrağı unutur (kendi ülkenin bayrağı değişince).
+static func unut(ulke_id: String) -> void:
+	_dokular.erase(ulke_id)
 
 
 ## Atlasta bu ülkenin gerçek bayrağı var mı (yoksa yedek çizilir)?

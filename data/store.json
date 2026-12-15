@@ -1,17 +1,19 @@
 {
-	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo, tema, mücadele, kural ve sefer id'leri.",
+	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo, tema, mücadele, kural, sefer, özellik ve ses paketi id'leri.",
 	"urunler": [
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar ve kıta seferleri.",
+			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve Seyir ses paketi.",
 			"simge": "baskent",
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
-				"tema": ["eski_kagit", "gece"],
+				"tema": ["eski_kagit", "gece", "buzul", "col"],
 				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"],
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
-				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"]
+				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"],
+				"ozellik": ["serbest_mod"],
+				"ses": ["seyir"]
 			}
 		},
 		{
@@ -36,11 +38,25 @@
 			"acar": {"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"]}
 		},
 		{
+			"id": "serbest_mod",
+			"ad": "Serbest mod",
+			"aciklama": "Oyuna başlamadan her ülkenin sınırlarını değiştir; kendi ülkene istediğin kadar bölge ver. Tam sürümde zaten var.",
+			"simge": "siyasi",
+			"acar": {"ozellik": ["serbest_mod"]}
+		},
+		{
 			"id": "tema_paketi",
 			"ad": "Harita temaları",
 			"aciklama": "Eski kâğıt ve Gece. Tam sürümde zaten var.",
 			"simge": "alan",
 			"acar": {"tema": ["eski_kagit", "gece"]}
+		},
+		{
+			"id": "gorunum_paketi",
+			"ad": "Görünüm paketi",
+			"aciklama": "Buzul ve Çöl harita temaları ile Seyir ses paketi: üç yeni müzik parçası ve daha yumuşak efektler. Tam sürümde zaten var.",
+			"simge": "ses",
+			"acar": {"tema": ["buzul", "col"], "ses": ["seyir"]}
 		},
 		{
 			"id": "destek",

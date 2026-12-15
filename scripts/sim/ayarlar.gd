@@ -23,6 +23,8 @@ static var grafik_dusuk: bool = false
 static var rehber_adimi: int = 0
 ## Seçili harita teması (data/map_themes.json id'si; bkz. HaritaPaleti).
 static var harita_temasi: String = "standart"
+## Seçili ses paketi (data/sound_packs.json id'si; bkz. SesPaketleri).
+static var ses_paketi: String = "standart"
 ## Yakınlaşınca haritada 3B birlik modelleri (bkz. ModelKatmani).
 static var modeller_3b: bool = true
 ## Telefonda önemli olaylarda kısa titreşim (bkz. Titresim).
@@ -44,6 +46,7 @@ static func kaydet() -> void:
 		"grafik_dusuk": grafik_dusuk,
 		"rehber_adimi": rehber_adimi,
 		"harita_temasi": harita_temasi,
+		"ses_paketi": ses_paketi,
 		"modeller_3b": modeller_3b,
 		"titresim": titresim,
 		"dil": dil,
@@ -60,6 +63,7 @@ static func yukle() -> void:
 	grafik_dusuk = false
 	rehber_adimi = 0
 	harita_temasi = "standart"
+	ses_paketi = "standart"
 	modeller_3b = true
 	titresim = true
 	dil = ""
@@ -77,6 +81,7 @@ static func yukle() -> void:
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
 	harita_temasi = str(sozluk.get("harita_temasi", "standart"))
+	ses_paketi = str(sozluk.get("ses_paketi", "standart"))
 	modeller_3b = bool(sozluk.get("modeller_3b", true))
 	titresim = bool(sozluk.get("titresim", true))
 	dil = str(sozluk.get("dil", ""))

@@ -1256,6 +1256,35 @@ Adımlar:
 - Yeni oyun panelinde üçüncü sütun "Harita: …"; kilitli seferde "Başla" → "Mağazada gör".
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr sefer`.
 
+## Paket: P6 Serbest mod ve kendi ülken (2026-12-15)
+
+- `HaritaDuzeni` (`Oyun.duzen`, data/custom_country.json): `ozel` (kendi ülkenin tanımı) ve `bolgeler`
+  (bölge → yeni ev sahibi). Boyama bölgenin hem `sahip`ini hem `ev_sahibi`ni değiştirir; yeni
+  `Bolge.koken` (id öneki) değişmez ve taban sanayi artık `koken`in `ozgun_nufus`/`ozgun_gsyh`'sinden
+  hesaplanır (düzenleme bölgenin sanayisini değiştirmesin). Ülke nüfus/GSYH/başkent ev sahipliğinden
+  yeniden toplanır (`Ulke.ozgun_baskent` öncelikli). Kayıtta "duzen"; `kayittan_yukle` en başta uygular.
+- Kendi ülken `OZL` kodlu bir `Ulke` olarak `dunya.ulkeler`/`ulke_listesi`ne eklenir; `ozel_renk`
+  (HaritaPaleti.ulke_rengi önce buna bakar) ve `ozel_bayrak` (Bayraklar.uc_serit). Bölgesi kalmazsa
+  `bitir`de silinir.
+- Ücretsiz: kendi ülken ≤ 8 bölge. `serbest_mod` ürünü (`acar.ozellik`): "Fırça seç" ve sınırsız.
+- Arayüz: üst çubukta "Haritayı düzenle" (ülke seçilince gizlenir), `DuzenleyiciCubugu` (altta kart,
+  `KendiUlkenPaneli` aynı katmanda). LineEdit için ortak temaya stil eklendi.
+- CanvasLayer'daki çubuklar ortak temayı kendiliğinden almıyor: kök Control'e
+  `theme = ArayuzTemasi.olustur()` verilmeli (TekrarCubugu da düzeltildi).
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr duzen`.
+
+## Paket: P7 Görünüm paketleri (2026-12-15)
+
+- `gorunum_paketi` ürünü: `acar.tema` [buzul, col] (data/map_themes.json) ve `acar.ses` [seyir].
+- Ses paketleri data/sound_packs.json'da; `SesPaketleri.yol(dosya)` seçili pakete göre
+  `music/<klasör>/` ya da `sounds/<klasör>/` yolunu verir. `Ayarlar.ses_paketi` kaydedilir;
+  ayarlardaki "Ses paketi" düğmesi `ses_paketi_degisti` yayar, main müzik ve ses yöneticisine
+  `paketi_uygula()` dedirtir.
+- Seyir müzikleri `tools/muzik_uret.py` (telli tını), efektler `tools/ses_uret.py` (`seyir()`
+  son işlemi) ile üretilir; standart dosyaların içeriği değişmedi. music/seyir/*.import elle
+  yazıldı (loop_mode=2).
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr gorunum`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

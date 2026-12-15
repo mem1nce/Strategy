@@ -31,7 +31,7 @@ static func denetle(oyun: Oyun) -> Array[Dictionary]:
 	var yeniler: Array[Dictionary] = []
 	var ulke_id: String = oyun.oyuncu_ulkesi
 	# Özel kurallarla oynanan oyunda başarım açılmaz (TASARIM 5d).
-	if ulke_id == "" or oyun.ozel_kurallar_var_mi():
+	if ulke_id == "" or oyun.ozel_kurallar_var_mi() or oyun.duzen.var_mi():
 		return yeniler
 	for t: Dictionary in tanimlar():
 		var id: String = t["id"]

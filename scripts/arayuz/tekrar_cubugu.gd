@@ -32,6 +32,7 @@ func _ready() -> void:
 	_kenar = MarginContainer.new()
 	_kenar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_kenar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kenar.theme = ArayuzTemasi.olustur()
 	add_child(_kenar)
 	var alt: VBoxContainer = VBoxContainer.new()
 	alt.alignment = BoxContainer.ALIGNMENT_END

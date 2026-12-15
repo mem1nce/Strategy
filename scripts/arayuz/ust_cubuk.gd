@@ -16,6 +16,8 @@ signal teknoloji_degisti(acik: bool)
 signal ticaret_degisti(acik: bool)
 ## Ülke kartına (hazine ve kaynaklar) dokunulunca yayılır: Bütçe paneli açılır.
 signal butce_istendi
+## "Ülkeni seç"in yanındaki "Haritayı düzenle" düğmesine basıldı (TASARIM 5f).
+signal duzenle_istendi
 
 const ULKE_KARTI_GENISLIGI: float = 520.0
 const BAYRAK_YUKSEKLIGI: float = 40.0
@@ -46,6 +48,9 @@ var _istikrar: HBoxContainer = null
 var _insan_gucu: HBoxContainer = null
 var _uretim: HBoxContainer = null
 var _secim_yazisi: PanelContainer = null
+## "Ülkeni seç" yazısı ve "Haritayı düzenle" düğmesi birlikte; ülke seçilince (mücadelede hemen) gizlenir.
+var _secim_sirasi: HBoxContainer = null
+var _duzenle: Button = null
 var _tarih: Label = null
 var _durdur: Button = null
 var _hiz_dugmeleri: Array[Button] = []
@@ -77,7 +82,7 @@ func oyuncuyu_goster(ulke: Ulke) -> void:
 	_bayrak_yeri.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
 	_ulke_adi.text = ulke.ad
 	_ulke_karti.show()
-	_secim_yazisi.hide()
+	_secim_sirasi.hide()
 	_araclar.show()
 
 
@@ -242,10 +247,17 @@ func _secim_yazisini_kur() -> void:
 	ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(ortalayici)
 
+	_secim_sirasi = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	_secim_sirasi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ortalayici.add_child(_secim_sirasi)
 	_secim_yazisi = PanelContainer.new()
 	_secim_yazisi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_secim_yazisi.add_theme_stylebox_override("panel", _hap_kutusu())
-	ortalayici.add_child(_secim_yazisi)
+	_secim_sirasi.add_child(_secim_yazisi)
+	_duzenle = Bilesenler.ikincil_dugme("Haritayı düzenle", "siyasi", Vector2(0.0, DURDUR_DUGMESI_BOYUTU.y))
+	_duzenle.add_theme_constant_override("icon_max_width", int(Bilesenler.SIMGE_BOYUTU))
+	_duzenle.pressed.connect(func() -> void: duzenle_istendi.emit())
+	_secim_sirasi.add_child(_duzenle)
 	var yazi: Label = Bilesenler.baslik("Ülkeni seç", ArayuzTemasi.YAZI_BASLIK)
 	yazi.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
 	yazi.custom_minimum_size = Vector2(380.0, DURDUR_DUGMESI_BOYUTU.y - 16.0)

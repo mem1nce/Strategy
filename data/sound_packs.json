@@ -1,0 +1,7 @@
+{
+	"not": "Ses paketleri (bkz. TASARIM.md 10e-3): müzik ve efekt klasörleri. Dosyalar tools/muzik_uret.py ve tools/ses_uret.py ile üretilir. Kilitli paketler data/store.json'da (acar.ses).",
+	"paketler": [
+		{"id": "standart", "ad": "Standart", "muzik": "res://music", "ses": "res://sounds"},
+		{"id": "seyir", "ad": "Seyir", "muzik": "res://music/seyir", "ses": "res://sounds/seyir"}
+	]
+}

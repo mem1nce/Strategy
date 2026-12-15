@@ -22,6 +22,15 @@ var baskent_bolgesi: String = ""
 ## Ülkenin oyun başındaki bölgelerinin id'leri. O anki bölgeleri için
 ## Dunya.ulkenin_bolgeleri() kullanılır.
 var baslangic_bolgeleri: PackedStringArray = PackedStringArray()
+## world.json'daki nüfus ve GSYH; harita düzenlenince `nufus` ve `gsyh_milyon_dolar` bunlardan
+## yeniden toplanır (bkz. HaritaDuzeni).
+var ozgun_nufus: int = 0
+var ozgun_gsyh: int = 0
+var ozgun_baskent: String = ""
+## Yalnızca oyuncunun kurduğu ülkede (bkz. HaritaDuzeni): harita rengi (saydamsa paletten) ve
+## bayrak ({"yon": "yatay" | "dikey", "renkler": [üç renk metni]}; boşsa atlastan).
+var ozel_renk: Color = Color(0.0, 0.0, 0.0, 0.0)
+var ozel_bayrak: Dictionary = {}
 
 
 static func sozlukten(veri: Dictionary) -> Ulke:
@@ -31,9 +40,12 @@ static func sozlukten(veri: Dictionary) -> Ulke:
 	ulke.kita = str(veri.get("kita", ""))
 	ulke.nufus = int(veri.get("nufus", 0))
 	ulke.gsyh_milyon_dolar = int(veri.get("gsyh_milyon_dolar", 0))
+	ulke.ozgun_nufus = ulke.nufus
+	ulke.ozgun_gsyh = ulke.gsyh_milyon_dolar
 	ulke.renk_indeksi = int(veri.get("renk", 1))
 	ulke.etiket = Cokgen.noktaya_cevir(veri.get("etiket", []))
 	ulke.baskent_bolgesi = str(veri.get("baskent_bolgesi", ""))
+	ulke.ozgun_baskent = ulke.baskent_bolgesi
 
 	var kutu: Array = veri.get("anakara_kutusu", [])
 	if kutu.size() >= 4:

@@ -8,6 +8,9 @@ var id: String = ""
 ## değişmez; ekonomi (bkz. Oyun.bolge_sanayisi) her gün her bölge için okuduğu için yüklerken
 ## bir kez çıkarılır.
 var ev_sahibi: String = ""
+## Bölgenin özgün ülkesi (id öneki); harita düzenlense de değişmez. Taban sanayi buna göre
+## hesaplanır (bkz. Oyun.bolge_sanayisi, HaritaDuzeni).
+var koken: String = ""
 var ad: String = ""
 ## Herhangi bir bölgenin sahibi her değiştiğinde bir artar (ör. uzun koşu, bölge paylarını
 ## yalnızca sahiplik değişince yeniden sayar).
@@ -82,6 +85,7 @@ static func sozlukten(veri: Dictionary) -> Bolge:
 	var bolge: Bolge = Bolge.new()
 	bolge.id = str(veri.get("id", ""))
 	bolge.ev_sahibi = bolge.id.get_slice("_", 0)
+	bolge.koken = bolge.ev_sahibi
 	bolge.ad = Dil.veri_adi(veri, bolge.id)
 	bolge.sahip = str(veri.get("sahip", ""))
 	bolge.baskent = bool(veri.get("baskent", false))

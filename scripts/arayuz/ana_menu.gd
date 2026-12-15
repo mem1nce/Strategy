@@ -19,6 +19,8 @@ signal grafik_degisti
 signal modeller_degisti
 ## Harita teması (ya da temaların kilidi) değişti.
 signal tema_degisti
+## Ses paketi (müzik ve efektler) değişti (TASARIM 10e-3).
+signal ses_paketi_degisti
 
 const BASLIK: String = "Yerküre"
 const ALT_BASLIK: String = "Gerçek dünya haritasında strateji"
@@ -104,6 +106,7 @@ var _muzik: Button = null
 var _titresim: Button = null
 var _dil: Button = null
 var _tema: Button = null
+var _ses_paketi: Button = null
 var _modeller: Button = null
 var _alt_baslik: Label = null
 ## Sağ alttaki düğmeler (Başarımlar, Mağaza); bir alt panel açıkken gizlenir.
@@ -305,6 +308,7 @@ func _sahiplik_degisti() -> void:
 	_ayar_yazilarini_yenile()
 	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
 	tema_degisti.emit()
+	ses_paketi_degisti.emit()
 
 
 ## Açık temalar arasında bir sonrakine geçer (kilitliler atlanır; onlar mağazada görünür).
@@ -606,9 +610,18 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		Dil.uygula(Ayarlar.dil)
 		get_tree().reload_current_scene.call_deferred())
 
+	# Ses paketi: açık paketler arasında döner (kilitliler mağazada; TASARIM 10e-3).
+	_ses_paketi = _dugme_ekle(izgara, "")
+	_ses_paketi.pressed.connect(func() -> void:
+		Ayarlar.ses_paketi = SesPaketleri.sonraki()
+		Ayarlar.kaydet()
+		_ayar_yazilarini_yenile()
+		ses_paketi_degisti.emit())
+
 	var kapat: Button = _dugme_ekle(izgara, "Kapat")
 	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
-	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve dil, kapat.
+	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve dil,
+	# ses paketi ve kapat.
 	izgara.move_child(_grafik, 1)
 
 	ortalayici.hide()
@@ -626,6 +639,8 @@ func _ayar_yazilarini_yenile() -> void:
 	_ses_duzeyi.text = Dil.m("Ses: %%%d") % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
 	_tema.text = Dil.m("Harita teması:\n%s") % Dil.m(str(HaritaPaleti.tema()["ad"]))
+	if _ses_paketi != null:
+		_ses_paketi.text = Dil.m("Ses paketi: %s") % Dil.m(str(SesPaketleri.secili().get("ad", "Standart")))
 	_modeller.text = "3B modeller: Açık" if _modeller.button_pressed else "3B modeller: Kapalı"
 	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
 	_titresim.text = "Titreşim: Açık" if _titresim.button_pressed else "Titreşim: Kapalı"

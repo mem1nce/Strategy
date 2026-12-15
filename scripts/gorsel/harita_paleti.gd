@@ -72,6 +72,8 @@ const SEFER_DISI_KOYULUGU: float = 0.45
 
 ## Ülkenin haritadaki rengi.
 static func ulke_rengi(ulke: Ulke) -> Color:
+	if ulke.ozel_renk.a > 0.0:
+		return ulke.ozel_renk
 	if _palet.is_empty():
 		temayi_uygula()
 	return _palet[posmod(ulke.renk_indeksi - 1, _palet.size())]

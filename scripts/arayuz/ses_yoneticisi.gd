@@ -6,23 +6,24 @@ extends Node
 ## binmesin diye her sesin bir bekleme süresi vardır; en yüksek oyun hızında bu süre uzar.
 ## Aynı anda en çok AZAMI_KANAL ses çalar. Ayarlar.sessiz ve Ayarlar.ses_duzeyi'ne uyar.
 
+## Ses -> dosya adı; klasörü seçili ses paketinden gelir (bkz. SesPaketleri).
 const SESLER: Dictionary[String, String] = {
-	"tiklama": "res://sounds/click.wav",
-	"onay": "res://sounds/confirm.wav",
-	"hata": "res://sounds/error.wav",
-	"emir": "res://sounds/order.wav",
-	"muharebe": "res://sounds/battle.wav",
-	"ele_gecirme": "res://sounds/capture.wav",
-	"savas_ilani": "res://sounds/war.wav",
-	"uretim": "res://sounds/production.wav",
-	"zafer": "res://sounds/victory.wav",
-	"kaybetme": "res://sounds/defeat.wav",
-	"baris": "res://sounds/peace.wav",
-	"deniz_muharebesi": "res://sounds/naval.wav",
-	"isyan": "res://sounds/unrest.wav",
-	"gorev": "res://sounds/mission.wav",
-	"basarim": "res://sounds/achievement.wav",
-	"teslim": "res://sounds/surrender.wav",
+	"tiklama": "click.wav",
+	"onay": "confirm.wav",
+	"hata": "error.wav",
+	"emir": "order.wav",
+	"muharebe": "battle.wav",
+	"ele_gecirme": "capture.wav",
+	"savas_ilani": "war.wav",
+	"uretim": "production.wav",
+	"zafer": "victory.wav",
+	"kaybetme": "defeat.wav",
+	"baris": "peace.wav",
+	"deniz_muharebesi": "naval.wav",
+	"isyan": "unrest.wav",
+	"gorev": "mission.wav",
+	"basarim": "achievement.wav",
+	"teslim": "surrender.wav",
 }
 const AZAMI_KANAL: int = 4
 ## Aynı sesin iki çalınışı arasındaki en kısa süre (milisaniye).
@@ -36,14 +37,20 @@ var _son_calinma: Dictionary[String, int] = {}
 
 
 func _ready() -> void:
-	for ad: String in SESLER:
-		var akis: AudioStream = load(SESLER[ad])
-		if akis != null:
-			_akislar[ad] = akis
+	paketi_uygula()
 	for i: int in AZAMI_KANAL:
 		var kanal: AudioStreamPlayer = AudioStreamPlayer.new()
 		add_child(kanal)
 		_kanallar.append(kanal)
+
+
+## Sesleri seçili ses paketinden (yeniden) yükler.
+func paketi_uygula() -> void:
+	_akislar.clear()
+	for ad: String in SESLER:
+		var akis: AudioStream = load(SesPaketleri.yol("ses", SESLER[ad]))
+		if akis != null:
+			_akislar[ad] = akis
 
 
 ## `ad`, SESLER'deki anahtarlardan biridir. Sessizse, ses bekleme süresindeyse ya da boş

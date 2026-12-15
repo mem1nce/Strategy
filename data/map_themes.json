@@ -24,6 +24,18 @@
 			"ulkeler": ["#93404A", "#A2643A", "#9C8D45", "#56834A", "#2F7363", "#44879F", "#46549E", "#7C5CA3", "#90436B"],
 			"deniz": {"derin": "#04070D", "orta": "#091220", "kiyi": "#173049"},
 			"kagit_gucu": 0.03
+		},
+		{
+			"id": "buzul", "ad": "Buzul",
+			"ulkeler": ["#C98A93", "#D9B08C", "#E6DDA8", "#A9C9A4", "#7FB3A8", "#A8D3E6", "#8C9FD1", "#B9A6D6", "#9C7B97"],
+			"deniz": {"derin": "#1B3A52", "orta": "#2F5F7D", "kiyi": "#7FB2C9"},
+			"kagit_gucu": 0.06
+		},
+		{
+			"id": "col", "ad": "Çöl",
+			"ulkeler": ["#B5523B", "#D08544", "#E2C07A", "#A5A15A", "#6F8A55", "#5F9C95", "#7C6E9C", "#B07FA0", "#8C5A3C"],
+			"deniz": {"derin": "#0B2B2E", "orta": "#134549", "kiyi": "#2E7470"},
+			"kagit_gucu": 0.12
 		}
 	]
 }

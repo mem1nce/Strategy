@@ -229,6 +229,17 @@ static func olustur() -> Theme:
 	tema.set_stylebox("grabber_highlight", "VScrollBar", kutu(KENAR, KOSE_HAP, 4))
 	tema.set_stylebox("grabber_pressed", "VScrollBar", kutu(IKINCIL_YAZI, KOSE_HAP, 4))
 
+	# Yazı kutusu (ör. kendi ülkenin adı): kart zemini, odakta vurgu kenarı.
+	var yazi_kutusu: StyleBoxFlat = _dugme_kutusu(YUKSEK_YUZEY, KENAR)
+	var yazi_kutusu_odak: StyleBoxFlat = _dugme_kutusu(YUKSEK_YUZEY, VURGU)
+	yazi_kutusu_odak.set_border_width_all(2)
+	tema.set_stylebox("normal", "LineEdit", yazi_kutusu)
+	tema.set_stylebox("focus", "LineEdit", yazi_kutusu_odak)
+	tema.set_color("font_color", "LineEdit", YAZI)
+	tema.set_color("caret_color", "LineEdit", VURGU)
+	tema.set_color("font_placeholder_color", "LineEdit", IKINCIL_YAZI)
+	tema.set_color("selection_color", "LineEdit", Color(VURGU, 0.35))
+
 	# Onay pencereleri: panel gibi görünür; düğmeler 96 x 96 dokunma sınırının üstünde.
 	var pencere: StyleBoxFlat = kutu(YUZEY, KOSE_BUYUK, BOSLUK_3)
 	pencere.border_color = KENAR

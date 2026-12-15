@@ -478,6 +478,32 @@ seferin açıklaması ve ülke sayısı yazar. Okyanusya seçenek değildir (7 �
   açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
 - Mücadeleler bütün dünyada geçer; sefer seçimi onları etkilemez.
 
+## 5f. Serbest mod ve kendi ülken
+
+`sim/harita_duzeni.gd` (HaritaDuzeni, `Oyun.duzen`); ayarlar data/custom_country.json. Yeni oyunda,
+ülke seçilmeden önce üst çubuktaki "Ülkeni seç" yazısının yanında **"Haritayı düzenle"** düğmesi
+vardır (mücadelede yoktur). Basınca arayüz gizlenir, altta düzenleme çubuğu çıkar: seçili **fırça**
+(bayrak ve ad), "Kendi ülken", "Fırça seç", "Geri al" ve "Düzenlemeyi bitir". Haritada bir bölgeye dokunmak o
+bölgeyi fırçanın ülkesine verir.
+
+- **Kendi ülken:** ad (en çok 24 harf), harita rengi (8 renkten biri) ve basit bayrak (yatay ya da
+  dikey üç şerit, her şerit 8 renkten biri; önizlemeli). "Tamam" deyince fırça kendi ülken olur.
+  Kendi ülkenin kodu `OZL`dir; bölgesi kalmazsa düzenleme bitince silinir. Kıtası, bölgelerinin çoğunun
+  kıtasıdır; başkenti en kalabalık bölgesidir.
+- **Fırça seç** (yalnızca serbest modda): sonraki dokunuşta o bölgenin sahibi fırça olur; böylece
+  herhangi bir ülkenin sınırları değiştirilebilir.
+- **Kurallar:** bir ülkenin son bölgesi alınamaz. Kıta seferinde yalnızca seferin ülkelerinin bölgeleri
+  düzenlenir. Ücretsiz sürümde kendi ülken en çok 8 bölge alır ve "Fırça seç" kilitlidir; ikisi de
+  `serbest_mod` ürünüyle (ya da tam sürümle) açılır (`acar.ozellik: ["serbest_mod"]`).
+- **Etkisi:** verilen bölgenin hem sahibi hem "ev sahibi" yeni ülke olur (yeni başlangıç haritası;
+  isyan ve zafer buna göre). Bölgenin sanayisi değişmez: taban sanayi, bölgenin özgün ülkesinin
+  (`Bolge.koken`, id öneki) verisinden hesaplanır. Ülkelerin nüfus ve GSYH'si ev sahipliğine göre
+  yeniden toplanır; başkentini kaybeden ülkenin başkenti en kalabalık bölgesine geçer. Bölgedeki
+  tümenler yeni sahibe geçer. Kendi ülkenin hazinesi, gelirinin başlangıç günü kadarıdır.
+- **Kayıt:** kendi ülkenin tanımı ve düzenlenmiş bölgeler (bölge → ev sahibi) kayıtta saklanır;
+  yüklemede her şey bundan yeniden hesaplanır.
+- **Başarımlar:** düzenlenmiş haritada başarım açılmaz (özel kurallardaki gibi).
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -1273,11 +1299,14 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
   kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
   - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları, bütün
-    mücadele paketleri, özel kurallar ve kıta seferleri.
+    mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve ses paketleri.
   - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
   - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
   - **Kıta seferleri** (`kita_seferleri`): Güney Amerika dışındaki dört sefer (bkz. 5e).
+  - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
+    (bkz. 5f).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
+  - **Görünüm paketi** (`gorunum_paketi`): Buzul ve Çöl temaları ile "Seyir" ses paketi (bkz. 10e-3).
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
   kaydından ayrı dosyadadır; kayıt silinse de kalır.
@@ -1297,6 +1326,20 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
 - **Harita temaları** data/map_themes.json'da: 9 ülke rengi, deniz renkleri, kâğıt dokusunun
   gücü. Ayarlar'daki "Harita teması" düğmesi açık temalar arasında döner. Ücretsiz: Standart ve
   **Kolay ayırt edilen** (renkleri ayırt etmekte zorlananlar için).
+
+## 10e-3. Görünüm paketi
+
+Premium P7. Oyunun gücünü değiştirmez; yalnızca görünüm ve ses.
+
+- **İki harita teması** (data/map_themes.json): **Buzul** (soğuk, açık pastel ülkeler; buz mavisi
+  deniz) ve **Çöl** (kum, kil ve toprak tonları; koyu turkuaz deniz). Mağaza kartında renk örnekleri.
+- **Ses paketi** (data/sound_packs.json): bir ses paketi, müzik ve efekt dosyalarının klasörüdür.
+  **Standart** (music/, sounds/) ücretsizdir. **Seyir** (music/seyir/, sounds/seyir/): üç yeni müzik
+  parçası (`tools/muzik_uret.py` farklı akorlar, tempo ve telli çalgıya benzer ezgiyle sentezler) ve
+  daha yumuşak, tok efektler (`tools/ses_uret.py` standart efektleri pesleştirip yumuşatır ve hafif
+  yankı ekler). Ayarlar'daki **"Ses paketi"** düğmesi açık paketler arasında döner; çalan müzik
+  hemen yeni paketten sürer. Kilitli paket atlanır, mağazada görünür (`acar.ses`).
+- Ürün `gorunum_paketi` (`acar.tema: [buzul, col]`, `acar.ses: [seyir]`); tam sürüm de açar.
 
 ## 10f. Ülke bonusları
 
@@ -1561,8 +1604,8 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P3 | ✅ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
 | P4 | ✅ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
 | P5 | ✅ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
-| P6 | ⬜ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
-| P7 | ⬜ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
+| P6 | ✅ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
+| P7 | ✅ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
 hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün her biri üretimin en az

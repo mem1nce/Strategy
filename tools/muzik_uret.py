@@ -10,6 +10,10 @@ davuldan üretilir. Ezgi, tohumlu rastgele sayı üreteciyle akor ve beşli (pen
 notalarından seçilir; bu yüzden her çalıştırmada aynı sonuç çıkar. Parçalar döngüseldir: sona
 taşan sönümler başa eklenir, yankı da döngü üzerinde hesaplanır, başı ile sonu kesintisiz birleşir.
 Çıktı: 22 050 Hz, tek kanal, 16 bit.
+
+İki ses paketi üretilir (bkz. TASARIM.md 10e-3): standart (music/) ve "Seyir" (music/seyir/). Seyir
+parçaları başka akorlar ve tempoyla, telli çalgıya benzer (ağır sönen, parlak başlangıçlı) bir ezgi
+ve daha parlak bir pad sesiyle yazılır.
 """
 
 import wave
@@ -18,7 +22,6 @@ from pathlib import Path
 import numpy as np
 
 KOK = Path(__file__).resolve().parent.parent
-CIKTI = KOK / "music"
 ORNEKLEME = 22050
 TEPE = 0.45
 
@@ -46,6 +49,39 @@ PARCALAR = {
 }
 
 
+# Seyir paketi (premium, TASARIM 10e-3): aynı yapı, başka renk. "ezgi": "telli" telli çalgıya benzer
+# ezgi; "pad_parlak": pad'in üst kısmi oranı.
+SEYIR = {
+    # Fa majör, geniş ve sakin: I - iii - IV - V (yavaş).
+    "menu": {
+        "tempo": 56, "olcu": 16, "tohum": 101, "ezgi_yogunlugu": 0.3, "davul": False,
+        "ezgi": "telli", "pad_parlak": 0.4,
+        "akorlar": [[41, 53, 57, 60], [45, 52, 57, 60], [46, 53, 58, 62], [48, 55, 60, 64]],
+        "dizi": [65, 67, 69, 72, 74, 77, 79],
+    },
+    # Sol majör / Mi minör, yürüyüş hissi: I - V - vi - IV.
+    "baris": {
+        "tempo": 78, "olcu": 16, "tohum": 113, "ezgi_yogunlugu": 0.42, "davul": False,
+        "ezgi": "telli", "pad_parlak": 0.4,
+        "akorlar": [[43, 55, 59, 62], [38, 54, 57, 62], [40, 55, 59, 64], [36, 55, 60, 64]],
+        "dizi": [67, 69, 71, 74, 76, 79, 81],
+    },
+    # Do minör, ağır ve kararlı: i - VII - VI - V.
+    "savas": {
+        "tempo": 90, "olcu": 16, "tohum": 127, "ezgi_yogunlugu": 0.32, "davul": True,
+        "ezgi": "telli", "pad_parlak": 0.4,
+        "akorlar": [[36, 48, 51, 55], [34, 46, 50, 53], [32, 48, 51, 56], [31, 47, 50, 55]],
+        "dizi": [60, 62, 63, 67, 68, 71, 72],
+    },
+}
+
+# Paket -> (klasör, parçalar).
+PAKETLER = {
+    "standart": (KOK / "music", PARCALAR),
+    "seyir": (KOK / "music" / "seyir", SEYIR),
+}
+
+
 def frekans(midi):
     return 440.0 * 2.0 ** ((midi - 69) / 12.0)
 
@@ -66,14 +102,14 @@ def ekle(hedef, parca, baslangic):
             kalan = kalan[k:]
 
 
-def pad(notalar, sure):
+def pad(notalar, sure, parlak=0.25):
     """Akorun yumuşak, hafif ayrık akortlu (koro etkili) sürekli sesi; yavaş giriş ve çıkış."""
     t = np.arange(int((sure + 1.5) * ORNEKLEME)) / ORNEKLEME
     dalga = np.zeros(len(t))
     for m in notalar:
         f = frekans(m)
         for sapma in (-0.0015, 0.0015):
-            dalga += np.sin(2 * np.pi * f * (1 + sapma) * t) + 0.25 * np.sin(2 * np.pi * 2 * f * (1 + sapma) * t)
+            dalga += np.sin(2 * np.pi * f * (1 + sapma) * t) + parlak * np.sin(2 * np.pi * 2 * f * (1 + sapma) * t)
     giris = np.clip(t / 0.8, 0.0, 1.0)
     cikis = np.clip((sure + 1.5 - t) / 1.5, 0.0, 1.0)
     return dalga * giris * cikis / (len(notalar) * 2)
@@ -92,6 +128,16 @@ def can(nota, sure):
     f = frekans(nota)
     dalga = np.sin(2 * np.pi * f * t) + 0.2 * np.sin(2 * np.pi * 3 * f * t) * np.exp(-6 * t)
     return dalga * np.clip(t / 0.01, 0.0, 1.0) * np.exp(-2.2 * t)
+
+
+def telli(nota, sure):
+    """Telli çalgıya benzer ezgi notası: parlak başlangıç (hızla sönen üst kısmiler), uzun sönüm."""
+    t = np.arange(int(sure * ORNEKLEME)) / ORNEKLEME
+    f = frekans(nota)
+    dalga = np.sin(2 * np.pi * f * t)
+    for k, g in ((2, 0.5), (3, 0.3), (4, 0.18), (5, 0.1)):
+        dalga += g * np.sin(2 * np.pi * k * f * t) * np.exp(-(4.0 + 2.5 * k) * t)
+    return 0.8 * dalga * np.clip(t / 0.004, 0.0, 1.0) * np.exp(-1.6 * t)
 
 
 def davul(guclu):
@@ -131,7 +177,7 @@ def parca_uret(tanim):
     for o in range(tanim["olcu"]):
         akor = akorlar[o % len(akorlar)]
         bas_ = int(o * olcu_suresi * ORNEKLEME)
-        ekle(pad_izi, pad(akor[1:], olcu_suresi), bas_)
+        ekle(pad_izi, pad(akor[1:], olcu_suresi, tanim.get("pad_parlak", 0.25)), bas_)
         for v in (0, 2):
             ekle(bas_izi, bas(akor[0] - 12 if akor[0] > 40 else akor[0], 2 * vurus), bas_ + int(v * vurus * ORNEKLEME))
         # Ezgi: sekizliklerde, akor notalarına ve diziye yakın, küçük adımlarla.
@@ -146,7 +192,8 @@ def parca_uret(tanim):
             havuz = akor_notalari if akor_notalari and rng.random() < 0.6 else adaylar
             nota = int(rng.choice(havuz))
             onceki = nota
-            ekle(ezgi_izi, can(nota, 2.0), bas_ + int(s * vurus / 2 * ORNEKLEME))
+            ezgi_notasi = telli(nota, 2.5) if tanim.get("ezgi") == "telli" else can(nota, 2.0)
+            ekle(ezgi_izi, ezgi_notasi, bas_ + int(s * vurus / 2 * ORNEKLEME))
         if tanim["davul"]:
             for v, guclu in ((0, True), (1.5, False), (2, True), (3.5, False)):
                 ekle(davul_izi, davul(guclu), bas_ + int(v * vurus * ORNEKLEME))
@@ -168,13 +215,14 @@ def yaz(yol, dalga):
 
 
 def main():
-    CIKTI.mkdir(exist_ok=True)
-    for ad, tanim in PARCALAR.items():
-        dalga = parca_uret(tanim)
-        yaz(CIKTI / (ad + ".wav"), dalga)
-        # Döngü noktasında sıçrama olmamalı: son ve ilk örnek arasındaki fark küçük.
-        print("%-9s %.1f sn, döngü sıçraması %.4f" % (ad + ".wav", len(dalga) / ORNEKLEME,
-                                                     abs(dalga[-1] - dalga[0]) / max(1e-9, np.max(np.abs(dalga)))))
+    for paket, (klasor, parcalar) in PAKETLER.items():
+        klasor.mkdir(parents=True, exist_ok=True)
+        for ad, tanim in parcalar.items():
+            dalga = parca_uret(tanim)
+            yaz(klasor / (ad + ".wav"), dalga)
+            # Döngü noktasında sıçrama olmamalı: son ve ilk örnek arasındaki fark küçük.
+            print("%-9s %-9s %.1f sn, döngü sıçraması %.4f" % (paket, ad + ".wav", len(dalga) / ORNEKLEME,
+                                                             abs(dalga[-1] - dalga[0]) / max(1e-9, np.max(np.abs(dalga)))))
 
 
 if __name__ == "__main__":
