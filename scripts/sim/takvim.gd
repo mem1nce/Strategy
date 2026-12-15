@@ -36,4 +36,4 @@ static func gun_metni(baslangic_unix: int, toplam_saat: int) -> String:
 static func metin(baslangic_unix: int, toplam_saat: int) -> String:
 	var tarih: Dictionary = Time.get_datetime_dict_from_unix_time(baslangic_unix + toplam_saat * SAATTEKI_SANIYE)
 	var ay: int = tarih["month"]
-	return "%d %s %d, %02d:00" % [tarih["day"], AY_ADLARI[ay - 1], tarih["year"], tarih["hour"]]
+	return "%d %s %d, %02d:00" % [tarih["day"], Dil.m(AY_ADLARI[ay - 1]), tarih["year"], tarih["hour"]]

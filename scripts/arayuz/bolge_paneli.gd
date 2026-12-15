@@ -248,7 +248,7 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 		_kara.deger_ayarla(str(komsular["kara"].size()), HaritaGorunumu.KARA_KOMSUSU_RENGI)
 		_deniz.deger_ayarla(str(komsular["deniz"].size()), HaritaGorunumu.DENIZ_GECISI_RENGI)
 		_arazi.deger_ayarla(_arazi_metni(dunya.arazi_turu(bolge.id)))
-		_isyan.deger_ayarla("%%%d" % ceili(bolge.isyan), ArayuzTemasi.TEHLIKE)
+		_isyan.deger_ayarla(Dil.m("%%%d") % ceili(bolge.isyan), ArayuzTemasi.TEHLIKE)
 		_isyan.visible = bolge.isyan > 0.0
 	_oyna.visible = oyna_dugmesi_gorunur
 	_savas.visible = savas_dugmesi_gorunur
@@ -274,7 +274,7 @@ func _bolgeyi_doldur(ulke: Ulke, bolge: Bolge, kendi: bool, yabanci_oyunda: bool
 		_iliski_yeri.add_child(Bilesenler.rozet("Savaşta", ArayuzTemasi.TEHLIKE))
 	elif yabanci_oyunda:
 		_iliski_yeri.add_child(Bilesenler.rozet("Tarafsız"))
-	_ulke.text = "%s · %s" % [ulke.ad, ulke.kita]
+	_ulke.text = Dil.m("%s · %s") % [ulke.ad, Dil.m(ulke.kita)]
 	_nufus.deger_ayarla(Bicim.nufus(bolge.nufus))
 	_gsyh.deger_ayarla(Bicim.para(ulke.gsyh_milyon_dolar))
 	_tahkimat.deger_ayarla("%d/%d" % [bolge.tahkimat, InsaDugmeleri.tahkimat_azami])
@@ -285,11 +285,11 @@ func _bolgeyi_doldur(ulke: Ulke, bolge: Bolge, kendi: bool, yabanci_oyunda: bool
 func _secimi_doldur(ulke: Ulke, bolge: Bolge, ozet: Dictionary) -> void:
 	_bayragi_koy(_buyuk_bayrak_yeri, ulke, BUYUK_BAYRAK_YUKSEKLIGI)
 	_secim_adi.text = ulke.ad
-	_secim_alt.text = "%s · Dokunulan bölge: %s" % [ulke.kita, bolge.ad]
+	_secim_alt.text = Dil.m("%s · Dokunulan bölge: %s") % [Dil.m(ulke.kita), bolge.ad]
 	_secim_bonus.text = UlkeBonuslari.metin(ulke.id)
 	_cubugu_ayarla("nufus", float(ozet.get("nufus_orani", 0.0)), Bicim.nufus(ulke.nufus))
-	_cubugu_ayarla("sanayi", float(ozet.get("sanayi_orani", 0.0)), "+%s/gün" % Bicim.kisa(float(ozet.get("sanayi", 0.0))))
-	_cubugu_ayarla("ordu", float(ozet.get("ordu_orani", 0.0)), "%d tümen" % int(ozet.get("tumen", 0)))
+	_cubugu_ayarla("sanayi", float(ozet.get("sanayi_orani", 0.0)), Dil.m("+%s/gün") % Bicim.kisa(float(ozet.get("sanayi", 0.0))))
+	_cubugu_ayarla("ordu", float(ozet.get("ordu_orani", 0.0)), Dil.m("%d tümen") % int(ozet.get("tumen", 0)))
 
 
 func _cubugu_ayarla(ad: String, oran: float, metin: String) -> void:
@@ -303,7 +303,7 @@ static func _arazi_metni(tur: String) -> String:
 	match tur:
 		"dag":
 			var arazi: Dictionary = VeriOkuyucu.sozluk_oku("res://data/balance.json").get("arazi", {})
-			return "Dağ +%%%d" % roundi((float(arazi.get("dag_savunma", 1.3)) - 1.0) * 100.0)
+			return Dil.m("Dağ +%%%d") % roundi((float(arazi.get("dag_savunma", 1.3)) - 1.0) * 100.0)
 		"col":
 			return "Çöl"
 	return "Düz"
@@ -335,7 +335,7 @@ func birlikleri_yaz(metin: String, gorunur: bool) -> void:
 
 
 func _savas_basildi() -> void:
-	_savas_onayi.dialog_text = "%s'a savaş ilan etmek istiyor musun?" % _ulke_adi
+	_savas_onayi.dialog_text = Dil.m("%s'a savaş ilan etmek istiyor musun?") % _ulke_adi
 	_savas_onayi.popup_centered()
 
 

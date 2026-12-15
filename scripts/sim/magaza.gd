@@ -14,6 +14,7 @@ static var odeme: Odeme = null
 ## Sahip olunan ürün id'si -> true.
 static var sahip_olunanlar: Dictionary[String, bool] = {}
 static var _urunler: Array[Dictionary] = []
+static var _dil: String = ""
 
 
 ## Açılışta bir kez: ödeme sağlayıcısını seçer ve sahipliği okur. Deneme ödemesi yalnızca hata
@@ -29,7 +30,10 @@ static func baslat() -> void:
 
 
 static func urunler() -> Array[Dictionary]:
-	if _urunler.is_empty():
+	# Dil değişince metinleri yeniden (çevrilmiş) okunur.
+	if _urunler.is_empty() or _dil != Dil.kod:
+		_dil = Dil.kod
+		_urunler.clear()
 		for u: Dictionary in (VeriOkuyucu.sozluk_oku(URUN_DOSYASI).get("urunler", []) as Array):
 			_urunler.append(u)
 	return _urunler

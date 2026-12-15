@@ -261,6 +261,7 @@ def ulkeleri_oku(kaynak_yolu):
         ulkeler[ulke_id] = {
             "id": ulke_id,
             "ad": ozellik(o, "NAME_TR", "NAME") or ulke_id,
+            "ad_en": ozellik(o, "NAME_EN", "NAME") or ulke_id,
             "kita": KITALAR.get(kita, kita),
             "nufus": int(ozellik(o, "POP_EST") or 0),
             "gsyh_milyon_dolar": int(ozellik(o, "GDP_MD", "GDP_MD_EST") or 0),
@@ -311,6 +312,7 @@ def sehirleri_oku(kaynak_yolu):
         boylam, enlem = kayit["geometry"]["coordinates"][:2]
         sehirler.append({
             "ad": ozellik(o, "NAME_TR", "NAME") or "?",
+            "ad_en": ozellik(o, "NAME_EN", "NAME") or "?",
             "ulke": ULKE_KODU_ESLEMESI.get(kod, kod),
             "nufus": int(ozellik(o, "POP_MAX") or 0),
             "konum": duzleme_cevir(boylam, enlem),
@@ -672,6 +674,7 @@ def bolgeleri_kur(ulkeler, yuzler, tohumlar, adaylar):
             bolgeler[bolge_id] = {
                 "id": bolge_id,
                 "ad": ulke_tohumlari[sira]["ad"] if ulke_tohumlari else ulkeler[ulke_id]["ad"],
+                "ad_en": ulke_tohumlari[sira]["ad_en"] if ulke_tohumlari else ulkeler[ulke_id]["ad_en"],
                 "sahip": ulke_id,
                 "baskent": sira == 0,
                 "nufus": 0,
@@ -1065,6 +1068,7 @@ def dunyayi_yaz(ulkeler, bolgeler):
         kayit = {
             "id": ulke["id"],
             "ad": ulke["ad"],
+            "ad_en": ulke["ad_en"],
             "kita": ulke["kita"],
             "nufus": ulke["nufus"],
             "gsyh_milyon_dolar": ulke["gsyh_milyon_dolar"],

@@ -1,0 +1,136 @@
+{
+	"not": "Ülke olayları ve kararlar (bkz. TASARIM.md 8i). Metinler bu oyun için yazılmıştır. Etkiler: hazine_gun (günlük gelirin katı), istikrar, insan_gucu (tümen), tumen_gucu (puan), gelir + sure_gun (oran, süreli), isyan (azaltma). Koşullar: savasta, barista, borclu, kiyi, isyan, asgari_bolge.",
+	"asgari_aralik_gun": 45,
+	"gunluk_olasilik": 0.025,
+	"tekrar_yasagi": 4,
+	"olaylar": [
+		{
+			"id": "hasat", "simge": "gelir", "baslik": "Bereketli hasat",
+			"metin": "Bu yıl tarlalar beklenenden çok verdi. Ambarlar doldu, fiyatlar düşüyor.",
+			"secenekler": [
+				{"ad": "Fazlayı dışarı sat", "etki": {"hazine_gun": 15}},
+				{"ad": "Halka ucuza dağıt", "etki": {"istikrar": 10}}
+			]
+		},
+		{
+			"id": "grev", "simge": "fabrika", "baslik": "Fabrikalarda grev",
+			"metin": "Büyük sanayi kentlerinde işçiler daha yüksek ücret için iş bıraktı.",
+			"secenekler": [
+				{"ad": "Ücretleri artır", "etki": {"hazine_gun": -10, "istikrar": 5}},
+				{"ad": "Grevi bitirmeye zorla", "etki": {"istikrar": -12, "gelir": 0.05, "sure_gun": 90}}
+			]
+		},
+		{
+			"id": "gonulluler", "simge": "ordu", "baslik": "Gönüllü akını", "kosul": {"savasta": true},
+			"metin": "Savaş haberleri yayılınca askerlik şubelerinin önünde uzun kuyruklar oluştu.",
+			"secenekler": [
+				{"ad": "Herkesi kabul et", "etki": {"insan_gucu": 3, "istikrar": -5}},
+				{"ad": "Yalnızca eğitimlileri al", "etki": {"insan_gucu": 1, "tumen_gucu": 5}}
+			]
+		},
+		{
+			"id": "yatirim", "simge": "ticaret", "baslik": "Yabancı yatırım teklifi", "kosul": {"barista": true},
+			"metin": "Büyük bir yabancı şirket ülkede üretim tesisleri kurmak istiyor; karşılığında vergi indirimi bekliyor.",
+			"secenekler": [
+				{"ad": "Teklifi kabul et", "etki": {"gelir": 0.1, "sure_gun": 180, "istikrar": -5}},
+				{"ad": "Yerli üreticiyi koru", "etki": {"istikrar": 6}}
+			]
+		},
+		{
+			"id": "liman_isleri", "simge": "liman", "baslik": "Limanlarda yoğunluk", "kosul": {"kiyi": true},
+			"metin": "Gemiler rıhtım bekliyor, mallar limanda çürüyor. Tüccarlar devletten çözüm istiyor.",
+			"secenekler": [
+				{"ad": "Rıhtımları genişlet", "etki": {"hazine_gun": -20, "gelir": 0.08, "sure_gun": 365}},
+				{"ad": "Liman vergisini kaldır", "etki": {"hazine_gun": -5, "istikrar": 5}}
+			]
+		},
+		{
+			"id": "salgin", "simge": "nufus", "baslik": "Salgın hastalık",
+			"metin": "Birkaç kentte hızla yayılan bir hastalık görüldü. Hastaneler dolmaya başladı.",
+			"secenekler": [
+				{"ad": "Karantina ilan et", "etki": {"gelir": -0.15, "sure_gun": 60, "istikrar": 5}},
+				{"ad": "Hayat sürsün", "etki": {"istikrar": -15, "insan_gucu": -1}}
+			]
+		},
+		{
+			"id": "modernizasyon", "simge": "teknoloji", "baslik": "Ordudan ödenek isteği", "kosul": {"savasta": true},
+			"metin": "Genelkurmay, cephedeki birliklerin donanımının eskidiğini bildiriyor ve ek ödenek istiyor.",
+			"secenekler": [
+				{"ad": "Ek ödenek ver", "etki": {"hazine_gun": -15, "tumen_gucu": 10}},
+				{"ad": "Bütçeyi koru", "etki": {"tumen_gucu": -3, "hazine_gun": 5}}
+			]
+		},
+		{
+			"id": "borc_krizi", "simge": "para", "baslik": "Borç krizi", "kosul": {"borclu": true},
+			"metin": "Alacaklılar faizleri yükseltmekle tehdit ediyor. Maliye bakanı iki yol öneriyor.",
+			"secenekler": [
+				{"ad": "Kemer sık", "etki": {"hazine_gun": 20, "istikrar": -15}},
+				{"ad": "Borcu yeniden yapılandır", "etki": {"gelir": -0.1, "sure_gun": 120, "hazine_gun": 10}}
+			]
+		},
+		{
+			"id": "bilim", "simge": "teknoloji", "baslik": "Genç bilim insanları",
+			"metin": "Üniversitelerden parlak bir kuşak mezun oluyor; çoğu yurt dışına gitmeyi düşünüyor.",
+			"secenekler": [
+				{"ad": "Araştırma bursu ver", "etki": {"hazine_gun": -12, "gelir": 0.05, "sure_gun": 365}},
+				{"ad": "Gitmelerine izin ver", "etki": {"hazine_gun": 4}}
+			]
+		},
+		{
+			"id": "kacakcilik", "simge": "alan", "baslik": "Sınırda kaçakçılık",
+			"metin": "Sınır kentlerinde kaçak mal ticareti büyüdü. Yerel halk bundan geçiniyor ama devlet vergi kaybediyor.",
+			"secenekler": [
+				{"ad": "Sınırı sıkılaştır", "etki": {"hazine_gun": -8, "istikrar": 5}},
+				{"ad": "Göz yum, pay al", "etki": {"hazine_gun": 10, "istikrar": -8}}
+			]
+		},
+		{
+			"id": "festival", "simge": "siyasi", "baslik": "Ulusal bayram", "kosul": {"barista": true},
+			"metin": "Kuruluş yıldönümü yaklaşıyor. Halk büyük bir kutlama bekliyor.",
+			"secenekler": [
+				{"ad": "Görkemli kutlama", "etki": {"hazine_gun": -6, "istikrar": 12}},
+				{"ad": "Sade bir tören", "etki": {"istikrar": 3}}
+			]
+		},
+		{
+			"id": "seferberlik", "simge": "ordu", "baslik": "Seferberlik tartışması", "kosul": {"savasta": true},
+			"metin": "Meclis, savaşın uzaması üzerine genel seferberlik ilan edilip edilmeyeceğini tartışıyor.",
+			"secenekler": [
+				{"ad": "Seferberlik ilan et", "etki": {"insan_gucu": 4, "istikrar": -10, "gelir": -0.05, "sure_gun": 90}},
+				{"ad": "Gönüllülükle yetin", "etki": {"insan_gucu": 1}}
+			]
+		},
+		{
+			"id": "uzlasma", "simge": "siyasi", "baslik": "Ayaklanan bölgeler", "kosul": {"isyan": true},
+			"metin": "İşgal edilen bölgelerde direniş büyüyor. Yerel ileri gelenler görüşme istiyor.",
+			"secenekler": [
+				{"ad": "Af ve özerklik vaat et", "etki": {"isyan": 40, "hazine_gun": -5}},
+				{"ad": "Sert önlem al", "etki": {"isyan": 60, "istikrar": -10}}
+			]
+		},
+		{
+			"id": "sondaj", "simge": "petrol", "baslik": "Yeni yer altı kaynakları",
+			"metin": "Jeologlar umut verici bir havza buldu. Çıkarmak pahalı ama uzun vadede kazançlı olabilir.",
+			"secenekler": [
+				{"ad": "Kendimiz işletelim", "etki": {"hazine_gun": -25, "gelir": 0.07, "sure_gun": 365}},
+				{"ad": "İşletme hakkını sat", "etki": {"hazine_gun": 12}}
+			]
+		},
+		{
+			"id": "tatbikat", "simge": "ordu", "baslik": "Büyük tatbikat önerisi", "kosul": {"barista": true},
+			"metin": "Komutanlar, ordunun hazırlığını sınamak için ülke çapında bir tatbikat öneriyor.",
+			"secenekler": [
+				{"ad": "Tatbikatı yap", "etki": {"hazine_gun": -10, "tumen_gucu": 8}},
+				{"ad": "Parayı başka yere harca", "etki": {"hazine_gun": 5}}
+			]
+		},
+		{
+			"id": "basin", "simge": "haber", "baslik": "Gazetelerde yolsuzluk haberi", "kosul": {"asgari_bolge": 3},
+			"metin": "Bir gazete, bir bakanlığın ihalelerinde usulsüzlük olduğunu yazdı. Tartışma büyüyor.",
+			"secenekler": [
+				{"ad": "Bağımsız soruşturma aç", "etki": {"hazine_gun": -4, "istikrar": 8}},
+				{"ad": "Haberi yalanla", "etki": {"istikrar": -6, "hazine_gun": 3}}
+			]
+		}
+	]
+}

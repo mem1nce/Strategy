@@ -10,13 +10,13 @@ static func kisa(sayi: float) -> String:
 	var mutlak: float = absf(sayi)
 	var isaret: String = "-" if sayi < 0.0 else ""
 	if mutlak >= 1e12:
-		return "%s%s Tn" % [isaret, _kisalt(mutlak / 1e12)]
+		return Dil.m("%s%s Tn") % [isaret, _kisalt(mutlak / 1e12)]
 	if mutlak >= 1e9:
-		return "%s%s Mr" % [isaret, _kisalt(mutlak / 1e9)]
+		return Dil.m("%s%s Mr") % [isaret, _kisalt(mutlak / 1e9)]
 	if mutlak >= 1e6:
-		return "%s%s Mn" % [isaret, _kisalt(mutlak / 1e6)]
+		return Dil.m("%s%s Mn") % [isaret, _kisalt(mutlak / 1e6)]
 	if mutlak >= 1e3:
-		return "%s%s B" % [isaret, _kisalt(mutlak / 1e3)]
+		return Dil.m("%s%s B") % [isaret, _kisalt(mutlak / 1e3)]
 	return "%s%d" % [isaret, roundi(mutlak)]
 
 
@@ -27,7 +27,7 @@ static func tutar(sayi: float) -> String:
 	var metin: String = "%.1f" % sayi
 	if metin == "-0.0":
 		metin = "0.0"
-	return metin.replace(".", ",")
+	return ondalik(metin)
 
 
 ## Örnek: 83429615 -> "83,4 Mn"
@@ -39,12 +39,14 @@ static func nufus(sayi: int) -> String:
 static func para(milyon_dolar: int) -> String:
 	if milyon_dolar <= 0:
 		return "bilinmiyor"
-	return "%s $" % kisa(milyon_dolar * 1e6)
+	return Dil.m("%s $") % kisa(milyon_dolar * 1e6)
 
 
 ## Türkçe büyük harf: "i" -> "İ", "ı" -> "I" (String.to_upper() dilden bağımsızdır ve "i"yi
 ## "I" yapar). Örnek: "Birleşik Krallık" -> "BİRLEŞİK KRALLIK"
 static func buyuk_harf(metin: String) -> String:
+	if Dil.ingilizce_mi():
+		return metin.to_upper()
 	return metin.replace("i", "İ").replace("ı", "I").to_upper()
 
 
@@ -60,4 +62,9 @@ static func _kisalt(deger: float) -> String:
 		metin = "%.2f" % deger
 	if metin.contains("."):
 		metin = metin.rstrip("0").rstrip(".")
-	return metin.replace(".", ",")
+	return ondalik(metin)
+
+
+## Ondalık ayırıcı: Türkçede virgül, İngilizcede nokta.
+static func ondalik(metin: String) -> String:
+	return metin if Dil.ingilizce_mi() else metin.replace(".", ",")

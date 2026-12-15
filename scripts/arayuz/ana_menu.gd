@@ -25,10 +25,10 @@ const BASLIK_BOYUTU: int = 104
 const SOL_BOSLUK: float = 140.0
 const LISANS_KLASORU: String = "res://lisanslar"
 const LISANS_DOSYALARI: Array[String] = ["NaturalEarth.txt", "flag-icons_MIT.txt", "Cinzel_OFL.txt", "Inter_OFL.txt"]
-const LISANS_GIRISI: String = ("Harita ve kabartma: Natural Earth (kamu malı).\n" +
-		"Bayraklar: lipis/flag-icons (MIT).\n" +
-		"Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).\n" +
-		"Simgeler bu oyun için çizilmiştir.")
+## Lisanslar panelinin giriş satırları (her biri ayrı çevrilir).
+const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu malı).",
+		"Bayraklar: lipis/flag-icons (MIT).", "Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).",
+		"Simgeler bu oyun için çizilmiştir."]
 const DUGME_BOYUTU: Vector2 = Vector2(420.0, 112.0)
 const MAGAZA_DUGMESI_BOYUTU: Vector2 = Vector2(280.0, 112.0)
 const METIN_GENISLIGI: float = 1400.0
@@ -43,75 +43,37 @@ const ACIKLAMA_YUKSEKLIGI: float = 190.0
 const KUCUK_DUGME_BOYUTU: Vector2 = Vector2(112.0, 112.0)
 const SES_ADIMI: float = 0.1
 
-const NASIL_OYNANIR_METNI_BICIMI: String = (
-		"Bir bölgeye dokunup \"Bu ülkeyle oyna\" ile ülkeni seç. İlk oyunda üstte adım adım bir " +
-		"rehber çıkar; Ayarlar'daki \"Rehber\" düğmesiyle yeniden açabilirsin.\n" +
-		"Bölgelere dokunarak bilgi al; kendi tümenlerinin olduğu bölgeye dokunup " +
-		"başka bir bölgeye yürüt.\n" +
-		"Komşu bir ülkeye savaş ilan edebilir, savaştaki bir ülkeye barış teklif " +
-		"edebilirsin. Barış panelinde tazminat ya da sınır bölgesi isteyebilir (öndeysen) " +
-		"veya verebilirsin (gerideysen); karşı tarafın kabul edip etmeyeceği önceden yazar.\n" +
-		"İstikrar: savaş, borç ve kaybedilen toprak düşürür; geliri etkiler. Ele geçirdiğin " +
-		"bölgelerde tümen yoksa isyan çıkabilir; tümen gönderip bastırmazsan bölge eski " +
-		"ülkesine döner.\n" +
-		"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça " +
-		"yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.\n" +
-		"Hava kuvvetleri: \"Tümen kur\"dan hava kanadı kur. Savaştığın ülkenin bölgesinde \"Hava " +
-		"görevi\" ile kanat gönder: oradaki muharebede tümenlerine destek olur, muharebe yoksa " +
-		"bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.\n" +
-		"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu " +
-		"bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).\n" +
-		"Zorluk: yeni oyun açarken Kolay, Normal ya da Zor seç. Yalnızca senin gelirini, hazineni, " +
-		"tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir.\n" +
-		"Haberler: soldaki gazete düğmesi dünyada olan biteni listeler; habere dokununca harita oraya " +
-		"gider. Sıralama panelindeki \"Ülkem\" ülkenin oyun başından beri nasıl büyüdüğünü gösterir.\n" +
-		"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, " +
-		"yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.\n" +
-		"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.\n" +
-		"Tümen türleri: zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%%50 fazla " +
-		"hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaş.\n" +
-		"Teknoloji: üst çubuktaki düğmeden aynı anda bir araştırma seç. Sanayi geliri, " +
-		"Silah saldırıyı, Savunma dayanıklılığı, Lojistik hızı artırır.\n" +
-		"Tahkimat: her seviye bölgeni savunanlara %%15 güç katar; bölge el değiştirince " +
-		"bir seviye düşer.\n" +
-		"Arazi: dağda savunan %%30 güçlüdür, dağa ve çöle yürümek uzun sürer; nehri geçerek " +
-		"saldıran tümen %%20 zayıf savaşır.\n" +
-		"İkmal: kendi ya da müttefik toprağından kopan (ona komşu olmayan) tümen her gün güç " +
-		"kaybeder, çölde iki katı. Düşman kıyısına çıktıysan oraya kendi filonu getir.\n" +
-		"Savaş sisi: yalnızca kendi bölgelerini, tümenlerinin olduğu yerleri ve bunların " +
-		"komşularını görürsün; karanlık bölgelerdeki düşman tümenleri görünmez.\n" +
-		"Her ülkenin küçük bir bonusu var (en çok %%15); bölge panelinde yazar.\n" +
-		"Bütçe: sol üstteki ülke kartına dokun. Gelirin sanayi, ticaret, kaynak satışı ve " +
-		"geçiş ücretlerinden gelir; ordu bakımı, kaynak alımı ve borç faizi gider. Barışta " +
-		"kendi toprağındaki tümenler daha az bakım ister; gereksiz tümeni birlik kartından " +
-		"terhis et. Hazine eksiye düşerse borçlanırsın; borç 90 günlük geliri geçerse iflas " +
-		"edersin: inşaat durur, tümenler güç kaybeder.\n" +
-		"Kaynaklar: petrol (sanayi ve zırhlılar) ve maden (inşaatlar). Fazlası kendiliğinden " +
-		"satılır, eksiği alınır; fiyat arz ve talebe göre değişir. Alamadığın petrol gelirini " +
-		"ve zırhlılarını, maden inşaatı yavaşlatır.\n" +
-		"Ticaret: üst çubuktaki \"Ticaret\" düğmesinden anlaşma teklif et, gelen teklifleri " +
-		"yanıtla. Anlaşma iki tarafa da her gün gelir getirir; kapasiteni limanlarınla " +
-		"(kıyı bölgende \"Liman\") artırırsın. Bir ülkeye ambargo uygulayabilirsin; savaş da " +
-		"ambargo sayılır.\n" +
-		"Geçitler: İstanbul, Süveyş, Panama gibi geçitlerden geçen rotalar geçidi tutana " +
-		"ücret öder. Savaştığın ülkenin geçidinden ne ticaretin ne donanman geçebilir; rota " +
-		"dolanır ya da kesilir.\n" +
-		"Barışta daha çok bölge kaybeden taraf 180 gün tazminat öder. Teslim olan ülkenin " +
-		"hazinesi başkentini alana geçer.\n" +
-		"Diplomasi: yabancı bir bölgede \"Diplomasi\" düğmesine bas. Saldırmazlık paktı bir yıl " +
-		"boyunca iki ülkenin birbirine savaş açmasını engeller. İttifakta müttefikine saldıran, " +
-		"seninle de savaşa girer (sana saldırana da müttefiklerin girer). Kabul için yakınlık " +
-		"gerekir: ticaret, ortak düşman ve pakt yakınlığı artırır; ambargo ve yakın zamandaki " +
-		"savaş azaltır.\n" +
-		"Donanma: limanı olan kıyı bölgende \"Tümen kur\"dan Filo seç. Filo kartına dokunup bir " +
-		"kıyı bölgesine dokunarak onu gönder. Düşman filolarıyla aynı kıyıda çarpışır. Düşmanın " +
-		"kıyısında ondan güçlü filon varsa orası ablukadadır: oradan denizden asker geçemez, " +
-		"ticaret rotası geçemez. Savaştığın ülkenin geçidinden filon da geçemez.\n" +
-		"Sol kenardaki düğmeler haritayı değiştirir: siyasi, diplomasi (sen / müttefik / pakt / " +
-		"savaştığın / tarafsız), ekonomi (bölgelerin sanayisi) ve ticaret (rotalar, limanlar, geçitler; " +
-		"geçide dokununca bilgisi açılır).\n" +
-		"Amaç: kıtandaki bölgelerin %%%d'ı ya da daha fazlasını ele geçirmek ya da " +
-		"ülkeni teslim olmaktan korumak.")
+## Nasıl oynanır paragrafları; her biri tek parça çevrilir (bkz. Dil). Sonuncusu zafer oranını alır.
+const NASIL_OYNANIR_PARAGRAFLARI: Array[String] = [
+	"Bir bölgeye dokunup \"Bu ülkeyle oyna\" ile ülkeni seç. İlk oyunda üstte adım adım bir rehber çıkar; Ayarlar'daki \"Rehber\" düğmesiyle yeniden açabilirsin.",
+	"Bölgelere dokunarak bilgi al; kendi tümenlerinin olduğu bölgeye dokunup başka bir bölgeye yürüt.",
+	"Komşu bir ülkeye savaş ilan edebilir, savaştaki bir ülkeye barış teklif edebilirsin. Barış panelinde tazminat ya da sınır bölgesi isteyebilir (öndeysen) veya verebilirsin (gerideysen); karşı tarafın kabul edip etmeyeceği önceden yazar.",
+	"İstikrar: savaş, borç ve kaybedilen toprak düşürür; geliri etkiler. Ele geçirdiğin bölgelerde tümen yoksa isyan çıkabilir; tümen gönderip bastırmazsan bölge eski ülkesine döner.",
+	"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.",
+	"Hava kuvvetleri: \"Tümen kur\"dan hava kanadı kur. Savaştığın ülkenin bölgesinde \"Hava görevi\" ile kanat gönder: oradaki muharebede tümenlerine destek olur, muharebe yoksa bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.",
+	"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).",
+	"Zorluk: yeni oyun açarken Kolay, Normal ya da Zor seç. Yalnızca senin gelirini, hazineni, tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir.",
+	"Haberler: soldaki gazete düğmesi dünyada olan biteni listeler; habere dokununca harita oraya gider. Sıralama panelindeki \"Ülkem\" ülkenin oyun başından beri nasıl büyüdüğünü gösterir.",
+	"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.",
+	"Hazinenle kendi bölgelerinde tümen, fabrika ya da tahkimat kur.",
+	"Tümen türleri: zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%%50 fazla hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaş.",
+	"Teknoloji: üst çubuktaki düğmeden aynı anda bir araştırma seç. Sanayi geliri, Silah saldırıyı, Savunma dayanıklılığı, Lojistik hızı artırır.",
+	"Tahkimat: her seviye bölgeni savunanlara %%15 güç katar; bölge el değiştirince bir seviye düşer.",
+	"Arazi: dağda savunan %%30 güçlüdür, dağa ve çöle yürümek uzun sürer; nehri geçerek saldıran tümen %%20 zayıf savaşır.",
+	"İkmal: kendi ya da müttefik toprağından kopan (ona komşu olmayan) tümen her gün güç kaybeder, çölde iki katı. Düşman kıyısına çıktıysan oraya kendi filonu getir.",
+	"Savaş sisi: yalnızca kendi bölgelerini, tümenlerinin olduğu yerleri ve bunların komşularını görürsün; karanlık bölgelerdeki düşman tümenleri görünmez.",
+	"Her ülkenin küçük bir bonusu var (en çok %%15); bölge panelinde yazar.",
+	"Bütçe: sol üstteki ülke kartına dokun. Gelirin sanayi, ticaret, kaynak satışı ve geçiş ücretlerinden gelir; ordu bakımı, kaynak alımı ve borç faizi gider. Barışta kendi toprağındaki tümenler daha az bakım ister; gereksiz tümeni birlik kartından terhis et. Hazine eksiye düşerse borçlanırsın; borç 90 günlük geliri geçerse iflas edersin: inşaat durur, tümenler güç kaybeder.",
+	"Kaynaklar: petrol (sanayi ve zırhlılar) ve maden (inşaatlar). Fazlası kendiliğinden satılır, eksiği alınır; fiyat arz ve talebe göre değişir. Alamadığın petrol gelirini ve zırhlılarını, maden inşaatı yavaşlatır.",
+	"Ticaret: üst çubuktaki \"Ticaret\" düğmesinden anlaşma teklif et, gelen teklifleri yanıtla. Anlaşma iki tarafa da her gün gelir getirir; kapasiteni limanlarınla (kıyı bölgende \"Liman\") artırırsın. Bir ülkeye ambargo uygulayabilirsin; savaş da ambargo sayılır.",
+	"Geçitler: İstanbul, Süveyş, Panama gibi geçitlerden geçen rotalar geçidi tutana ücret öder. Savaştığın ülkenin geçidinden ne ticaretin ne donanman geçebilir; rota dolanır ya da kesilir.",
+	"Barışta daha çok bölge kaybeden taraf 180 gün tazminat öder. Teslim olan ülkenin hazinesi başkentini alana geçer.",
+	"Diplomasi: yabancı bir bölgede \"Diplomasi\" düğmesine bas. Saldırmazlık paktı bir yıl boyunca iki ülkenin birbirine savaş açmasını engeller. İttifakta müttefikine saldıran, seninle de savaşa girer (sana saldırana da müttefiklerin girer). Kabul için yakınlık gerekir: ticaret, ortak düşman ve pakt yakınlığı artırır; ambargo ve yakın zamandaki savaş azaltır.",
+	"Donanma: limanı olan kıyı bölgende \"Tümen kur\"dan Filo seç. Filo kartına dokunup bir kıyı bölgesine dokunarak onu gönder. Düşman filolarıyla aynı kıyıda çarpışır. Düşmanın kıyısında ondan güçlü filon varsa orası ablukadadır: oradan denizden asker geçemez, ticaret rotası geçemez. Savaştığın ülkenin geçidinden filon da geçemez.",
+	"Sol kenardaki düğmeler haritayı değiştirir: siyasi, diplomasi (sen / müttefik / pakt / savaştığın / tarafsız), ekonomi (bölgelerin sanayisi) ve ticaret (rotalar, limanlar, geçitler; geçide dokununca bilgisi açılır).",
+	"Olaylar: ara sıra ülkene iki seçenekli bir olay gelir; oyun durur, her seçeneğin etkisi kartta yazar.",
+	"Amaç: kıtandaki bölgelerin %%%d'ı ya da daha fazlasını ele geçirmek ya da ülkeni teslim olmaktan korumak.",
+]
 
 var _kok: Control = null
 var _kayit_var: bool = false
@@ -136,6 +98,7 @@ var _ses_duzeyi: Label = null
 var _sessiz: Button = null
 var _muzik: Button = null
 var _titresim: Button = null
+var _dil: Button = null
 var _tema: Button = null
 var _modeller: Button = null
 var _alt_baslik: Label = null
@@ -222,7 +185,8 @@ func kur() -> void:
 	_kok.add_child(_yeni_oyun_onayi)
 
 	_nasil_oynanir_paneli = _bilgi_paneli_olustur("Nasıl oynanır", "bilgi",
-			NASIL_OYNANIR_METNI_BICIMI % roundi(Oyun.ZAFER_ORANI * 100))
+			"\n".join(PackedStringArray(NASIL_OYNANIR_PARAGRAFLARI.map(func(p: String) -> String: return Dil.m(p))))
+			% roundi(Oyun.ZAFER_ORANI * 100))
 	var nasil_oynanir: Button = _dugme_ekle(dikey, "Nasıl oynanır", "bilgi")
 	nasil_oynanir.pressed.connect(func() -> void: _alt_paneli_ac(_nasil_oynanir_paneli))
 
@@ -318,12 +282,12 @@ static func _ortu_dokusu() -> GradientTexture2D:
 
 ## lisanslar/ klasöründeki her metni başlığıyla birlikte tek metinde toplar.
 static func _lisans_metni() -> String:
-	var parcalar: PackedStringArray = PackedStringArray([LISANS_GIRISI])
+	var parcalar: PackedStringArray = PackedStringArray(["\n".join(PackedStringArray(LISANS_GIRISI.map(func(m: String) -> String: return Dil.m(m))))])
 	for dosya: String in LISANS_DOSYALARI:
 		var metin: String = FileAccess.get_file_as_string(LISANS_KLASORU.path_join(dosya))
 		if metin == "":
-			metin = "(lisans dosyası bulunamadı: %s)" % dosya
-		parcalar.append("— %s —\n%s" % [dosya.get_basename().replace("_", " "), metin.strip_edges()])
+			metin = Dil.m("(lisans dosyası bulunamadı: %s)") % dosya
+		parcalar.append(Dil.m("— %s —\n%s") % [dosya.get_basename().replace("_", " "), metin.strip_edges()])
 	return "\n\n".join(parcalar)
 
 
@@ -464,7 +428,7 @@ func _basarimlari_doldur() -> void:
 		aciklama.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		yazilar.add_child(aciklama)
 		if acik:
-			yazilar.add_child(Bilesenler.ikincil_yazi("Açıldı: %s" % Basarimlar.acilanlar[str(t["id"])]))
+			yazilar.add_child(Bilesenler.ikincil_yazi(Dil.m("Açıldı: %s") % Basarimlar.acilanlar[str(t["id"])]))
 		_basarim_izgarasi.add_child(kart)
 
 
@@ -574,9 +538,19 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		ortalayici.hide()
 		Gecis.ac(_lisanslar_paneli))
 
+	# Dil değişince sahne yeniden kurulur (bkz. TASARIM.md 10g); düğme her iki dilde de okunur.
+	_dil = _dugme_ekle(izgara, "")
+	_dil.text = "Dil: Türkçe" if Dil.kod == "tr" else "Language: English"
+	_dil.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	_dil.pressed.connect(func() -> void:
+		Ayarlar.dil = "en" if Dil.kod == "tr" else "tr"
+		Ayarlar.kaydet()
+		Dil.uygula(Ayarlar.dil)
+		get_tree().reload_current_scene.call_deferred())
+
 	var kapat: Button = _dugme_ekle(izgara, "Kapat")
 	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
-	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve kapat.
+	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve dil, kapat.
 	izgara.move_child(_grafik, 1)
 
 	ortalayici.hide()
@@ -591,9 +565,9 @@ func _ses_duzeyini_degistir(fark: float) -> void:
 
 func _ayar_yazilarini_yenile() -> void:
 	_animasyonlar.text = "Animasyonlar: Açık" if _animasyonlar.button_pressed else "Animasyonlar: Azaltılmış"
-	_ses_duzeyi.text = "Ses: %%%d" % roundi(Ayarlar.ses_duzeyi * 100.0)
+	_ses_duzeyi.text = Dil.m("Ses: %%%d") % roundi(Ayarlar.ses_duzeyi * 100.0)
 	_sessiz.text = "Sessiz: Açık" if _sessiz.button_pressed else "Sessiz: Kapalı"
-	_tema.text = "Harita teması:\n%s" % HaritaPaleti.tema()["ad"]
+	_tema.text = Dil.m("Harita teması:\n%s") % Dil.m(str(HaritaPaleti.tema()["ad"]))
 	_modeller.text = "3B modeller: Açık" if _modeller.button_pressed else "3B modeller: Kapalı"
 	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
 	_titresim.text = "Titreşim: Açık" if _titresim.button_pressed else "Titreşim: Kapalı"
@@ -684,7 +658,7 @@ func _secenek_aciklamasi(ebeveyn: Control) -> Label:
 
 func _zorluk_yazisini_yenile() -> void:
 	var t: Dictionary = Zorluk.tanim(_secili_zorluk())
-	_zorluk.text = "Zorluk: %s" % t.get("ad", "Normal")
+	_zorluk.text = Dil.m("Zorluk: %s") % t.get("ad", "Normal")
 	_zorluk_aciklamasi.text = str(t.get("aciklama", ""))
 
 
@@ -701,8 +675,8 @@ func _senaryo_yazisini_yenile() -> void:
 		return
 	var t: Dictionary = tanimlar[_senaryo_sirasi % tanimlar.size()]
 	var acik: bool = Magaza.acik_mi("senaryo", str(t["id"]))
-	_senaryo.text = "Senaryo: %s" % t["ad"]
-	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else "\nKilitli: tam sürümle açılır.")
+	_senaryo.text = Dil.m("Senaryo: %s") % t["ad"]
+	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else Dil.m("\nKilitli: tam sürümle açılır."))
 	_basla.text = "Başla" if acik else "Mağazada gör"
 
 

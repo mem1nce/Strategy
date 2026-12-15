@@ -76,7 +76,7 @@ func _ready() -> void:
 	terhis.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
 	terhis.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	terhis.pressed.connect(func() -> void:
-		_terhis_onayi.dialog_text = "%d tümen terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez." % _gosterilen_sayi
+		_terhis_onayi.dialog_text = Dil.m("%d tümen terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez.") % _gosterilen_sayi
 		_terhis_onayi.popup_centered())
 	yatay.add_child(terhis)
 	_terhis_onayi = ArayuzTemasi.onay_penceresi_olustur()
@@ -98,7 +98,7 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
 	_ad.text = bolge.ad
 	for cocuk: Node in _sayi_rozeti.get_children():
 		cocuk.queue_free()
-	_sayi_rozeti.add_child(Bilesenler.rozet("%d tümen" % birlikler.size(), ArayuzTemasi.VURGU, ArayuzTemasi.VURGU_USTU))
+	_sayi_rozeti.add_child(Bilesenler.rozet(Dil.m("%d tümen") % birlikler.size(), ArayuzTemasi.VURGU, ArayuzTemasi.VURGU_USTU))
 	_gosterilen_sayi = birlikler.size()
 
 	var toplam: float = 0.0

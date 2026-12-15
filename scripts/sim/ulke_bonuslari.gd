@@ -21,11 +21,14 @@ const TURLER: Array[String] = ["gelir", "fabrika_indirimi", "piyade_indirimi", "
 const AZAMI_DEGER: float = 0.15
 
 static var _ulkeler: Dictionary = {}
+static var _dil: String = ""
 
 
 static func _yukle() -> void:
-	if not _ulkeler.is_empty():
+	# Dil değişince adlar yeniden (çevrilmiş) okunur.
+	if not _ulkeler.is_empty() and _dil == Dil.kod:
 		return
+	_dil = Dil.kod
 	_ulkeler = VeriOkuyucu.sozluk_oku(BONUS_DOSYASI).get("ulkeler", {})
 
 
@@ -52,19 +55,19 @@ static func metin(ulke_id: String) -> String:
 	var etki: String = ""
 	match str(b.get("tur", "")):
 		"gelir":
-			etki = "gelir +%%%d" % yuzde
+			etki = Dil.m("gelir +%%%d") % yuzde
 		"fabrika_indirimi":
-			etki = "fabrika %%%d ucuz" % yuzde
+			etki = Dil.m("fabrika %%%d ucuz") % yuzde
 		"piyade_indirimi":
-			etki = "piyade %%%d ucuz" % yuzde
+			etki = Dil.m("piyade %%%d ucuz") % yuzde
 		"deniz_saldirisi":
-			etki = "denizden saldırı cezası %%%d az" % yuzde
+			etki = Dil.m("denizden saldırı cezası %%%d az") % yuzde
 		"kendi_toprak_savunmasi":
-			etki = "kendi toprağında savunma +%%%d" % yuzde
+			etki = Dil.m("kendi toprağında savunma +%%%d") % yuzde
 		"arastirma_hizi":
-			etki = "araştırma %%%d kısa" % yuzde
+			etki = Dil.m("araştırma %%%d kısa") % yuzde
 		"hareket_hizi":
-			etki = "tümenler %%%d hızlı" % yuzde
+			etki = Dil.m("tümenler %%%d hızlı") % yuzde
 		"bakim_indirimi":
-			etki = "bakım %%%d ucuz" % yuzde
-	return "%s: %s" % [b.get("ad", ""), etki]
+			etki = Dil.m("bakım %%%d ucuz") % yuzde
+	return Dil.m("%s: %s") % [b.get("ad", ""), etki]

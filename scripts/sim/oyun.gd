@@ -23,6 +23,8 @@ signal isyan_degisti
 signal isyan_basladi(bolge_id: String)
 ## Oyuncunun bir görevi tamamlandı (ses için; bkz. Gorevler).
 signal gorev_tamamlandi
+## Oyuncuya yeni bir karar olayı çıktı (bkz. Kararlar.bekleyen).
+signal karar_geldi
 ## Hava kanatları kuruldu, görevlendirildi, çarpıştı ya da düştü (bkz. HavaKuvvetleri).
 signal kanatlar_degisti
 ## Bir ülkenin hazinesi değiştiğinde (her oyun günü başında gelir eklenince) yayılır.
@@ -131,7 +133,7 @@ var _baslangic_gucu: float = 100.0
 ## Yapay zekânın, kurabileceği bir tümen yerine fabrika kurmayı seçme olasılığı.
 var _yz_fabrika_olasiligi: float = 0.2
 ## Savaştaki yapay zekâ, bir sınır bölgesindeki gücü karşı bölgedekinin bu katıysa saldırır.
-var _yz_saldiri_esigi: float = 1.3
+var _yz_saldiri_esigi: float = 2.0
 ## Savaş ilanını kaç günde bir değerlendireceği (yaklaşık "ayda bir").
 var _yz_savas_ilani_gun_araligi: int = 30
 ## Savaş ilan edebilmesi için hedeften en az bu kat güçlü olması gerekir.
@@ -148,7 +150,7 @@ var _yz_seyrek_karar_araligi: int = 3
 ## Barışta ordusu en güçlü (müttefik olmayan) kara komşusunun bu katına ulaşan ülke tümen kurmaz.
 var _yz_baris_ordu_carpani: float = 1.0
 ## Koşullar sağlansa bile savaş ilan etme olasılığı ("küçük bir olasılıkla").
-var _yz_savas_ilani_olasiligi: float = 0.055
+var _yz_savas_ilani_olasiligi: float = 0.025
 var _yz_azami_eszamanli_savas: int = 2
 ## Oyun başından bu kadar gün geçmeden yapay zekâ oyuncuya savaş ilan etmez.
 var _yz_oyuncuya_dokunulmazlik_gun: int = 90
@@ -164,6 +166,8 @@ var _yz_uretim_net_payi: float = 0.1
 ## Borç, limitin bu oranını geçince yapay zekâ tümen terhis eder (günde en çok bu kadar).
 var _yz_terhis_borc_orani: float = 0.5
 var _yz_gunluk_azami_terhis: int = 3
+## Toplanmada uzaklığın ihtiyacı ne kadar azalttığı (harita birimi; bkz. _cepheye_topla).
+var _yz_toplanma_mesafe_olcegi: float = 200.0
 ## Net açıksa ve bu kadar gün içinde borç limitine ulaşacaksa da terhis eder.
 var _yz_terhis_ongoru_gun: int = 60
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -221,6 +225,8 @@ var istikrar: Istikrar = Istikrar.new()
 var insan_gucu: InsanGucu = InsanGucu.new()
 ## Oyuncunun görevleri (bkz. Gorevler).
 var gorevler: Gorevler = Gorevler.new()
+## Oyuncunun olayları ve kararları (TASARIM 8i).
+var kararlar: Kararlar = Kararlar.new()
 ## Oyunun başladığı senaryo (bkz. Senaryo; yalnızca bilgi, etkileri oyun durumundadır).
 var senaryo: String = "serbest"
 ## Dünya haberleri (bkz. Haberler) ve oyuncunun büyüme grafiği (bkz. Tarihce).
@@ -318,6 +324,7 @@ func _init(yeni_dunya: Dunya) -> void:
 	_yz_uretim_net_payi = float(yz_ayarlari.get("uretim_net_payi", _yz_uretim_net_payi))
 	_yz_terhis_borc_orani = float(yz_ayarlari.get("terhis_borc_orani", _yz_terhis_borc_orani))
 	_yz_gunluk_azami_terhis = int(yz_ayarlari.get("gunluk_azami_terhis", _yz_gunluk_azami_terhis))
+	_yz_toplanma_mesafe_olcegi = float(yz_ayarlari.get("toplanma_mesafe_olcegi", _yz_toplanma_mesafe_olcegi))
 	_yz_terhis_ongoru_gun = int(yz_ayarlari.get("terhis_ongoru_gun", _yz_terhis_ongoru_gun))
 	_ulke_birlik_bolgelerini_hesapla()
 	ekonomi.baslangic_hazinelerini_kur(self)
@@ -422,7 +429,7 @@ func _yabanci_topraktakileri_isle(su_anki_saat: int) -> void:
 				birlik.bolge_id = hedef
 			_dizini_gecersiz_kil()
 	if oyuncununkiler > 0:
-		bildirim_gonder.emit("%d tümenin yabancı topraktan eve dönüyor." % oyuncununkiler, son_bolge)
+		bildirim_gonder.emit(Dil.m("%d tümenin yabancı topraktan eve dönüyor.") % oyuncununkiler, son_bolge)
 	if not dusmandakiler.is_empty():
 		if _saat_dizini_saati < 0:
 			_dizini_kur(su_anki_saat)
@@ -812,7 +819,7 @@ func _ikmali_isle() -> void:
 		birlikler = kalanlar
 		_dizini_gecersiz_kil()
 	if oyuncu_ulkesi != "" and oyuncununkiler > 0 and _oyuncu_ikmalsiz == 0:
-		bildirim_gonder.emit("%d tümenin ikmalsiz: kendi toprağından uzakta günde güç kaybediyor." % oyuncununkiler, "")
+		bildirim_gonder.emit(Dil.m("%d tümenin ikmalsiz: kendi toprağından uzakta günde güç kaybediyor.") % oyuncununkiler, "")
 	_oyuncu_ikmalsiz = oyuncununkiler
 
 
@@ -858,14 +865,14 @@ func _bolgeyi_devret(bolge: Bolge, yeni_sahip: String, su_anki_saat: int) -> voi
 	if oyuncu_ulkesi != "" and eski_sahip != yeni_sahip:
 		if yeni_sahip == oyuncu_ulkesi:
 			sayac_artir("ele_gecirilen")
-			bildirim_gonder.emit("%s bölgesini ele geçirdin." % bolge.ad, bolge.id)
+			bildirim_gonder.emit(Dil.m("%s bölgesini ele geçirdin.") % bolge.ad, bolge.id)
 		elif eski_sahip == oyuncu_ulkesi:
 			sayac_artir("kaybedilen")
-			bildirim_gonder.emit("%s bölgesini kaybettin." % bolge.ad, bolge.id)
+			bildirim_gonder.emit(Dil.m("%s bölgesini kaybettin.") % bolge.ad, bolge.id)
 	# Son bölgesi olan ülkenin başkenti düşünce yalnızca teslim haberi yazılır.
 	if eski_sahip != yeni_sahip and dunya.ulkeler.has(eski_sahip) and dunya.ulkeler[eski_sahip].baskent_bolgesi == bolge.id \
 			and dunya.ulkenin_bolge_sayisi(eski_sahip) > 0:
-		haberler.ekle(self, Haberler.BASKENT, "%s düştü: %s başkentini %s ele geçirdi." % [bolge.ad,
+		haberler.ekle(self, Haberler.BASKENT, Dil.m("%s düştü: %s başkentini %s ele geçirdi.") % [bolge.ad,
 				dunya.ulkeler[eski_sahip].ad, dunya.ulkeler[yeni_sahip].ad], bolge.id, [eski_sahip, yeni_sahip], su_anki_saat)
 	_teslimi_kontrol_et(eski_sahip, su_anki_saat)
 	_zaferi_kontrol_et()
@@ -915,7 +922,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	if kalan_hazine > 0.0:
 		hazineler[galip_id] = float(hazineler.get(galip_id, 0.0)) + kalan_hazine
 		if galip_id == oyuncu_ulkesi:
-			bildirim_gonder.emit("%s teslim oldu: hazinesi (%d) sana geçti." % [ulke.ad, roundi(kalan_hazine)],
+			bildirim_gonder.emit(Dil.m("%s teslim oldu: hazinesi (%d) sana geçti.") % [ulke.ad, roundi(kalan_hazine)],
 					ulke.baskent_bolgesi)
 	hazineler[ulke_id] = 0.0
 	if galip_id == oyuncu_ulkesi:
@@ -924,7 +931,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 		sayac_artir("savas_kazanilan")
 	elif ulke_id == oyuncu_ulkesi:
 		sayac_artir("savas_kaybedilen", _ulkenin_savas_sayisi(ulke_id))
-	haberler.ekle(self, Haberler.TESLIM, "%s, %s karşısında teslim oldu." % [ulke.ad, dunya.ulkeler[galip_id].ad],
+	haberler.ekle(self, Haberler.TESLIM, Dil.m("%s, %s karşısında teslim oldu.") % [ulke.ad, dunya.ulkeler[galip_id].ad],
 			ulke.baskent_bolgesi, [ulke_id, galip_id], su_anki_saat)
 	bolge_sahipligi_degisti.emit()
 	birlikler_degisti.emit()
@@ -1038,20 +1045,20 @@ func savas_ilan_et(ilan_eden: String, hedef: String, su_anki_saat: int) -> bool:
 	_savasa_gir(ilan_eden, hedef, su_anki_saat)
 	var ilan_eden_ulke: Ulke = dunya.ulkeler[ilan_eden]
 	if hedef == oyuncu_ulkesi and ilan_eden != oyuncu_ulkesi:
-		bildirim_gonder.emit("%s sana savaş ilan etti." % ilan_eden_ulke.ad, ilan_eden_ulke.baskent_bolgesi)
-	haberler.ekle(self, Haberler.SAVAS, "%s, %s ülkesine savaş ilan etti." % [ilan_eden_ulke.ad, dunya.ulkeler[hedef].ad],
+		bildirim_gonder.emit(Dil.m("%s sana savaş ilan etti.") % ilan_eden_ulke.ad, ilan_eden_ulke.baskent_bolgesi)
+	haberler.ekle(self, Haberler.SAVAS, Dil.m("%s, %s ülkesine savaş ilan etti.") % [ilan_eden_ulke.ad, dunya.ulkeler[hedef].ad],
 			dunya.ulkeler[hedef].baskent_bolgesi, [ilan_eden, hedef], su_anki_saat)
 	# Savunma ittifakı: hedefin müttefikleri saldırgana karşı savaşa girer (komşu olmasalar da).
 	for muttefik: String in diplomasi.savasa_girecek_muttefikler(self, ilan_eden, hedef):
 		_savasa_gir(muttefik, ilan_eden, su_anki_saat)
 		var hedef_ulke: Ulke = dunya.ulkeler[hedef]
-		haberler.ekle(self, Haberler.SAVAS, "%s, müttefiki %s için %s ile savaşa girdi." % [dunya.ulkeler[muttefik].ad,
+		haberler.ekle(self, Haberler.SAVAS, Dil.m("%s, müttefiki %s için %s ile savaşa girdi.") % [dunya.ulkeler[muttefik].ad,
 				hedef_ulke.ad, ilan_eden_ulke.ad], dunya.ulkeler[muttefik].baskent_bolgesi, [muttefik, hedef, ilan_eden], su_anki_saat)
 		if muttefik == oyuncu_ulkesi:
-			bildirim_gonder.emit("Müttefikin %s saldırıya uğradı: sen de %s ile savaştasın." % [hedef_ulke.ad, ilan_eden_ulke.ad],
+			bildirim_gonder.emit(Dil.m("Müttefikin %s saldırıya uğradı: sen de %s ile savaştasın.") % [hedef_ulke.ad, ilan_eden_ulke.ad],
 					hedef_ulke.baskent_bolgesi)
 		elif ilan_eden == oyuncu_ulkesi:
-			bildirim_gonder.emit("%s, müttefiki %s için sana savaş ilan etti." % [dunya.ulkeler[muttefik].ad, hedef_ulke.ad],
+			bildirim_gonder.emit(Dil.m("%s, müttefiki %s için sana savaş ilan etti.") % [dunya.ulkeler[muttefik].ad, hedef_ulke.ad],
 					dunya.ulkeler[muttefik].baskent_bolgesi)
 	return true
 
@@ -1124,7 +1131,7 @@ func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart:
 		ekonomi.tazminat_baslat(self, oduyen, teklif_eden if oduyen == hedef else hedef,
 				absf(float(tazminat)) / 100.0, su_anki_saat)
 	diplomasi.baris_yapildi(teklif_eden, hedef, su_anki_saat)
-	haberler.ekle(self, Haberler.BARIS, "%s ile %s barış yaptı." % [dunya.ulkeler[teklif_eden].ad, dunya.ulkeler[hedef].ad],
+	haberler.ekle(self, Haberler.BARIS, Dil.m("%s ile %s barış yaptı.") % [dunya.ulkeler[teklif_eden].ad, dunya.ulkeler[hedef].ad],
 			dunya.ulkeler[hedef].baskent_bolgesi, [teklif_eden, hedef], su_anki_saat)
 	baris_yapildi.emit(teklif_eden, hedef)
 
@@ -1147,12 +1154,21 @@ func _yz_baris_dusun(ulke_id: String, su_anki_saat: int) -> void:
 			if sure >= _yz_uzak_savas_baris_gun * 24:
 				_barisi_uygula(ulke_id, diger, su_anki_saat)
 			continue
-		if sure < baris.yz_asgari_gun * 24 \
-				or baris.savas_puani(self, ulke_id, diger, su_anki_saat) > -baris.yz_teklif_esigi:
+		if sure < baris.yz_asgari_gun * 24:
 			continue
-		var sart: Dictionary = baris.yz_teklifi(self, ulke_id, diger, su_anki_saat)
-		if not sart.is_empty():
-			_barisi_uygula(ulke_id, diger, su_anki_saat, sart)
+		var puan: float = baris.savas_puani(self, ulke_id, diger, su_anki_saat)
+		if puan <= -baris.yz_teklif_esigi:
+			var sart: Dictionary = baris.yz_teklifi(self, ulke_id, diger, su_anki_saat)
+			if not sart.is_empty():
+				_barisi_uygula(ulke_id, diger, su_anki_saat, sart)
+			continue
+		# Kazanan da doyar: karşısının başlangıç bölgelerinin yeterince payını aldıysa barış ister.
+		var alinan: int = int(savas_kayiplari.get("%s>%s" % [diger, ulke_id], 0))
+		var gereken: int = maxi(1, ceili(dunya.ulkeler[diger].baslangic_bolgeleri.size() * baris.yz_doyma_orani))
+		if puan > 0.0 and alinan >= gereken:
+			var sart: Dictionary = baris.yz_kazanan_teklifi(self, ulke_id, diger, su_anki_saat)
+			if bool(sart["kabul"]):
+				_barisi_uygula(ulke_id, diger, su_anki_saat, sart)
 
 
 ## Yapay zekâ, isyandaki ve içinde tümeni olmayan her bölgesine, komşu bir kendi bölgesinde
@@ -1215,6 +1231,8 @@ func gun_basladi(su_anki_saat: int) -> void:
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
 	gorevler.gunu_isle(self, _rng.randf)
+	if kararlar.gunu_isle(self, su_anki_saat, _rng.randf) != "":
+		karar_geldi.emit()
 	istikrar.gunu_isle(self, su_anki_saat, _rng.randf)
 	donanma.gunu_isle(self)
 	hava.gunu_isle(self)
@@ -1436,7 +1454,7 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				if _son_tarama_tumen_sayisi == birlikler.size() - 1:
 					_son_tarama_tumen_sayisi = birlikler.size()
 			birlikler_degisti.emit()
-			ne = "%s tümen" % BirlikTurleri.ad(is_.birlik_turu)
+			ne = Dil.m("%s tümen") % BirlikTurleri.ad(is_.birlik_turu)
 		InsaIsi.Tur.TAHKIMAT:
 			# Bölge bu arada el değiştirdiyse iş boşa gider.
 			if bolge != null and bolge.sahip == is_.sahip:
@@ -1468,7 +1486,7 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				bolge.fabrika_sanayisi += _fabrika_sanayi_artisi
 	insa_tamamlandi.emit(is_.sahip, is_.bolge_id, ne)
 	if is_.sahip == oyuncu_ulkesi and bolge != null:
-		bildirim_gonder.emit("%s tamamlandı: %s." % [ne, bolge.ad], is_.bolge_id)
+		bildirim_gonder.emit(Dil.m("%s tamamlandı: %s.") % [ne, bolge.ad], is_.bolge_id)
 
 
 # --- Teknoloji ---------------------------------------------------------------
@@ -1522,7 +1540,7 @@ func _arastirmalari_isle() -> void:
 		teknolojiler[ulke_id] = seviyeler
 		teknoloji_degisti.emit(ulke_id)
 		if ulke_id == oyuncu_ulkesi:
-			bildirim_gonder.emit("Araştırma tamamlandı: %s %d (%s)." % [
+			bildirim_gonder.emit(Dil.m("Araştırma tamamlandı: %s %d (%s).") % [
 				Teknoloji.ad(dal), seviyeler[dal], Teknoloji.seviye_aciklamasi(dal, seviyeler[dal])],
 				dunya.ulkeler[ulke_id].baskent_bolgesi)
 
@@ -1539,7 +1557,8 @@ func ulkenin_geliri(ulke_id: String, su_anki_saat: int) -> float:
 ## Gelir çarpanı: Sanayi teknolojisi, ülkenin gelir bonusu ve istikrarı.
 func _gelir_carpani(ulke_id: String) -> float:
 	return Teknoloji.gelir_carpani(teknoloji_seviyesi(ulke_id, "sanayi")) * (1.0 + UlkeBonuslari.deger(ulke_id, "gelir")) \
-			* istikrar.gelir_carpani(ulke_id) * (zorluk_carpani("gelir") if ulke_id == oyuncu_ulkesi else 1.0)
+			* istikrar.gelir_carpani(ulke_id) \
+			* (zorluk_carpani("gelir") * kararlar.gelir_carpani() if ulke_id == oyuncu_ulkesi else 1.0)
 
 
 ## Seçili zorluğun oyuncuya uygulanan çarpanı ("gelir", "hazine", "hasar", "yz_savas_esigi").
@@ -1650,43 +1669,145 @@ func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) 
 		_baristaki_ulke_dusun(ulke_id, su_anki_saat)
 
 
-## Savaştaki ülke, başkenti HARİÇ her bölgesinde (başkent hiç saldırıya katılmaz, böylece
-## her zaman korunur) kendi gücünü savaşta olduğu bir komşu bölgedeki düşman gücüyle
-## kıyaslar; kendi gücü düşmanın yz_saldiri_esigi (×1,3) katı ya da daha fazlaysa oraya
-## saldırır (bölge başına en fazla bir hedef).
+## Savaştaki ülkenin günlük kararı (TASARIM 10, "Savaşta"): önce hedefleri sırayla (başkent,
+## savunmasız, sanayisi yüksek) ele alıp yetecek kadar komşu yığını birlikte yürütür; sonra
+## cephe gerisindeki yığınları ihtiyacı en büyük cephe bölgesine toplar. Başkentteki tümenler
+## saldırmaz.
 ##
 ## `birlik_dizini` verilirse (bkz. _bolgelere_gore_birlikler) bölgelerdeki tümenler oradan
-## okunur; verilmezse (ör. sınamalarda) her bölge için bolgedeki_birlikler() çağrılır.
+## okunur; verilmezse kurulur.
 func _savastaki_ulke_dusun(ulke_id: String, su_anki_saat: int, birlik_dizini: Dictionary[String, Array] = {}) -> void:
 	var ulke: Ulke = dunya.ulkeler.get(ulke_id)
 	if ulke == null:
 		return
 	if birlik_dizini.is_empty():
 		birlik_dizini = _bolgelere_gore_birlikler()
+	# Kendi bölgelerindeki duran yığınlar (içinde düşman olan bölgeler savunmada kalır), cephe
+	# bölgelerinin komşu düşman gücü ve hedeflerin savunma gücü.
+	var yiginlar: Dictionary[String, Array] = {}
+	var cephe: Dictionary[String, float] = {}
+	var hedefler: Dictionary[String, float] = {}
+	var kaynaklar: Dictionary[String, Array] = {}  # hedef -> ona komşu kendi bölgeleri
 	for bolge: Bolge in dunya.ulkenin_bolgeleri(ulke_id):
-		if bolge.id == ulke.baskent_bolgesi:
-			continue
-		# Yalnızca kendi ve duran tümenleri: dizin yürüyenleri (varışları her gün sıfırlanıp hiç
-		# varamıyorlardı) ve bölgedeki düşman tümenlerini de içerir.
 		var buradakiler: Array[Birlik] = []
+		var dusman_icerde: bool = false
 		for birlik: Birlik in (birlik_dizini.get(bolge.id, []) as Array):
-			if birlik.sahip == ulke_id and birlik.hedef_bolge_id == "":
-				buradakiler.append(birlik)
-		if buradakiler.is_empty():
-			continue
-		var buradaki_guc: float = _toplam_guc(buradakiler)
+			if birlik.sahip == ulke_id:
+				if birlik.hedef_bolge_id == "":
+					buradakiler.append(birlik)
+			elif birlik.hedef_bolge_id == "":
+				dusman_icerde = true
+		if not buradakiler.is_empty() and not dusman_icerde:
+			yiginlar[bolge.id] = buradakiler
 		for komsu: Bolge in dunya.bolgenin_komsulari(bolge.id):
-			if not savasta_mi(ulke_id, komsu.sahip):
+			if komsu.sahip == ulke_id or not savasta_mi(ulke_id, komsu.sahip):
 				continue
-			var dusman: Array[Birlik] = []
-			dusman.assign(birlik_dizini.get(komsu.id, []))
-			# Dağdaki düşman daha güçlü, nehir ardındaki daha zor sayılır.
-			var dusman_guc: float = _toplam_guc(dusman) * arazi_savunma_carpani(komsu.id)
-			if dunya.nehirli_mi(bolge.id, komsu.id):
-				dusman_guc /= _nehir_cezasi
-			if buradaki_guc >= _yz_saldiri_esigi * dusman_guc:
-				birlikleri_yurut(buradakiler, komsu.id, su_anki_saat)
+			if not hedefler.has(komsu.id):
+				var savunanlar: Array[Birlik] = []
+				for birlik: Birlik in (birlik_dizini.get(komsu.id, []) as Array):
+					if birlik.sahip != ulke_id and birlik.hedef_bolge_id == "":
+						savunanlar.append(birlik)
+				hedefler[komsu.id] = _toplam_guc(savunanlar) * arazi_savunma_carpani(komsu.id) * tahkimat_carpani(komsu)
+			cephe[bolge.id] = float(cephe.get(bolge.id, 0.0)) + float(hedefler[komsu.id])
+			(kaynaklar.get_or_add(komsu.id, []) as Array).append(bolge.id)
+	if hedefler.is_empty():
+		return
+	var kullanilan: Dictionary[String, bool] = {}
+	for hedef_id: String in _hedef_sirasi(hedefler, su_anki_saat):
+		var savunma: float = hedefler[hedef_id]
+		var adaylar: Array[String] = []
+		for kaynak_id: String in (kaynaklar[hedef_id] as Array):
+			if yiginlar.has(kaynak_id) and not kullanilan.has(kaynak_id) and kaynak_id != ulke.baskent_bolgesi:
+				adaylar.append(kaynak_id)
+		if adaylar.is_empty():
+			continue
+		if savunma <= 0.0:
+			# Savunmasız: en kalabalık yığından tek tümen yeter.
+			adaylar.sort_custom(func(a: String, b: String) -> bool: return yiginlar[a].size() > yiginlar[b].size())
+			var gonderilen: Array[Birlik] = [yiginlar[adaylar[0]][0]]
+			if birlikleri_yurut(gonderilen, hedef_id, su_anki_saat):
+				(yiginlar[adaylar[0]] as Array).remove_at(0)
+				if (yiginlar[adaylar[0]] as Array).is_empty():
+					kullanilan[adaylar[0]] = true
+			continue
+		var etkin: Dictionary[String, float] = {}
+		for kaynak_id: String in adaylar:
+			var guc: float = _toplam_guc(_birlik_dizisi(yiginlar[kaynak_id]))
+			if dunya.nehirli_mi(kaynak_id, hedef_id):
+				guc *= _nehir_cezasi
+			etkin[kaynak_id] = guc
+		adaylar.sort_custom(func(a: String, b: String) -> bool: return etkin[a] > etkin[b])
+		var secilen: Array[String] = []
+		var toplam: float = 0.0
+		for kaynak_id: String in adaylar:
+			secilen.append(kaynak_id)
+			toplam += etkin[kaynak_id]
+			if toplam >= _yz_saldiri_esigi * savunma:
 				break
+		if toplam < _yz_saldiri_esigi * savunma:
+			continue
+		for kaynak_id: String in secilen:
+			if birlikleri_yurut(_birlik_dizisi(yiginlar[kaynak_id]), hedef_id, su_anki_saat):
+				kullanilan[kaynak_id] = true
+	_cepheye_topla(ulke, yiginlar, kullanilan, cephe, su_anki_saat)
+
+
+## Hedefleri saldırı sırasına koyar: düşman başkentleri, savunmasızlar, sonra sanayisi yüksekler.
+func _hedef_sirasi(hedefler: Dictionary[String, float], su_anki_saat: int) -> Array[String]:
+	var puanlar: Dictionary[String, float] = {}
+	for hedef_id: String in hedefler:
+		var bolge: Bolge = dunya.bolgeler[hedef_id]
+		var puan: float = bolge_sanayisi(bolge, su_anki_saat)
+		var sahip: Ulke = dunya.ulkeler.get(bolge.sahip)
+		if sahip != null and sahip.baskent_bolgesi == hedef_id:
+			puan += 1000000.0
+		if hedefler[hedef_id] <= 0.0:
+			puan += 1000.0
+		puanlar[hedef_id] = puan
+	var sira: Array[String] = []
+	sira.assign(hedefler.keys())
+	sira.sort_custom(func(a: String, b: String) -> bool: return puanlar[a] > puanlar[b])
+	return sira
+
+
+## Cephe gerisindeki (savaştığı bir ülkeye komşu olmayan) yığınları ihtiyacı en büyük, yakın cephe
+## bölgesine yürütür. Başkentteki, işgal edilmiş topraktaki ve isyandaki bölgelerdeki tümenler kalır.
+func _cepheye_topla(ulke: Ulke, yiginlar: Dictionary[String, Array], kullanilan: Dictionary[String, bool],
+		cephe: Dictionary[String, float], su_anki_saat: int) -> void:
+	if cephe.is_empty():
+		return
+	var ihtiyac: Dictionary[String, float] = {}
+	for cephe_id: String in cephe:
+		var kendi: float = 0.0
+		if yiginlar.has(cephe_id) and not kullanilan.has(cephe_id):
+			kendi = _toplam_guc(_birlik_dizisi(yiginlar[cephe_id]))
+		ihtiyac[cephe_id] = maxf(0.0, cephe[cephe_id] - kendi) + 1.0
+	for kaynak_id: String in yiginlar:
+		if cephe.has(kaynak_id) or kullanilan.has(kaynak_id) or kaynak_id == ulke.baskent_bolgesi:
+			continue
+		var kaynak: Bolge = dunya.bolgeler[kaynak_id]
+		if kaynak.ev_sahibi != ulke.id or kaynak.isyan > 0.0:
+			continue
+		var en_iyi: String = ""
+		var en_iyi_puan: float = 0.0
+		for cephe_id: String in ihtiyac:
+			var uzaklik: float = kaynak.etiket.distance_to(dunya.bolgeler[cephe_id].etiket)
+			var puan: float = ihtiyac[cephe_id] / (1.0 + uzaklik / _yz_toplanma_mesafe_olcegi)
+			if puan > en_iyi_puan:
+				en_iyi_puan = puan
+				en_iyi = cephe_id
+		if en_iyi == "":
+			continue
+		var yigin: Array[Birlik] = _birlik_dizisi(yiginlar[kaynak_id])
+		if birlikleri_yurut(yigin, en_iyi, su_anki_saat):
+			# Gelen güç o cephenin ihtiyacını azaltır; sonraki yığınlar başka cepheye gidebilir.
+			ihtiyac[en_iyi] = maxf(0.0, ihtiyac[en_iyi] - 1.0 - _toplam_guc(yigin)) + 1.0
+
+
+static func _birlik_dizisi(liste: Array) -> Array[Birlik]:
+	var sonuc: Array[Birlik] = []
+	sonuc.assign(liste)
+	return sonuc
 
 
 ## Barıştaki ülke, gelirinin elverdiği ve kuyruğunda yer olduğu sürece tümen kurar (seçtiği
@@ -2137,6 +2258,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"istikrar": istikrar.kayit_verisi(),
 		"insan_gucu": insan_gucu.kayit_verisi(),
 		"gorevler": gorevler.kayit_verisi(),
+		"kararlar": kararlar.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
 		"zorluk": zorluk,
@@ -2236,6 +2358,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	istikrar.kayittan_yukle(veri.get("istikrar", {}))
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
+	kararlar.kayittan_yukle(veri.get("kararlar", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
 	haberler.kayittan_yukle(veri.get("haberler", []))

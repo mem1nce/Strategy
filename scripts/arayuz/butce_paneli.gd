@@ -81,11 +81,11 @@ func goster(ozet: Dictionary) -> void:
 	_listeyi_doldur(_gelirler, ozet.get("gelirler", []), ArayuzTemasi.BASARI)
 	_listeyi_doldur(_giderler, ozet.get("giderler", []), ArayuzTemasi.TEHLIKE)
 	var net: float = float(ozet.get("net", 0.0))
-	_net.deger_ayarla("%s%s/gün" % ["+" if net >= 0.0 else "", Bicim.tutar(net)],
+	_net.deger_ayarla(Dil.m("%s%s/gün") % ["+" if net >= 0.0 else "", Bicim.tutar(net)],
 			ArayuzTemasi.BASARI if net >= 0.0 else ArayuzTemasi.TEHLIKE)
 	var borc: float = float(ozet.get("borc", 0.0))
 	var limit: float = maxf(float(ozet.get("limit", 1.0)), 1.0)
-	_borc.deger_ayarla("%s / %s" % [Bicim.kisa(borc), Bicim.kisa(limit)],
+	_borc.deger_ayarla(Dil.m("%s / %s") % [Bicim.kisa(borc), Bicim.kisa(limit)],
 			ArayuzTemasi.TEHLIKE if borc > 0.0 else ArayuzTemasi.YAZI)
 	_borc_cubugu.value = clampf(borc / limit, 0.0, 1.0)
 	for cocuk: Node in _durum_yeri.get_children():
@@ -125,18 +125,18 @@ func _kaynaklari_doldur(satirlar: Array) -> void:
 		elif fiyat < onceki - 0.0005:
 			ok = "↓"
 			ok_rengi = ArayuzTemasi.BASARI
-		_kaynaklar.add_child(_deger_yazisi("%s %s" % [("%.2f" % fiyat).replace(".", ","), ok], ok_rengi))
+		_kaynaklar.add_child(_deger_yazisi(Dil.m("%s %s") % [Bicim.ondalik("%.2f" % fiyat), ok], ok_rengi))
 		var acik: float = satir[6]
 		var durum: String = "Dengede"
 		var renk: Color = ArayuzTemasi.IKINCIL_YAZI
 		if acik > 0.005:
-			durum = "Açık: %s (alınamıyor)" % Bicim.tutar(acik)
+			durum = Dil.m("Açık: %s (alınamıyor)") % Bicim.tutar(acik)
 			renk = ArayuzTemasi.TEHLIKE
 		elif uretim - talep > 0.005:
-			durum = "İhraç: %s" % Bicim.tutar(uretim - talep)
+			durum = Dil.m("İhraç: %s") % Bicim.tutar(uretim - talep)
 			renk = ArayuzTemasi.BASARI
 		elif talep - uretim > 0.005:
-			durum = "İthal: %s" % Bicim.tutar(talep - uretim)
+			durum = Dil.m("İthal: %s") % Bicim.tutar(talep - uretim)
 			renk = ArayuzTemasi.VURGU
 		_kaynaklar.add_child(_deger_yazisi(durum, renk))
 

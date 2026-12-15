@@ -82,7 +82,7 @@ static func sozlukten(veri: Dictionary) -> Bolge:
 	var bolge: Bolge = Bolge.new()
 	bolge.id = str(veri.get("id", ""))
 	bolge.ev_sahibi = bolge.id.get_slice("_", 0)
-	bolge.ad = str(veri.get("ad", bolge.id))
+	bolge.ad = Dil.veri_adi(veri, bolge.id)
 	bolge.sahip = str(veri.get("sahip", ""))
 	bolge.baskent = bool(veri.get("baskent", false))
 	bolge.nufus = int(veri.get("nufus", 0))

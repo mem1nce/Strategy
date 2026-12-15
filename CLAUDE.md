@@ -64,6 +64,9 @@ sonra kod.
 8. **Açıklamalar ve kod yorumları Türkçe yazılır.**
    - Kullanıcıya verilen yanıtlar, kod yorumları, commit iletileri ve oyun içi
      metinler Türkçedir.
+   - Oyun İngilizce de oynanır (TASARIM.md 10g): biçimli ya da birleştirilen metinler
+     `Dil.m("…")` ile yazılır; yeni metin ekleyince `python tools/metinleri_topla.py --eksik`
+     çalıştırılır ve `data/translation_en.json`'daki boş karşılıklar doldurulur.
 
 ## Kod yazımı
 

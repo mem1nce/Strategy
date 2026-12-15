@@ -601,9 +601,13 @@ Arazi verisi data/terrain.json (← `tools/arazi_uret.py`, Natural Earth "geogra
   farkı, güç, yorgunluk); "Tazminat" ve "Bölge" sekme sıraları (Öde/Ver … Yok … İste); istenen ya
   da verilecek bölgelerin adları; altta önizleme ("Kabul eder" yeşil / "Reddeder · puanın
   +12, bu şart 30 istiyor" kırmızı) ve "Teklif et" düğmesi. Böylece pazarlık önceden görülür.
-- **Yapay zekâ:** iki YZ ülkesi arasındaki savaşta, savaş en az `yz_asgari_gun` (90) gün
-  sürmüşse ve YZ'nin puanı −`yz_teklif_esigi` (60) ya da daha kötüyse, seyrek kararlarında
-  karşısının kabul edeceği en hafif şartı (önce az tazminat, sonra bölge) teklif eder. Oyuncuya
+- **Yapay zekâ:** iki YZ ülkesi arasındaki savaşta, savaş en az `yz_asgari_gun` (45) gün
+  sürmüşse ve YZ'nin puanı −`yz_teklif_esigi` (40) ya da daha kötüyse, seyrek kararlarında
+  karşısının kabul edeceği en hafif şartı (önce az tazminat, sonra bölge) teklif eder.
+  **Kazanan da doyar:** aynı süreden sonra karşısının başlangıçtaki bölgelerinin en az
+  `yz_doyma_orani`'nı (%30, en az 1) bu savaşta almış ve puanı artıda olan YZ, karşısının kabul
+  edeceği en ağır şartı (önce çok bölge, sonra çok tazminat; hiçbiri olmazsa beyaz barış) teklif
+  eder; aldığı bölgeler zaten onundur. Böylece savaşların çoğu teslimle değil barışla biter. Oyuncuya
   YZ barış teklif etmez; oyuncuyla savaş oyuncunun panelinden biter. Birbirine ulaşamayan iki
   YZ'nin savaşı 60 gün sonra beyaz barışla biter (8a).
 
@@ -725,6 +729,26 @@ kalır (sınamalar ayrı dosya kullanır).
 - **Arayüz:** ana menüde "Başarımlar" düğmesi: bütün başarımlar listesi, açılanlar renkli
   simge ve tarihle, açılmayanlar soluk.
 
+
+## 8i. Ülke olayları ve kararlar
+
+`sim/kararlar.gd` (Kararlar); olaylar data/decisions.json'da (hepsi bu oyun için yazılmış özgün
+metinler). Yalnızca oyuncuya çıkar; yapay zekâ ülkeleri karar vermez.
+
+- **Ne zaman:** son olaydan en az `asgari_aralik_gun` (45) gün sonra, her gün `gunluk_olasilik`
+  (1/40) olasılıkla, koşulu tutan olaylardan rastgele biri (son 4 olay tekrar çıkmaz). Yaklaşık
+  iki ayda bir olay.
+- **Koşullar:** `savasta` / `barista`, `borclu`, `kiyi` (kıyı bölgesi var), `isyan` (bölgelerinden
+  birinde isyan), `asgari_bolge`.
+- **Seçenekler:** her olayın iki seçeneği vardır; etkileri düğmede önceden yazar. Etki türleri:
+  `hazine_gun` (± günlük gelirin katı), `istikrar` (±), `insan_gucu` (± tümen kadar asker),
+  `tumen_gucu` (bütün tümenlere ± güç, 5-100 arası), `gelir` + `sure_gun` (süreli gelir çarpanı,
+  ör. +%10, 180 gün; bütçede sanayi gelirine işler), `isyan` (isyandaki bölgelerinin isyanını azaltır).
+- **Arayüz:** olay gelince oyun durur, ortada bir kart çıkar: simge, başlık, iki üç satır metin,
+  iki büyük seçenek düğmesi (adı ve etkileri). Seçmeden kapanmaz (geri tuşu da kapatmaz).
+  Seçince kısa bir bildirim yazar; olay ve seçim dünya haberlerine geçmez.
+- **Kayıt:** bekleyen olay, son olayın günü, son olaylar ve süren gelir etkileri kayıtta durur;
+  kayıttan devam edilince bekleyen olay yeniden gösterilir.
 
 ## 9. Ekonomi
 
@@ -930,12 +954,25 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   kalan dalda bir sonraki seviyeye başlar.
 - **Tahkimat:** günde `tahkimat_olasiligi` (×0,08) olasılıkla başkentini ya da savaştığı bir
   ülkeye komşu bölgelerinden en az tahkim edilmiş olanı bir seviye tahkim eder.
-- **Savaşta:** her sınır bölgesinde (başkent hariç — başkent hiç saldırıya katılmaz, böylece
-  hep korunur) kendi gücünü savaşta olduğu bir komşu bölgedeki düşman gücüyle kıyaslar;
-  en az `yapay_zeka.saldiri_esigi` (×1,6) katıysa oraya saldırır (`Oyun._savastaki_ulke_dusun`). Yalnızca kendi, yürümeyen tümenlerini yürütür.
+- **Savaşta** (`Oyun._savastaki_ulke_dusun`; yalnızca kendi, yürümeyen tümenlerini, içinde
+  düşman tümeni olmayan kendi bölgelerinden yürütür; başkentteki tümenler hiç saldırmaz):
+  - **Hedef sırası:** savaştığı ülkelerin kendi bölgelerine komşu bölgeleri şu sırayla ele
+    alınır: düşman başkenti, savunmasız bölgeler, sonra sanayisi yüksek olanlar.
+  - **Savunma gücü:** hedefteki yabancı tümenlerin gücü × arazi (dağ) × tahkimat çarpanı.
+  - **Birleşik saldırı:** hedefe komşu kendi bölgelerindeki yığınlar, güçlüden zayıfa, toplamı
+    savunmanın `yapay_zeka.saldiri_esigi` (×2,0) katına ulaşana kadar eklenir (nehir ardından
+    gelen yığın ×0,8 sayılır); ulaşırsa hepsi birlikte yürür, ulaşamazsa hiçbiri yürümez. Her
+    yığın günde tek hedefe gider.
+  - **Savunmasız bölge:** en kalabalık komşu yığından tek bir tümen gönderilir (yığının geri
+    kalanı yerinde kalır).
+  - **Toplanma:** cephede olmayan (savaştığı bir ülkeye komşu olmayan) kendi bölgelerindeki
+    yığınlar cepheye yürür. Hedef, ihtiyacı en büyük cephe bölgesidir: ihtiyaç = komşu düşman
+    gücü − oradaki kendi gücü (en az 0) + 1, uzaklıkla (`yapay_zeka.toplanma_mesafe_olcegi`, 200
+    harita birimi) bölünür. Başkentteki, başka bir ülkenin asıl toprağındaki (işgal edilmiş,
+    isyanı önlemek için) ve isyandaki bölgelerdeki tümenler yerinde kalır.
 - **Savaş ilanı:** yaklaşık ayda bir (`yapay_zeka.savas_ilani_gun_araligi`, 30 gün)
   değerlendirilir. Zaten `yapay_zeka.azami_eszamanli_savas` (2) savaştaysa ya da zar
-  (`yapay_zeka.savas_ilani_olasiligi`, ×0,055 — "küçük bir olasılık") tutmazsa hiçbir şey
+  (`yapay_zeka.savas_ilani_olasiligi`, ×0,025 — "küçük bir olasılık") tutmazsa hiçbir şey
   yapmaz. Tutarsa, doğrudan komşu olup kendisinden `yapay_zeka.savas_ilani_esigi` (×2) kat
   güçsüz, henüz savaşılmayan ilk ülkeye ilan eder. Oyuncu, oyunun ilk
   `dokunulmazlik_gun` (Normal'de 90; bkz. 5b) günü boyunca aday sayılmaz
@@ -1094,6 +1131,15 @@ data/tutorial.json'da (başlık, metin, simge, bitiren olay).
   kez bitince ya da atlanınca bir daha çıkmaz; kayıttan devam edilince kaldığı adımdan sürer.
   Ayarlar'daki "Rehber" düğmesi rehberi baştan açar.
 - Simülasyona dokunmaz; yalnızca arayüz olaylarını dinler.
+- **İlk 10 dakika:** rehber önce oyunun özünü öğretir: zamanı başlat → tümen kur → tümen yürüt →
+  **ilk hedef** → bütçe, diplomasi, ticaret, harita modları. "İlk hedef" adımında haritada önerilen
+  bir bölge iki saniyede bir halkayla parlar ve kamera bir kez oraya gider. Önerilen bölge
+  (`HedefOnerisi`, simülasyonda, salt okur): kara komşusu olan, savaş ilan edilebilen (ya da zaten
+  savaşta olunan) ülkeler içinde ordusu müttefikleriyle birlikte en zayıf olanın, oyuncuya kara
+  komşusu bölgelerinden içinde en az asker olanı (başkent olmayan önce). Adım, oyuncu herhangi bir
+  bölge alınca biter; ekranda "İLK ZAFER" şeridi çıkar. Önerilecek bölge yoksa adım atlanır.
+  Oyuncuya ilk 90 gün yapay zekâ savaş açmaz (`oyuncuya_dokunulmazlik_gun`), böylece ilk saldırı
+  oyuncudan gelir.
 
 ## 10e-2. Mağaza ve satın alımlar
 
@@ -1161,6 +1207,28 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
 - Bonus, bölge panelinde (ülke seçim ekranı da budur) ülke satırının altında tek satırla yazar:
   "Bonus · Geniş topraklar: kendi toprağında savunma +%10". Oyuncunun fabrika/piyade fiyatları
   ve araştırma süreleri panellerde bonuslu yazılır.
+
+## 10g. Dil (Türkçe / English)
+
+- Oyun iki dilde oynanır: **Türkçe** (kaynak dil) ve **English**. Ayarlar → "Dil: Türkçe / English".
+  İlk açılışta telefonun dili Türkçe ise Türkçe, değilse English seçilir; seçim ayar dosyasında saklanır.
+- Kaynak metinler kodda ve `data/` dosyalarında Türkçe kalır. İngilizce karşılıklar
+  `data/translation_en.json`'da "Türkçe metin" → "English text" eşlemesi olarak durur. `Dil`
+  (sim, statik) açılışta bu dosyadan bir Godot `Translation` kurar.
+- Arayüzde düz metinler (düğme, başlık) Godot'nun kendiliğinden çevirisiyle değişir; biçimli metinler
+  (`"%d bölge" % n`) ve birleştirilen metinler kodda `Dil.m("…")` ile çevrilip sonra doldurulur.
+- Ülke ve şehir adları Natural Earth'teki İngilizce adlardan (`NAME_EN`) gelir: dönüştürücü
+  `world.json` ve `regions.json`'a `ad_en` yazar; `Ulke`/`Bolge` yüklenirken İngilizce seçiliyse
+  `ad_en` okunur (`Dil.veri_adi`). Diğer veri dosyalarındaki `ad`, `aciklama`, `baslik`, `metin`
+  alanları okunurken (`VeriOkuyucu`) çevrilir; bellekte tutulan tanımlar dil değişince yeniden okunur.
+- Sayılarda ondalık ayırıcı Türkçede virgül, İngilizcede noktadır; büyük harf Türkçede "i → İ" kuralıyla
+  yapılır. Dar düğmelerde İngilizce kısa karşılık kullanılır ("Recruit", "Fort", "Jan").
+- `python tools/metinleri_topla.py` kod ve veri metinlerini tarar, çeviri dosyasına eksikleri ekler ve
+  karşılığı boş kalan metinleri sayar. Sınama: çeviri dosyasındaki her biçimli metnin İngilizcesi
+  aynı `%` yer tutucularını aynı sırada taşır.
+- Dil değişince sahne yeniden kurulur (ana menüde değiştirilir; oyun sırasında ayarlar menüden açılır).
+- Simülasyon dili bilmez; yalnızca kullanıcıya giden metinleri (bildirim, haber) `Dil.m` ile kurar.
+  Kayıtta saklanan eski haberler yazıldıkları dilde kalır.
 
 ## 11. Kayıt
 
@@ -1319,7 +1387,11 @@ istenen aşama yapılır.
 | 7m | ✅ | **Zorluk seviyesi** | Kolay, Normal, Zor; yalnızca oyuncuyu etkileyen çarpanlar (bkz. 5b) |
 | 7n | ✅ | **Dünya haberleri ve oyun özeti** | Haber günlüğü, okunmamış rozeti ve haber şeridi; zafer/kaybetme ekranında ve Sıralama panelinde grafikli oyun özeti (bkz. 12, 12a) |
 | 7o | ✅ | **3B modeller ve şehir binaları** | Yakın görünümde birlik modelleri; başkent, fabrika, liman ve kale binaları (bkz. 10d-1) |
+| 7t | ✅ | **Daha akıllı yapay zekâ** | Hedef sırası, birleşik saldırı, cepheye toplanma, kazananın barış istemesi (bkz. 10, 8d) |
+| 7q | ✅ | **Ülke olayları ve kararlar** | İki seçenekli olaylar, koşullar, süreli etkiler, karar kartı (bkz. 8i) |
 | 7p | ✅ | **His ve geri bildirim** | Yükselen yazılar, halka, kamera sarsıntısı, telefonda titreşim, sayarak değişen hazine (bkz. 10d) |
+| 7r | ✅ | **İlk 10 dakika** | Rehberde ilk hedef önerisi, parlayan bölge, "İlk zafer" (bkz. 10e-1) |
+| 7s | ✅ | **İngilizce** | Türkçe / English seçimi, çeviri dosyası, İngilizce ülke ve şehir adları (bkz. 10g) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

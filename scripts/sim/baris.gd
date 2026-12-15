@@ -17,6 +17,8 @@ var azami_tazminat: int = 30
 var azami_bolge: int = 3
 var yz_asgari_gun: int = 90
 var yz_teklif_esigi: float = 30.0
+## Kazanan YZ, karşısının başlangıç bölgelerinin bu oranını alınca barış ister.
+var yz_doyma_orani: float = 0.3
 
 
 func _init() -> void:
@@ -32,6 +34,7 @@ func _init() -> void:
 	azami_bolge = int(ayar.get("azami_bolge", azami_bolge))
 	yz_asgari_gun = int(ayar.get("yz_asgari_gun", yz_asgari_gun))
 	yz_teklif_esigi = float(ayar.get("yz_teklif_esigi", yz_teklif_esigi))
+	yz_doyma_orani = float(ayar.get("yz_doyma_orani", yz_doyma_orani))
 
 
 ## a'nın b'ye karşı savaş puanı (−100…+100) ve gerekçeleri: {"puan": float, "gerekceler":
@@ -42,17 +45,17 @@ func puan_ayrintisi(oyun: Oyun, a: String, b: String, su_anki_saat: int) -> Dict
 	var b_kaybi: int = int(oyun.savas_kayiplari.get("%s>%s" % [b, a], 0))
 	var bolge: float = bolge_puani * float(b_kaybi - a_kaybi)
 	if b_kaybi != a_kaybi:
-		gerekceler.append(["Ele geçirilen bölgeler (%d / %d)" % [b_kaybi, a_kaybi], bolge])
+		gerekceler.append([Dil.m("Ele geçirilen bölgeler (%d / %d)") % [b_kaybi, a_kaybi], bolge])
 	var guc_a: float = oyun._ulkenin_toplam_gucu(a)
 	var guc_b: float = oyun._ulkenin_toplam_gucu(b)
 	var guc: float = guc_puani * (guc_a - guc_b) / maxf(1.0, maxf(guc_a, guc_b))
 	if absf(guc) >= 0.5:
-		gerekceler.append(["Ordu gücü (%d / %d)" % [roundi(guc_a), roundi(guc_b)], guc])
+		gerekceler.append([Dil.m("Ordu gücü (%d / %d)") % [roundi(guc_a), roundi(guc_b)], guc])
 	var puan: float = bolge + guc
 	var ilan_saati: int = oyun.savas_ilan_saati(a, b)
 	if ilan_saati >= 0 and su_anki_saat - ilan_saati >= uzun_savas_gun * 24:
 		puan += uzun_savas_indirimi
-		gerekceler.append(["Savaş yorgunluğu (%d günü geçti)" % uzun_savas_gun, uzun_savas_indirimi])
+		gerekceler.append([Dil.m("Savaş yorgunluğu (%d günü geçti)") % uzun_savas_gun, uzun_savas_indirimi])
 	return {"puan": clampf(puan, -100.0, 100.0), "gerekceler": gerekceler}
 
 
@@ -126,3 +129,16 @@ func yz_teklifi(oyun: Oyun, teklif_eden: String, hedef: String, su_anki_saat: in
 					return ozet
 			tazminat -= tazminat_adimi
 	return {}
+
+
+## Yapay zekâ (kazanan) için: karşının kabul edeceği en ağır şart (önce çok bölge, sonra çok
+## tazminat); hiçbiri yoksa beyaz barış (puan artıdayken hep kabul edilir).
+func yz_kazanan_teklifi(oyun: Oyun, teklif_eden: String, hedef: String, su_anki_saat: int) -> Dictionary:
+	for bolge_sayisi: int in range(azami_bolge, -1, -1):
+		var tazminat: int = azami_tazminat
+		while tazminat >= 0:
+			var ozet: Dictionary = sart_ozeti(oyun, teklif_eden, hedef, tazminat, bolge_sayisi, su_anki_saat)
+			if bool(ozet["kabul"]) and int(ozet["bolge"]) == bolge_sayisi:
+				return ozet
+			tazminat -= tazminat_adimi
+	return sart_ozeti(oyun, teklif_eden, hedef, 0, 0, su_anki_saat)

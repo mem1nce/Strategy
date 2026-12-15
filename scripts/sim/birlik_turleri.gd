@@ -13,12 +13,15 @@ const VARSAYILAN: String = "piyade"
 const SIRA: Array[String] = ["piyade", "zirhli", "topcu"]
 
 static var _turler: Dictionary = {}
+static var _dil: String = ""
 static var _ustunluk_bonusu: float = 0.5
 
 
 static func _yukle() -> void:
-	if not _turler.is_empty():
+	# Dil değişince adlar yeniden (çevrilmiş) okunur.
+	if not _turler.is_empty() and _dil == Dil.kod:
 		return
+	_dil = Dil.kod
 	var ayarlar: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("birlik_turleri", {})
 	_ustunluk_bonusu = float(ayarlar.get("ustunluk_bonusu", _ustunluk_bonusu))
 	_turler = ayarlar.get("turler", {})
@@ -95,4 +98,4 @@ static func guclu_oldugu_metin(tur: String) -> String:
 	var hedef: String = yener(tur)
 	if hedef == "":
 		return ""
-	return "Yener: %s" % ad(hedef)
+	return Dil.m("Yener: %s") % ad(hedef)

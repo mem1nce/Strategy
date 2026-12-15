@@ -115,7 +115,7 @@ func gunu_isle(oyun: Oyun, zar: Callable) -> void:
 		bitenler.append(str(g["id"]))
 		tamamlanan += 1
 		var odul: String = _odulu_ver(oyun, ulke_id, sablon.get("odul", {}))
-		oyun.bildirim_gonder.emit("Görev tamamlandı: %s. Ödül: %s." % [sablon["ad"], odul], "")
+		oyun.bildirim_gonder.emit(Dil.m("Görev tamamlandı: %s. Ödül: %s.") % [sablon["ad"], odul], "")
 		oyun.gorev_tamamlandi.emit()
 	doldur(oyun, zar, bitenler)
 
@@ -126,16 +126,16 @@ func _odulu_ver(oyun: Oyun, ulke_id: String, odul: Dictionary) -> String:
 	if odul.has("hazine_gun"):
 		var tutar: float = float(odul["hazine_gun"]) * maxf(1.0, oyun.ekonomi.gunluk_gelir(oyun, ulke_id))
 		oyun.hazineler[ulke_id] = float(oyun.hazineler.get(ulke_id, 0.0)) + tutar
-		metinler.append("%d hazine" % roundi(tutar))
+		metinler.append(Dil.m("%d hazine") % roundi(tutar))
 		oyun.hazine_degisti.emit()
 	if odul.has("insan_gucu"):
 		var ig: InsanGucu = oyun.insan_gucu
 		ig.havuzlar[ulke_id] = ig.havuz(oyun, ulke_id) + float(odul["insan_gucu"]) * ig.tumen_insan
-		metinler.append("%d tümenlik asker" % int(odul["insan_gucu"]))
+		metinler.append(Dil.m("%d tümenlik asker") % int(odul["insan_gucu"]))
 	if odul.has("istikrar"):
 		var ist: Istikrar = oyun.istikrar
 		ist.degerler[ulke_id] = minf(100.0, ist.deger(ulke_id) + float(odul["istikrar"]))
-		metinler.append("+%d istikrar" % int(odul["istikrar"]))
+		metinler.append(Dil.m("+%d istikrar") % int(odul["istikrar"]))
 	return ", ".join(metinler)
 
 
@@ -144,11 +144,11 @@ func odul_metni(sablon: Dictionary) -> String:
 	var odul: Dictionary = sablon.get("odul", {})
 	var metinler: Array[String] = []
 	if odul.has("hazine_gun"):
-		metinler.append("%d günlük gelir" % int(odul["hazine_gun"]))
+		metinler.append(Dil.m("%d günlük gelir") % int(odul["hazine_gun"]))
 	if odul.has("insan_gucu"):
-		metinler.append("%d tümenlik asker" % int(odul["insan_gucu"]))
+		metinler.append(Dil.m("%d tümenlik asker") % int(odul["insan_gucu"]))
 	if odul.has("istikrar"):
-		metinler.append("+%d istikrar" % int(odul["istikrar"]))
+		metinler.append(Dil.m("+%d istikrar") % int(odul["istikrar"]))
 	return ", ".join(metinler)
 
 

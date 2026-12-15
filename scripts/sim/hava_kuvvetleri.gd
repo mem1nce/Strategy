@@ -223,7 +223,7 @@ func saati_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		if int(muharebeler.get(bolge_id, -10)) < su_anki_saat - 1:
 			muharebe_sayisi += 1
 			if oyun.oyuncu_ulkesi in karsi:
-				oyun.bildirim_gonder.emit("%s üzerinde hava muharebesi başladı." % oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
+				oyun.bildirim_gonder.emit(Dil.m("%s üzerinde hava muharebesi başladı.") % oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
 		muharebeler[bolge_id] = su_anki_saat
 		var buradakiler: Array[Kanat] = []
 		for k: Kanat in kanatlar:

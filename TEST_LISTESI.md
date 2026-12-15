@@ -408,3 +408,23 @@ kaydırma, tekerlek = yakınlaştırma.
     hazine sayarak azalmalı ve kısa kırmızı yanmalı. Sana savaş ilan edilince ekran hafifçe sarsılmalı.
     Telefonda bu anlarda titremeli; Ayarlar → "Titreşim: Kapalı" iken titrememeli. "Animasyonlar:
     Azaltılmış" iken yazı, halka ve sarsıntı olmamalı.
+
+81. **Ülke olayları** — Bir ülkeyle oyna, 2–4 ay ilerlet → oyun kendiliğinden durmalı ve ortada iki
+    seçenekli bir olay kartı çıkmalı (ör. "Fabrikalarda grev"). Seçeneklerin altında etkileri yazmalı.
+    Geri tuşu kartı kapatmamalı. Bir seçeneğe bas → kart kapanmalı, "Karar: …" bildirimi gelmeli,
+    hazine/istikrar yazdığı kadar değişmeli. Kart açıkken kaydedip çık, "Devam et" → kart yeniden çıkmalı.
+
+82. **İlk 10 dakika** — Ayarlar → "Rehber"i baştan aç, yeni oyunda Türkiye'yi seç. Sıra: zamanı başlat →
+    tümen kur → tümen yürüt → "İlk hedef". Bu adımda kamera komşu bir bölgeye gitmeli, bölge iki saniyede
+    bir parlamalı. O ülkeye savaş ilan et, bölgeyi al → ortada "İLK ZAFER" şeridi çıkmalı, rehber
+    "Bütçe" adımına geçmeli.
+
+83. **İngilizce** — Ana menü → Ayarlar → "Dil: Türkçe"ye bas → menü İngilizce yeniden açılmalı ("New game",
+    "Language: English"). Oyunda ülke ve şehir adları İngilizce olmalı (Turkey, Athens, Gyumri), sayılar
+    noktayla yazılmalı (2.5 K), alt paneldeki düğmeler ekrana sığmalı. Bildirimler, rehber, olay kartları,
+    Nasıl oynanır ve mağaza İngilizce olmalı; Türkçe kalan bir yazı görürsen not et. Tekrar basınca Türkçeye
+    dönmeli; uygulamayı kapatıp açınca seçilen dil kalmalı.
+
+84. **Akıllı yapay zekâ** — Güçlü bir komşunun sınırında oyna ve savaşa gir → düşman tümenleri tek tek değil
+    yan yana bölgelerden birlikte saldırmalı, boş bıraktığın bölgeye tek tümen girmeli, arkadaki tümenleri
+    cepheye yürümeli. Sen kazanırken ve bölge alırken bir süre sonra karşı taraf barış teklif etmeli.

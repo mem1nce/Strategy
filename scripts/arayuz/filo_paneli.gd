@@ -65,7 +65,7 @@ func _ready() -> void:
 	terhis.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
 	terhis.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	terhis.pressed.connect(func() -> void:
-		_terhis_onayi.dialog_text = "%d filo terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez." % _gosterilen_sayi
+		_terhis_onayi.dialog_text = Dil.m("%d filo terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez.") % _gosterilen_sayi
 		_terhis_onayi.popup_centered())
 	yatay.add_child(terhis)
 	_terhis_onayi = ArayuzTemasi.onay_penceresi_olustur()
@@ -79,10 +79,10 @@ func goster(bolge: Bolge, filolar: Array[Filo], ulke: Ulke, durum: String) -> vo
 	for cocuk: Node in _bayrak_yeri.get_children():
 		cocuk.queue_free()
 	_bayrak_yeri.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
-	_ad.text = "%s açıkları" % bolge.ad
+	_ad.text = Dil.m("%s açıkları") % bolge.ad
 	for cocuk: Node in _sayi_yeri.get_children():
 		cocuk.queue_free()
-	_sayi_yeri.add_child(Bilesenler.rozet("%d filo" % filolar.size(), ArayuzTemasi.VURGU, ArayuzTemasi.VURGU_USTU))
+	_sayi_yeri.add_child(Bilesenler.rozet(Dil.m("%d filo") % filolar.size(), ArayuzTemasi.VURGU, ArayuzTemasi.VURGU_USTU))
 	_gosterilen_sayi = filolar.size()
 	var toplam: float = 0.0
 	for filo: Filo in filolar:

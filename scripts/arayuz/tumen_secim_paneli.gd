@@ -84,27 +84,27 @@ func ulkeyi_ayarla(ulke: Ulke) -> void:
 func fiyatlari_ayarla(fiyatlar: Dictionary) -> void:
 	for tur: String in _dugmeler:
 		var fiyat: float = float(fiyatlar.get(tur, BirlikTurleri.maliyet(tur)))
-		_dugmeler[tur].text = "%s\nFiyat: %d\nSüre: %s\n%s" % [BirlikTurleri.ad(tur), roundi(fiyat),
+		_dugmeler[tur].text = Dil.m("%s\nFiyat: %d\nSüre: %s\n%s") % [BirlikTurleri.ad(tur), roundi(fiyat),
 				_sure_metni(BirlikTurleri.sure_saat(tur)), BirlikTurleri.guclu_oldugu_metin(tur)]
 
 
 ## Kullanılabilir asker ve tümen başına gereken asker; yetmiyorsa yazı kırmızıdır.
 func insan_gucunu_ayarla(havuz: float, tumen_insan: float) -> void:
-	_insan_gucu.text = "İnsan gücü: %s · tümen başına %s" % [Bicim.kisa(havuz), Bicim.kisa(tumen_insan)]
+	_insan_gucu.text = Dil.m("İnsan gücü: %s · tümen başına %s") % [Bicim.kisa(havuz), Bicim.kisa(tumen_insan)]
 	_insan_gucu.add_theme_color_override("font_color",
 			ArayuzTemasi.IKINCIL_YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
 
 
 ## Hava kanadı seçeneğinin fiyat ve süresi (bkz. HavaKuvvetleri).
 func kanat_secenegini_ayarla(maliyet: float, sure_saat: int) -> void:
-	_kanat.text = "Hava kanadı\nFiyat: %d\nSüre: %s\nHava desteği" % [roundi(maliyet),
+	_kanat.text = Dil.m("Hava kanadı\nFiyat: %d\nSüre: %s\nHava desteği") % [roundi(maliyet),
 			_sure_metni(sure_saat)]
 
 
 ## Filo seçeneğini gösterir (seçili bölge limanlı kıyıysa) ya da gizler.
 func filo_secenegini_ayarla(gorunur: bool, maliyet: float, sure_saat: int) -> void:
 	_filo.visible = gorunur
-	_filo.text = "Filo\nFiyat: %d\nSüre: %s\nDenizde savaşır" % [roundi(maliyet), _sure_metni(sure_saat)]
+	_filo.text = Dil.m("Filo\nFiyat: %d\nSüre: %s\nDenizde savaşır") % [roundi(maliyet), _sure_metni(sure_saat)]
 
 
 func _secildi(tur: String) -> void:
@@ -117,7 +117,7 @@ static func _sure_metni(saat: int) -> String:
 	var gun: int = saat / 24
 	var kalan: int = saat % 24
 	if gun == 0:
-		return "%d saat" % kalan
+		return Dil.m("%d saat") % kalan
 	if kalan == 0:
-		return "%d gün" % gun
-	return "%d gün %d saat" % [gun, kalan]
+		return Dil.m("%d gün") % gun
+	return Dil.m("%d gün %d saat") % [gun, kalan]

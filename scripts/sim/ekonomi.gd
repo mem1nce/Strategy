@@ -284,10 +284,10 @@ func tazminat_baslat(oyun: Oyun, oduyen: String, alan: String, oran: float, su_a
 	if oyun.oyuncu_ulkesi == oduyen or oyun.oyuncu_ulkesi == alan:
 		var karsi: Ulke = oyun.dunya.ulkeler[alan if oyun.oyuncu_ulkesi == oduyen else oduyen]
 		if oyun.oyuncu_ulkesi == oduyen:
-			oyun.bildirim_gonder.emit("Tazminat: %d gün boyunca günlük gelirinin %%%d'ini %s'a ödeyeceksin."
+			oyun.bildirim_gonder.emit(Dil.m("Tazminat: %d gün boyunca günlük gelirinin %%%d'ini %s'a ödeyeceksin.")
 					% [tazminat_gun, roundi(oran * 100), karsi.ad], "")
 		else:
-			oyun.bildirim_gonder.emit("Tazminat: %s %d gün boyunca günlük gelirinin %%%d'ini sana ödeyecek."
+			oyun.bildirim_gonder.emit(Dil.m("Tazminat: %s %d gün boyunca günlük gelirinin %%%d'ini sana ödeyecek.")
 					% [karsi.ad, tazminat_gun, roundi(oran * 100)], "")
 
 
@@ -310,7 +310,7 @@ func _iflasi_guncelle(oyun: Oyun, ulke_id: String) -> void:
 	var limit: float = borc_limiti(oyun, ulke_id)
 	if not iflaslar.has(ulke_id) and b > limit:
 		iflaslar[ulke_id] = true
-		oyun.haberler.ekle(oyun, Haberler.IFLAS, "%s iflas etti." % oyun.dunya.ulkeler[ulke_id].ad,
+		oyun.haberler.ekle(oyun, Haberler.IFLAS, Dil.m("%s iflas etti.") % oyun.dunya.ulkeler[ulke_id].ad,
 				oyun.dunya.ulkeler[ulke_id].baskent_bolgesi, [ulke_id], oyun.simdiki_saat)
 		if ulke_id == oyun.oyuncu_ulkesi:
 			oyun.bildirim_gonder.emit("İflas ettin: borç limiti aşıldı. İnşaat durdu, tümenler güç kaybediyor.",

@@ -77,22 +77,22 @@ static func _yaziyi_yenile(dugme: Button) -> void:
 		"tumen":
 			dugme.text = "Tümen kur"
 		"fabrika":
-			dugme.text = "Fabrika kur" if _fabrika_maliyeti < 0.0 else "Fabrika kur\n(%d)" % roundi(_fabrika_maliyeti)
+			dugme.text = "Fabrika kur" if _fabrika_maliyeti < 0.0 else Dil.m("Fabrika kur\n(%d)") % roundi(_fabrika_maliyeti)
 		"tahkimat":
 			dugme.disabled = _tahkimat_maliyeti == 0.0
-			var ust: String = "Tahkimat %d/%d" % [_tahkimat_seviyesi, tahkimat_azami]
+			var ust: String = Dil.m("Tahkimat %d/%d") % [_tahkimat_seviyesi, tahkimat_azami]
 			if _tahkimat_maliyeti == 0.0:
-				dugme.text = ust + "\nTam"
+				dugme.text = ust + Dil.m("\nTam")
 			elif _tahkimat_maliyeti < 0.0:
 				dugme.text = "Tahkimat kur"
 			else:
-				dugme.text = ust + "\nKur (%d)" % roundi(_tahkimat_maliyeti)
+				dugme.text = ust + Dil.m("\nKur (%d)") % roundi(_tahkimat_maliyeti)
 		"liman":
 			dugme.disabled = _liman_maliyeti == 0.0
-			var ust: String = "Liman %d/3" % _liman_seviyesi if _liman_seviyesi > 0 else "Liman kur"
+			var ust: String = Dil.m("Liman %d/3") % _liman_seviyesi if _liman_seviyesi > 0 else Dil.m("Liman kur")
 			if _liman_maliyeti == 0.0:
-				dugme.text = ust + "\nTam"
+				dugme.text = ust + Dil.m("\nTam")
 			elif _liman_maliyeti < 0.0:
 				dugme.text = ust
 			else:
-				dugme.text = ust + ("\nKur (%d)" if _liman_seviyesi > 0 else "\n(%d)") % roundi(_liman_maliyeti)
+				dugme.text = ust + (Dil.m("\nKur (%d)") if _liman_seviyesi > 0 else "\n(%d)") % roundi(_liman_maliyeti)

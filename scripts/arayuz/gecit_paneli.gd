@@ -56,7 +56,7 @@ func goster(ozet: Dictionary) -> void:
 		cocuk.queue_free()
 	var kapali_gun: int = int(ozet.get("kapali_gun", 0))
 	if kapali_gun > 0:
-		_durum_yeri.add_child(Bilesenler.rozet("Kapalı: %d gün" % kapali_gun, ArayuzTemasi.TEHLIKE))
+		_durum_yeri.add_child(Bilesenler.rozet(Dil.m("Kapalı: %d gün") % kapali_gun, ArayuzTemasi.TEHLIKE))
 	else:
 		_durum_yeri.add_child(Bilesenler.rozet("Açık", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
 	for cocuk: Node in _bayraklar.get_children():
@@ -65,9 +65,9 @@ func goster(ozet: Dictionary) -> void:
 	for ulke: Ulke in (ozet.get("sahipler", []) as Array):
 		_bayraklar.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
 		adlar.append(ulke.ad)
-	_kontrol.deger_ayarla(", ".join(adlar) if not adlar.is_empty() else "yok")
+	_kontrol.deger_ayarla(", ".join(adlar) if not adlar.is_empty() else Dil.m("yok"))
 	_havzalar.deger_ayarla(" – ".join(PackedStringArray(ozet.get("havzalar", []))))
 	_rotalar.deger_ayarla(str(int(ozet.get("rota", 0))))
 	var gelir: float = float(ozet.get("gelir", 0.0))
-	_gelir.deger_ayarla("+%s/gün" % Bicim.tutar(gelir), ArayuzTemasi.BASARI if gelir > 0.0 else ArayuzTemasi.SOLUK_YAZI)
+	_gelir.deger_ayarla(Dil.m("+%s/gün") % Bicim.tutar(gelir), ArayuzTemasi.BASARI if gelir > 0.0 else ArayuzTemasi.SOLUK_YAZI)
 	show()

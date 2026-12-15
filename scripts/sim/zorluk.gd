@@ -7,10 +7,14 @@ const ZORLUK_DOSYASI: String = "res://data/difficulty.json"
 const VARSAYILAN: String = "normal"
 
 static var _tanimlar: Array[Dictionary] = []
+static var _dil: String = ""
 
 
 static func tanimlar() -> Array[Dictionary]:
-	if _tanimlar.is_empty():
+	# Dil değişince metinleri yeniden (çevrilmiş) okunur.
+	if _tanimlar.is_empty() or _dil != Dil.kod:
+		_dil = Dil.kod
+		_tanimlar.clear()
 		for t: Dictionary in (VeriOkuyucu.sozluk_oku(ZORLUK_DOSYASI).get("zorluklar", []) as Array):
 			_tanimlar.append(t)
 	return _tanimlar

@@ -84,11 +84,11 @@ func goster(seviyeler: Dictionary, suren: Dictionary) -> void:
 			kutu.mouse_filter = Control.MOUSE_FILTER_IGNORE if bitti else Control.MOUSE_FILTER_STOP
 			kutu.disabled = not bitti and (not siradaki or not suren.is_empty())
 			if bitti:
-				kutu.text = "Seviye %d - tamam\n%s" % [seviye, aciklama]
+				kutu.text = Dil.m("Seviye %d - tamam\n%s") % [seviye, aciklama]
 			elif siradaki and dal == suren_dal:
-				kutu.text = "Seviye %d - araştırılıyor\n%s" % [seviye, aciklama]
+				kutu.text = Dil.m("Seviye %d - araştırılıyor\n%s") % [seviye, aciklama]
 			else:
-				kutu.text = "Seviye %d\n%s\nFiyat %d · %d gün" % [seviye, aciklama,
+				kutu.text = Dil.m("Seviye %d\n%s\nFiyat %d · %d gün") % [seviye, aciklama,
 						roundi(Teknoloji.maliyet(seviye)), roundi(Teknoloji.sure_saat(seviye) * sure_carpani / 24.0)]
 	ilerlemeyi_goster(seviyeler, suren)
 	show()
@@ -103,7 +103,7 @@ func ilerlemeyi_goster(seviyeler: Dictionary, suren: Dictionary) -> void:
 	var dal: String = suren["dal"]
 	var toplam: float = maxf(1.0, float(suren["toplam_saat"]))
 	var kalan: int = int(suren["kalan_saat"])
-	_durum.text = "%s %d araştırılıyor, %d gün kaldı" % [Teknoloji.ad(dal), int(seviyeler.get(dal, 0)) + 1,
+	_durum.text = Dil.m("%s %d araştırılıyor, %d gün kaldı") % [Teknoloji.ad(dal), int(seviyeler.get(dal, 0)) + 1,
 			ceili(kalan / 24.0)]
 	_cubuk.value = 1.0 - kalan / toplam
 	_cubuk.show()

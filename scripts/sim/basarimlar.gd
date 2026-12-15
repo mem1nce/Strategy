@@ -13,10 +13,14 @@ static var dosya: String = "user://basarimlar.json"
 ## Başarım id'si -> açıldığı tarih ("2026-11-30").
 static var acilanlar: Dictionary[String, String] = {}
 static var _tanimlar: Array[Dictionary] = []
+static var _dil: String = ""
 
 
 static func tanimlar() -> Array[Dictionary]:
-	if _tanimlar.is_empty():
+	# Dil değişince metinleri yeniden (çevrilmiş) okunur.
+	if _tanimlar.is_empty() or _dil != Dil.kod:
+		_dil = Dil.kod
+		_tanimlar.clear()
 		for t: Dictionary in (VeriOkuyucu.sozluk_oku(TANIM_DOSYASI).get("basarimlar", []) as Array):
 			_tanimlar.append(t)
 	return _tanimlar

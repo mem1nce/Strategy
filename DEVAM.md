@@ -1152,6 +1152,34 @@ Adımlar:
   "vibrate" izni açıldı), üst çubukta sayarak değişen hazine. `Oyun.insa_tamamlandi` artık işin adını da
   taşır. Ayarlar'da "Titreşim" (ses sırasında).
 
+### Daha akıllı yapay zekâ ✅
+- TASARIM 10 "Savaşta", 8d. Hedef sırası (başkent, savunmasız, sanayi), savunma gücüne göre birleşik
+  saldırı (eşik ×2,0), savunmasız bölgeye tek tümen, cephe gerisinden cepheye toplanma, "kazanan da doyar"
+  barışı (%30). Savaş ilanı olasılığı 0,025. 5 yıl, 6 tohum: teslim 24/30/27/20/34/19 (ort. 25,7),
+  iflas 0-2, en büyük ülke ≤%5,6 (önce teslim ~25-29 ama savaşlar dağınıktı).
+
+### Ülke olayları ve kararlar ✅
+- TASARIM 8i. Olaylar `data/decisions.json`'da (16 olay, iki seçenek, koşullar). `sim/kararlar.gd`
+  (`Oyun.kararlar`) gün başında olay çıkarır, `Oyun.karar_geldi` yayılır; main.gd oyunu durdurur ve
+  `arayuz/karar_paneli.gd`'yi gösterir. Seçim `Kararlar.sec()` ile uygulanır. Süreli gelir etkisi
+  `Oyun._gelir_carpani`'na girer. Yalnızca oyuncuya çıkar; oyuncu yoksa zar atılmaz (yapay zekâ oyunları
+  aynı kalır). Kart seçim yapılmadan kapanmaz (geri tuşu yutulur); kayıtta bekleyen olay açılışta
+  yeniden sorulur. Oyuncuyu yapay zekâ yönetiyorsa ilk seçenek kendiliğinden seçilir.
+
+### İlk 10 dakika ✅
+- TASARIM 10e-1. Rehber sırası: zaman → tümen kur → yürüt → **ilk hedef** → bütçe, diplomasi,
+  ticaret, harita. `sim/hedef_onerisi.gd` en zayıf (müttefikleriyle) savaşılabilir kara komşusunun
+  sınırdaki en boş bölgesini önerir; main.gd kamerayı bir kez oraya götürür, 2 sn'de bir parlatır ve
+  halka çizer. Bölge alınınca "İLK ZAFER" şeridi + başarım sesi. Önerilecek bölge yoksa adım atlanır.
+
+### İngilizce ✅
+- TASARIM 10g. `sim/dil.gd` (Dil): `data/translation_en.json`'dan Godot `Translation` kurar; düz metinler
+  kendiliğinden, biçimli metinler `Dil.m()` ile çevrilir. `VeriOkuyucu` veri metinlerini okurken çevirir;
+  ülke/şehir adları dönüştürücünün yazdığı `ad_en`'den gelir. Ayarlar → "Dil: Türkçe / Language: English"
+  sahneyi yeniden kurar. `tools/metinleri_topla.py` metinleri toplar (642 metin). Nasıl oynanır metni
+  paragraf dizisine, lisans girişi satır dizisine çevrildi (const içinde Dil.m çağrılamaz). Bildirim
+  simgesi kuralları iki dilde anahtar kelime taşır. `gorsel_cek.gd` üçüncü argüman `en` ile İngilizce çeker.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

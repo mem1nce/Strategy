@@ -65,6 +65,6 @@ func goster(adim: Dictionary, sira: int, toplam: int) -> void:
 	_baslik.text = str(adim.get("baslik", ""))
 	for cocuk: Node in _rozet_yeri.get_children():
 		cocuk.queue_free()
-	_rozet_yeri.add_child(Bilesenler.rozet("Adım %d/%d" % [sira, toplam]))
+	_rozet_yeri.add_child(Bilesenler.rozet(Dil.m("Adım %d/%d") % [sira, toplam]))
 	_metin.text = str(adim.get("metin", ""))
 	show()

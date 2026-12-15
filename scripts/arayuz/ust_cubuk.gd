@@ -86,7 +86,7 @@ func oyuncuyu_goster(ulke: Ulke) -> void:
 func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> void:
 	_hazineyi_goster(hazine)
 	var net_yazisi: Label = _gelir.get_child(1)
-	net_yazisi.text = "%s%s/gün" % ["+" if net >= 0.0 else "", Bicim.tutar(net)]
+	net_yazisi.text = Dil.m("%s%s/gün") % ["+" if net >= 0.0 else "", Bicim.tutar(net)]
 	net_yazisi.add_theme_color_override("font_color", ArayuzTemasi.BASARI if net >= 0.0 else ArayuzTemasi.TEHLIKE)
 	(_tumen.get_child(1) as Label).text = str(tumen)
 	(_bolge.get_child(1) as Label).text = str(bolge)
@@ -144,7 +144,7 @@ func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
 ## Ülkenin istikrarı (0-100): `iyi` ve üstü yeşil, `kotu` altı kırmızı, arası altın.
 func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
 	var yazi: Label = _istikrar.get_child(1)
-	yazi.text = "İstikrar %d" % roundi(deger)
+	yazi.text = Dil.m("İstikrar %d") % roundi(deger)
 	var renk: Color = ArayuzTemasi.VURGU
 	if deger >= iyi:
 		renk = ArayuzTemasi.BASARI
@@ -178,9 +178,9 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 			tur_adi = "Filo"
 		InsaIsi.Tur.KANAT:
 			tur_adi = "Hava kanadı"
-	var metin: String = "%s · %d sa" % [tur_adi, is_.kalan_saat]
+	var metin: String = Dil.m("%s · %d sa") % [tur_adi, is_.kalan_saat]
 	if kuyrukta_baska > 1:
-		metin += "  +%d sırada" % (kuyrukta_baska - 1)
+		metin += Dil.m("  +%d sırada") % (kuyrukta_baska - 1)
 	(_uretim.get_child(1) as Label).text = metin
 	_uretim.show()
 

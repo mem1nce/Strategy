@@ -5,6 +5,7 @@ extends SceneTree
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_cek.gd -- <klasör> <önek>
 ## Örnek: ... -- docs/gorsel/sonra 16x9_
 ## Oyuncunun gerçek kaydına ve ayarlarına dokunmaz (sınama dosyalarını kullanır).
+## Üçüncü argüman "en" ise görüntüler İngilizce alınır: ... -- docs/gorsel/en en_ en
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -22,6 +23,10 @@ func _initialize() -> void:
 	Ayarlar.ayar_dosyasi = "user://sinama_ayarlar.json"
 	Basarimlar.dosya = "user://sinama_basarimlar.json"
 	Magaza.dosya = "user://sinama_satin_alimlar.json"
+	# Dil sınama ayar dosyasına yazılır; main.gd açılışta oradan okur.
+	Ayarlar.yukle()
+	Ayarlar.dil = argumanlar[2] if argumanlar.size() > 2 else "tr"
+	Ayarlar.kaydet()
 	_calistir.call_deferred()
 
 

@@ -112,11 +112,11 @@ func goster(ozet: Dictionary) -> void:
 	if bool(ozet.get("muttefik", false)):
 		_rozetler.add_child(Bilesenler.rozet("Müttefik", HaritaPaleti.MUTTEFIK_RENGI, ArayuzTemasi.VURGU_USTU))
 	if pakt_gun > 0:
-		_rozetler.add_child(Bilesenler.rozet("Saldırmazlık paktı · %d gün" % pakt_gun, HaritaPaleti.PAKT_RENGI,
+		_rozetler.add_child(Bilesenler.rozet(Dil.m("Saldırmazlık paktı · %d gün") % pakt_gun, HaritaPaleti.PAKT_RENGI,
 				ArayuzTemasi.VURGU_USTU))
 	var ateskes_gun: int = int(ozet.get("ateskes_gun", 0))
 	if ateskes_gun > 0:
-		_rozetler.add_child(Bilesenler.rozet("Ateşkes · %d gün" % ateskes_gun))
+		_rozetler.add_child(Bilesenler.rozet(Dil.m("Ateşkes · %d gün") % ateskes_gun))
 	if bool(ozet.get("ticaret", false)):
 		_rozetler.add_child(Bilesenler.rozet("Ticaret ortağı", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
 	if bool(ozet.get("ambargo_sen", false)) or bool(ozet.get("ambargo_ona", false)):
@@ -145,15 +145,15 @@ func goster(ozet: Dictionary) -> void:
 		puan.add_theme_color_override("font_color", ArayuzTemasi.BASARI if float(gerekce[1]) > 0.0 else ArayuzTemasi.TEHLIKE)
 		satir.add_child(puan)
 		_gerekceler.add_child(satir)
-	_gerekceler.add_child(Bilesenler.ikincil_yazi("İttifak için yakınlık en az %+d olmalı." % roundi(esik)))
+	_gerekceler.add_child(Bilesenler.ikincil_yazi(Dil.m("İttifak için yakınlık en az %+d olmalı.") % roundi(esik)))
 	var muttefikleri: Array = ozet.get("muttefikleri", [])
-	_muttefikler.text = "Müttefikleri: %s" % (", ".join(PackedStringArray(muttefikleri)) if not muttefikleri.is_empty() else "yok")
+	_muttefikler.text = Dil.m("Müttefikleri: %s") % (", ".join(PackedStringArray(muttefikleri)) if not muttefikleri.is_empty() else Dil.m("yok"))
 
 	var muttefik: bool = bool(ozet.get("muttefik", false))
 	_ittifak.text = "İttifaktan çık" if muttefik else "İttifak teklif et"
 	_ittifak.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME if muttefik else &""
 	_ittifak.disabled = savasta or (not muttefik and bool(ozet.get("ittifak_dolu", false)))
-	_pakt.text = "Pakt sürüyor (%d gün)" % pakt_gun if pakt_gun > 0 else "Saldırmazlık paktı teklif et"
+	_pakt.text = Dil.m("Pakt sürüyor (%d gün)") % pakt_gun if pakt_gun > 0 else "Saldırmazlık paktı teklif et"
 	_pakt.disabled = savasta or pakt_gun > 0
 	var ticaret: bool = bool(ozet.get("ticaret", false))
 	_ticaret.text = "Ticaret anlaşmasını bitir" if ticaret else "Ticaret anlaşması teklif et"

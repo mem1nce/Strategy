@@ -27,6 +27,8 @@ signal baris_istendi(ulke_id: String)
 signal hava_istendi(geri: bool)
 ## Oyuncu zafer/kaybetme bildirimini kapattığında yayılır.
 signal sonuc_kapatildi
+## Ülke olayı kartında bir seçenek seçildi (bkz. KararPaneli).
+signal karar_secildi(sira: int)
 ## Oyuncu "Ordu: YZ" düğmesini açıp kapadığında yayılır.
 signal yz_yonetimi_degisti(acik: bool)
 ## Oyuncu "Sıralama" düğmesini açtığında yayılır (güncel veri main.gd'den istenir).
@@ -95,6 +97,7 @@ var _birlik_paneli: BirlikPaneli = null
 var _gecit_paneli: GecitPaneli = null
 var _filo_paneli: FiloPaneli = null
 var _sonuc_paneli: SonucPaneli = null
+var _karar_paneli: KararPaneli = null
 var _siralama_paneli: SiralamaPaneli = null
 var _gorev_paneli: GorevPaneli = null
 var _haber_paneli: HaberPaneli = null
@@ -215,6 +218,9 @@ func kur(dunya: Dunya) -> void:
 	_sonuc_paneli = SonucPaneli.new()
 	sonuc_ortalayici.add_child(_sonuc_paneli)
 	_sonuc_paneli.kapat_basildi.connect(func() -> void: sonuc_kapatildi.emit())
+	_karar_paneli = KararPaneli.new()
+	sonuc_ortalayici.add_child(_karar_paneli)
+	_karar_paneli.secildi.connect(func(sira: int) -> void: karar_secildi.emit(sira))
 
 	# Sıralama paneli (Güç / Ekonomi sekmeleriyle uzun): bütçe ve ticaret panelleri gibi ülke
 	# kartının altından ekranın altına kadar, soldaki mod düğmeleri ile sağdaki bildirimler
@@ -349,6 +355,9 @@ func kur(dunya: Dunya) -> void:
 ## Sıra: onay pencereleri, tür seçimi, teknoloji, sıralama, sonuç. Alt panel (bölge/birlik)
 ## main.gd'de seçim kaldırılarak kapanır.
 func acik_paneli_kapat() -> bool:
+	# Ülke olayı kartı seçim yapılmadan kapanmaz; geri tuşu yutulur.
+	if _karar_paneli.bekliyor:
+		return true
 	for pencere: Window in _acik_pencereler():
 		pencere.hide()
 		return true
@@ -409,8 +418,13 @@ func serit_goster(metin: String, renk: Color) -> void:
 func zaferi_goster(ozet: Dictionary) -> void:
 	serit_goster("ZAFER", ArayuzTemasi.ETKIN_RENK)
 	_sonuc_paneli.goster("Zafer!",
-			"Kıtandaki bölgelerin en az %%%d'ı artık senin. Oynamaya devam edebilirsin." % roundi(Oyun.ZAFER_ORANI * 100),
+			Dil.m("Kıtandaki bölgelerin en az %%%d'ı artık senin. Oynamaya devam edebilirsin.") % roundi(Oyun.ZAFER_ORANI * 100),
 			ArayuzTemasi.ETKIN_RENK, ozet)
+
+
+## Ülke olayı kartını ortada gösterir (`ozet`: Kararlar.ozet()).
+func karari_goster(ozet: Dictionary) -> void:
+	_karar_paneli.goster(ozet)
 
 
 ## Kaybetme bildirimini ortada gösterir.
@@ -676,23 +690,37 @@ func bildirim_goster(metin: String, bolge_id: String) -> void:
 ## Bildirim metninden kartın simgesini ve rengini seçer (simülasyon yalnızca metin gönderir).
 static func _bildirim_turu(metin: String) -> Array:
 	var kucuk: String = metin.to_lower()
+	# Her kural: Türkçe anahtar, İngilizce anahtar (bkz. data/translation_en.json), simge, renk.
 	for kural: Array in [
-			["petrol krizi", "petrol", ArayuzTemasi.TEHLIKE], ["durgunluk", "ticaret", ArayuzTemasi.TEHLIKE],
-			["ticaret patlaması", "ticaret", ArayuzTemasi.BASARI], ["maden bolluğu", "maden", ArayuzTemasi.BASARI],
-			["geçit kazası", "gecit", ArayuzTemasi.TEHLIKE], ["tazminat", "para", ArayuzTemasi.VURGU],
-			["ticaret anlaşması yapıldı", "ticaret", ArayuzTemasi.BASARI], ["ticaret anlaşması bitti", "ticaret", ArayuzTemasi.TEHLIKE],
-			["ambargo", "ambargo", ArayuzTemasi.VURGU], ["hazinesi", "para", ArayuzTemasi.BASARI],
-			["müttefik", "ittifak", ArayuzTemasi.TEHLIKE], ["ittifak", "ittifak", ArayuzTemasi.VURGU],
-			["pakt", "baris", ArayuzTemasi.VURGU], ["deniz muharebesi", "gemi", ArayuzTemasi.TEHLIKE],
-			["filo", "gemi", ArayuzTemasi.IKINCIL_YAZI],
-			["savaş ilan", "savas", ArayuzTemasi.TEHLIKE], ["muharebe", "muharebe", ArayuzTemasi.TEHLIKE],
-			["kaybett", "savas", ArayuzTemasi.TEHLIKE], ["teslim", "baris", ArayuzTemasi.VURGU],
-			["barış", "baris", ArayuzTemasi.BASARI], ["ele geçir", "ordu", ArayuzTemasi.BASARI],
-			["araştırma", "teknoloji", ArayuzTemasi.VURGU], ["hazine", "para", ArayuzTemasi.TEHLIKE],
-			["kuyruğu", "uretim", ArayuzTemasi.TEHLIKE], ["sıraya", "uretim", ArayuzTemasi.IKINCIL_YAZI],
-			["tamamlandı", "uretim", ArayuzTemasi.BASARI], ["hazır", "uretim", ArayuzTemasi.BASARI]]:
-		if kucuk.contains(kural[0]):
-			return [kural[1], kural[2]]
+			["petrol krizi", "oil crisis", "petrol", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["durgunluk", "recession", "ticaret", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["ticaret patlaması", "trade boom", "ticaret", ArayuzTemasi.BASARI],  # metin-degil
+			["maden bolluğu", "ore boom", "maden", ArayuzTemasi.BASARI],  # metin-degil
+			["geçit kazası", "strait accident", "gecit", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["tazminat", "reparations", "para", ArayuzTemasi.VURGU],  # metin-degil
+			["ticaret anlaşması yapıldı", "trade agreement signed", "ticaret", ArayuzTemasi.BASARI],  # metin-degil
+			["ticaret anlaşması bitti", "trade agreement ended", "ticaret", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["ambargo", "embargo", "ambargo", ArayuzTemasi.VURGU],  # metin-degil
+			["hazinesi", "its treasury", "para", ArayuzTemasi.BASARI],  # metin-degil
+			["müttefik", "ally", "ittifak", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["ittifak", "alliance", "ittifak", ArayuzTemasi.VURGU],  # metin-degil
+			["pakt", "pact", "baris", ArayuzTemasi.VURGU],  # metin-degil
+			["deniz muharebesi", "naval battle", "gemi", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["filo", "fleet", "gemi", ArayuzTemasi.IKINCIL_YAZI],  # metin-degil
+			["savaş ilan", "declared war", "savas", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["muharebe", "battle", "muharebe", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["kaybett", "you lost", "savas", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["teslim", "surrender", "baris", ArayuzTemasi.VURGU],  # metin-degil
+			["barış", "peace", "baris", ArayuzTemasi.BASARI],  # metin-degil
+			["ele geçir", "captured", "ordu", ArayuzTemasi.BASARI],  # metin-degil
+			["araştırma", "research", "teknoloji", ArayuzTemasi.VURGU],  # metin-degil
+			["hazine", "treasury", "para", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["kuyruğu", "queue is full", "uretim", ArayuzTemasi.TEHLIKE],  # metin-degil
+			["sıraya", "queued", "uretim", ArayuzTemasi.IKINCIL_YAZI],  # metin-degil
+			["tamamlandı", "completed", "uretim", ArayuzTemasi.BASARI],  # metin-degil
+			["hazır", "ready", "uretim", ArayuzTemasi.BASARI]]:  # metin-degil
+		if kucuk.contains(kural[0]) or (Dil.ingilizce_mi() and kucuk.contains(kural[1])):
+			return [kural[2], kural[3]]
 	return ["bildirim", ArayuzTemasi.VURGU]
 
 

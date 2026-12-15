@@ -101,7 +101,7 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 	var t: int = -azami_tazminat
 	while t <= azami_tazminat:
 		_tazminat_degerleri.append(t)
-		var metin: String = "Yok" if t == 0 else ("Öde %%%d" % -t if t < 0 else "İste %%%d" % t)
+		var metin: String = "Yok" if t == 0 else (Dil.m("Öde %%%d") % -t if t < 0 else Dil.m("İste %%%d") % t)
 		_kucuk_yazi(_tazminat_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
 		t += adim
 	_tazminat_sekmeleri.secildi.connect(func(sira: int) -> void:
@@ -111,7 +111,7 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 	_bolge_yeri.add_child(_bolge_sekmeleri)
 	for b: int in range(-azami_bolge, azami_bolge + 1):
 		_bolge_degerleri.append(b)
-		var metin: String = "Yok" if b == 0 else ("Ver %d" % -b if b < 0 else "İste %d" % b)
+		var metin: String = "Yok" if b == 0 else (Dil.m("Ver %d") % -b if b < 0 else Dil.m("İste %d") % b)
 		_kucuk_yazi(_bolge_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
 	_bolge_sekmeleri.secildi.connect(func(sira: int) -> void:
 		_bolge = _bolge_degerleri[sira]
@@ -136,7 +136,7 @@ func goster(ozet: Dictionary) -> void:
 	_bolge = int(sart["bolge"])
 	_tazminat_sekmeleri.sec(_tazminat_degerleri.find(_tazminat))
 	_bolge_sekmeleri.sec(_bolge_degerleri.find(_bolge))
-	_panel.baslik_ayarla("Barış · %s" % ulke.ad)
+	_panel.baslik_ayarla(Dil.m("Barış · %s") % ulke.ad)
 	_panel.isaret_ayarla(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
 
 	var puan: float = float(sart["puan"])
@@ -167,14 +167,14 @@ func goster(ozet: Dictionary) -> void:
 	elif adlar.is_empty():
 		_bolge_adlari.text = "Sınırda devredilebilecek bölge yok."
 	else:
-		_bolge_adlari.text = "%s: %s" % ["İstenen" if gercek > 0 else "Verilecek", ", ".join(PackedStringArray(adlar))]
+		_bolge_adlari.text = Dil.m("%s: %s") % [Dil.m("İstenen") if gercek > 0 else Dil.m("Verilecek"), ", ".join(PackedStringArray(adlar))]
 
 	for cocuk: Node in _onizleme_rozeti.get_children():
 		cocuk.queue_free()
 	var kabul: bool = bool(sart["kabul"])
 	_onizleme_rozeti.add_child(Bilesenler.rozet("Kabul eder" if kabul else "Reddeder",
 			ArayuzTemasi.BASARI if kabul else ArayuzTemasi.TEHLIKE, ArayuzTemasi.VURGU_USTU))
-	_onizleme.text = "Puanın %+d · bu şart %+d istiyor" % [roundi(puan), roundi(float(sart["bedel"]))]
+	_onizleme.text = Dil.m("Puanın %+d · bu şart %+d istiyor") % [roundi(puan), roundi(float(sart["bedel"]))]
 	show()
 
 

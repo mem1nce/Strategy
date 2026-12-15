@@ -50,6 +50,12 @@ var _baris_sarti: Vector2i = Vector2i.ZERO
 var _secili_filolar: Array[Filo] = []
 ## Oyun içi rehber (bkz. Rehber); arayüz olayları `_rehber_olayi` ile bildirilir.
 var _rehber: Rehber = Rehber.new()
+## Rehberin "ilk hedef" adımında önerilen bölge (bkz. HedefOnerisi); adım yoksa boş.
+var _rehber_hedefi: String = ""
+## İlk hedef iki saniyede bir halkayla parlar.
+var _hedef_sayaci: Timer = null
+const HEDEF_PARLAMA_ARALIGI: float = 2.0
+const HEDEF_KUTU_BUYUTME: float = 1.5
 
 
 func _ready() -> void:
@@ -57,6 +63,7 @@ func _ready() -> void:
 	# saatini korur; her açılışta baştan, kilitli ve durmuş başlar (kayıt varsa sonra uygulanır).
 	Zaman.durumu_uygula({})
 	Ayarlar.yukle()
+	Dil.uygula(Ayarlar.dil if Ayarlar.dil != "" else Dil.varsayilan())
 	Basarimlar.yukle()
 	Magaza.baslat()
 	_ses = SesYoneticisi.new()
@@ -65,6 +72,10 @@ func _ready() -> void:
 	_muzik = MuzikYoneticisi.new()
 	_muzik.name = "Muzik"
 	add_child(_muzik)
+	_hedef_sayaci = Timer.new()
+	_hedef_sayaci.wait_time = HEDEF_PARLAMA_ARALIGI
+	_hedef_sayaci.timeout.connect(_rehber_hedefini_parlat)
+	add_child(_hedef_sayaci)
 	# Bundan sonra eklenen her düğme basılınca tepki verir ve tıklama sesi çıkarır; her panel
 	# görünür olunca solarak belirir (bkz. Gecis).
 	get_tree().node_added.connect(_dugum_eklendi)
@@ -118,6 +129,7 @@ func _ready() -> void:
 	_oyun.gorunurluk_degisti.connect(_gorunurluk_degisti)
 	_oyun.bolge_el_degistirdi.connect(_bolge_el_degistirdi)
 	_oyun.muharebe_basladi.connect(_muharebe_basladi)
+	_oyun.karar_geldi.connect(_karar_geldi)
 	_oyun.insa_tamamlandi.connect(func(ulke_id: String, bolge_id: String, ne: String) -> void:
 		if ulke_id == _oyun.oyuncu_ulkesi:
 			_ses.cal("uretim")
@@ -158,6 +170,7 @@ func _ready() -> void:
 	add_child(_arayuz)
 	_arayuz.kur(dunya)
 	_arayuz.oyna_istendi.connect(_oyun.oyuncuyu_sec)
+	_arayuz.karar_secildi.connect(_karar_secildi)
 	_arayuz.komsular_degisti.connect(_harita.komsulari_goster)
 	_arayuz.yarisini_ayir_istendi.connect(_yarisini_ayir_istendi)
 	_arayuz.terhis_istendi.connect(_terhis_istendi)
@@ -274,6 +287,10 @@ func _bolge_el_degistirdi(bolge_id: String, eski: String, yeni: String) -> void:
 		_ses.cal("ele_gecirme")
 		_harita.yazi_efekti(bolge_id, "+ " + bolge.ad, ArayuzTemasi.BASARI)
 		_harita.halka_efekti(bolge_id, ArayuzTemasi.BASARI)
+		if _rehber.simdiki().get("bitis", "") == "bolge_alindi":
+			_arayuz.serit_goster("İLK ZAFER", ArayuzTemasi.BASARI)
+			_ses.cal("basarim")
+			_rehber_olayi("bolge_alindi")
 	elif eski == _oyun.oyuncu_ulkesi:
 		_harita.yazi_efekti(bolge_id, "− " + bolge.ad, ArayuzTemasi.TEHLIKE)
 		_harita.halka_efekti(bolge_id, ArayuzTemasi.TEHLIKE)
@@ -302,7 +319,7 @@ func _muharebe_basladi(bolge_id: String) -> void:
 func _ulke_teslim_oldu(ulke_id: String, _galip_id: String) -> void:
 	if ulke_id == _oyun.oyuncu_ulkesi or not _oyun.savasta_mi(_oyun.oyuncu_ulkesi, ulke_id):
 		return
-	_arayuz.serit_goster("%s TESLİM OLDU" % _oyun.dunya.ulkeler[ulke_id].ad.to_upper(), ArayuzTemasi.ETKIN_RENK)
+	_arayuz.serit_goster(Dil.m("%s TESLİM OLDU") % _oyun.dunya.ulkeler[ulke_id].ad.to_upper(), ArayuzTemasi.ETKIN_RENK)
 	_ses.cal("teslim")
 
 
@@ -389,6 +406,9 @@ func _devam_secildi() -> void:
 	_oyuncu_secildi(_oyun.oyuncu_ulkesi)
 	_arayuz.yz_yonetimini_goster(_oyun.yz_oyuncuyu_yonetsin)
 	_muzigi_guncelle()
+	# Kayıtta yanıtlanmamış bir ülke olayı kaldıysa yeniden sorulur.
+	if _oyun.kararlar.bekleyen != "":
+		_karar_geldi()
 
 
 ## Bir bildirim kartına dokunulunca kamerayı ilgili bölgeye odaklar (bölge id'si boşsa
@@ -507,18 +527,18 @@ func _ulke_ozeti(ulke_id: String) -> Dictionary:
 ## Bölge panelindeki birlik satırı. Savaş sisi altında görünmeyen bölge için "bilinmiyor".
 func _birlik_bilgisi(bolge: Bolge) -> String:
 	if not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id):
-		return "bilinmiyor"
+		return Dil.m("bilinmiyor")
 	var birlikler: Array[Birlik] = _oyun.bolgedeki_birlikler(bolge.id)
 	if birlikler.is_empty():
-		return "yok"
+		return Dil.m("yok")
 	var guc: float = 0.0
 	var ikmalsiz: bool = false
 	for birlik: Birlik in birlikler:
 		guc += birlik.guc
 		if birlik.sahip == _oyun.oyuncu_ulkesi and not birlik.yuruyor_mu() and not _oyun.ikmalli_mi(birlik):
 			ikmalsiz = true
-	var metin: String = "%d · güç %d" % [birlikler.size(), roundi(guc)]
-	return metin + " · senin tümenlerin ikmalsiz" if ikmalsiz else metin
+	var metin: String = Dil.m("%d · güç %d") % [birlikler.size(), roundi(guc)]
+	return metin + Dil.m(" · senin tümenlerin ikmalsiz") if ikmalsiz else metin
 
 
 ## Oyuncunun gördüğü bölgeler değişti: harita karartmasını ve açık bölge panelini yeniler.
@@ -564,24 +584,24 @@ func _tumen_istendi(birlik_turu: String) -> void:
 	var ig: InsanGucu = _oyun.insan_gucu
 	if not ig.tumen_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi):
 		_ses.cal("hata")
-		_arayuz.bildirim_goster("İnsan gücü yetmiyor (tümen başına %s asker, elinde %s)." % [
+		_arayuz.bildirim_goster(Dil.m("İnsan gücü yetmiyor (tümen başına %s asker, elinde %s).") % [
 				Bicim.kisa(ig.tumen_insan), Bicim.kisa(ig.havuz(_oyun, _oyun.oyuncu_ulkesi))], "")
 		return
 	_siralama_sonucunu_bildir(_oyun.tumen_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id, birlik_turu),
-			"%s tümen" % BirlikTurleri.ad(birlik_turu), _oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
+			Dil.m("%s tümen") % BirlikTurleri.ad(birlik_turu), _oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
 	_kaynaklari_guncelle()
 
 
 func _siralama_sonucunu_bildir(kabul: bool, ad: String, maliyet: float) -> void:
 	_ses.cal("onay" if kabul else "hata")
 	if kabul:
-		_arayuz.bildirim_goster("%s sıraya alındı: %s." % [ad, _oyun.dunya.bolgeler[_secili_bolge_id].ad],
+		_arayuz.bildirim_goster(Dil.m("%s sıraya alındı: %s.") % [ad, _oyun.dunya.bolgeler[_secili_bolge_id].ad],
 				_secili_bolge_id)
 		_rehber_olayi("insa_siralandi")
 	elif _oyun.kuyruktaki_is_sayisi(_oyun.oyuncu_ulkesi) >= Oyun.AZAMI_KUYRUK_UZUNLUGU:
-		_arayuz.bildirim_goster("İnşa kuyruğu dolu (en çok %d iş)." % Oyun.AZAMI_KUYRUK_UZUNLUGU, "")
+		_arayuz.bildirim_goster(Dil.m("İnşa kuyruğu dolu (en çok %d iş).") % Oyun.AZAMI_KUYRUK_UZUNLUGU, "")
 	else:
-		_arayuz.bildirim_goster("Hazine yetmiyor (%s: %d)." % [ad, roundi(maliyet)], "")
+		_arayuz.bildirim_goster(Dil.m("Hazine yetmiyor (%s: %d).") % [ad, roundi(maliyet)], "")
 
 
 ## "Tahkimat" düğmesine seçili bölgenin seviyesini ve bir sonraki seviyenin fiyatını yazar.
@@ -643,7 +663,7 @@ func _arastirma_istendi(dal: String) -> void:
 		_arayuz.bildirim_goster("Aynı anda tek araştırma yapılabilir.", "")
 	else:
 		var seviye: int = _oyun.teknoloji_seviyesi(ulke_id, dal) + 1
-		_arayuz.bildirim_goster("Hazine yetmiyor (Araştırma: %d)." % roundi(Teknoloji.maliyet(seviye)), "")
+		_arayuz.bildirim_goster(Dil.m("Hazine yetmiyor (Araştırma: %d).") % roundi(Teknoloji.maliyet(seviye)), "")
 
 
 ## Bir tümen yürümeye başlayınca ya da vardığında haritayı (kutular ve yol çizgileri) ve
@@ -797,11 +817,11 @@ func _ticaret_degisti() -> void:
 		ortaklar.append(a["b"] if a["a"] == ulke_id else a["a"])
 	for ortak: String in ortaklar:
 		if not _oyuncu_ortaklari.has(ortak) and _oyun.dunya.ulkeler.has(ortak):
-			_arayuz.bildirim_goster("%s ile ticaret anlaşması yapıldı." % _oyun.dunya.ulkeler[ortak].ad,
+			_arayuz.bildirim_goster(Dil.m("%s ile ticaret anlaşması yapıldı.") % _oyun.dunya.ulkeler[ortak].ad,
 					_oyun.dunya.ulkeler[ortak].baskent_bolgesi)
 	for eski: String in _oyuncu_ortaklari:
 		if not ortaklar.has(eski) and _oyun.dunya.ulkeler.has(eski):
-			_arayuz.bildirim_goster("%s ile ticaret anlaşması bitti." % _oyun.dunya.ulkeler[eski].ad,
+			_arayuz.bildirim_goster(Dil.m("%s ile ticaret anlaşması bitti.") % _oyun.dunya.ulkeler[eski].ad,
 					_oyun.dunya.ulkeler[eski].baskent_bolgesi)
 	_oyuncu_ortaklari = ortaklar
 	if _arayuz.ticaret_acik_mi():
@@ -816,7 +836,7 @@ func _ticaret_teklifi_geldi(kimden: String) -> void:
 	if ulke == null:
 		return
 	var deger: float = _oyun.ticaret.deger_tahmini(_oyun, _oyun.oyuncu_ulkesi, kimden, _oyun.ticaret.gunluk_sanayiler(_oyun))
-	_arayuz.ticaret_teklifi_goster("%s ticaret anlaşması öneriyor (+%s/gün)." % [ulke.ad, Bicim.tutar(deger)], kimden)
+	_arayuz.ticaret_teklifi_goster(Dil.m("%s ticaret anlaşması öneriyor (+%s/gün).") % [ulke.ad, Bicim.tutar(deger)], kimden)
 	_ses.cal("onay")
 	if _arayuz.ticaret_acik_mi():
 		_arayuz.ticareti_goster(_ticaret_ozeti())
@@ -850,7 +870,7 @@ func _ticaret_anlasmasi_istendi(ulke_id: String, teklif: bool) -> void:
 		_ses.cal("onay")
 	else:
 		_ses.cal("hata")
-		_arayuz.bildirim_goster("%s ticaret teklifini reddetti." % ulke.ad, ulke.baskent_bolgesi)
+		_arayuz.bildirim_goster(Dil.m("%s ticaret teklifini reddetti.") % ulke.ad, ulke.baskent_bolgesi)
 
 
 ## Ülke paneli ya da Ticaret panelinden: ambargo uygula ya da kaldır.
@@ -859,9 +879,9 @@ func _ambargo_istendi(ulke_id: String, uygula: bool) -> void:
 		return
 	var ad: String = _oyun.dunya.ulkeler[ulke_id].ad
 	if uygula and _oyun.ticaret.ambargo_uygula(_oyun, _oyun.oyuncu_ulkesi, ulke_id):
-		_arayuz.bildirim_goster("%s'a ambargo uygulandı: anlaşmalar bitti, geçitlerin ona kapalı." % ad, "")
+		_arayuz.bildirim_goster(Dil.m("%s'a ambargo uygulandı: anlaşmalar bitti, geçitlerin ona kapalı.") % ad, "")
 	elif not uygula and _oyun.ticaret.ambargo_kaldir(_oyun, _oyun.oyuncu_ulkesi, ulke_id):
-		_arayuz.bildirim_goster("%s'a uygulanan ambargo kaldırıldı." % ad, "")
+		_arayuz.bildirim_goster(Dil.m("%s'a uygulanan ambargo kaldırıldı.") % ad, "")
 	_ses.cal("onay")
 
 
@@ -887,7 +907,7 @@ func _filo_kartini_goster() -> void:
 	if _oyun.donanma.muharebeler.has(bolge.id):
 		durum = "Deniz muharebesi sürüyor."
 	elif _oyun.donanma.abluka_bolgeleri(_oyun, bolge.sahip).has(bolge.id) and bolge.sahip != _oyun.oyuncu_ulkesi:
-		durum = "%s kıyısı senin ablukanda." % _oyun.dunya.ulkeler[bolge.sahip].ad
+		durum = Dil.m("%s kıyısı senin ablukanda.") % _oyun.dunya.ulkeler[bolge.sahip].ad
 	_arayuz.filoyu_goster(bolge, _secili_filolar, _oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi], durum)
 
 
@@ -934,7 +954,7 @@ func _deniz_muharebesi_basladi(bolge_id: String) -> void:
 			ilgili = true
 	if ilgili:
 		_ses.cal("deniz_muharebesi")
-		_arayuz.bildirim_goster("%s açıklarında deniz muharebesi başladı." % _oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
+		_arayuz.bildirim_goster(Dil.m("%s açıklarında deniz muharebesi başladı.") % _oyun.dunya.bolgeler[bolge_id].ad, bolge_id)
 
 
 func _filo_ayir_istendi() -> void:
@@ -953,7 +973,7 @@ func _filo_terhis_istendi() -> void:
 		return
 	var sayi: int = _oyun.donanma.terhis_et(_oyun, _secili_filolar)
 	_ses.cal("onay")
-	_arayuz.bildirim_goster("%d filo terhis edildi." % sayi, "")
+	_arayuz.bildirim_goster(Dil.m("%d filo terhis edildi.") % sayi, "")
 	_bolgeyi_sec("")
 	_kaynaklari_guncelle()
 
@@ -962,7 +982,39 @@ func _filo_terhis_istendi() -> void:
 func _rehberi_goster() -> void:
 	if not _oyun.oyuncu_secildi_mi():
 		return
-	_arayuz.rehberi_goster(_rehber.simdiki(), Ayarlar.rehber_adimi + 1, _rehber.adimlar.size())
+	var adim: Dictionary = _rehber.simdiki()
+	var hedef: String = ""
+	if bool(adim.get("hedef", false)):
+		hedef = HedefOnerisi.bolge(_oyun, _oyun.oyuncu_ulkesi, _oyun.simdiki_saat)
+		# Önerilecek bölge yoksa (komşu yok ya da hepsiyle pakt) adım atlanır.
+		if hedef == "":
+			_rehber.ilerle()
+			_rehberi_goster()
+			return
+	_arayuz.rehberi_goster(adim, Ayarlar.rehber_adimi + 1, _rehber.adimlar.size())
+	if hedef != _rehber_hedefi:
+		_rehber_hedefi = hedef
+		if hedef != "":
+			# Bölge çevresiyle birlikte görünsün diye kutu genişletilir.
+			var kutu: Rect2 = _oyun.dunya.bolgeler[hedef].sinir_kutusu()
+			_kamera.odaklan(kutu.grow(maxf(kutu.size.x, kutu.size.y) * HEDEF_KUTU_BUYUTME))
+			_rehber_hedefini_parlat()
+			_hedef_sayaci.start()
+		else:
+			_hedef_sayaci.stop()
+
+
+## İlk hedefi halkayla gösterir; bölge bu arada başkasına geçtiyse yeni hedef seçilir.
+func _rehber_hedefini_parlat() -> void:
+	if _rehber_hedefi == "":
+		_hedef_sayaci.stop()
+		return
+	var bolge: Bolge = _oyun.dunya.bolgeler.get(_rehber_hedefi)
+	if bolge == null or bolge.sahip == _oyun.oyuncu_ulkesi:
+		_rehberi_goster()
+		return
+	_harita.parlat(_rehber_hedefi)
+	_harita.halka_efekti(_rehber_hedefi, ArayuzTemasi.VURGU)
 
 
 ## Bir arayüz olayı: rehberin şu anki adımını bitiriyorsa kart bir sonraki adıma geçer.
@@ -1022,15 +1074,15 @@ func _diplomasi_eylemi(ulke_id: String, eylem: String) -> void:
 			var ad: String = "İttifak" if eylem == "ittifak" else "Saldırmazlık paktı"
 			if d.teklif_et(_oyun, ben, ulke_id, tur, Zaman.toplam_saat) == "kabul":
 				_ses.cal("onay")
-				_arayuz.bildirim_goster("%s teklifini %s kabul etti." % [ad, ulke.ad], ulke.baskent_bolgesi)
+				_arayuz.bildirim_goster(Dil.m("%s teklifini %s kabul etti.") % [ad, ulke.ad], ulke.baskent_bolgesi)
 			else:
 				_ses.cal("hata")
-				_arayuz.bildirim_goster("%s, %s teklifini reddetti (yakınlık %+d)." % [ulke.ad, ad.to_lower(),
+				_arayuz.bildirim_goster(Dil.m("%s, %s teklifini reddetti (yakınlık %+d).") % [ulke.ad, ad.to_lower(),
 						roundi(d.yakinlik(_oyun, ulke_id, ben, Zaman.toplam_saat))], ulke.baskent_bolgesi)
 		"ittifak_cik":
 			if d.ittifaktan_cik(_oyun, ben, ulke_id):
 				_ses.cal("onay")
-				_arayuz.bildirim_goster("%s ile ittifaktan çıktın." % ulke.ad, ulke.baskent_bolgesi)
+				_arayuz.bildirim_goster(Dil.m("%s ile ittifaktan çıktın.") % ulke.ad, ulke.baskent_bolgesi)
 		"ticaret", "ticaret_bitir":
 			_ticaret_anlasmasi_istendi(ulke_id, eylem == "ticaret")
 		"ambargo", "ambargo_kaldir":
@@ -1043,8 +1095,8 @@ func _diplomasi_teklifi_geldi(kimden: String, tur: String) -> void:
 	var ulke: Ulke = _oyun.dunya.ulkeler.get(kimden)
 	if ulke == null:
 		return
-	var ne: String = "ittifak" if tur == Diplomasi.ITTIFAK else "saldırmazlık paktı"
-	_arayuz.diplomasi_teklifi_goster("%s %s öneriyor." % [ulke.ad, ne], kimden, tur)
+	var ne: String = Dil.m("ittifak") if tur == Diplomasi.ITTIFAK else Dil.m("saldırmazlık paktı")
+	_arayuz.diplomasi_teklifi_goster(Dil.m("%s %s öneriyor.") % [ulke.ad, ne], kimden, tur)
 	_ses.cal("onay")
 
 
@@ -1053,7 +1105,7 @@ func _diplomasi_teklifi_yanitlandi(kimden: String, tur: String, kabul: bool) -> 
 	if _oyun.diplomasi.teklifi_yanitla(_oyun, kimden, tur, kabul, Zaman.toplam_saat):
 		_ses.cal("onay")
 		var ulke: Ulke = _oyun.dunya.ulkeler[kimden]
-		_arayuz.bildirim_goster("%s ile %s kuruldu." % [ulke.ad, "ittifak" if tur == Diplomasi.ITTIFAK else "saldırmazlık paktı"],
+		_arayuz.bildirim_goster(Dil.m("%s ile %s kuruldu.") % [ulke.ad, Dil.m("ittifak") if tur == Diplomasi.ITTIFAK else Dil.m("saldırmazlık paktı")],
 				ulke.baskent_bolgesi)
 	elif kabul:
 		_ses.cal("hata")
@@ -1066,7 +1118,7 @@ func _terhis_istendi() -> void:
 		return
 	var sayi: int = _oyun.terhis_et(_secili_birlikler)
 	_ses.cal("onay")
-	_arayuz.bildirim_goster("%d tümen terhis edildi." % sayi, "")
+	_arayuz.bildirim_goster(Dil.m("%d tümen terhis edildi.") % sayi, "")
 	_bolgeyi_sec("")
 	_kaynaklari_guncelle()
 
@@ -1077,6 +1129,29 @@ func _oyun_kazanildi() -> void:
 	_arayuz.zaferi_goster(_oyun_ozeti())
 	_ses.cal("zafer")
 	Zaman.durdur()
+
+
+## Oyuncuya bir ülke olayı geldi (bkz. Kararlar): oyun durur, kart gösterilir. Oyuncu ülkesini
+## yapay zekâ yönetiyorsa ilk seçenek kendiliğinden seçilir.
+func _karar_geldi() -> void:
+	if _oyun.yz_oyuncuyu_yonetsin:
+		_karar_secildi(0)
+		return
+	Zaman.durdur()
+	_ses.cal("gorev")
+	Titresim.titret(Titresim.KISA)
+	_arayuz.karari_goster(_oyun.kararlar.ozet(_oyun))
+
+
+func _karar_secildi(sira: int) -> void:
+	var ozet: Dictionary = _oyun.kararlar.ozet(_oyun)
+	if ozet.is_empty():
+		return
+	var ad: String = str((ozet["secenekler"] as Array)[sira]["ad"])
+	var etki: String = _oyun.kararlar.sec(_oyun, sira)
+	_ses.cal("onay")
+	_arayuz.bildirim_goster(Dil.m("Karar: %s%s") % [ad, " — " + etki if etki != "" else ""], "")
+	_kaynaklari_guncelle()
 
 
 ## Özet ekranının verisi (bkz. Tarihce.ozet, OzetGorunumu.goster).
@@ -1147,7 +1222,7 @@ func _basarimlari_denetle() -> void:
 		return
 	for t: Dictionary in Basarimlar.denetle(_oyun):
 		_ses.cal("basarim")
-		_arayuz.bildirim_goster("Başarım açıldı: %s — %s" % [t["ad"], t["aciklama"]], "")
+		_arayuz.bildirim_goster(Dil.m("Başarım açıldı: %s — %s") % [t["ad"], t["aciklama"]], "")
 
 
 ## Barış panelinin verisi (bkz. BarisPaneli.goster); şart `_baris_sarti`'ndan.
@@ -1179,12 +1254,12 @@ func _baris_panelini_yenile() -> void:
 func _baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int) -> void:
 	if _oyun.baris_teklif_et(_oyun.oyuncu_ulkesi, ulke_id, Zaman.toplam_saat, tazminat, bolge):
 		_ses.cal("baris")
-		_arayuz.bildirim_goster("%s barışı kabul etti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
+		_arayuz.bildirim_goster(Dil.m("%s barışı kabul etti.") % _oyun.dunya.ulkeler[ulke_id].ad, "")
 		_arayuz.baris_panelini_kapat()
 		_bolgeyi_sec("")
 	else:
 		_ses.cal("hata")
-		_arayuz.bildirim_goster("%s bu şartları reddetti." % _oyun.dunya.ulkeler[ulke_id].ad, "")
+		_arayuz.bildirim_goster(Dil.m("%s bu şartları reddetti.") % _oyun.dunya.ulkeler[ulke_id].ad, "")
 
 
 ## Bölge panelindeki hava satırı ve düğmesi (TASARIM 8f-1): orada görevli kanatlar; müttefik ya da
@@ -1205,7 +1280,7 @@ func _bolge_havasini_yaz(bolge: Bolge) -> void:
 					yabanci += 1
 	var satir: String = ""
 	if benim + yabanci > 0:
-		satir = "Senin %d · başka %d" % [benim, yabanci]
+		satir = Dil.m("Senin %d · başka %d") % [benim, yabanci]
 	var hava: HavaKuvvetleri = _oyun.hava
 	var hedef_uygun: bool = bolge.sahip != ben and (_oyun.savasta_mi(ben, bolge.sahip)
 			or _oyun.diplomasi.muttefik_mi(ben, bolge.sahip))
@@ -1214,7 +1289,7 @@ func _bolge_havasini_yaz(bolge: Bolge) -> void:
 		_arayuz.bolge_havasini_ayarla(satir, "Kanatları\ngeri çağır", true, true)
 	elif hedef_uygun and bostaki > 0:
 		var menzilde: bool = hava.menzilde_mi(_oyun, ben, bolge.id)
-		_arayuz.bolge_havasini_ayarla(satir, "Hava görevi\n(%d boşta)" % bostaki if menzilde else "Menzil\ndışında",
+		_arayuz.bolge_havasini_ayarla(satir, Dil.m("Hava görevi\n(%d boşta)") % bostaki if menzilde else "Menzil\ndışında",
 				menzilde, false)
 	else:
 		_arayuz.bolge_havasini_ayarla(satir, "", false, false)

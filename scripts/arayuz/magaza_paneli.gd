@@ -95,7 +95,7 @@ func _kart(urun: Dictionary) -> PanelContainer:
 		sira.add_child(rozet)
 		return kart
 	var fiyat: String = Magaza.odeme.fiyat(id)
-	var satin_al: Button = Bilesenler.ikincil_dugme("Satın al" if fiyat == "" else "Satın al\n%s" % fiyat, "",
+	var satin_al: Button = Bilesenler.ikincil_dugme("Satın al" if fiyat == "" else Dil.m("Satın al\n%s") % fiyat, "",
 			SATIN_AL_BOYUTU)
 	# Ekrandaki tek ana eylem ilk üründür (tam sürüm).
 	if id == str(Magaza.urunler()[0]["id"]):
@@ -113,7 +113,7 @@ func _tema_ornekleri(idler: Array) -> HBoxContainer:
 		if not idler.has(t["id"]):
 			continue
 		var tema: HBoxContainer = Bilesenler.sira(0)
-		var ad: Label = Bilesenler.ikincil_yazi("%s  " % t["ad"])
+		var ad: Label = Bilesenler.ikincil_yazi(Dil.m("%s  ") % t["ad"])
 		tema.add_child(ad)
 		for renk: Variant in (t["ulkeler"] as Array):
 			var kare: ColorRect = ColorRect.new()
@@ -148,7 +148,7 @@ func _sonuc_geldi(_urun_id: String, durum: Odeme.Durum) -> void:
 
 func _geri_yuklendi(sayi: int) -> void:
 	yenile()
-	_durum_yaz("Geri yüklendi: %d ürün." % sayi, ArayuzTemasi.BASARI)
+	_durum_yaz(Dil.m("Geri yüklendi: %d ürün.") % sayi, ArayuzTemasi.BASARI)
 	sahiplik_degisti.emit()
 
 

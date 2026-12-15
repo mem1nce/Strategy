@@ -41,7 +41,7 @@ func goster(ozet: Dictionary) -> void:
 		_kartlar.add_child(Bilesenler.ikincil_yazi("Şu an görev yok."))
 	for g: Dictionary in gorevler:
 		_kartlar.add_child(_kart(g))
-	_tamamlanan.text = "Bu oyunda tamamlanan görev: %d" % int(ozet.get("tamamlanan", 0))
+	_tamamlanan.text = Dil.m("Bu oyunda tamamlanan görev: %d") % int(ozet.get("tamamlanan", 0))
 	show()
 
 
@@ -56,7 +56,7 @@ func _kart(g: Dictionary) -> PanelContainer:
 	ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ust.add_child(ad)
 	var ilerleme: Label = Label.new()
-	ilerleme.text = "%s / %s" % [g["simdi"], g["hedef"]]
+	ilerleme.text = Dil.m("%s / %s") % [g["simdi"], g["hedef"]]
 	ilerleme.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
 	ust.add_child(ilerleme)
 	ic.add_child(Bilesenler.ikincil_yazi(str(g["aciklama"])))
@@ -66,5 +66,5 @@ func _kart(g: Dictionary) -> PanelContainer:
 	var odul: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
 	ic.add_child(odul)
 	odul.add_child(Simgeler.dugum("basarim", 24.0, ArayuzTemasi.VURGU))
-	odul.add_child(Bilesenler.ikincil_yazi("Ödül: %s" % g["odul"]))
+	odul.add_child(Bilesenler.ikincil_yazi(Dil.m("Ödül: %s") % g["odul"]))
 	return kart

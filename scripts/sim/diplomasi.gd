@@ -137,7 +137,7 @@ func yakinlik_gerekceleri(oyun: Oyun, a: String, b: String, su_anki_saat: int) -
 		if dusman != b and oyun.savasta_mi(b, str(dusman)):
 			ortak += 1
 	if ortak > 0:
-		sonuc.append(["Ortak düşman" if ortak == 1 else "Ortak düşman (%d)" % ortak, puan_ortak_dusman * ortak])
+		sonuc.append(["Ortak düşman" if ortak == 1 else Dil.m("Ortak düşman (%d)") % ortak, puan_ortak_dusman * ortak])
 	if oyun.ticaret.ambargo_uyguluyor_mu(a, b) or oyun.ticaret.ambargo_uyguluyor_mu(b, a):
 		sonuc.append(["Ambargo", puan_ambargo])
 	var son_savas: int = int(son_savaslar.get(anahtar(a, b), -1))
@@ -188,7 +188,7 @@ func ittifak_kur(oyun: Oyun, a: String, b: String) -> bool:
 	_teklifleri_temizle(a, b)
 	# Senaryonun oyun kurulurken dağıttığı ittifaklar haber değildir.
 	if oyun.simdiki_saat > 0:
-		oyun.haberler.ekle(oyun, Haberler.ITTIFAK, "%s ile %s ittifak kurdu." % [oyun.dunya.ulkeler[a].ad,
+		oyun.haberler.ekle(oyun, Haberler.ITTIFAK, Dil.m("%s ile %s ittifak kurdu.") % [oyun.dunya.ulkeler[a].ad,
 				oyun.dunya.ulkeler[b].ad], oyun.dunya.ulkeler[a].baskent_bolgesi, [a, b], oyun.simdiki_saat)
 	oyun.diplomasi_degisti.emit()
 	return true
@@ -261,7 +261,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 			if oyun.oyuncu_ulkesi != "" and taraflar.has(oyun.oyuncu_ulkesi):
 				var karsi: String = taraflar[1] if taraflar[0] == oyun.oyuncu_ulkesi else taraflar[0]
 				if oyun.dunya.ulkeler.has(karsi):
-					oyun.bildirim_gonder.emit("%s ile saldırmazlık paktının süresi doldu." % oyun.dunya.ulkeler[karsi].ad,
+					oyun.bildirim_gonder.emit(Dil.m("%s ile saldırmazlık paktının süresi doldu.") % oyun.dunya.ulkeler[karsi].ad,
 							oyun.dunya.ulkeler[karsi].baskent_bolgesi)
 	for t: Dictionary in teklifler.duplicate():
 		if int(t["bitis_saati"]) <= su_anki_saat:

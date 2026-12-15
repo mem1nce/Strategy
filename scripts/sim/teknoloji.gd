@@ -26,13 +26,13 @@ static func azami_seviye() -> int:
 static func ad(dal: String) -> String:
 	match dal:
 		"sanayi":
-			return "Sanayi"
+			return Dil.m("Sanayi")
 		"silah":
-			return "Silah"
+			return Dil.m("Silah")
 		"savunma":
-			return "Savunma"
+			return Dil.m("Savunma")
 		"lojistik":
-			return "Lojistik"
+			return Dil.m("Lojistik")
 	return dal
 
 
@@ -75,12 +75,12 @@ static func deniz_cezasi_azalisi(seviye: int) -> float:
 static func seviye_aciklamasi(dal: String, seviye: int) -> String:
 	match dal:
 		"sanayi":
-			return "Gelir +%%%d" % roundi((gelir_carpani(seviye) - 1.0) * 100.0)
+			return Dil.m("Gelir +%%%d") % roundi((gelir_carpani(seviye) - 1.0) * 100.0)
 		"silah":
-			return "Saldırı +%%%d" % roundi((saldiri_carpani(seviye) - 1.0) * 100.0)
+			return Dil.m("Saldırı +%%%d") % roundi((saldiri_carpani(seviye) - 1.0) * 100.0)
 		"savunma":
-			return "Savunma +%%%d" % roundi((savunma_carpani(seviye) - 1.0) * 100.0)
+			return Dil.m("Savunma +%%%d") % roundi((savunma_carpani(seviye) - 1.0) * 100.0)
 		"lojistik":
-			return "Hız +%%%d, deniz cezası -%%%d" % [roundi((hiz_carpani(seviye) - 1.0) * 100.0),
+			return Dil.m("Hız +%%%d, deniz cezası -%%%d") % [roundi((hiz_carpani(seviye) - 1.0) * 100.0),
 					roundi(deniz_cezasi_azalisi(seviye) * 100.0)]
 	return ""

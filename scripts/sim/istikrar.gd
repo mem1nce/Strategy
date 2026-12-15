@@ -64,9 +64,9 @@ func hedef_ayrintisi(oyun: Oyun, ulke_id: String, paylar: Dictionary = {}) -> Di
 		gerekceler.append(["Barış ve borçsuzluk", baris_bonusu])
 	var pay: Vector2 = paylar.get(ulke_id, Vector2.ZERO)
 	if pay.x > 0.0:
-		gerekceler.append(["Kaybedilen topraklar (%%%d)" % roundi(pay.x * 100.0), -kayip_cezasi * pay.x])
+		gerekceler.append([Dil.m("Kaybedilen topraklar (%%%d)") % roundi(pay.x * 100.0), -kayip_cezasi * pay.x])
 	if pay.y > 0.0:
-		gerekceler.append(["Yabancı topraklar (%%%d)" % roundi(pay.y * 100.0), -yabanci_cezasi * pay.y])
+		gerekceler.append([Dil.m("Yabancı topraklar (%%%d)") % roundi(pay.y * 100.0), -yabanci_cezasi * pay.y])
 	var hedef: float = taban
 	for g: Array in gerekceler:
 		hedef += float(g[1])
@@ -119,7 +119,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, zar: Callable) -> void:
 			bolge.isyan = isyan_artisi
 			oyun.isyan_basladi.emit(bolge.id)
 			if bolge.sahip == oyun.oyuncu_ulkesi:
-				oyun.bildirim_gonder.emit("%s bölgesinde isyan çıktı: tümen gönderip bastır." % bolge.ad, bolge.id)
+				oyun.bildirim_gonder.emit(Dil.m("%s bölgesinde isyan çıktı: tümen gönderip bastır.") % bolge.ad, bolge.id)
 			oyun.isyan_degisti.emit()
 
 
@@ -129,7 +129,7 @@ func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker_var: bool, su_anki_saat: in
 		if bolge.isyan == 0.0:
 			if bolge.sahip == oyun.oyuncu_ulkesi:
 				oyun.sayac_artir("isyan_bastirilan")
-				oyun.bildirim_gonder.emit("%s bölgesindeki isyan bastırıldı." % bolge.ad, bolge.id)
+				oyun.bildirim_gonder.emit(Dil.m("%s bölgesindeki isyan bastırıldı.") % bolge.ad, bolge.id)
 			oyun.isyan_degisti.emit()
 		return
 	bolge.isyan = minf(100.0, bolge.isyan + isyan_artisi)
@@ -139,9 +139,9 @@ func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker_var: bool, su_anki_saat: in
 	var eski_sahip: String = bolge.sahip
 	bolge.isyan = 0.0
 	if eski_sahip == oyun.oyuncu_ulkesi:
-		oyun.bildirim_gonder.emit("%s isyanla elinden çıktı: %s'a katıldı." % [bolge.ad,
+		oyun.bildirim_gonder.emit(Dil.m("%s isyanla elinden çıktı: %s'a katıldı.") % [bolge.ad,
 				oyun.dunya.ulkeler[bolge.ev_sahibi].ad], bolge.id)
-	oyun.haberler.ekle(oyun, Haberler.ISYAN, "%s isyanla %s yönetiminden çıkıp %s ülkesine döndü." % [bolge.ad,
+	oyun.haberler.ekle(oyun, Haberler.ISYAN, Dil.m("%s isyanla %s yönetiminden çıkıp %s ülkesine döndü.") % [bolge.ad,
 			oyun.dunya.ulkeler[eski_sahip].ad, oyun.dunya.ulkeler[bolge.ev_sahibi].ad], bolge.id,
 			[eski_sahip, bolge.ev_sahibi], su_anki_saat)
 	oyun._bolgeyi_devret(bolge, bolge.ev_sahibi, su_anki_saat)

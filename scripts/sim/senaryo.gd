@@ -7,10 +7,14 @@ const SENARYO_DOSYASI: String = "res://data/scenarios.json"
 const VARSAYILAN: String = "serbest"
 
 static var _tanimlar: Array[Dictionary] = []
+static var _dil: String = ""
 
 
 static func tanimlar() -> Array[Dictionary]:
-	if _tanimlar.is_empty():
+	# Dil değişince metinleri yeniden (çevrilmiş) okunur.
+	if _tanimlar.is_empty() or _dil != Dil.kod:
+		_dil = Dil.kod
+		_tanimlar.clear()
 		for t: Dictionary in (VeriOkuyucu.sozluk_oku(SENARYO_DOSYASI).get("senaryolar", []) as Array):
 			_tanimlar.append(t)
 	return _tanimlar
@@ -93,7 +97,7 @@ static func _rastgele_savaslar(oyun: Oyun, sayi: int) -> void:
 		if savasta.has(taraflar[0]) or savasta.has(taraflar[1]):
 			continue
 		oyun._savasa_gir(taraflar[0], taraflar[1], 0)
-		oyun.haberler.ekle(oyun, Haberler.SAVAS, "%s ile %s savaşta." % [oyun.dunya.ulkeler[taraflar[0]].ad,
+		oyun.haberler.ekle(oyun, Haberler.SAVAS, Dil.m("%s ile %s savaşta.") % [oyun.dunya.ulkeler[taraflar[0]].ad,
 				oyun.dunya.ulkeler[taraflar[1]].ad], oyun.dunya.ulkeler[taraflar[0]].baskent_bolgesi,
 				[taraflar[0], taraflar[1]], 0)
 		savasta[taraflar[0]] = true

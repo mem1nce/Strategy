@@ -80,11 +80,11 @@ func goster(ozet: Dictionary, dunya: Dunya) -> void:
 		cocuk.queue_free()
 	var sayi: int = int(ozet.get("sayi", 0))
 	var kapasite: int = int(ozet.get("kapasite", 0))
-	_kapasite_yeri.add_child(Bilesenler.rozet("Kapasite %d/%d" % [sayi, kapasite],
+	_kapasite_yeri.add_child(Bilesenler.rozet(Dil.m("Kapasite %d/%d") % [sayi, kapasite],
 			ArayuzTemasi.VURGU if sayi < kapasite else ArayuzTemasi.KENAR,
 			ArayuzTemasi.VURGU_USTU if sayi < kapasite else ArayuzTemasi.YAZI))
 	var teklif_sayisi: int = (ozet.get("teklifler", []) as Array).size()
-	_sekme_dugmeleri[2].text = "Teklifler (%d)" % teklif_sayisi if teklif_sayisi > 0 else "Teklifler"
+	_sekme_dugmeleri[2].text = Dil.m("Teklifler (%d)") % teklif_sayisi if teklif_sayisi > 0 else "Teklifler"
 	_listeyi_kur()
 	show()
 
@@ -111,10 +111,10 @@ func _anlasmalari_yaz() -> void:
 		return
 	for oge: Dictionary in liste:
 		var gecitler: Array = oge.get("gecitler", [])
-		var alt: String = "Rota ≈ %d km" % (roundi(float(oge.get("km", 0.0)) / 10.0) * 10)
+		var alt: String = Dil.m("Rota ≈ %d km") % (roundi(float(oge.get("km", 0.0)) / 10.0) * 10)
 		if float(oge.get("km", 0.0)) <= 0.0:
 			alt = "Rota yok: yol kapalı"
-		alt += " · Geçit: %s" % (", ".join(PackedStringArray(gecitler)) if not gecitler.is_empty() else "yok")
+		alt += Dil.m(" · Geçit: %s") % (", ".join(PackedStringArray(gecitler)) if not gecitler.is_empty() else Dil.m("yok"))
 		var satir: HBoxContainer = _satir(oge["ulke"], alt, float(oge.get("deger", 0.0)))
 		var bitir: Button = Bilesenler.ikincil_dugme("Bitir", "", SATIR_DUGMESI)
 		bitir.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
@@ -145,7 +145,7 @@ func _teklifleri_yaz() -> void:
 		_bos_yaz("Gelen teklif yok.")
 		return
 	for oge: Dictionary in liste:
-		var satir: HBoxContainer = _satir(oge["ulke"], "%d gün içinde yanıtla" % int(oge.get("kalan_gun", 0)),
+		var satir: HBoxContainer = _satir(oge["ulke"], Dil.m("%d gün içinde yanıtla") % int(oge.get("kalan_gun", 0)),
 				float(oge.get("deger", 0.0)))
 		var ulke_id: String = oge["ulke"]
 		var kabul: Button = Bilesenler.ikincil_dugme("Kabul", "", Vector2(140.0, 96.0))
@@ -197,7 +197,7 @@ func _satir(ulke_id: String, alt_yazi: String, deger: float, deger_goster: bool 
 	yazilar.add_child(alt)
 	if deger_goster:
 		var deger_yazisi: Label = Label.new()
-		deger_yazisi.text = "+%s/gün" % Bicim.tutar(deger)
+		deger_yazisi.text = Dil.m("+%s/gün") % Bicim.tutar(deger)
 		deger_yazisi.custom_minimum_size.x = DEGER_GENISLIGI
 		deger_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		deger_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))

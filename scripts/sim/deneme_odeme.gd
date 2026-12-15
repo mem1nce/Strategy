@@ -13,7 +13,7 @@ func deneme_mi() -> bool:
 
 
 func fiyat(_urun_id: String) -> String:
-	return "Deneme"
+	return Dil.m("Deneme")
 
 
 func satin_al(urun_id: String) -> void:

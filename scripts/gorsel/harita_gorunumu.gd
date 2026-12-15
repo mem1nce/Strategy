@@ -700,7 +700,7 @@ func _cokgenleri_hazirla() -> void:
 		var ucgenler: PackedInt32Array = Geometry2D.triangulate_polygon(cokgen.noktalar)
 		if ucgenler.is_empty():
 			var bolge: Bolge = _dunya.bolgeler[cokgen.bolge_id]
-			var ad: String = "%s (%s)" % [bolge.ad, _dunya.ulkeler[bolge.sahip].ad]
+			var ad: String = Dil.m("%s (%s)") % [bolge.ad, _dunya.ulkeler[bolge.sahip].ad]
 			ucgenlenemeyenler.append(ad)
 			push_warning("Harita: %s bölgesinin bir çokgeni üçgenlenemedi (%d nokta); dolgusu çizilmeyecek."
 					% [ad, cokgen.noktalar.size()])

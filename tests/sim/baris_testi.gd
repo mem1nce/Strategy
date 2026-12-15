@@ -122,6 +122,25 @@ func sina_puan_yetmezse_reddedilir_odeyerek_kabul() -> String:
 	return ""
 
 
+func sina_yz_kazanan_yeterince_alinca_baris_ister() -> String:
+	var oyun: Oyun = _oyun()
+	_savas(oyun, "IRN", "IRQ")
+	_tumen(oyun, "IRN", "IRN_1", 100000.0)
+	var gereken: int = maxi(1, ceili(oyun.dunya.ulkeler["IRQ"].baslangic_bolgeleri.size() * oyun.baris.yz_doyma_orani))
+	oyun.savas_kayiplari["IRQ>IRN"] = gereken - 1
+	oyun._yz_baris_dusun("IRN", oyun.baris.yz_asgari_gun * 24)
+	if not oyun.savasta_mi("IRN", "IRQ"):
+		return "Yeterince toprak almadan kazanan barış istememeli."
+	oyun.savas_kayiplari["IRQ>IRN"] = gereken
+	var irak_once: int = oyun.dunya.ulkenin_bolge_sayisi("IRQ")
+	oyun._yz_baris_dusun("IRN", oyun.baris.yz_asgari_gun * 24)
+	if oyun.savasta_mi("IRN", "IRQ"):
+		return "Yeterince toprak alan kazanan barış istemeli."
+	if oyun.dunya.ulkenin_bolge_sayisi("IRQ") >= irak_once:
+		return "Çok önde olan kazanan barışta bölge de almalı."
+	return ""
+
+
 func sina_devredilecek_bolgeler_baskenti_icermez() -> String:
 	var oyun: Oyun = _oyun()
 	var bolgeler: Array[String] = oyun.baris.devredilecek_bolgeler(oyun, "GRC", "TUR", 3, 0)

@@ -7,6 +7,7 @@
 		{
 			"id": "AFG",
 			"ad": "Afganistan",
+			"ad_en": "Afghanistan",
 			"kita": "Asya",
 			"nufus": 38041754,
 			"gsyh_milyon_dolar": 19291,
@@ -20,6 +21,7 @@
 		{
 			"id": "AGO",
 			"ad": "Angola",
+			"ad_en": "Angola",
 			"kita": "Afrika",
 			"nufus": 31825295,
 			"gsyh_milyon_dolar": 88815,
@@ -33,6 +35,7 @@
 		{
 			"id": "ALB",
 			"ad": "Arnavutluk",
+			"ad_en": "Albania",
 			"kita": "Avrupa",
 			"nufus": 2854191,
 			"gsyh_milyon_dolar": 15279,
@@ -46,6 +49,7 @@
 		{
 			"id": "ARE",
 			"ad": "Birleşik Arap Emirlikleri",
+			"ad_en": "United Arab Emirates",
 			"kita": "Asya",
 			"nufus": 9770529,
 			"gsyh_milyon_dolar": 421142,
@@ -59,6 +63,7 @@
 		{
 			"id": "ARG",
 			"ad": "Arjantin",
+			"ad_en": "Argentina",
 			"kita": "Güney Amerika",
 			"nufus": 44938712,
 			"gsyh_milyon_dolar": 445445,
@@ -72,6 +77,7 @@
 		{
 			"id": "ARM",
 			"ad": "Ermenistan",
+			"ad_en": "Armenia",
 			"kita": "Asya",
 			"nufus": 2957731,
 			"gsyh_milyon_dolar": 13672,
@@ -85,6 +91,7 @@
 		{
 			"id": "ATF",
 			"ad": "Fransız Güney ve Antarktika Toprakları",
+			"ad_en": "French Southern and Antarctic Lands",
 			"kita": "Açık deniz adaları",
 			"nufus": 140,
 			"gsyh_milyon_dolar": 16,
@@ -98,6 +105,7 @@
 		{
 			"id": "AUS",
 			"ad": "Avustralya",
+			"ad_en": "Australia",
 			"kita": "Okyanusya",
 			"nufus": 25364307,
 			"gsyh_milyon_dolar": 1396567,
@@ -111,6 +119,7 @@
 		{
 			"id": "AUT",
 			"ad": "Avusturya",
+			"ad_en": "Austria",
 			"kita": "Avrupa",
 			"nufus": 8877067,
 			"gsyh_milyon_dolar": 445075,
@@ -124,6 +133,7 @@
 		{
 			"id": "AZE",
 			"ad": "Azerbaycan",
+			"ad_en": "Azerbaijan",
 			"kita": "Asya",
 			"nufus": 10023318,
 			"gsyh_milyon_dolar": 48047,
@@ -137,6 +147,7 @@
 		{
 			"id": "BDI",
 			"ad": "Burundi",
+			"ad_en": "Burundi",
 			"kita": "Afrika",
 			"nufus": 11530580,
 			"gsyh_milyon_dolar": 3012,
@@ -150,6 +161,7 @@
 		{
 			"id": "BEL",
 			"ad": "Belçika",
+			"ad_en": "Belgium",
 			"kita": "Avrupa",
 			"nufus": 11484055,
 			"gsyh_milyon_dolar": 533097,
@@ -163,6 +175,7 @@
 		{
 			"id": "BEN",
 			"ad": "Benin",
+			"ad_en": "Benin",
 			"kita": "Afrika",
 			"nufus": 11801151,
 			"gsyh_milyon_dolar": 14390,
@@ -176,6 +189,7 @@
 		{
 			"id": "BFA",
 			"ad": "Burkina Faso",
+			"ad_en": "Burkina Faso",
 			"kita": "Afrika",
 			"nufus": 20321378,
 			"gsyh_milyon_dolar": 15990,
@@ -189,6 +203,7 @@
 		{
 			"id": "BGD",
 			"ad": "Bangladeş",
+			"ad_en": "Bangladesh",
 			"kita": "Asya",
 			"nufus": 163046161,
 			"gsyh_milyon_dolar": 302571,
@@ -202,6 +217,7 @@
 		{
 			"id": "BGR",
 			"ad": "Bulgaristan",
+			"ad_en": "Bulgaria",
 			"kita": "Avrupa",
 			"nufus": 6975761,
 			"gsyh_milyon_dolar": 68558,
@@ -215,6 +231,7 @@
 		{
 			"id": "BHS",
 			"ad": "Bahamalar",
+			"ad_en": "The Bahamas",
 			"kita": "Kuzey Amerika",
 			"nufus": 389482,
 			"gsyh_milyon_dolar": 13578,
@@ -228,6 +245,7 @@
 		{
 			"id": "BIH",
 			"ad": "Bosna-Hersek",
+			"ad_en": "Bosnia and Herzegovina",
 			"kita": "Avrupa",
 			"nufus": 3301000,
 			"gsyh_milyon_dolar": 20164,
@@ -241,6 +259,7 @@
 		{
 			"id": "BLR",
 			"ad": "Beyaz Rusya",
+			"ad_en": "Belarus",
 			"kita": "Avrupa",
 			"nufus": 9466856,
 			"gsyh_milyon_dolar": 63080,
@@ -254,6 +273,7 @@
 		{
 			"id": "BLZ",
 			"ad": "Belize",
+			"ad_en": "Belize",
 			"kita": "Kuzey Amerika",
 			"nufus": 390353,
 			"gsyh_milyon_dolar": 1879,
@@ -267,6 +287,7 @@
 		{
 			"id": "BOL",
 			"ad": "Bolivya",
+			"ad_en": "Bolivia",
 			"kita": "Güney Amerika",
 			"nufus": 11513100,
 			"gsyh_milyon_dolar": 40895,
@@ -280,6 +301,7 @@
 		{
 			"id": "BRA",
 			"ad": "Brezilya",
+			"ad_en": "Brazil",
 			"kita": "Güney Amerika",
 			"nufus": 211049527,
 			"gsyh_milyon_dolar": 1839758,
@@ -293,6 +315,7 @@
 		{
 			"id": "BRN",
 			"ad": "Brunei",
+			"ad_en": "Brunei",
 			"kita": "Asya",
 			"nufus": 433285,
 			"gsyh_milyon_dolar": 13469,
@@ -306,6 +329,7 @@
 		{
 			"id": "BTN",
 			"ad": "Bhutan",
+			"ad_en": "Bhutan",
 			"kita": "Asya",
 			"nufus": 763092,
 			"gsyh_milyon_dolar": 2530,
@@ -319,6 +343,7 @@
 		{
 			"id": "BWA",
 			"ad": "Botsvana",
+			"ad_en": "Botswana",
 			"kita": "Afrika",
 			"nufus": 2303697,
 			"gsyh_milyon_dolar": 18340,
@@ -332,6 +357,7 @@
 		{
 			"id": "CAF",
 			"ad": "Orta Afrika Cumhuriyeti",
+			"ad_en": "Central African Republic",
 			"kita": "Afrika",
 			"nufus": 4745185,
 			"gsyh_milyon_dolar": 2220,
@@ -345,6 +371,7 @@
 		{
 			"id": "CAN",
 			"ad": "Kanada",
+			"ad_en": "Canada",
 			"kita": "Kuzey Amerika",
 			"nufus": 37589262,
 			"gsyh_milyon_dolar": 1736425,
@@ -358,6 +385,7 @@
 		{
 			"id": "CHE",
 			"ad": "İsviçre",
+			"ad_en": "Switzerland",
 			"kita": "Avrupa",
 			"nufus": 8574832,
 			"gsyh_milyon_dolar": 703082,
@@ -371,6 +399,7 @@
 		{
 			"id": "CHL",
 			"ad": "Şili",
+			"ad_en": "Chile",
 			"kita": "Güney Amerika",
 			"nufus": 18952038,
 			"gsyh_milyon_dolar": 282318,
@@ -384,6 +413,7 @@
 		{
 			"id": "CHN",
 			"ad": "Çin Halk Cumhuriyeti",
+			"ad_en": "People's Republic of China",
 			"kita": "Asya",
 			"nufus": 1397715000,
 			"gsyh_milyon_dolar": 14342903,
@@ -397,6 +427,7 @@
 		{
 			"id": "CIV",
 			"ad": "Fildişi Sahili",
+			"ad_en": "Ivory Coast",
 			"kita": "Afrika",
 			"nufus": 25716544,
 			"gsyh_milyon_dolar": 58539,
@@ -410,6 +441,7 @@
 		{
 			"id": "CMR",
 			"ad": "Kamerun",
+			"ad_en": "Cameroon",
 			"kita": "Afrika",
 			"nufus": 25876380,
 			"gsyh_milyon_dolar": 39007,
@@ -423,6 +455,7 @@
 		{
 			"id": "COD",
 			"ad": "Demokratik Kongo Cumhuriyeti",
+			"ad_en": "Democratic Republic of the Congo",
 			"kita": "Afrika",
 			"nufus": 86790567,
 			"gsyh_milyon_dolar": 50400,
@@ -436,6 +469,7 @@
 		{
 			"id": "COG",
 			"ad": "Kongo Cumhuriyeti",
+			"ad_en": "Republic of the Congo",
 			"kita": "Afrika",
 			"nufus": 5380508,
 			"gsyh_milyon_dolar": 12267,
@@ -449,6 +483,7 @@
 		{
 			"id": "COL",
 			"ad": "Kolombiya",
+			"ad_en": "Colombia",
 			"kita": "Güney Amerika",
 			"nufus": 50339443,
 			"gsyh_milyon_dolar": 323615,
@@ -462,6 +497,7 @@
 		{
 			"id": "CRI",
 			"ad": "Kosta Rika",
+			"ad_en": "Costa Rica",
 			"kita": "Kuzey Amerika",
 			"nufus": 5047561,
 			"gsyh_milyon_dolar": 61801,
@@ -475,6 +511,7 @@
 		{
 			"id": "CUB",
 			"ad": "Küba",
+			"ad_en": "Cuba",
 			"kita": "Kuzey Amerika",
 			"nufus": 11333483,
 			"gsyh_milyon_dolar": 100023,
@@ -488,6 +525,7 @@
 		{
 			"id": "CYN",
 			"ad": "Kuzey Kıbrıs Türk Cumhuriyeti",
+			"ad_en": "Turkish Republic of Northern Cyprus",
 			"kita": "Asya",
 			"nufus": 326000,
 			"gsyh_milyon_dolar": 3600,
@@ -501,6 +539,7 @@
 		{
 			"id": "CYP",
 			"ad": "Kıbrıs Cumhuriyeti",
+			"ad_en": "Cyprus",
 			"kita": "Asya",
 			"nufus": 1198575,
 			"gsyh_milyon_dolar": 24948,
@@ -514,6 +553,7 @@
 		{
 			"id": "CZE",
 			"ad": "Çek Cumhuriyeti",
+			"ad_en": "Czech Republic",
 			"kita": "Avrupa",
 			"nufus": 10669709,
 			"gsyh_milyon_dolar": 250680,
@@ -527,6 +567,7 @@
 		{
 			"id": "DEU",
 			"ad": "Almanya",
+			"ad_en": "Germany",
 			"kita": "Avrupa",
 			"nufus": 83132799,
 			"gsyh_milyon_dolar": 3861123,
@@ -540,6 +581,7 @@
 		{
 			"id": "DJI",
 			"ad": "Cibuti",
+			"ad_en": "Djibouti",
 			"kita": "Afrika",
 			"nufus": 973560,
 			"gsyh_milyon_dolar": 3324,
@@ -553,6 +595,7 @@
 		{
 			"id": "DNK",
 			"ad": "Danimarka",
+			"ad_en": "Denmark",
 			"kita": "Avrupa",
 			"nufus": 5818553,
 			"gsyh_milyon_dolar": 350104,
@@ -566,6 +609,7 @@
 		{
 			"id": "DOM",
 			"ad": "Dominik Cumhuriyeti",
+			"ad_en": "Dominican Republic",
 			"kita": "Kuzey Amerika",
 			"nufus": 10738958,
 			"gsyh_milyon_dolar": 88941,
@@ -579,6 +623,7 @@
 		{
 			"id": "DZA",
 			"ad": "Cezayir",
+			"ad_en": "Algeria",
 			"kita": "Afrika",
 			"nufus": 43053054,
 			"gsyh_milyon_dolar": 171091,
@@ -592,6 +637,7 @@
 		{
 			"id": "ECU",
 			"ad": "Ekvador",
+			"ad_en": "Ecuador",
 			"kita": "Güney Amerika",
 			"nufus": 17373662,
 			"gsyh_milyon_dolar": 107435,
@@ -605,6 +651,7 @@
 		{
 			"id": "EGY",
 			"ad": "Mısır",
+			"ad_en": "Egypt",
 			"kita": "Afrika",
 			"nufus": 100388073,
 			"gsyh_milyon_dolar": 303092,
@@ -618,6 +665,7 @@
 		{
 			"id": "ERI",
 			"ad": "Eritre",
+			"ad_en": "Eritrea",
 			"kita": "Afrika",
 			"nufus": 6081196,
 			"gsyh_milyon_dolar": 2065,
@@ -631,6 +679,7 @@
 		{
 			"id": "ESP",
 			"ad": "İspanya",
+			"ad_en": "Spain",
 			"kita": "Avrupa",
 			"nufus": 47076781,
 			"gsyh_milyon_dolar": 1393490,
@@ -644,6 +693,7 @@
 		{
 			"id": "EST",
 			"ad": "Estonya",
+			"ad_en": "Estonia",
 			"kita": "Avrupa",
 			"nufus": 1326590,
 			"gsyh_milyon_dolar": 31471,
@@ -657,6 +707,7 @@
 		{
 			"id": "ETH",
 			"ad": "Etiyopya",
+			"ad_en": "Ethiopia",
 			"kita": "Afrika",
 			"nufus": 112078730,
 			"gsyh_milyon_dolar": 95912,
@@ -670,6 +721,7 @@
 		{
 			"id": "FIN",
 			"ad": "Finlandiya",
+			"ad_en": "Finland",
 			"kita": "Avrupa",
 			"nufus": 5520314,
 			"gsyh_milyon_dolar": 269296,
@@ -683,6 +735,7 @@
 		{
 			"id": "FJI",
 			"ad": "Fiji",
+			"ad_en": "Fiji",
 			"kita": "Okyanusya",
 			"nufus": 889953,
 			"gsyh_milyon_dolar": 5496,
@@ -696,6 +749,7 @@
 		{
 			"id": "FLK",
 			"ad": "Falkland Adaları",
+			"ad_en": "Falkland Islands",
 			"kita": "Güney Amerika",
 			"nufus": 3398,
 			"gsyh_milyon_dolar": 282,
@@ -709,6 +763,7 @@
 		{
 			"id": "FRA",
 			"ad": "Fransa",
+			"ad_en": "France",
 			"kita": "Avrupa",
 			"nufus": 67059887,
 			"gsyh_milyon_dolar": 2715518,
@@ -722,6 +777,7 @@
 		{
 			"id": "GAB",
 			"ad": "Gabon",
+			"ad_en": "Gabon",
 			"kita": "Afrika",
 			"nufus": 2172579,
 			"gsyh_milyon_dolar": 16874,
@@ -735,6 +791,7 @@
 		{
 			"id": "GBR",
 			"ad": "Birleşik Krallık",
+			"ad_en": "United Kingdom",
 			"kita": "Avrupa",
 			"nufus": 66834405,
 			"gsyh_milyon_dolar": 2829108,
@@ -748,6 +805,7 @@
 		{
 			"id": "GEO",
 			"ad": "Gürcistan",
+			"ad_en": "Georgia",
 			"kita": "Asya",
 			"nufus": 3720382,
 			"gsyh_milyon_dolar": 17477,
@@ -761,6 +819,7 @@
 		{
 			"id": "GHA",
 			"ad": "Gana",
+			"ad_en": "Ghana",
 			"kita": "Afrika",
 			"nufus": 30417856,
 			"gsyh_milyon_dolar": 66983,
@@ -774,6 +833,7 @@
 		{
 			"id": "GIN",
 			"ad": "Gine",
+			"ad_en": "Guinea",
 			"kita": "Afrika",
 			"nufus": 12771246,
 			"gsyh_milyon_dolar": 12296,
@@ -787,6 +847,7 @@
 		{
 			"id": "GMB",
 			"ad": "Gambiya",
+			"ad_en": "The Gambia",
 			"kita": "Afrika",
 			"nufus": 2347706,
 			"gsyh_milyon_dolar": 1826,
@@ -800,6 +861,7 @@
 		{
 			"id": "GNB",
 			"ad": "Gine-Bissau",
+			"ad_en": "Guinea-Bissau",
 			"kita": "Afrika",
 			"nufus": 1920922,
 			"gsyh_milyon_dolar": 1339,
@@ -813,6 +875,7 @@
 		{
 			"id": "GNQ",
 			"ad": "Ekvator Ginesi",
+			"ad_en": "Equatorial Guinea",
 			"kita": "Afrika",
 			"nufus": 1355986,
 			"gsyh_milyon_dolar": 11026,
@@ -826,6 +889,7 @@
 		{
 			"id": "GRC",
 			"ad": "Yunanistan",
+			"ad_en": "Greece",
 			"kita": "Avrupa",
 			"nufus": 10716322,
 			"gsyh_milyon_dolar": 209852,
@@ -839,6 +903,7 @@
 		{
 			"id": "GRL",
 			"ad": "Grönland",
+			"ad_en": "Greenland",
 			"kita": "Kuzey Amerika",
 			"nufus": 56225,
 			"gsyh_milyon_dolar": 3051,
@@ -852,6 +917,7 @@
 		{
 			"id": "GTM",
 			"ad": "Guatemala",
+			"ad_en": "Guatemala",
 			"kita": "Kuzey Amerika",
 			"nufus": 16604026,
 			"gsyh_milyon_dolar": 76710,
@@ -865,6 +931,7 @@
 		{
 			"id": "GUY",
 			"ad": "Guyana",
+			"ad_en": "Guyana",
 			"kita": "Güney Amerika",
 			"nufus": 782766,
 			"gsyh_milyon_dolar": 5173,
@@ -878,6 +945,7 @@
 		{
 			"id": "HND",
 			"ad": "Honduras",
+			"ad_en": "Honduras",
 			"kita": "Kuzey Amerika",
 			"nufus": 9746117,
 			"gsyh_milyon_dolar": 25095,
@@ -891,6 +959,7 @@
 		{
 			"id": "HRV",
 			"ad": "Hırvatistan",
+			"ad_en": "Croatia",
 			"kita": "Avrupa",
 			"nufus": 4067500,
 			"gsyh_milyon_dolar": 60752,
@@ -904,6 +973,7 @@
 		{
 			"id": "HTI",
 			"ad": "Haiti",
+			"ad_en": "Haiti",
 			"kita": "Kuzey Amerika",
 			"nufus": 11263077,
 			"gsyh_milyon_dolar": 14332,
@@ -917,6 +987,7 @@
 		{
 			"id": "HUN",
 			"ad": "Macaristan",
+			"ad_en": "Hungary",
 			"kita": "Avrupa",
 			"nufus": 9769949,
 			"gsyh_milyon_dolar": 163469,
@@ -930,6 +1001,7 @@
 		{
 			"id": "IDN",
 			"ad": "Endonezya",
+			"ad_en": "Indonesia",
 			"kita": "Asya",
 			"nufus": 270625568,
 			"gsyh_milyon_dolar": 1119190,
@@ -943,6 +1015,7 @@
 		{
 			"id": "IND",
 			"ad": "Hindistan",
+			"ad_en": "India",
 			"kita": "Asya",
 			"nufus": 1366417754,
 			"gsyh_milyon_dolar": 2868929,
@@ -956,6 +1029,7 @@
 		{
 			"id": "IRL",
 			"ad": "İrlanda",
+			"ad_en": "Ireland",
 			"kita": "Avrupa",
 			"nufus": 4941444,
 			"gsyh_milyon_dolar": 388698,
@@ -969,6 +1043,7 @@
 		{
 			"id": "IRN",
 			"ad": "İran",
+			"ad_en": "Iran",
 			"kita": "Asya",
 			"nufus": 82913906,
 			"gsyh_milyon_dolar": 453996,
@@ -982,6 +1057,7 @@
 		{
 			"id": "IRQ",
 			"ad": "Irak",
+			"ad_en": "Iraq",
 			"kita": "Asya",
 			"nufus": 39309783,
 			"gsyh_milyon_dolar": 234094,
@@ -995,6 +1071,7 @@
 		{
 			"id": "ISL",
 			"ad": "İzlanda",
+			"ad_en": "Iceland",
 			"kita": "Avrupa",
 			"nufus": 361313,
 			"gsyh_milyon_dolar": 24188,
@@ -1008,6 +1085,7 @@
 		{
 			"id": "ISR",
 			"ad": "İsrail",
+			"ad_en": "Israel",
 			"kita": "Asya",
 			"nufus": 9053300,
 			"gsyh_milyon_dolar": 394652,
@@ -1021,6 +1099,7 @@
 		{
 			"id": "ITA",
 			"ad": "İtalya",
+			"ad_en": "Italy",
 			"kita": "Avrupa",
 			"nufus": 60297396,
 			"gsyh_milyon_dolar": 2003576,
@@ -1034,6 +1113,7 @@
 		{
 			"id": "JAM",
 			"ad": "Jamaika",
+			"ad_en": "Jamaica",
 			"kita": "Kuzey Amerika",
 			"nufus": 2948279,
 			"gsyh_milyon_dolar": 16458,
@@ -1047,6 +1127,7 @@
 		{
 			"id": "JOR",
 			"ad": "Ürdün",
+			"ad_en": "Jordan",
 			"kita": "Asya",
 			"nufus": 10101694,
 			"gsyh_milyon_dolar": 44502,
@@ -1060,6 +1141,7 @@
 		{
 			"id": "JPN",
 			"ad": "Japonya",
+			"ad_en": "Japan",
 			"kita": "Asya",
 			"nufus": 126264931,
 			"gsyh_milyon_dolar": 5081769,
@@ -1073,6 +1155,7 @@
 		{
 			"id": "KAZ",
 			"ad": "Kazakistan",
+			"ad_en": "Kazakhstan",
 			"kita": "Asya",
 			"nufus": 18513930,
 			"gsyh_milyon_dolar": 181665,
@@ -1086,6 +1169,7 @@
 		{
 			"id": "KEN",
 			"ad": "Kenya",
+			"ad_en": "Kenya",
 			"kita": "Afrika",
 			"nufus": 52573973,
 			"gsyh_milyon_dolar": 95503,
@@ -1099,6 +1183,7 @@
 		{
 			"id": "KGZ",
 			"ad": "Kırgızistan",
+			"ad_en": "Kyrgyzstan",
 			"kita": "Asya",
 			"nufus": 6456900,
 			"gsyh_milyon_dolar": 8454,
@@ -1112,6 +1197,7 @@
 		{
 			"id": "KHM",
 			"ad": "Kamboçya",
+			"ad_en": "Cambodia",
 			"kita": "Asya",
 			"nufus": 16486542,
 			"gsyh_milyon_dolar": 27089,
@@ -1125,6 +1211,7 @@
 		{
 			"id": "KOR",
 			"ad": "Güney Kore",
+			"ad_en": "South Korea",
 			"kita": "Asya",
 			"nufus": 51709098,
 			"gsyh_milyon_dolar": 1646739,
@@ -1138,6 +1225,7 @@
 		{
 			"id": "KOS",
 			"ad": "Kosova",
+			"ad_en": "Kosovo",
 			"kita": "Avrupa",
 			"nufus": 1794248,
 			"gsyh_milyon_dolar": 7926,
@@ -1151,6 +1239,7 @@
 		{
 			"id": "KWT",
 			"ad": "Kuveyt",
+			"ad_en": "Kuwait",
 			"kita": "Asya",
 			"nufus": 4207083,
 			"gsyh_milyon_dolar": 134628,
@@ -1164,6 +1253,7 @@
 		{
 			"id": "LAO",
 			"ad": "Laos",
+			"ad_en": "Laos",
 			"kita": "Asya",
 			"nufus": 7169455,
 			"gsyh_milyon_dolar": 18173,
@@ -1177,6 +1267,7 @@
 		{
 			"id": "LBN",
 			"ad": "Lübnan",
+			"ad_en": "Lebanon",
 			"kita": "Asya",
 			"nufus": 6855713,
 			"gsyh_milyon_dolar": 51991,
@@ -1190,6 +1281,7 @@
 		{
 			"id": "LBR",
 			"ad": "Liberya",
+			"ad_en": "Liberia",
 			"kita": "Afrika",
 			"nufus": 4937374,
 			"gsyh_milyon_dolar": 3070,
@@ -1203,6 +1295,7 @@
 		{
 			"id": "LBY",
 			"ad": "Libya",
+			"ad_en": "Libya",
 			"kita": "Afrika",
 			"nufus": 6777452,
 			"gsyh_milyon_dolar": 52091,
@@ -1216,6 +1309,7 @@
 		{
 			"id": "LKA",
 			"ad": "Sri Lanka",
+			"ad_en": "Sri Lanka",
 			"kita": "Asya",
 			"nufus": 21803000,
 			"gsyh_milyon_dolar": 84008,
@@ -1229,6 +1323,7 @@
 		{
 			"id": "LSO",
 			"ad": "Lesotho",
+			"ad_en": "Lesotho",
 			"kita": "Afrika",
 			"nufus": 2125268,
 			"gsyh_milyon_dolar": 2376,
@@ -1242,6 +1337,7 @@
 		{
 			"id": "LTU",
 			"ad": "Litvanya",
+			"ad_en": "Lithuania",
 			"kita": "Avrupa",
 			"nufus": 2786844,
 			"gsyh_milyon_dolar": 54627,
@@ -1255,6 +1351,7 @@
 		{
 			"id": "LUX",
 			"ad": "Lüksemburg",
+			"ad_en": "Luxembourg",
 			"kita": "Avrupa",
 			"nufus": 619896,
 			"gsyh_milyon_dolar": 71104,
@@ -1268,6 +1365,7 @@
 		{
 			"id": "LVA",
 			"ad": "Letonya",
+			"ad_en": "Latvia",
 			"kita": "Avrupa",
 			"nufus": 1912789,
 			"gsyh_milyon_dolar": 34102,
@@ -1281,6 +1379,7 @@
 		{
 			"id": "MAR",
 			"ad": "Fas",
+			"ad_en": "Morocco",
 			"kita": "Afrika",
 			"nufus": 36471769,
 			"gsyh_milyon_dolar": 119700,
@@ -1294,6 +1393,7 @@
 		{
 			"id": "MDA",
 			"ad": "Moldova",
+			"ad_en": "Moldova",
 			"kita": "Avrupa",
 			"nufus": 2657637,
 			"gsyh_milyon_dolar": 11968,
@@ -1307,6 +1407,7 @@
 		{
 			"id": "MDG",
 			"ad": "Madagaskar",
+			"ad_en": "Madagascar",
 			"kita": "Afrika",
 			"nufus": 26969307,
 			"gsyh_milyon_dolar": 14114,
@@ -1320,6 +1421,7 @@
 		{
 			"id": "MEX",
 			"ad": "Meksika",
+			"ad_en": "Mexico",
 			"kita": "Kuzey Amerika",
 			"nufus": 127575529,
 			"gsyh_milyon_dolar": 1268870,
@@ -1333,6 +1435,7 @@
 		{
 			"id": "MKD",
 			"ad": "Kuzey Makedonya",
+			"ad_en": "North Macedonia",
 			"kita": "Avrupa",
 			"nufus": 2083459,
 			"gsyh_milyon_dolar": 12547,
@@ -1346,6 +1449,7 @@
 		{
 			"id": "MLI",
 			"ad": "Mali",
+			"ad_en": "Mali",
 			"kita": "Afrika",
 			"nufus": 19658031,
 			"gsyh_milyon_dolar": 17279,
@@ -1359,6 +1463,7 @@
 		{
 			"id": "MMR",
 			"ad": "Myanmar",
+			"ad_en": "Myanmar",
 			"kita": "Asya",
 			"nufus": 54045420,
 			"gsyh_milyon_dolar": 76085,
@@ -1372,6 +1477,7 @@
 		{
 			"id": "MNE",
 			"ad": "Karadağ",
+			"ad_en": "Montenegro",
 			"kita": "Avrupa",
 			"nufus": 622137,
 			"gsyh_milyon_dolar": 5542,
@@ -1385,6 +1491,7 @@
 		{
 			"id": "MNG",
 			"ad": "Moğolistan",
+			"ad_en": "Mongolia",
 			"kita": "Asya",
 			"nufus": 3225167,
 			"gsyh_milyon_dolar": 13996,
@@ -1398,6 +1505,7 @@
 		{
 			"id": "MOZ",
 			"ad": "Mozambik",
+			"ad_en": "Mozambique",
 			"kita": "Afrika",
 			"nufus": 30366036,
 			"gsyh_milyon_dolar": 15291,
@@ -1411,6 +1519,7 @@
 		{
 			"id": "MRT",
 			"ad": "Moritanya",
+			"ad_en": "Mauritania",
 			"kita": "Afrika",
 			"nufus": 4525696,
 			"gsyh_milyon_dolar": 7600,
@@ -1424,6 +1533,7 @@
 		{
 			"id": "MWI",
 			"ad": "Malavi",
+			"ad_en": "Malawi",
 			"kita": "Afrika",
 			"nufus": 18628747,
 			"gsyh_milyon_dolar": 7666,
@@ -1437,6 +1547,7 @@
 		{
 			"id": "MYS",
 			"ad": "Malezya",
+			"ad_en": "Malaysia",
 			"kita": "Asya",
 			"nufus": 31949777,
 			"gsyh_milyon_dolar": 364681,
@@ -1450,6 +1561,7 @@
 		{
 			"id": "NAM",
 			"ad": "Namibya",
+			"ad_en": "Namibia",
 			"kita": "Afrika",
 			"nufus": 2494530,
 			"gsyh_milyon_dolar": 12366,
@@ -1463,6 +1575,7 @@
 		{
 			"id": "NCL",
 			"ad": "Yeni Kaledonya",
+			"ad_en": "New Caledonia",
 			"kita": "Okyanusya",
 			"nufus": 287800,
 			"gsyh_milyon_dolar": 10770,
@@ -1476,6 +1589,7 @@
 		{
 			"id": "NER",
 			"ad": "Nijer",
+			"ad_en": "Niger",
 			"kita": "Afrika",
 			"nufus": 23310715,
 			"gsyh_milyon_dolar": 12911,
@@ -1489,6 +1603,7 @@
 		{
 			"id": "NGA",
 			"ad": "Nijerya",
+			"ad_en": "Nigeria",
 			"kita": "Afrika",
 			"nufus": 200963599,
 			"gsyh_milyon_dolar": 448120,
@@ -1502,6 +1617,7 @@
 		{
 			"id": "NIC",
 			"ad": "Nikaragua",
+			"ad_en": "Nicaragua",
 			"kita": "Kuzey Amerika",
 			"nufus": 6545502,
 			"gsyh_milyon_dolar": 12520,
@@ -1515,6 +1631,7 @@
 		{
 			"id": "NLD",
 			"ad": "Hollanda",
+			"ad_en": "Netherlands",
 			"kita": "Avrupa",
 			"nufus": 17332850,
 			"gsyh_milyon_dolar": 907050,
@@ -1528,6 +1645,7 @@
 		{
 			"id": "NOR",
 			"ad": "Norveç",
+			"ad_en": "Norway",
 			"kita": "Avrupa",
 			"nufus": 5347896,
 			"gsyh_milyon_dolar": 403336,
@@ -1541,6 +1659,7 @@
 		{
 			"id": "NPL",
 			"ad": "Nepal",
+			"ad_en": "Nepal",
 			"kita": "Asya",
 			"nufus": 28608710,
 			"gsyh_milyon_dolar": 30641,
@@ -1554,6 +1673,7 @@
 		{
 			"id": "NZL",
 			"ad": "Yeni Zelanda",
+			"ad_en": "New Zealand",
 			"kita": "Okyanusya",
 			"nufus": 4917000,
 			"gsyh_milyon_dolar": 206928,
@@ -1567,6 +1687,7 @@
 		{
 			"id": "OMN",
 			"ad": "Umman",
+			"ad_en": "Oman",
 			"kita": "Asya",
 			"nufus": 4974986,
 			"gsyh_milyon_dolar": 76331,
@@ -1580,6 +1701,7 @@
 		{
 			"id": "PAK",
 			"ad": "Pakistan",
+			"ad_en": "Pakistan",
 			"kita": "Asya",
 			"nufus": 216565318,
 			"gsyh_milyon_dolar": 278221,
@@ -1593,6 +1715,7 @@
 		{
 			"id": "PAN",
 			"ad": "Panama",
+			"ad_en": "Panama",
 			"kita": "Kuzey Amerika",
 			"nufus": 4246439,
 			"gsyh_milyon_dolar": 66800,
@@ -1606,6 +1729,7 @@
 		{
 			"id": "PER",
 			"ad": "Peru",
+			"ad_en": "Peru",
 			"kita": "Güney Amerika",
 			"nufus": 32510453,
 			"gsyh_milyon_dolar": 226848,
@@ -1619,6 +1743,7 @@
 		{
 			"id": "PHL",
 			"ad": "Filipinler",
+			"ad_en": "Philippines",
 			"kita": "Asya",
 			"nufus": 108116615,
 			"gsyh_milyon_dolar": 376795,
@@ -1632,6 +1757,7 @@
 		{
 			"id": "PNG",
 			"ad": "Papua Yeni Gine",
+			"ad_en": "Papua New Guinea",
 			"kita": "Okyanusya",
 			"nufus": 8776109,
 			"gsyh_milyon_dolar": 24829,
@@ -1645,6 +1771,7 @@
 		{
 			"id": "POL",
 			"ad": "Polonya",
+			"ad_en": "Poland",
 			"kita": "Avrupa",
 			"nufus": 37970874,
 			"gsyh_milyon_dolar": 595858,
@@ -1658,6 +1785,7 @@
 		{
 			"id": "PRI",
 			"ad": "Porto Riko",
+			"ad_en": "Puerto Rico",
 			"kita": "Kuzey Amerika",
 			"nufus": 3193694,
 			"gsyh_milyon_dolar": 104988,
@@ -1671,6 +1799,7 @@
 		{
 			"id": "PRK",
 			"ad": "Kuzey Kore",
+			"ad_en": "North Korea",
 			"kita": "Asya",
 			"nufus": 25666161,
 			"gsyh_milyon_dolar": 40000,
@@ -1684,6 +1813,7 @@
 		{
 			"id": "PRT",
 			"ad": "Portekiz",
+			"ad_en": "Portugal",
 			"kita": "Avrupa",
 			"nufus": 10269417,
 			"gsyh_milyon_dolar": 238785,
@@ -1697,6 +1827,7 @@
 		{
 			"id": "PRY",
 			"ad": "Paraguay",
+			"ad_en": "Paraguay",
 			"kita": "Güney Amerika",
 			"nufus": 7044636,
 			"gsyh_milyon_dolar": 38145,
@@ -1710,6 +1841,7 @@
 		{
 			"id": "PSX",
 			"ad": "Filistin",
+			"ad_en": "Palestine",
 			"kita": "Asya",
 			"nufus": 4685306,
 			"gsyh_milyon_dolar": 16276,
@@ -1723,6 +1855,7 @@
 		{
 			"id": "QAT",
 			"ad": "Katar",
+			"ad_en": "Qatar",
 			"kita": "Asya",
 			"nufus": 2832067,
 			"gsyh_milyon_dolar": 175837,
@@ -1736,6 +1869,7 @@
 		{
 			"id": "ROU",
 			"ad": "Romanya",
+			"ad_en": "Romania",
 			"kita": "Avrupa",
 			"nufus": 19356544,
 			"gsyh_milyon_dolar": 250077,
@@ -1749,6 +1883,7 @@
 		{
 			"id": "RUS",
 			"ad": "Rusya",
+			"ad_en": "Russia",
 			"kita": "Avrupa",
 			"nufus": 144373535,
 			"gsyh_milyon_dolar": 1699876,
@@ -1762,6 +1897,7 @@
 		{
 			"id": "RWA",
 			"ad": "Ruanda",
+			"ad_en": "Rwanda",
 			"kita": "Afrika",
 			"nufus": 12626950,
 			"gsyh_milyon_dolar": 10354,
@@ -1775,6 +1911,7 @@
 		{
 			"id": "SAH",
 			"ad": "Batı Sahra",
+			"ad_en": "Western Sahara",
 			"kita": "Afrika",
 			"nufus": 603253,
 			"gsyh_milyon_dolar": 907,
@@ -1788,6 +1925,7 @@
 		{
 			"id": "SAU",
 			"ad": "Suudi Arabistan",
+			"ad_en": "Saudi Arabia",
 			"kita": "Asya",
 			"nufus": 34268528,
 			"gsyh_milyon_dolar": 792966,
@@ -1801,6 +1939,7 @@
 		{
 			"id": "SDN",
 			"ad": "Sudan",
+			"ad_en": "Sudan",
 			"kita": "Afrika",
 			"nufus": 42813238,
 			"gsyh_milyon_dolar": 30513,
@@ -1814,6 +1953,7 @@
 		{
 			"id": "SDS",
 			"ad": "Güney Sudan",
+			"ad_en": "South Sudan",
 			"kita": "Afrika",
 			"nufus": 11062113,
 			"gsyh_milyon_dolar": 11998,
@@ -1827,6 +1967,7 @@
 		{
 			"id": "SEN",
 			"ad": "Senegal",
+			"ad_en": "Senegal",
 			"kita": "Afrika",
 			"nufus": 16296364,
 			"gsyh_milyon_dolar": 23578,
@@ -1840,6 +1981,7 @@
 		{
 			"id": "SLB",
 			"ad": "Solomon Adaları",
+			"ad_en": "Solomon Islands",
 			"kita": "Okyanusya",
 			"nufus": 669823,
 			"gsyh_milyon_dolar": 1589,
@@ -1853,6 +1995,7 @@
 		{
 			"id": "SLE",
 			"ad": "Sierra Leone",
+			"ad_en": "Sierra Leone",
 			"kita": "Afrika",
 			"nufus": 7813215,
 			"gsyh_milyon_dolar": 4121,
@@ -1866,6 +2009,7 @@
 		{
 			"id": "SLV",
 			"ad": "El Salvador",
+			"ad_en": "El Salvador",
 			"kita": "Kuzey Amerika",
 			"nufus": 6453553,
 			"gsyh_milyon_dolar": 27022,
@@ -1879,6 +2023,7 @@
 		{
 			"id": "SOL",
 			"ad": "Somaliland",
+			"ad_en": "Somaliland",
 			"kita": "Afrika",
 			"nufus": 5096159,
 			"gsyh_milyon_dolar": 17836,
@@ -1892,6 +2037,7 @@
 		{
 			"id": "SOM",
 			"ad": "Somali",
+			"ad_en": "Somalia",
 			"kita": "Afrika",
 			"nufus": 10192317,
 			"gsyh_milyon_dolar": 4719,
@@ -1905,6 +2051,7 @@
 		{
 			"id": "SRB",
 			"ad": "Sırbistan",
+			"ad_en": "Serbia",
 			"kita": "Avrupa",
 			"nufus": 6944975,
 			"gsyh_milyon_dolar": 51475,
@@ -1918,6 +2065,7 @@
 		{
 			"id": "SUR",
 			"ad": "Surinam",
+			"ad_en": "Suriname",
 			"kita": "Güney Amerika",
 			"nufus": 581363,
 			"gsyh_milyon_dolar": 3697,
@@ -1931,6 +2079,7 @@
 		{
 			"id": "SVK",
 			"ad": "Slovakya",
+			"ad_en": "Slovakia",
 			"kita": "Avrupa",
 			"nufus": 5454073,
 			"gsyh_milyon_dolar": 105079,
@@ -1944,6 +2093,7 @@
 		{
 			"id": "SVN",
 			"ad": "Slovenya",
+			"ad_en": "Slovenia",
 			"kita": "Avrupa",
 			"nufus": 2087946,
 			"gsyh_milyon_dolar": 54174,
@@ -1957,6 +2107,7 @@
 		{
 			"id": "SWE",
 			"ad": "İsveç",
+			"ad_en": "Sweden",
 			"kita": "Avrupa",
 			"nufus": 10285453,
 			"gsyh_milyon_dolar": 530883,
@@ -1970,6 +2121,7 @@
 		{
 			"id": "SWZ",
 			"ad": "Esvatini",
+			"ad_en": "Eswatini",
 			"kita": "Afrika",
 			"nufus": 1148130,
 			"gsyh_milyon_dolar": 4471,
@@ -1983,6 +2135,7 @@
 		{
 			"id": "SYR",
 			"ad": "Suriye",
+			"ad_en": "Syria",
 			"kita": "Asya",
 			"nufus": 17070135,
 			"gsyh_milyon_dolar": 98830,
@@ -1996,6 +2149,7 @@
 		{
 			"id": "TCD",
 			"ad": "Çad",
+			"ad_en": "Chad",
 			"kita": "Afrika",
 			"nufus": 15946876,
 			"gsyh_milyon_dolar": 11314,
@@ -2009,6 +2163,7 @@
 		{
 			"id": "TGO",
 			"ad": "Togo",
+			"ad_en": "Togo",
 			"kita": "Afrika",
 			"nufus": 8082366,
 			"gsyh_milyon_dolar": 5490,
@@ -2022,6 +2177,7 @@
 		{
 			"id": "THA",
 			"ad": "Tayland",
+			"ad_en": "Thailand",
 			"kita": "Asya",
 			"nufus": 69625582,
 			"gsyh_milyon_dolar": 543548,
@@ -2035,6 +2191,7 @@
 		{
 			"id": "TJK",
 			"ad": "Tacikistan",
+			"ad_en": "Tajikistan",
 			"kita": "Asya",
 			"nufus": 9321018,
 			"gsyh_milyon_dolar": 8116,
@@ -2048,6 +2205,7 @@
 		{
 			"id": "TKM",
 			"ad": "Türkmenistan",
+			"ad_en": "Turkmenistan",
 			"kita": "Asya",
 			"nufus": 5942089,
 			"gsyh_milyon_dolar": 40761,
@@ -2061,6 +2219,7 @@
 		{
 			"id": "TLS",
 			"ad": "Doğu Timor",
+			"ad_en": "East Timor",
 			"kita": "Asya",
 			"nufus": 1293119,
 			"gsyh_milyon_dolar": 2017,
@@ -2074,6 +2233,7 @@
 		{
 			"id": "TTO",
 			"ad": "Trinidad ve Tobago",
+			"ad_en": "Trinidad and Tobago",
 			"kita": "Kuzey Amerika",
 			"nufus": 1394973,
 			"gsyh_milyon_dolar": 24269,
@@ -2087,6 +2247,7 @@
 		{
 			"id": "TUN",
 			"ad": "Tunus",
+			"ad_en": "Tunisia",
 			"kita": "Afrika",
 			"nufus": 11694719,
 			"gsyh_milyon_dolar": 38796,
@@ -2100,6 +2261,7 @@
 		{
 			"id": "TUR",
 			"ad": "Türkiye",
+			"ad_en": "Turkey",
 			"kita": "Asya",
 			"nufus": 83429615,
 			"gsyh_milyon_dolar": 761425,
@@ -2113,6 +2275,7 @@
 		{
 			"id": "TWN",
 			"ad": "Çin Cumhuriyeti",
+			"ad_en": "Taiwan",
 			"kita": "Asya",
 			"nufus": 23568378,
 			"gsyh_milyon_dolar": 1127000,
@@ -2126,6 +2289,7 @@
 		{
 			"id": "TZA",
 			"ad": "Tanzanya",
+			"ad_en": "Tanzania",
 			"kita": "Afrika",
 			"nufus": 58005463,
 			"gsyh_milyon_dolar": 63177,
@@ -2139,6 +2303,7 @@
 		{
 			"id": "UGA",
 			"ad": "Uganda",
+			"ad_en": "Uganda",
 			"kita": "Afrika",
 			"nufus": 44269594,
 			"gsyh_milyon_dolar": 35165,
@@ -2152,6 +2317,7 @@
 		{
 			"id": "UKR",
 			"ad": "Ukrayna",
+			"ad_en": "Ukraine",
 			"kita": "Avrupa",
 			"nufus": 44385155,
 			"gsyh_milyon_dolar": 153781,
@@ -2165,6 +2331,7 @@
 		{
 			"id": "URY",
 			"ad": "Uruguay",
+			"ad_en": "Uruguay",
 			"kita": "Güney Amerika",
 			"nufus": 3461734,
 			"gsyh_milyon_dolar": 56045,
@@ -2178,6 +2345,7 @@
 		{
 			"id": "USA",
 			"ad": "Amerika Birleşik Devletleri",
+			"ad_en": "United States of America",
 			"kita": "Kuzey Amerika",
 			"nufus": 328239523,
 			"gsyh_milyon_dolar": 21433226,
@@ -2191,6 +2359,7 @@
 		{
 			"id": "UZB",
 			"ad": "Özbekistan",
+			"ad_en": "Uzbekistan",
 			"kita": "Asya",
 			"nufus": 33580650,
 			"gsyh_milyon_dolar": 57921,
@@ -2204,6 +2373,7 @@
 		{
 			"id": "VEN",
 			"ad": "Venezuela",
+			"ad_en": "Venezuela",
 			"kita": "Güney Amerika",
 			"nufus": 28515829,
 			"gsyh_milyon_dolar": 482359,
@@ -2217,6 +2387,7 @@
 		{
 			"id": "VNM",
 			"ad": "Vietnam",
+			"ad_en": "Vietnam",
 			"kita": "Asya",
 			"nufus": 96462106,
 			"gsyh_milyon_dolar": 261921,
@@ -2230,6 +2401,7 @@
 		{
 			"id": "VUT",
 			"ad": "Vanuatu",
+			"ad_en": "Vanuatu",
 			"kita": "Okyanusya",
 			"nufus": 299882,
 			"gsyh_milyon_dolar": 934,
@@ -2243,6 +2415,7 @@
 		{
 			"id": "YEM",
 			"ad": "Yemen",
+			"ad_en": "Yemen",
 			"kita": "Asya",
 			"nufus": 29161922,
 			"gsyh_milyon_dolar": 22581,
@@ -2256,6 +2429,7 @@
 		{
 			"id": "ZAF",
 			"ad": "Güney Afrika Cumhuriyeti",
+			"ad_en": "South Africa",
 			"kita": "Afrika",
 			"nufus": 58558270,
 			"gsyh_milyon_dolar": 351431,
@@ -2269,6 +2443,7 @@
 		{
 			"id": "ZMB",
 			"ad": "Zambiya",
+			"ad_en": "Zambia",
 			"kita": "Afrika",
 			"nufus": 17861030,
 			"gsyh_milyon_dolar": 23309,
@@ -2282,6 +2457,7 @@
 		{
 			"id": "ZWE",
 			"ad": "Zimbabve",
+			"ad_en": "Zimbabwe",
 			"kita": "Afrika",
 			"nufus": 14645468,
 			"gsyh_milyon_dolar": 21440,

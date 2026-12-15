@@ -111,8 +111,9 @@
 		"tazminat_adimi": 10,
 		"azami_tazminat": 30,
 		"azami_bolge": 3,
-		"yz_asgari_gun": 90,
-		"yz_teklif_esigi": 60
+		"yz_asgari_gun": 45,
+		"yz_teklif_esigi": 40,
+		"yz_doyma_orani": 0.3
 	},
 	"hava": {
 		"maliyet": 150,
@@ -193,7 +194,7 @@
 	},
 	"yapay_zeka": {
 		"fabrika_olasiligi": 0.2,
-		"saldiri_esigi": 1.6,
+		"saldiri_esigi": 2.0,
 		"savas_ilani_gun_araligi": 30,
 		"savas_ilani_esigi": 2.0,
 		"ticaret_ortagi_savas_carpani": 2.0,
@@ -201,7 +202,7 @@
 		"uzak_savas_baris_gun": 60,
 		"seyrek_karar_araligi_gun": 3,
 		"baris_ordu_carpani": 1.0,
-		"savas_ilani_olasiligi": 0.055,
+		"savas_ilani_olasiligi": 0.025,
 		"azami_eszamanli_savas": 2,
 		"oyuncuya_dokunulmazlik_gun": 90,
 		"tur_agirliklari": {"piyade": 0.45, "zirhli": 0.3, "topcu": 0.25},
@@ -211,7 +212,8 @@
 		"uretim_net_payi": 0.4,
 		"terhis_borc_orani": 0.5,
 		"terhis_ongoru_gun": 90,
-		"gunluk_azami_terhis": 3
+		"gunluk_azami_terhis": 3,
+		"toplanma_mesafe_olcegi": 200
 	},
 	"birlik_turleri": {
 		"ustunluk_bonusu": 0.5,

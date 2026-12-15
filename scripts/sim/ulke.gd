@@ -27,7 +27,7 @@ var baslangic_bolgeleri: PackedStringArray = PackedStringArray()
 static func sozlukten(veri: Dictionary) -> Ulke:
 	var ulke: Ulke = Ulke.new()
 	ulke.id = str(veri.get("id", ""))
-	ulke.ad = str(veri.get("ad", ulke.id))
+	ulke.ad = Dil.veri_adi(veri, ulke.id)
 	ulke.kita = str(veri.get("kita", ""))
 	ulke.nufus = int(veri.get("nufus", 0))
 	ulke.gsyh_milyon_dolar = int(veri.get("gsyh_milyon_dolar", 0))

@@ -12,13 +12,17 @@ const TEMA_DOSYASI: String = "res://data/map_themes.json"
 const VARSAYILAN_TEMA: String = "standart"
 
 static var _temalar: Array[Dictionary] = []
+static var _dil: String = ""
 ## Seçili temanın ülke renkleri; temayi_uygula() doldurur.
 static var _palet: Array[Color] = []
 static var _tema: Dictionary = {}
 
 
 static func temalar() -> Array[Dictionary]:
-	if _temalar.is_empty():
+	# Dil değişince metinleri yeniden (çevrilmiş) okunur.
+	if _temalar.is_empty() or _dil != Dil.kod:
+		_dil = Dil.kod
+		_temalar.clear()
 		for t: Dictionary in (VeriOkuyucu.sozluk_oku(TEMA_DOSYASI).get("temalar", []) as Array):
 			_temalar.append(t)
 	return _temalar

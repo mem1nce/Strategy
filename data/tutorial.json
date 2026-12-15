@@ -1,5 +1,5 @@
 {
-	"not": "Oyun içi rehberin adımları (bkz. TASARIM.md 10e-1). 'bitis': adımı kendiliğinden bitiren olay (boşsa yalnızca 'Anladım'). Olaylar: zaman_basladi, butce_acildi, insa_siralandi, birlik_yurudu, diplomasi_acildi, ticaret_acildi, mod_degisti.",
+	"not": "Oyun içi rehberin adımları (bkz. TASARIM.md 10e-1). 'bitis': adımı kendiliğinden bitiren olay (boşsa yalnızca 'Anladım'). Olaylar: zaman_basladi, butce_acildi, insa_siralandi, birlik_yurudu, diplomasi_acildi, ticaret_acildi, mod_degisti, bolge_alindi. 'hedef': true ise haritada önerilen bölge (HedefOnerisi) parlar; önerilecek bölge yoksa adım atlanır.",
 	"adimlar": [
 		{
 			"id": "hos_geldin",
@@ -9,25 +9,33 @@
 			"bitis": "zaman_basladi"
 		},
 		{
-			"id": "butce",
-			"baslik": "Bütçe",
-			"metin": "Sol üstteki ülke kartına dokun: gelirlerini, giderlerini, borcunu ve petrol-maden durumunu gör.",
-			"simge": "para",
-			"bitis": "butce_acildi"
-		},
-		{
 			"id": "insa",
-			"baslik": "Ordu ve inşaat",
-			"metin": "Kendi bölgelerinden birine dokun, sonra \"Tümen kur\" ya da \"Fabrika kur\". Piyade ucuz, zırhlı hızlı, topçu dayanıklı.",
+			"baslik": "Ordunu büyüt",
+			"metin": "Kendi bölgelerinden birine dokun, sonra \"Tümen kur\". Piyade ucuz, zırhlı hızlı, topçu dayanıklı. Fabrika kurarsan gelirin artar.",
 			"simge": "ordu",
 			"bitis": "insa_siralandi"
 		},
 		{
 			"id": "yuru",
 			"baslik": "Tümenleri yürüt",
-			"metin": "Tümenlerinin olduğu bölgeye dokun (birlik kartı açılır), sonra gitmesini istediğin bölgeye dokun.",
+			"metin": "Tümenlerinin olduğu bölgeye dokun (birlik kartı açılır), sonra gitmesini istediğin bölgeye dokun. Tümenler yan yana bölgelerde birlikte daha güçlü saldırır.",
 			"simge": "piyade",
 			"bitis": "birlik_yurudu"
+		},
+		{
+			"id": "ilk_hedef",
+			"baslik": "İlk hedef",
+			"metin": "Haritada parlayan bölge, en zayıf komşunun sınırında. Ona dokun, \"Savaş ilan et\"e bas, sonra tümenlerini oraya yürüt. Bölgeyi alınca bu adım biter.",
+			"simge": "savas",
+			"bitis": "bolge_alindi",
+			"hedef": true
+		},
+		{
+			"id": "butce",
+			"baslik": "Bütçe",
+			"metin": "Sol üstteki ülke kartına dokun: gelirlerini, giderlerini, borcunu ve petrol-maden durumunu gör.",
+			"simge": "para",
+			"bitis": "butce_acildi"
 		},
 		{
 			"id": "diplomasi",
