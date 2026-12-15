@@ -6,6 +6,8 @@ extends PanelContainer
 
 ## "Kapat" düğmesine basıldığında yayılır.
 signal kapat_basildi
+## Özetteki "Tekrarı izle"ye basıldı; panel kapanır.
+signal tekrar_istendi
 
 const DUGME_BOYUTU: Vector2 = Vector2(220.0, 112.0)
 const METIN_GENISLIGI: float = 1000.0
@@ -40,6 +42,9 @@ func _ready() -> void:
 
 	_ozet = OzetGorunumu.new()
 	dikey.add_child(_ozet)
+	_ozet.tekrar_istendi.connect(func() -> void:
+		Gecis.kapat(self)
+		tekrar_istendi.emit())
 
 	var kapat: Button = Bilesenler.birincil_dugme("Kapat", "", DUGME_BOYUTU)
 	kapat.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

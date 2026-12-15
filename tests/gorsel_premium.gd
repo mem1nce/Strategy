@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -49,6 +49,8 @@ func _calistir() -> void:
 	match _asama:
 		"kurallar":
 			await _kurallar(menu)
+		"tekrar":
+			await _tekrar(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -68,3 +70,34 @@ func _kurallar(menu: AnaMenu) -> void:
 	await _cek("k3_kurallar_secili")
 	panel.kapat_basildi.emit()
 	await _cek("k4_yeni_oyun_secili")
+
+
+## Bir yıllık hızlı oyun (oyuncunun ülkesini yapay zekâ yönetir), sonra Sıralama → Ülkem →
+## "Tekrarı izle": ortası, sonu ve kaydedilen görüntü.
+func _tekrar(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	var oyun: Oyun = ana.get("_oyun")
+	var zaman: Node = root.get_node("Zaman")
+	oyun.kararlar.gunluk_olasilik = 0.0
+	oyun.oyuncuyu_sec("DEU")
+	oyun.yz_oyuncuyu_yonetsin = true
+	oyun._yz_savas_ilani_olasiligi = 0.2
+	zaman.durdur()
+	for saat: int in 24 * 365:
+		zaman.bir_saat_ilerle()
+	print("el değiştirme: ", oyun.tekrar.degisim_sayisi())
+	ana.call("_tekrar_istendi")
+	var oynatici: Node = ana.get("_tekrar")
+	oynatici.set("klasor", OS.get_user_data_dir().path_join("sinama_goruntuler"))
+	DirAccess.make_dir_recursive_absolute(OS.get_user_data_dir().path_join("sinama_goruntuler"))
+	await _bekle(10)
+	oynatici.set("_hiz_sirasi", 2)
+	await _bekle(240)
+	await _cek("t1_tekrar_ortasi", 1)
+	oynatici.set("_saat", float(oynatici.get("_son_saat")))
+	await _cek("t2_tekrar_sonu", 30)
+	oynatici.call("goruntuyu_kaydet")
+	await _cek("t3_kaydedildi", 30)
+	oynatici.call("kapat")
+	await _cek("t4_kapandi", 30)

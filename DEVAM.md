@@ -1229,6 +1229,20 @@ Adımlar:
 - Arayüz: `KurallarPaneli`, yeni oyun panelinde savaş sisinin yanında düğme. Görüntü:
   `tests/gorsel_premium.gd -- <klasör> <önek> tr kurallar`.
 
+## Paket: P4 Oyun tekrarı (2026-12-15)
+
+- `Tekrar` (sim): başlangıçta ev sahibinden farklı sahipli bölgeler + her el değiştirmenin saati,
+  bölgesi, yeni sahibi (paketli diziler, kayıtta "tekrar"). `Oyun._bolgeyi_devret` ve teslimde
+  sinyalden hemen önce `tekrar.kaydet` çağrılır (Oyun._init'te self'i yakalayan lambda sızıntı
+  yapıyordu: "resources still in use at exit").
+- Görsel: `TekrarKatmani` tek ağ; UV.x bölge indisi, renk 1 piksel yüksekliğinde palet dokusundan
+  (`kara.gdshader` → `palet_kullan`). Sınır çizgileri ayrı düğümde, yakınlaştırmada yeniden çizilir.
+  `TekrarOynatici` oyunu 1× hızda ~30 sn'de (en az 20 gün/sn) oynatır; 1/2/4×.
+- Arayüz: özet görünümünde (sonuç paneli, sıralama) "Tekrarı izle"; `TekrarCubugu` altta.
+  Görüntü Resimler klasörüne (olmazsa user://goruntuler) PNG; görsel sınama `klasor`'u
+  user://sinama_goruntuler yapar ki kullanıcının Resimler klasörüne yazmasın.
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr tekrar`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

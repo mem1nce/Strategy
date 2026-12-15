@@ -31,6 +31,10 @@ SIMGELER = {
     # --- Zaman denetimi ---
     "oynat": ['d:<path d="M8 5v14l11-7z"/>'],
     "duraklat": ['<path d="M9 5v14M15 5v14"/>'],
+    # --- Oyun tekrarı ---
+    "bastan": ['<path d="M6 5v14"/>', 'd:<path d="M19 5v14l-10-7z"/>'],
+    "hiz": ['d:<path d="M3 6v12l8.5-6z"/>', 'd:<path d="M12 6v12l8.5-6z"/>'],
+    "kamera": ['<path d="M3.5 8.5h3.5l1.8-2.5h6.4l1.8 2.5h3.5v10.5h-17z"/>', '<circle cx="12" cy="13.5" r="3.5"/>'],
     # --- Tümen türleri (çerçeve içinde sade işaret) ---
     "piyade": ['<rect x="3" y="6" width="18" height="12" rx="2"/>', '<path d="M3.5 6.5l17 11M20.5 6.5l-17 11"/>'],
     "zirhli": ['<rect x="3" y="6" width="18" height="12" rx="2"/>', '<rect x="7" y="9.5" width="10" height="5" rx="2.5"/>'],

@@ -522,6 +522,22 @@ func _harita_malzemesi(golgelendirici: Shader) -> ShaderMaterial:
 	return malzeme
 
 
+## Oyun tekrarının kara malzemesi: aynı kabartma ve kâğıt dokusu, renk paletten (bkz. TekrarKatmani).
+func tekrar_malzemesi(palet: Texture2D) -> ShaderMaterial:
+	var malzeme: ShaderMaterial = _harita_malzemesi(KARA_GOLGELENDIRICISI)
+	malzeme.set_shader_parameter("ayrinti", (material as ShaderMaterial).get_shader_parameter("ayrinti"))
+	malzeme.set_shader_parameter("palet_kullan", true)
+	malzeme.set_shader_parameter("palet", palet)
+	return malzeme
+
+
+## Oyun tekrarı sürerken haritanın üstündeki tümen, filo, model, ticaret, yazı katmanları gizlenir
+## (tekrar katmanı dolguların üstüne çizilir; deniz görünür kalır).
+func tekrar_modu(acik: bool) -> void:
+	for katman: CanvasItem in [_ust_katman, _filo_katmani, _model_katmani, _ticaret_katmani]:
+		katman.visible = not acik
+
+
 ## Animasyonlar şu an oynatılsın mı? Ayarlarda azaltılmışsa ya da oyun en yüksek hızda
 ## akarken oynatılmaz (simülasyonu yavaşlatmasın, göz yormasın).
 func _animasyon_acik() -> bool:

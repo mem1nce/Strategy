@@ -236,6 +236,8 @@ var senaryo: String = "serbest"
 ## Dünya haberleri (bkz. Haberler) ve oyuncunun büyüme grafiği (bkz. Tarihce).
 var haberler: Haberler = Haberler.new()
 var tarihce: Tarihce = Tarihce.new()
+## Sınırların zaman içindeki değişimi (bkz. Tekrar).
+var tekrar: Tekrar = Tekrar.new()
 ## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
 var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
@@ -872,6 +874,7 @@ func _bolgeyi_devret(bolge: Bolge, yeni_sahip: String, su_anki_saat: int) -> voi
 			savas_kayiplari[kayip_anahtari] = int(savas_kayiplari.get(kayip_anahtari, 0)) + 1
 	bolge_sahipligi_degisti.emit()
 	if eski_sahip != yeni_sahip:
+		tekrar.kaydet(su_anki_saat, bolge.id, yeni_sahip)
 		bolge_el_degistirdi.emit(bolge.id, eski_sahip, yeni_sahip)
 	if oyuncu_ulkesi != "" and eski_sahip != yeni_sahip:
 		if yeni_sahip == oyuncu_ulkesi:
@@ -909,6 +912,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	for bolge: Bolge in su_anki_bolgeler:
 		bolge.sahip = galip_id
 		ticaret.bolge_degisti(self, bolge.id, ulke_id, galip_id)
+		tekrar.kaydet(su_anki_saat, bolge.id, galip_id)
 		bolge_el_degistirdi.emit(bolge.id, ulke_id, galip_id)
 		bolge.isgal_saati = su_anki_saat
 		bolge.tahkimat = maxi(0, bolge.tahkimat - 1)
@@ -2224,6 +2228,7 @@ func oyuncuyu_sec(ulke_id: String) -> bool:
 	if oyuncu_secildi_mi() or not dunya.ulkeler.has(ulke_id):
 		return false
 	oyuncu_ulkesi = ulke_id
+	tekrar.baslat(dunya, simdiki_saat)
 	oyuncu_secildi.emit(ulke_id)
 	return true
 
@@ -2295,6 +2300,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"kurallar": kurallar,
 		"haberler": haberler.kayit_verisi(),
 		"tarihce": tarihce.kayit_verisi(),
+		"tekrar": tekrar.kayit_verisi(),
 		"simdiki_saat": simdiki_saat,
 	}
 
@@ -2396,6 +2402,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	kurallar = OzelKurallar.temizle(veri.get("kurallar", {}))
 	haberler.kayittan_yukle(veri.get("haberler", []))
 	tarihce.kayittan_yukle(veri.get("tarihce", {}))
+	tekrar.kayittan_yukle(veri.get("tekrar", {}))
 	simdiki_saat = int(veri.get("simdiki_saat", 0))
 	sayaclar = {}
 	var sayac_verisi: Dictionary = veri.get("sayaclar", {})

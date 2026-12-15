@@ -473,3 +473,15 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Eşit başlangıç: Etkin" → her ülkenin başkentinde 3 tümen olmalı, filo ve uçak olmamalı.
     - Özel kurallı oyunda bir bölge al → "İlk fetih" başarımı açılmamalı; kaydet, çık, devam et →
       kurallar sürmeli.
+88. **Oyun tekrarı** — Bir oyunu birkaç ay oyna (savaşlar olsun), sonra "Sıralama" panelini aç →
+    sol altta "Tekrarı izle". Bas → arayüz kaybolmalı, bütün dünya görünmeli, harita başlangıçtaki
+    sınırlarla düz renkli çizilmeli ve sınırlar tarih ilerledikçe değişmeli. Altta "Almanya · Tekrar",
+    tarih, ilerleme çubuğu ve beş düğme (Baştan, Duraklat, Hız, Görüntüyü kaydet, Kapat) olmalı.
+    - "Hız 1×" → 2× → 4× → 1×; "Duraklat" ↔ "Oynat"; "Baştan" ilk güne dönmeli.
+    - Tekrar oynarken haritada kaydır ve iki parmakla yakınlaştır: çalışmalı, bölge seçilmemeli.
+    - "Görüntüyü kaydet" → düğmeler bir an kaybolmalı, sonra "Görüntü kaydedildi: …" yazmalı ve
+      dosya Resimler klasöründe olmalı.
+    - "Kapat" (ya da geri tuşu) → oyun aynı yerden, duraklatılmış olarak dönmeli; birlikler ve
+      arayüz geri gelmeli. Kaydet, çık, devam et → tekrar yine izlenebilmeli.
+    - Oyun bitince (zafer/yenilgi) sonuç panelinde de "Tekrarı izle" olmalı.
+    - İngilizcede "Watch replay", "Germany · Replay", "Restart", "Speed 2×", "Save screenshot".

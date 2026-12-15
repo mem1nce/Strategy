@@ -30,6 +30,10 @@ var _oyun: Oyun = null
 var _harita: HaritaGorunumu = null
 var _kamera: HaritaKamerasi = null
 var _arayuz: Arayuz = null
+## Oyun tekrarı (TASARIM 12b): haritanın üstündeki katman, alt çubuk ve oynatıcı.
+var _tekrar_katmani: TekrarKatmani = null
+var _tekrar_cubugu: TekrarCubugu = null
+var _tekrar: TekrarOynatici = null
 var _ana_menu: AnaMenu = null
 ## Mücadele sonucunun gösterildiği saat; aynı saatteki kaybetme paneli yinelenmez.
 var _mucadele_sonucu_saati: int = -1
@@ -164,6 +168,12 @@ func _ready() -> void:
 	_oyun.filolar_degisti.connect(_filolar_degisti)
 	_oyun.deniz_muharebesi_basladi.connect(_deniz_muharebesi_basladi)
 
+	# Tekrar katmanı haritanın (ve bütün alt katmanlarının) üstüne çizilir.
+	_tekrar_katmani = TekrarKatmani.new()
+	_tekrar_katmani.name = "TekrarKatmani"
+	add_child(_tekrar_katmani)
+	_tekrar_katmani.kur(dunya, _harita)
+
 	_kamera = HaritaKamerasi.new()
 	_kamera.name = "Kamera"
 	add_child(_kamera)
@@ -175,6 +185,17 @@ func _ready() -> void:
 	_arayuz.name = "Arayuz"
 	add_child(_arayuz)
 	_arayuz.kur(dunya)
+	_tekrar_cubugu = TekrarCubugu.new()
+	_tekrar_cubugu.name = "TekrarCubugu"
+	add_child(_tekrar_cubugu)
+	_tekrar = TekrarOynatici.new()
+	_tekrar.name = "TekrarOynatici"
+	add_child(_tekrar)
+	_tekrar.kur(_oyun, _tekrar_katmani, _tekrar_cubugu)
+	_tekrar.kapandi.connect(_tekrar_kapandi)
+	_tekrar.goruntu_kaydedildi.connect(func(yol: String) -> void:
+		_tekrar_cubugu.mesaj_goster(Dil.m("Görüntü kaydedildi: %s") % yol if yol != "" else tr("Görüntü kaydedilemedi.")))
+	_arayuz.tekrar_istendi.connect(_tekrar_istendi)
 	_arayuz.oyna_istendi.connect(_oyun.oyuncuyu_sec)
 	_arayuz.karar_secildi.connect(_karar_secildi)
 	_arayuz.komsular_degisti.connect(_harita.komsulari_goster)
@@ -357,6 +378,9 @@ func _notification(what: int) -> void:
 ## Android geri tuşu: önce açık pencere/paneli kapatır, sonra seçimi kaldırır; ikisi de yoksa
 ## "Ana menüye dönülsün mü?" diye sorar. Ana menüdeyken (alt paneli yoksa) uygulamadan çıkar.
 func _geri_istendi() -> void:
+	if _tekrar.suruyor:
+		_tekrar.kapat()
+		return
 	if _ana_menu.gorunur_mu():
 		if not _ana_menu.geri_basildi():
 			get_tree().quit()
@@ -476,6 +500,9 @@ func _gorunum_degisti() -> void:
 ## Dokunulan bölgeyi seçer. Tam o noktada bölge yoksa yakındaki en yakın bölgeye bakılır
 ## (küçük bölgeler ve adalar için). O da yoksa seçim kalkar.
 func _haritaya_dokunuldu(dunya_konumu: Vector2) -> void:
+	# Tekrar izlenirken haritaya dokunmak bir şey seçmez (kaydırma ve yakınlaştırma çalışır).
+	if _tekrar.suruyor:
+		return
 	# Oyuncunun filo kartına dokunmak filo kartını açar (birlik kartı açıkken değil).
 	if _oyun.oyuncu_secildi_mi() and _secili_birlikler.is_empty():
 		var filo_bolgesi: String = _harita.filo_bul(dunya_konumu)
@@ -1206,9 +1233,31 @@ func _karar_secildi(sira: int) -> void:
 		_mucadele_sonucunu_goster(_ertelenen_mucadele_yildizi)
 
 
+## Özetteki "Tekrarı izle" (TASARIM 12b): oyun durur, arayüz ve haritanın üst katmanları gizlenir,
+## dünya görünür ve tekrar baştan oynar. Oyun durumuna dokunulmaz.
+func _tekrar_istendi() -> void:
+	Zaman.durdur()
+	_arayuz.siralamayi_kapat()
+	_bolgeyi_sec("")
+	if not _tekrar.baslat(Zaman.toplam_saat):
+		_arayuz.bildirim_goster(tr("Bu kayıtta tekrar yok."), "")
+		return
+	_arayuz.visible = false
+	_harita.tekrar_modu(true)
+	_kamera.dunyayi_goster()
+	OS.low_processor_usage_mode = false
+
+
+func _tekrar_kapandi() -> void:
+	_harita.tekrar_modu(false)
+	_arayuz.visible = true
+	_guc_modunu_guncelle()
+
+
 ## Özet ekranının verisi (bkz. Tarihce.ozet, OzetGorunumu.goster).
 func _oyun_ozeti() -> Dictionary:
 	var ozet: Dictionary = _oyun.tarihce.ozet(_oyun, Zaman.toplam_saat)
+	ozet["tekrar_var"] = _oyun.tekrar.var_mi()
 	ozet["ilk_tarih"] = Zaman.gun_metni(int(ozet["ilk"]["saat"]))
 	ozet["son_tarih"] = Zaman.gun_metni(int(ozet["son"]["saat"]))
 	return ozet

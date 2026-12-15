@@ -10,6 +10,9 @@ extends PanelContainer
 const GENISLIK: float = 900.0
 const BAYRAK_YUKSEKLIGI: float = 30.0
 const CUBUK_GENISLIGI: float = 140.0
+## "Ülkem" sekmesindeki "Tekrarı izle"ye basıldı.
+signal tekrar_istendi
+
 const SEKMELER: Array[String] = ["Güç", "Ekonomi", "Ülkem"]
 
 var _govde: VBoxContainer = null
@@ -65,6 +68,7 @@ func _listeyi_kur() -> void:
 	if _sekme == 2:
 		if not _ozet.is_empty():
 			var gorunum: OzetGorunumu = OzetGorunumu.new()
+			gorunum.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
 			_liste.add_child(gorunum)
 			gorunum.goster(_ozet)
 		return

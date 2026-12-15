@@ -27,6 +27,8 @@ signal baris_istendi(ulke_id: String)
 signal hava_istendi(geri: bool)
 ## Oyuncu zafer/kaybetme bildirimini kapattığında yayılır.
 signal sonuc_kapatildi
+## Özetteki (sonuç ekranı ya da Sıralama → Ülkem) "Tekrarı izle"ye basıldı.
+signal tekrar_istendi
 ## Ülke olayı kartında bir seçenek seçildi (bkz. KararPaneli).
 signal karar_secildi(sira: int)
 ## Oyuncu "Ordu: YZ" düğmesini açıp kapadığında yayılır.
@@ -226,6 +228,7 @@ func kur(dunya: Dunya) -> void:
 	_sonuc_paneli = SonucPaneli.new()
 	sonuc_ortalayici.add_child(_sonuc_paneli)
 	_sonuc_paneli.kapat_basildi.connect(func() -> void: sonuc_kapatildi.emit())
+	_sonuc_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
 	_karar_paneli = KararPaneli.new()
 	sonuc_ortalayici.add_child(_karar_paneli)
 	_karar_paneli.secildi.connect(func(sira: int) -> void: karar_secildi.emit(sira))
@@ -243,6 +246,7 @@ func kur(dunya: Dunya) -> void:
 	kok.add_child(siralama_ortalayici)
 	_siralama_paneli = SiralamaPaneli.new()
 	siralama_ortalayici.add_child(_siralama_paneli)
+	_siralama_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
 	_gorev_paneli = GorevPaneli.new()
 	siralama_ortalayici.add_child(_gorev_paneli)
 	_gorev_paneli.kapat_basildi.connect(_gorev_panelini_kapat)
@@ -401,6 +405,13 @@ func acik_paneli_kapat() -> bool:
 		sonuc_kapatildi.emit()
 		return true
 	return false
+
+
+## Sıralama paneli açıksa kapatır (ör. "Tekrarı izle"den önce).
+func siralamayi_kapat() -> void:
+	if _siralama_paneli.visible:
+		Gecis.kapat(_siralama_paneli)
+		_ust_cubuk.siralama_dugmesini_kapat()
 
 
 ## "Ana menüye dönülsün mü?" onayını gösterir.
@@ -851,22 +862,23 @@ func _teknoloji_degisti(acik: bool) -> void:
 
 ## Arayüzü çentik ve yuvarlak köşelerin dışında, güvenli alanın içinde tutar.
 func _guvenli_alani_uygula() -> void:
-	var sol: float = 0.0
-	var ust: float = 0.0
-	var sag: float = 0.0
-	var alt: float = 0.0
-	# Güvenli alan yalnızca telefonda anlamlıdır; bilgisayarda bütün pencere güvenlidir.
-	if OS.has_feature("mobile"):
-		var pencere: Vector2 = Vector2(DisplayServer.window_get_size())
-		var guvenli: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-		if pencere.x > 0.0 and pencere.y > 0.0 and guvenli.size.x > 0.0 and guvenli.size.y > 0.0:
-			# Güvenli alan gerçek ekran pikseliyle gelir; arayüzün birimine çevrilir.
-			var olcek: Vector2 = get_viewport().get_visible_rect().size / pencere
-			sol = maxf(0.0, guvenli.position.x) * olcek.x
-			ust = maxf(0.0, guvenli.position.y) * olcek.y
-			sag = maxf(0.0, pencere.x - guvenli.end.x) * olcek.x
-			alt = maxf(0.0, pencere.y - guvenli.end.y) * olcek.y
-	_kenar.add_theme_constant_override("margin_left", KENAR_BOSLUGU + int(ceilf(sol)))
-	_kenar.add_theme_constant_override("margin_top", KENAR_BOSLUGU + int(ceilf(ust)))
-	_kenar.add_theme_constant_override("margin_right", KENAR_BOSLUGU + int(ceilf(sag)))
-	_kenar.add_theme_constant_override("margin_bottom", KENAR_BOSLUGU + int(ceilf(alt)))
+	var bosluk: Vector4 = guvenli_bosluklar(get_viewport())
+	_kenar.add_theme_constant_override("margin_left", KENAR_BOSLUGU + int(ceilf(bosluk.x)))
+	_kenar.add_theme_constant_override("margin_top", KENAR_BOSLUGU + int(ceilf(bosluk.y)))
+	_kenar.add_theme_constant_override("margin_right", KENAR_BOSLUGU + int(ceilf(bosluk.z)))
+	_kenar.add_theme_constant_override("margin_bottom", KENAR_BOSLUGU + int(ceilf(bosluk.w)))
+
+
+## Güvenli alanın dışında kalan pay (sol, üst, sağ, alt), arayüzün biriminde. Güvenli alan
+## yalnızca telefonda anlamlıdır; bilgisayarda bütün pencere güvenlidir.
+static func guvenli_bosluklar(gorunum: Viewport) -> Vector4:
+	if not OS.has_feature("mobile"):
+		return Vector4.ZERO
+	var pencere: Vector2 = Vector2(DisplayServer.window_get_size())
+	var guvenli: Rect2 = Rect2(DisplayServer.get_display_safe_area())
+	if pencere.x <= 0.0 or pencere.y <= 0.0 or guvenli.size.x <= 0.0 or guvenli.size.y <= 0.0:
+		return Vector4.ZERO
+	# Güvenli alan gerçek ekran pikseliyle gelir; arayüzün birimine çevrilir.
+	var olcek: Vector2 = gorunum.get_visible_rect().size / pencere
+	return Vector4(maxf(0.0, guvenli.position.x) * olcek.x, maxf(0.0, guvenli.position.y) * olcek.y,
+			maxf(0.0, pencere.x - guvenli.end.x) * olcek.x, maxf(0.0, pencere.y - guvenli.end.y) * olcek.y)

@@ -6,10 +6,14 @@ extends VBoxContainer
 const GRAFIK_YUKSEKLIGI: float = 210.0
 const SERILER: Array[Array] = [["Bölge", "bolge"], ["Gelir", "gelir"], ["Güç", "guc"]]
 
+## "Tekrarı izle"ye basıldı (bkz. TekrarOynatici).
+signal tekrar_istendi
+
 var _satirlar: GridContainer = null
 var _grafik: OzetGrafigi = null
 var _ozet: Dictionary = {}
 var _seri: int = 0
+var _tekrar: Button = null
 
 
 func _init() -> void:
@@ -27,7 +31,13 @@ func _init() -> void:
 	sekmeler.secildi.connect(func(sira: int) -> void:
 		_seri = sira
 		_grafigi_yenile())
-	alt.add_child(sekmeler)
+	# Sol sütun: seri sekmeleri ve altında "Tekrarı izle" (tekrarı olan oyunda).
+	var sol: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	alt.add_child(sol)
+	sol.add_child(sekmeler)
+	_tekrar = Bilesenler.ikincil_dugme("Tekrarı izle", "oynat", Vector2(0.0, 96.0))
+	_tekrar.pressed.connect(func() -> void: tekrar_istendi.emit())
+	sol.add_child(_tekrar)
 	_grafik = OzetGrafigi.new()
 	_grafik.custom_minimum_size = Vector2(0.0, GRAFIK_YUKSEKLIGI)
 	_grafik.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -56,6 +66,7 @@ func goster(ozet: Dictionary) -> void:
 	_satir("ordu", "Aldığın / verdiğin bölge", Dil.m("%d / %d") % [int(sayac.get("ele_gecirilen", 0)), int(sayac.get("kaybedilen", 0))])
 	_satir("baris", "Teslim aldığın ülke", str(int(sayac.get("teslim_alinan", 0))))
 	_satir("ayarlar", "Zorluk", str(ozet["zorluk"]))
+	_tekrar.visible = bool(ozet.get("tekrar_var", false))
 	_grafigi_yenile()
 
 

@@ -1406,6 +1406,29 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
   yanında birkaç saniye tek satırlık bir şerit olarak da görünür. Kendi olayların zaten bildirim
   kartıdır, şeritte yinelenmez. Haberler zamanı durdurmaz.
 
+
+## 12b. Oyun tekrarı
+
+`sim/tekrar.gd` (Tekrar, `Oyun.tekrar`): oyuncu ülkesini seçtiği an sahibi ev sahibinden farklı olan
+bölgeleri ve kayıt saatini, sonra her el değiştirmeyi (saat, bölge, yeni sahip; `Oyun.bolge_el_degistirdi`)
+yazar. Kayıtta saklanır; tekrarı olmayan eski kayıtta "Tekrarı izle" görünmez.
+
+- **Açılış:** oyun özetinde (sonuç ekranı ve Sıralama → Ülkem) **"Tekrarı izle"**. Oyun durur, arayüz
+  ve haritanın tümen, filo, model, ticaret ve yazı katmanları gizlenir, dünya görünür.
+- **Görünüm:** `gorsel/tekrar_katmani.gd` (TekrarKatmani) haritanın üstünde, aynı kabartma ve kâğıt
+  dokusuyla kara dolgularını o anki sahipliğe göre boyar; ülke sınırları ve kıyılar ince çizgidir.
+  Renkler tek satırlık bir paletten okunur; bir adımda yalnızca el değiştiren bölgenin rengi yazılır.
+  Kaydırma ve yakınlaştırma çalışır, dokunmak bir şey seçmez.
+- **Oynatma:** `gorsel/tekrar_oynatici.gd`. Bütün oyun 1× hızda yaklaşık 30 saniyede oynar (kısa
+  oyunda saniyede en az 20 gün); hız 1× / 2× / 4×. Sonda durur; "Oynat" baştan başlatır.
+- **Alt çubuk** (`arayuz/tekrar_cubugu.gd`, güvenli alanın içinde): "Türkiye · Tekrar" ve tarih,
+  ilerleme çubuğu, "Baştan", "Oynat/Duraklat", "Hız 2×", "Görüntüyü kaydet", "Kapat". Geri tuşu da
+  kapatır; oyun durmuş kalır.
+- **Görüntüyü kaydet:** düğmeler gizlenip (başlık, tarih ve çubuk kalır) ekran PNG olarak Resimler
+  klasörüne, yazılamazsa oyunun klasörüne (`user://goruntuler`) kaydedilir; yolu çubukta yazar.
+  Android'de doğrudan paylaşma, Google Play sürümüyle gelecek paylaşma eklentisini bekler.
+- Tekrar ücretsizdir: paylaşılan görüntüler oyunu tanıtır.
+
 ## 13. Kod mimarisi
 
 ```
@@ -1512,7 +1535,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P1 | ✅ | **Mücadeleler** | Hedefli, süreli, 1-3 yıldızlı bölümler; mücadele ekranı, oyun içi hedef göstergesi, sonuç ekranı, kalıcı en iyi yıldızlar; 2 ücretsiz bölüm (bkz. 5c) |
 | P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
 | P3 | ✅ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
-| P4 | ⬜ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
+| P4 | ✅ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
 | P5 | ⬜ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
 | P6 | ⬜ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
 | P7 | ⬜ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |

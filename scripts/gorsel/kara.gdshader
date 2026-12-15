@@ -17,6 +17,10 @@ uniform float kagit_gucu = 0.05;
 uniform float yakinlik = 1.0;
 // 1 = Grafik: Yüksek; 0 = Düşük (kabartma ve kâğıt dokusu kapalı, doku hiç okunmaz).
 uniform float ayrinti = 1.0;
+// Oyun tekrarı (TekrarKatmani): renk köşeden değil, UV.x'teki bölge sırasıyla bu tek satırlık
+// paletten okunur; adım başına yalnızca değişen bölgenin pikseli yazılır.
+uniform bool palet_kullan = false;
+uniform sampler2D palet : filter_nearest, repeat_disable;
 
 varying vec2 dunya;
 
@@ -40,6 +44,9 @@ float gurultu(vec2 p) {
 }
 
 void fragment() {
+	if (palet_kullan) {
+		COLOR = texture(palet, UV);
+	}
 	// Grafik: Düşük ise köşe rengi olduğu gibi kalır (doku hiç okunmaz).
 	if (ayrinti > 0.5) {
 		float r = texture(kabartma, dunya / harita_boyutu).r / duz_deger;
