@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -51,6 +51,8 @@ func _calistir() -> void:
 			await _kurallar(menu)
 		"tekrar":
 			await _tekrar(ana, menu)
+		"sefer":
+			await _sefer(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -70,6 +72,37 @@ func _kurallar(menu: AnaMenu) -> void:
 	await _cek("k3_kurallar_secili")
 	panel.kapat_basildi.emit()
 	await _cek("k4_yeni_oyun_secili")
+
+
+## Yeni oyun panelinde Avrupa seferi (kilitli), sonra Güney Amerika seferi: başlangıç, sefer dışı bir
+## bölge ve ülke seçildikten 60 gün sonrası.
+func _sefer(ana: Node, menu: AnaMenu) -> void:
+	menu.call("_sahiplik_degisti")
+	menu.call("_yeni_oyun_basildi")
+	menu.set("_sefer_sirasi", 1)
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("s1_avrupa_kilitli")
+	menu.set("_sefer_sirasi", 5)
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("s2_guney_amerika")
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _cek("s3_baslangic", 90)
+	ana.call("_bolgeyi_sec", "USA_1")
+	await _cek("s4_sefer_disi")
+	ana.call("_bolgeyi_sec", "BRA_1")
+	await _cek("s5_ulke_secimi")
+	var oyun: Oyun = ana.get("_oyun")
+	var zaman: Node = root.get_node("Zaman")
+	oyun.kararlar.gunluk_olasilik = 0.0
+	oyun.oyuncuyu_sec("BRA")
+	oyun.yz_oyuncuyu_yonetsin = true
+	oyun._yz_savas_ilani_olasiligi = 0.3
+	zaman.durdur()
+	for saat: int in 24 * 60:
+		zaman.bir_saat_ilerle()
+	ana.call("_bolgeyi_sec", "")
+	await _cek("s6_altmis_gun", 60)
 
 
 ## Bir yıllık hızlı oyun (oyuncunun ülkesini yapay zekâ yönetir), sonra Sıralama → Ülkem →

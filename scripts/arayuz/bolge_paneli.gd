@@ -61,6 +61,8 @@ var _cubuklar: Dictionary[String, Array] = {}
 
 var _komsular: Button = null
 var _oyna: Button = null
+## Gösterilen bölge kıta seferinin dışında mı (TASARIM 5e): "Sefer dışı" rozeti, diplomasi yok.
+var _sefer_disi: bool = false
 var _savas: Button = null
 var _savas_onayi: ConfirmationDialog = null
 var _tumen_kur: Button = null
@@ -227,7 +229,8 @@ func _bonus_satiri(ust: Container) -> Label:
 ## yalnızca ülke seçiminde verilir (bkz. main.gd, _ulke_ozeti).
 func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 		savas_dugmesi_gorunur: bool = false, baris_dugmesi_gorunur: bool = false,
-		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}) -> void:
+		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}, sefer_disi: bool = false) -> void:
+	_sefer_disi = sefer_disi
 	if bolge == null:
 		_ulke_id = ""
 		hide()
@@ -258,7 +261,7 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 	_tahkimat_kur.visible = insa_dugmeleri_gorunur
 	_liman_kur.visible = insa_dugmeleri_gorunur and InsaDugmeleri.liman_kurulabilir
 	# Diplomasi düğmesi, oyun içinde yabancı bir ülkenin bölgesinde görünür.
-	_diplomasi.visible = not oyna_dugmesi_gorunur and not insa_dugmeleri_gorunur
+	_diplomasi.visible = not oyna_dugmesi_gorunur and not insa_dugmeleri_gorunur and not sefer_disi
 	show()
 
 
@@ -268,7 +271,9 @@ func _bolgeyi_doldur(ulke: Ulke, bolge: Bolge, kendi: bool, yabanci_oyunda: bool
 	_baskent.visible = bolge.baskent
 	for cocuk: Node in _iliski_yeri.get_children():
 		cocuk.queue_free()
-	if kendi:
+	if _sefer_disi:
+		_iliski_yeri.add_child(Bilesenler.rozet("Sefer dışı"))
+	elif kendi:
 		_iliski_yeri.add_child(Bilesenler.rozet("Senin", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
 	elif savasta:
 		_iliski_yeri.add_child(Bilesenler.rozet("Savaşta", ArayuzTemasi.TEHLIKE))

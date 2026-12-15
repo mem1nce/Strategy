@@ -455,6 +455,29 @@ oynanır.
 - Yeni oyun panelinde savaş sisinin yanındaki düğme "Özel kurallar: Yok" ya da "Özel kurallar: 2
   değişik" yazar; değişen kuralın düğmesi vurgu renginde olur.
 
+## 5e. Kıta seferleri
+
+`sim/sefer.gd` (Sefer); tanımlar data/campaigns.json. Kıta seferi, yalnızca bir kıtada geçen daha
+kısa bir oyundur. Yeni oyun panelinde senaryonun altındaki **"Harita"** düğmesi dokundukça "Bütün
+dünya" ve beş kıta (Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika) arasında döner; altında
+seferin açıklaması ve ülke sayısı yazar. Okyanusya seçenek değildir (7 ülkeyle tek bir ülke ağır basar).
+
+- **Sefer dışı ülkeler** (kıtası seferin kıtası olmayanlar) donar: yapay zekâları düşünmez (tümen,
+  fabrika, araştırma yok), kimse onlara savaş ilan edemez, onlar da kimseye; pakt ve ittifak kurulamaz.
+  Ticaret anlaşmaları ve dünya piyasası sürer (dünya ekonomisi arka planda yaşar). Senaryonun rastgele
+  savaşları ve otomatik ittifakları da yalnızca seferin ülkeleri arasında kurulur.
+- **Harita:** sefer dışı bölgeler soluk gri çizilir; oyun başında kamera kıtaya odaklanır. Sefer
+  dışı bir bölgeye dokununca bölge paneli açılır ama "Bu ülkeyle oyna", savaş ve diplomasi düğmeleri
+  çıkmaz; ülke satırının yanında "Sefer dışı" rozeti olur.
+- **Ülke seçimi:** yalnızca seferin kıtasındaki ülkeler seçilebilir (`Oyun.oyuncuyu_sec` öteki
+  ülkeleri reddeder).
+- **Zafer:** kıtadaki bölgelerin %50'si (sefer tanımındaki `zafer_orani`; olağan oyunda %60).
+- **Sıralama:** güç sıralaması yalnızca seferin ülkelerini sayar.
+- **Kayıt:** `Oyun.sefer` (sefer id'si, boşsa bütün dünya) kayıtta saklanır.
+- **Kilit:** Güney Amerika ücretsizdir; öteki dört kıta `kita_seferleri` ürünüyle (ya da tam sürümle)
+  açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
+- Mücadeleler bütün dünyada geçer; sefer seçimi onları etkilemez.
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -1250,9 +1273,10 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
   kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
   - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları, bütün
-    mücadele paketleri ve özel kurallar.
+    mücadele paketleri, özel kurallar ve kıta seferleri.
   - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
   - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
+  - **Kıta seferleri** (`kita_seferleri`): Güney Amerika dışındaki dört sefer (bkz. 5e).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
@@ -1536,7 +1560,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
 | P3 | ✅ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
 | P4 | ✅ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
-| P5 | ⬜ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
+| P5 | ✅ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
 | P6 | ⬜ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
 | P7 | ⬜ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
 

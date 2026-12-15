@@ -1243,6 +1243,19 @@ Adımlar:
   user://sinama_goruntuler yapar ki kullanıcının Resimler klasörüne yazmasın.
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr tekrar`.
 
+## Paket: P5 Kıta seferleri (2026-12-15)
+
+- `Sefer` (data/campaigns.json), `Oyun.sefer` (kayıtta), `Oyun.seferde_mi(ulke_id)` (önbellekli kıta),
+  `Oyun.zafer_orani()` (seferde %50). Sefer dışı ülkeler: `_yapay_zekayi_isle` atlar, `savas_ilan_et`
+  ve `Diplomasi._gecerli_cift_mi` reddeder, `oyuncuyu_sec` reddeder, güç sıralamasında yok. Ticaret
+  sürer (bilerek: dünya ekonomisi arka planda yaşasın).
+- `Sefer.uygula` senaryodan ÖNCE çağrılır ki "Ateş çemberi" savaşları ve "İttifaklar" yalnızca kıtada
+  kurulsun.
+- Harita: `_bolge_dolgu_rengi` sefer dışını `TARAFSIZ_RENGI`ne çekip koyulaştırır; kamera
+  `Sefer.kutusu` (ülkelerin anakara kutuları) üstüne odaklanır. Bölge panelinde "Sefer dışı" rozeti.
+- Yeni oyun panelinde üçüncü sütun "Harita: …"; kilitli seferde "Başla" → "Mağazada gör".
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr sefer`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden
@@ -1329,4 +1342,5 @@ Adımlar:
 
 ## Bilinen sorunlar
 
-- Henüz yok.
+- `--quit-after 120` çıkışında arada bir "1 resources still in use at exit" (res://music/menu.wav)
+  çıkıyor; P5'ten önceki koda dönünce de görülüyor, zamanlamaya bağlı. Oyunu etkilemiyor.

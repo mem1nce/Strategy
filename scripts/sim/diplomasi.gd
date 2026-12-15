@@ -159,7 +159,7 @@ func yakinlik(oyun: Oyun, a: String, b: String, su_anki_saat: int) -> float:
 
 func _gecerli_cift_mi(oyun: Oyun, a: String, b: String) -> bool:
 	return a != b and oyun.dunya.ulkenin_bolge_sayisi(a) > 0 and oyun.dunya.ulkenin_bolge_sayisi(b) > 0 \
-			and not oyun.savasta_mi(a, b)
+			and not oyun.savasta_mi(a, b) and oyun.seferde_mi(a) and oyun.seferde_mi(b)
 
 
 func pakt_yapilabilir_mi(oyun: Oyun, a: String, b: String) -> bool:

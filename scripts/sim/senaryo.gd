@@ -85,7 +85,7 @@ static func _rastgele_savaslar(oyun: Oyun, sayi: int) -> void:
 	for bolge: Bolge in oyun.dunya.bolge_listesi:
 		for komsu_id: String in bolge.kara_komsulari:
 			var diger: String = oyun.dunya.bolgeler[komsu_id].sahip
-			if diger != bolge.sahip:
+			if diger != bolge.sahip and oyun.seferde_mi(diger) and oyun.seferde_mi(bolge.sahip):
 				ciftler[Diplomasi.anahtar(bolge.sahip, diger)] = true
 	var liste: Array = ciftler.keys()
 	liste.sort()

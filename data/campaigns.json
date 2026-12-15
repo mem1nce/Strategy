@@ -1,0 +1,36 @@
+{
+	"not": "Kıta seferleri (bkz. TASARIM.md 5e). kita: world.json'daki ülke kıtası. zafer_orani: kıtadaki bölgelerin ne kadarı alınınca kazanılır.",
+	"seferler": [
+		{
+			"id": "avrupa",
+			"kita": "Avrupa",
+			"ad": "Avrupa",
+			"aciklama": "Kalabalık bir kıta: dar sınırlar, güçlü komşular, hızlı savaşlar."
+		},
+		{
+			"id": "asya",
+			"kita": "Asya",
+			"ad": "Asya",
+			"aciklama": "Dev ekonomiler ve uzun cepheler; büyümek sabır ister."
+		},
+		{
+			"id": "afrika",
+			"kita": "Afrika",
+			"ad": "Afrika",
+			"aciklama": "Çok sayıda küçük ülke; birleştiren kıtayı alır."
+		},
+		{
+			"id": "kuzey_amerika",
+			"kita": "Kuzey Amerika",
+			"ad": "Kuzey Amerika",
+			"aciklama": "İki dev ve onların gölgesinde kalan küçük ülkeler."
+		},
+		{
+			"id": "guney_amerika",
+			"kita": "Güney Amerika",
+			"ad": "Güney Amerika",
+			"aciklama": "Az ülke, geniş topraklar: kısa ve dengeli bir sefer."
+		}
+	],
+	"zafer_orani": 0.5
+}

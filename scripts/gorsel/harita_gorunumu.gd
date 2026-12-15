@@ -763,6 +763,9 @@ func _bolge_dolgu_rengi(bolge_id: String) -> Color:
 		HaritaPaleti.Mod.TICARET:
 			renk = renk.lerp(HaritaPaleti.TARAFSIZ_RENGI, HaritaPaleti.TICARET_SOLUKLUGU) \
 					.darkened(HaritaPaleti.TICARET_KOYULUGU)
+	if _oyun != null and not _oyun.seferde_mi(_dunya.bolgeler[bolge_id].sahip):
+		return renk.lerp(HaritaPaleti.TARAFSIZ_RENGI, HaritaPaleti.SEFER_DISI_SOLUKLUGU) \
+				.darkened(HaritaPaleti.SEFER_DISI_KOYULUGU)
 	if _oyun != null and not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge_id):
 		renk = renk.darkened(SIS_KARARTMASI)
 	return renk

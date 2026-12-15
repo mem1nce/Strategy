@@ -485,3 +485,17 @@ kaydırma, tekerlek = yakınlaştırma.
       arayüz geri gelmeli. Kaydet, çık, devam et → tekrar yine izlenebilmeli.
     - Oyun bitince (zafer/yenilgi) sonuç panelinde de "Tekrarı izle" olmalı.
     - İngilizcede "Watch replay", "Germany · Replay", "Restart", "Speed 2×", "Save screenshot".
+89. **Kıta seferleri** — Ana menü → Yeni oyun → üçüncü sütunda "Harita: Bütün dünya". Dokundukça
+    Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika ve yeniden Bütün dünya gelmeli; altında
+    açıklama, ülke sayısı ve "%50" yazmalı. Avrupa'da "Kilitli: Kıta seferleriyle açılır." ve "Başla"
+    yerine "Mağazada gör" olmalı; mağazada "Kıta seferleri" ürünü olmalı (deneme modunda al → kilit
+    kalkmalı). Güney Amerika ücretsiz.
+    - "Harita: Güney Amerika" ile başla → kamera Güney Amerika'ya odaklanmalı, öteki kıtalar soluk gri
+      olmalı. Gri bir bölgeye dokun → panelde "Sefer dışı" rozeti olmalı, "Bu ülkeyle oyna" çıkmamalı.
+      Brezilya'yı seç → oyna.
+    - Birkaç ay oynat: haberlerde yalnızca Güney Amerika ülkeleri savaşmalı; gri ülkeler hiç
+      değişmemeli. Gri bir komşuya (ör. Fransız Guyanası) savaş düğmesi çıkmamalı.
+    - Sıralama panelinde yalnızca Güney Amerika ülkeleri olmalı.
+    - Kıtadaki bölgelerin yarısını al → "Zafer!" ve "Kıtandaki bölgelerin %50 ya da fazlası…".
+    - Kaydet, çık, devam et → sefer sürmeli (öteki kıtalar yine gri).
+    - İngilizcede "Map: South America", "Out of campaign".

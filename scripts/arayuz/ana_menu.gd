@@ -8,7 +8,7 @@ extends CanvasLayer
 
 ## Oyuncu yeni oyun panelinde "Başla"yı onayladığında (varsa eski kayıt zaten silindikten
 ## sonra) seçtiği savaş sisi tercihiyle yayılır.
-signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String, kurallar: Dictionary)
+signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String, kurallar: Dictionary, sefer: String)
 ## Oyuncu bir mücadeleyi başlattığında (varsa eski kayıt zaten silindikten sonra) yayılır.
 signal mucadele_istendi(mucadele_id: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
@@ -123,6 +123,10 @@ var _senaryo_aciklamasi: Label = null
 ## Seçili senaryonun Senaryo.tanimlar() içindeki sırası.
 var _senaryo_sirasi: int = 0
 var _zorluk: Button = null
+## Kıta seferi (TASARIM 5e): 0 = bütün dünya, sonrakiler Sefer.tanimlar() sırasıyla.
+var _sefer: Button = null
+var _sefer_aciklamasi: Label = null
+var _sefer_sirasi: int = 0
 var _zorluk_aciklamasi: Label = null
 ## Seçili zorluğun Zorluk.tanimlar() içindeki sırası.
 var _zorluk_sirasi: int = 0
@@ -662,6 +666,8 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	secimler.add_child(zorluk_sutunu)
 	var senaryo_sutunu: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
 	secimler.add_child(senaryo_sutunu)
+	var sefer_sutunu: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	secimler.add_child(sefer_sutunu)
 
 	# Zorluk: her dokunuş bir sonrakine geçer (TASARIM 5b).
 	_zorluk = _dugme_ekle(zorluk_sutunu, "")
@@ -694,6 +700,13 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 		_senaryo_sirasi = (_senaryo_sirasi + 1) % maxi(1, Senaryo.tanimlar().size())
 		_senaryo_yazisini_yenile())
 	_senaryo_aciklamasi = _secenek_aciklamasi(senaryo_sutunu)
+
+	# Harita: bütün dünya ya da bir kıta seferi; her dokunuş bir sonrakine geçer (TASARIM 5e).
+	_sefer = _dugme_ekle(sefer_sutunu, "", "alan")
+	_sefer.pressed.connect(func() -> void:
+		_sefer_sirasi = (_sefer_sirasi + 1) % (Sefer.tanimlar().size() + 1)
+		_senaryo_yazisini_yenile())
+	_sefer_aciklamasi = _secenek_aciklamasi(sefer_sutunu)
 
 	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
 	dikey.add_child(alt)
@@ -769,7 +782,35 @@ func _senaryo_yazisini_yenile() -> void:
 	var acik: bool = Magaza.acik_mi("senaryo", str(t["id"]))
 	_senaryo.text = Dil.m("Senaryo: %s") % t["ad"]
 	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else Dil.m("\nKilitli: tam sürümle açılır."))
-	_basla.text = "Başla" if acik else "Mağazada gör"
+	_sefer_yazisini_yenile()
+	var sefer_acik: bool = Magaza.acik_mi("sefer", _secili_sefer())
+	_basla.text = "Başla" if acik and sefer_acik else "Mağazada gör"
+
+
+func _sefer_yazisini_yenile() -> void:
+	var sefer_id: String = _secili_sefer()
+	if sefer_id == "":
+		_sefer.text = "Harita: Bütün dünya"
+		_sefer_aciklamasi.text = Dil.m("Bütün ülkeler oyunda. Kazanmak için kıtandaki bölgelerin %%%d ya da fazlası.") \
+				% roundi(Oyun.ZAFER_ORANI * 100)
+		return
+	var t: Dictionary = Sefer.tanim(sefer_id)
+	_sefer.text = Dil.m("Harita: %s") % t["ad"]
+	var metin: String = str(t.get("aciklama", ""))
+	if dunya != null:
+		metin += Dil.m("\n%d ülke; öteki kıtalar donmuş. Kazanmak için bölgelerin %%%d ya da fazlası.") \
+				% [Sefer.ulke_sayisi(dunya, sefer_id), roundi(Sefer.zafer_orani() * 100)]
+	if not Magaza.acik_mi("sefer", sefer_id):
+		metin += Dil.m("\nKilitli: Kıta seferleriyle açılır.")
+	_sefer_aciklamasi.text = metin
+
+
+## Seçili seferin id'si; bütün dünya seçiliyse boş.
+func _secili_sefer() -> String:
+	var tanimlar: Array[Dictionary] = Sefer.tanimlar()
+	if _sefer_sirasi <= 0 or _sefer_sirasi > tanimlar.size():
+		return ""
+	return str(tanimlar[_sefer_sirasi - 1]["id"])
 
 
 func _secili_senaryo() -> String:
@@ -787,7 +828,7 @@ func _yeni_oyun_basildi() -> void:
 
 func _basla_basildi() -> void:
 	_bekleyen_mucadele = ""
-	if not Magaza.acik_mi("senaryo", _secili_senaryo()):
+	if not Magaza.acik_mi("senaryo", _secili_senaryo()) or not Magaza.acik_mi("sefer", _secili_sefer()):
 		_magazayi_ac(_yeni_oyun_paneli)
 		return
 	if _kayit_var:
@@ -805,7 +846,8 @@ func _yeni_oyun_onaylandi() -> void:
 		return
 	_alt_paneli_kapat(_yeni_oyun_paneli)
 	_kok.hide()
-	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk(), _secili_kurallar())
+	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk(), _secili_kurallar(),
+			_secili_sefer())
 
 
 func _kaydi_silindi() -> void:

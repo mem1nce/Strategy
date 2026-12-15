@@ -253,6 +253,13 @@ var kurallar: Dictionary[String, String] = {}:
 		_ekonomi_hizi = kural_degeri("ekonomi_hizi")
 ## "Ekonomi hızı" kuralının çarpanı; gelir çok sık hesaplandığı için saklanır.
 var _ekonomi_hizi: float = 1.0
+## Kıta seferi (bkz. Sefer, TASARIM 5e): sefer id'si; boşsa bütün dünya.
+var sefer: String = "":
+	set(deger):
+		sefer = deger
+		_sefer_kitasi = Sefer.kitasi(deger) if deger != "" else ""
+## Seferin kıtası; ülke başına çok sık sorulduğu için saklanır.
+var _sefer_kitasi: String = ""
 ## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
 var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
@@ -989,7 +996,7 @@ func _zaferi_kontrol_et() -> void:
 		toplam += 1
 		if bolge.sahip == oyuncu_ulkesi:
 			sahip_olunan += 1
-	if toplam > 0 and float(sahip_olunan) / float(toplam) >= ZAFER_ORANI:
+	if toplam > 0 and float(sahip_olunan) / float(toplam) >= zafer_orani():
 		_zafer_kazanildi = true
 		sayaclar["zafer"] = 1
 		oyun_kazanildi.emit()
@@ -1057,6 +1064,8 @@ func savas_ilan_et(ilan_eden: String, hedef: String, su_anki_saat: int) -> bool:
 	if ilan_eden == hedef or not dunya.ulkeler.has(ilan_eden) or not dunya.ulkeler.has(hedef):
 		return false
 	if savasta_mi(ilan_eden, hedef) or not dunya.ulkeler_komsu_mu(ilan_eden, hedef):
+		return false
+	if not seferde_mi(ilan_eden) or not seferde_mi(hedef):
 		return false
 	if not diplomasi.savas_ilan_edilebilir_mi(ilan_eden, hedef, su_anki_saat):
 		return false
@@ -1230,7 +1239,7 @@ func _ulkenin_toplam_gucu(ulke_id: String) -> float:
 func guc_siralamasi() -> Array[Dictionary]:
 	var sonuc: Array[Dictionary] = []
 	for ulke: Ulke in dunya.ulke_listesi:
-		if dunya.ulkenin_bolgeleri(ulke.id).is_empty():
+		if dunya.ulkenin_bolgeleri(ulke.id).is_empty() or not seferde_mi(ulke.id):
 			continue
 		sonuc.append({"ulke_id": ulke.id, "guc": _ulkenin_toplam_gucu(ulke.id)})
 	sonuc.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["guc"] > b["guc"])
@@ -1653,6 +1662,8 @@ func _yapay_zekayi_isle(su_anki_saat: int) -> void:
 			continue
 		if dunya.ulkenin_bolge_sayisi(ulke.id) == 0:
 			continue  # Teslim olmuş; artık yok.
+		if not seferde_mi(ulke.id):
+			continue  # Kıta seferinin dışında: donmuş (TASARIM 5e).
 		_ulke_dusun(ulke.id, su_anki_saat, onbellek)
 
 
@@ -2218,6 +2229,19 @@ func _oyuncu_gorunurlugunu_guncelle() -> void:
 		gorunurluk_degisti.emit()
 
 
+## Zafer için kıtadaki bölgelerin ne kadarı gerekir (seferde daha az; bkz. TASARIM 5e).
+func zafer_orani() -> float:
+	return Sefer.zafer_orani() if sefer != "" else ZAFER_ORANI
+
+
+## Ülke kıta seferinin içinde mi (sefer yoksa her ülke içindedir; bkz. TASARIM 5e).
+func seferde_mi(ulke_id: String) -> bool:
+	if _sefer_kitasi == "":
+		return true
+	var ulke: Ulke = dunya.ulkeler.get(ulke_id)
+	return ulke != null and ulke.kita == _sefer_kitasi
+
+
 func oyuncu_secildi_mi() -> bool:
 	return oyuncu_ulkesi != ""
 
@@ -2225,7 +2249,7 @@ func oyuncu_secildi_mi() -> bool:
 ## Oyuncunun ülkesini belirler. Ülke yalnızca bir kez seçilebilir.
 ## Seçim geçerliyse true döner.
 func oyuncuyu_sec(ulke_id: String) -> bool:
-	if oyuncu_secildi_mi() or not dunya.ulkeler.has(ulke_id):
+	if oyuncu_secildi_mi() or not dunya.ulkeler.has(ulke_id) or not seferde_mi(ulke_id):
 		return false
 	oyuncu_ulkesi = ulke_id
 	tekrar.baslat(dunya, simdiki_saat)
@@ -2298,6 +2322,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"senaryo": senaryo,
 		"zorluk": zorluk,
 		"kurallar": kurallar,
+		"sefer": sefer,
 		"haberler": haberler.kayit_verisi(),
 		"tarihce": tarihce.kayit_verisi(),
 		"tekrar": tekrar.kayit_verisi(),
@@ -2400,6 +2425,8 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
 	kurallar = OzelKurallar.temizle(veri.get("kurallar", {}))
+	var kayitli_sefer: String = str(veri.get("sefer", ""))
+	sefer = kayitli_sefer if not Sefer.tanim(kayitli_sefer).is_empty() else ""
 	haberler.kayittan_yukle(veri.get("haberler", []))
 	tarihce.kayittan_yukle(veri.get("tarihce", {}))
 	tekrar.kayittan_yukle(veri.get("tekrar", {}))

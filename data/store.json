@@ -1,16 +1,17 @@
 {
-	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo, tema, mücadele ve kural id'leri.",
+	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo, tema, mücadele, kural ve sefer id'leri.",
 	"urunler": [
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri ve özel kurallar.",
+			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar ve kıta seferleri.",
 			"simge": "baskent",
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
 				"tema": ["eski_kagit", "gece"],
 				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"],
-				"kural": ["savas_sikligi", "esit_baslangic", "baris"]
+				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
+				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"]
 			}
 		},
 		{
@@ -26,6 +27,13 @@
 			"aciklama": "Yeni oyunda savaş sıklığını, eşit başlangıcı ve barışsız dünyayı seç. Ekonomi hızı ücretsiz. Tam sürümde zaten var.",
 			"simge": "ayarlar",
 			"acar": {"kural": ["savas_sikligi", "esit_baslangic", "baris"]}
+		},
+		{
+			"id": "kita_seferleri",
+			"ad": "Kıta seferleri",
+			"aciklama": "Avrupa, Asya, Afrika ve Kuzey Amerika'da geçen kısa oyunlar; öteki kıtalar donar. Güney Amerika ücretsiz. Tam sürümde zaten var.",
+			"simge": "alan",
+			"acar": {"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"]}
 		},
 		{
 			"id": "tema_paketi",

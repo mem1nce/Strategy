@@ -434,10 +434,11 @@ func serit_goster(metin: String, renk: Color) -> void:
 
 ## Zafer bildirimini ortada gösterir. Oyun kilitlenmez; "sonrasında oynamaya devam edilebilir".
 ## `ozet`: main.gd, _oyun_ozeti() (bkz. OzetGorunumu.goster).
-func zaferi_goster(ozet: Dictionary) -> void:
+## `oran`: zafer için gereken bölge payı (bkz. Oyun.zafer_orani).
+func zaferi_goster(ozet: Dictionary, oran: float = Oyun.ZAFER_ORANI) -> void:
 	serit_goster("ZAFER", ArayuzTemasi.ETKIN_RENK)
 	_sonuc_paneli.goster("Zafer!",
-			Dil.m("Kıtandaki bölgelerin en az %%%d'ı artık senin. Oynamaya devam edebilirsin.") % roundi(Oyun.ZAFER_ORANI * 100),
+			Dil.m("Kıtandaki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.") % roundi(oran * 100),
 			ArayuzTemasi.ETKIN_RENK, ozet)
 
 
@@ -477,14 +478,14 @@ func kaybi_goster(ozet: Dictionary) -> void:
 ## Teknoloji paneli alt panelle aynı yeri kapladığı için bir bölge gösterilince kapanır.
 func bolgeyi_goster(bolge: Bolge, oyna_dugmesi_gorunur: bool,
 		savas_dugmesi_gorunur: bool = false, baris_dugmesi_gorunur: bool = false,
-		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}) -> void:
+		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}, sefer_disi: bool = false) -> void:
 	if bolge != null:
 		_teknoloji_panelini_kapat()
 	_birlik_paneli.hide()
 	_gecit_paneli.hide()
 	_filo_paneli.hide()
 	_bolge_paneli.goster(bolge, _dunya, oyna_dugmesi_gorunur, savas_dugmesi_gorunur, baris_dugmesi_gorunur,
-			insa_dugmeleri_gorunur, ulke_ozeti)
+			insa_dugmeleri_gorunur, ulke_ozeti, sefer_disi)
 
 
 ## Bölge panelindeki "Birlikler: …" satırını yazar (bkz. BolgePaneli.birlikleri_yaz).

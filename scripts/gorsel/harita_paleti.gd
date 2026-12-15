@@ -65,6 +65,9 @@ const EKONOMI_MERDIVENI: Array[Color] = [
 ## Ticaret modunda ülke renkleri bu oranda griye çekilip koyulaşır (rotalar öne çıksın).
 const TICARET_SOLUKLUGU: float = 0.6
 const TICARET_KOYULUGU: float = 0.35
+## Kıta seferinin dışındaki bölgeler (TASARIM 5e): tarafsız griye çekilip koyulaştırılır.
+const SEFER_DISI_SOLUKLUGU: float = 0.8
+const SEFER_DISI_KOYULUGU: float = 0.45
 
 
 ## Ülkenin haritadaki rengi.

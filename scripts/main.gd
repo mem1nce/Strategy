@@ -418,9 +418,11 @@ func _otomatik_kaydet() -> void:
 ## kayıt uygulanmadan taze kurulmuştu; yalnızca seçilen savaş sisi tercihi uygulanır, oyuncu
 ## normal "Ülkeni seç" akışıyla karşılaşır.
 func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN,
-		zorluk: String = Zorluk.VARSAYILAN, kurallar: Dictionary = {}) -> void:
+		zorluk: String = Zorluk.VARSAYILAN, kurallar: Dictionary = {}, sefer: String = "") -> void:
 	_oyun.savas_sisi = savas_sisi
 	_oyun.zorluk = zorluk
+	# Sefer senaryodan önce: senaryonun savaşları ve ittifakları yalnızca kıtada kurulsun (TASARIM 5e).
+	Sefer.uygula(_oyun, sefer)
 	Senaryo.uygula(_oyun, senaryo)
 	OzelKurallar.uygula(_oyun, kurallar)
 	_harita.savaslari_yenile()
@@ -428,7 +430,11 @@ func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN,
 	_harita.birlikleri_yenile()
 	_muzigi_guncelle()
 	_arayuz.visible = true
-	_kamera.dunyayi_goster()
+	_harita.yenile()
+	if _oyun.sefer != "":
+		_kamera.odaklan(Sefer.kutusu(_oyun.dunya, _oyun.sefer))
+	else:
+		_kamera.dunyayi_goster()
 
 
 ## Ana menüde bir mücadele başlatıldı (AnaMenu eski kaydı zaten sildi): mücadele taze oyuna
@@ -567,13 +573,15 @@ func _bolgeyi_sec(bolge_id: String) -> void:
 	_harita.birlik_secimini_ayarla("")
 	var yabanci_bolge: bool = bolge != null and _oyun.oyuncu_secildi_mi() and bolge.sahip != _oyun.oyuncu_ulkesi
 	var savasta: bool = yabanci_bolge and _oyun.savasta_mi(_oyun.oyuncu_ulkesi, bolge.sahip)
-	var savas_dugmesi_gorunur: bool = yabanci_bolge and not savasta \
+	var sefer_disi: bool = bolge != null and not _oyun.seferde_mi(bolge.sahip)
+	var savas_dugmesi_gorunur: bool = yabanci_bolge and not savasta and not sefer_disi \
 			and _oyun.dunya.ulkeler_komsu_mu(_oyun.oyuncu_ulkesi, bolge.sahip) \
 			and _oyun.diplomasi.savas_ilan_edilebilir_mi(_oyun.oyuncu_ulkesi, bolge.sahip, Zaman.toplam_saat)
 	var ozet: Dictionary = {}
 	if bolge != null and not _oyun.oyuncu_secildi_mi():
 		ozet = _ulke_ozeti(bolge.sahip)
-	_arayuz.bolgeyi_goster(bolge, not _oyun.oyuncu_secildi_mi(), savas_dugmesi_gorunur, savasta, kendi_bolgen, ozet)
+	_arayuz.bolgeyi_goster(bolge, not _oyun.oyuncu_secildi_mi() and not sefer_disi, savas_dugmesi_gorunur, savasta,
+			kendi_bolgen, ozet, sefer_disi)
 	_bolge_havasini_yaz(bolge)
 	if bolge != null:
 		_arayuz.bolge_birliklerini_yaz(_birlik_bilgisi(bolge), _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id))
@@ -1203,7 +1211,7 @@ func _terhis_istendi() -> void:
 ## Oyuncu zafer kazanınca (kıtasının %60'ı kendisinin olunca) çağrılır. Önemli bir olay
 ## olduğu için oyun durur; oyuncu "Kapat"tan sonra "Devam"a basarak sürdürebilir.
 func _oyun_kazanildi() -> void:
-	_arayuz.zaferi_goster(_oyun_ozeti())
+	_arayuz.zaferi_goster(_oyun_ozeti(), _oyun.zafer_orani())
 	_ses.cal("zafer")
 	Zaman.durdur()
 
