@@ -431,6 +431,30 @@ canlandırmaz.
   zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
   şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
 
+## 5d. Özel kurallar
+
+`sim/ozel_kurallar.gd` (OzelKurallar); tanımlar data/custom_rules.json. Yeni oyun panelindeki
+**"Özel kurallar"** düğmesi kurallar panelini açar; her kural bir satırdır (ad, seçili seçeneğin
+açıklaması ve dokundukça seçenekler arasında dönen düğme). Altta "Varsayılana dön" ve "Tamam".
+Kurallar oyun başında bir kez seçilir, oyunda değişmez; kayıtta saklanır (`Oyun.kurallar`, kural id'si
+→ seçenek id'si; yalnızca varsayılandan farklı olanlar). Mücadeleler her zaman varsayılan kurallarla
+oynanır.
+
+| Kural | Seçenekler (varsayılan kalın) | Etki |
+|---|---|---|
+| Ekonomi hızı (`ekonomi_hizi`) | Yavaş ×0,5 · **Normal** · Hızlı ×2 | Herkesin sanayi geliri çarpılır |
+| Savaş sıklığı (`savas_sikligi`) | Az ×0,4 · **Normal** · Çok ×2,5 | Yapay zekânın savaş ilanı olasılığı çarpılır |
+| Eşit başlangıç (`esit_baslangic`) | **Kapalı** · Etkin | Her ülke 3 piyade tümeniyle (başkentinde) ve dünyanın ortanca hazinesiyle başlar; senaryodan sonra uygulanır |
+| Barış (`baris`) | **Olağan** · Yok | Kimse barış yapamaz; savaşlar yalnızca teslimle biter (barış panelinde "Reddeder" ve nedeni) |
+
+- **Başarımlar:** varsayılandan farklı en az bir kural varsa o oyunda başarım açılmaz. Kurallar
+  panelinde "Özel kurallarla başarım açılmaz." yazar.
+- **Kilit:** "Ekonomi hızı" ücretsizdir; öteki üç kural `ozel_kurallar` ürünüyle (ya da tam sürümle)
+  açılır (`acar.kural`). Kilitli kuralın düğmesi "Mağazada gör" olur; mağaza kapanınca kurallar
+  paneline dönülür.
+- Yeni oyun panelinde savaş sisinin yanındaki düğme "Özel kurallar: Yok" ya da "Özel kurallar: 2
+  değişik" yazar; değişen kuralın düğmesi vurgu renginde olur.
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -1225,9 +1249,10 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
 - **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo, tema ve mücadele
   id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
   kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
-  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları ve bütün
-    mücadele paketleri.
+  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları, bütün
+    mücadele paketleri ve özel kurallar.
   - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
+  - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
@@ -1486,7 +1511,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 |---|---|---|---|
 | P1 | ✅ | **Mücadeleler** | Hedefli, süreli, 1-3 yıldızlı bölümler; mücadele ekranı, oyun içi hedef göstergesi, sonuç ekranı, kalıcı en iyi yıldızlar; 2 ücretsiz bölüm (bkz. 5c) |
 | P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
-| P3 | ⬜ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
+| P3 | ✅ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
 | P4 | ⬜ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
 | P5 | ⬜ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
 | P6 | ⬜ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |

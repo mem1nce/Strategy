@@ -112,9 +112,11 @@ func sart_ozeti(oyun: Oyun, teklif_eden: String, hedef: String, tazminat: int, b
 	var ayrinti: Dictionary = puan_ayrintisi(oyun, teklif_eden, hedef, su_anki_saat)
 	var puan: float = float(ayrinti["puan"])
 	var tutar: float = bedel(tazminat, gercek)
-	# Mücadelenin barışsız günlerinde hiçbir şart kabul edilmez (TASARIM 5c).
+	# "Barış: Yok" kuralında ve mücadelenin barışsız günlerinde hiçbir şart kabul edilmez (TASARIM 5c, 5d).
 	var engel: String = ""
-	if oyun.mucadele.baris_yasak_mi(oyun, teklif_eden, hedef, su_anki_saat):
+	if oyun.kural_degeri("baris") <= 0.0:
+		engel = Dil.m("Özel kural: barış yapılamaz.")
+	elif oyun.mucadele.baris_yasak_mi(oyun, teklif_eden, hedef, su_anki_saat):
 		engel = Dil.m("Mücadele: ilk %d gün barış yapılamaz.") % int(Mucadele.tanim(oyun.mucadele.id).get("barissiz_gun", 0))
 	return {"tazminat": tazminat, "bolge": gercek, "bolgeler": bolgeler, "bedel": tutar, "puan": puan,
 			"gerekceler": ayrinti["gerekceler"], "engel": engel, "kabul": engel == "" and puan >= tutar - 0.001}

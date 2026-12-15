@@ -462,3 +462,14 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Kriz yılı" Büyük kriz senaryosuyla, "Silahların gölgesinde" Silahlanma yarışı senaryosuyla
       başlamalı (senaryolar kilitli olsa da paket açıksa oynanabilmeli).
     - İngilizcede kartlar ve göstergeler İngilizce olmalı ("Development drive", "Income: 8.1 / 13").
+87. **Özel kurallar** — Ana menü → Yeni oyun → savaş sisinin yanında "Özel kurallar: Yok". Bas → dört
+    kural kartı; "Ekonomi hızı" açık, ötekilerde "Mağazada gör" (mağazadan dönünce kurallar paneline
+    dönülmeli). "Özel kurallar"ı ya da tam sürümü (deneme) al → hepsi seçilebilmeli; düğmeye her basış
+    bir sonraki seçeneğe geçmeli, değişen düğme sarı olmalı, açıklama değişmeli. "Tamam" → yeni oyun
+    panelinde "Özel kurallar: 2 değişik". "Varsayılana dön" hepsini sıfırlamalı.
+    - "Ekonomi hızı: Hızlı" ile başla → üst çubuktaki gelir olağan oyunun iki katı olmalı.
+    - "Barış: Yok" ile savaşa gir → barış panelinde her şartta "Reddeder" ve "Özel kural: barış
+      yapılamaz." yazmalı.
+    - "Eşit başlangıç: Etkin" → her ülkenin başkentinde 3 tümen olmalı, filo ve uçak olmamalı.
+    - Özel kurallı oyunda bir bölge al → "İlk fetih" başarımı açılmamalı; kaydet, çık, devam et →
+      kurallar sürmeli.

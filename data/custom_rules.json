@@ -1,0 +1,24 @@
+{
+	"not": "Özel kurallar (bkz. TASARIM.md 5d). Her kuralın seçenekleri sırayla döner; varsayilan seçili gelir. deger: kuralın çarpanı ya da açık/kapalı (1/0).",
+	"esit_tumen": 3,
+	"kurallar": [
+		{"id": "ekonomi_hizi", "ad": "Ekonomi hızı", "simge": "ekonomi", "varsayilan": "normal", "secenekler": [
+			{"id": "yavas", "ad": "Yavaş", "aciklama": "Herkesin geliri yarıya iner; ordular ve fabrikalar yavaş birikir.", "deger": 0.5},
+			{"id": "normal", "ad": "Normal", "aciklama": "Gelirler olağan.", "deger": 1.0},
+			{"id": "hizli", "ad": "Hızlı", "aciklama": "Herkesin geliri iki katına çıkar; her şey daha hızlı büyür.", "deger": 2.0}
+		]},
+		{"id": "savas_sikligi", "ad": "Savaş sıklığı", "simge": "savas", "varsayilan": "normal", "secenekler": [
+			{"id": "az", "ad": "Az", "aciklama": "Yapay zekâ çok daha seyrek savaş açar.", "deger": 0.4},
+			{"id": "normal", "ad": "Normal", "aciklama": "Yapay zekâ olağan sıklıkta savaş açar.", "deger": 1.0},
+			{"id": "cok", "ad": "Çok", "aciklama": "Yapay zekâ çok daha sık savaş açar.", "deger": 2.5}
+		]},
+		{"id": "esit_baslangic", "ad": "Eşit başlangıç", "simge": "ittifak", "varsayilan": "kapali", "secenekler": [
+			{"id": "kapali", "ad": "Kapalı", "aciklama": "Ülkeler gerçek güçleriyle başlar.", "deger": 0.0},
+			{"id": "acik", "ad": "Etkin", "aciklama": "Her ülke 3 tümenle ve aynı hazineyle başlar.", "deger": 1.0}
+		]},
+		{"id": "baris", "ad": "Barış", "simge": "baris", "varsayilan": "olagan", "secenekler": [
+			{"id": "olagan", "ad": "Olağan", "aciklama": "Savaşlar barışla bitebilir.", "deger": 1.0},
+			{"id": "yok", "ad": "Yok", "aciklama": "Kimse barış yapamaz; savaşlar yalnızca teslimle biter.", "deger": 0.0}
+		]}
+	]
+}

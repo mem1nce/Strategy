@@ -8,7 +8,7 @@ extends CanvasLayer
 
 ## Oyuncu yeni oyun panelinde "Başla"yı onayladığında (varsa eski kayıt zaten silindikten
 ## sonra) seçtiği savaş sisi tercihiyle yayılır.
-signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String)
+signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String, kurallar: Dictionary)
 ## Oyuncu bir mücadeleyi başlattığında (varsa eski kayıt zaten silindikten sonra) yayılır.
 signal mucadele_istendi(mucadele_id: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
@@ -126,6 +126,10 @@ var _zorluk: Button = null
 var _zorluk_aciklamasi: Label = null
 ## Seçili zorluğun Zorluk.tanimlar() içindeki sırası.
 var _zorluk_sirasi: int = 0
+## Özel kurallar (TASARIM 5d): yeni oyun panelinden açılan alt panel.
+var _kurallar_paneli: CenterContainer = null
+var _kurallar: KurallarPaneli = null
+var _kurallar_dugmesi: Button = null
 var _grafik: Button = null
 var _rehber: Button = null
 
@@ -292,6 +296,8 @@ func _magazayi_kapat() -> void:
 func _sahiplik_degisti() -> void:
 	_senaryo_yazisini_yenile()
 	_mucadele_listesi.yenile()
+	_kurallar.yenile()
+	_kurallar_yazisini_yenile()
 	_ayar_yazilarini_yenile()
 	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
 	tema_degisti.emit()
@@ -354,6 +360,9 @@ func geri_basildi() -> bool:
 			return true
 	if _magaza_paneli.visible:
 		_magazayi_kapat()
+		return true
+	if _kurallar_paneli.visible:
+		_kurallar.kapat_basildi.emit()
 		return true
 	if _lisanslar_paneli.visible:
 		_lisanslar_paneli.hide()
@@ -665,7 +674,15 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 	_zorluk_aciklamasi = _secenek_aciklamasi(zorluk_sutunu)
 	_zorluk_yazisini_yenile()
 
-	_savas_sisi = _dugme_ekle(dikey, "")
+	# Savaş sisi ve özel kurallar yan yana.
+	var ayar_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
+	dikey.add_child(ayar_sirasi)
+	_savas_sisi = _dugme_ekle(ayar_sirasi, "")
+	_kurallar_dugmesi = _dugme_ekle(ayar_sirasi, "", "ayarlar")
+	_kurallar_dugmesi.pressed.connect(func() -> void:
+		ortalayici.hide()
+		Gecis.ac(_kurallar_paneli))
+	_kurallar_paneli_olustur(ortalayici)
 	_savas_sisi.toggle_mode = true
 	_savas_sisi.button_pressed = true
 	_savas_sisi.toggled.connect(func(_acik: bool) -> void: _savas_sisi_yazisini_yenile())
@@ -689,6 +706,36 @@ func _yeni_oyun_paneli_olustur() -> CenterContainer:
 
 	ortalayici.hide()
 	return ortalayici
+
+
+## Özel kurallar alt paneli; kapanınca yeni oyun paneline, mağazadan da kurallar paneline dönülür.
+func _kurallar_paneli_olustur(yeni_oyun: CenterContainer) -> void:
+	_kurallar_paneli = CenterContainer.new()
+	_kurallar_paneli.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_kok.add_child(_kurallar_paneli)
+	_kurallar = KurallarPaneli.new()
+	_kurallar_paneli.add_child(_kurallar)
+	_kurallar.kapat_basildi.connect(func() -> void:
+		_kurallar_paneli.hide()
+		Gecis.ac(yeni_oyun))
+	_kurallar.magaza_istendi.connect(func() -> void: _magazayi_ac(_kurallar_paneli))
+	_kurallar.degisti.connect(_kurallar_yazisini_yenile)
+	_kurallar_paneli.hide()
+	_kurallar_yazisini_yenile()
+
+
+func _kurallar_yazisini_yenile() -> void:
+	var sayi: int = _secili_kurallar().size()
+	_kurallar_dugmesi.text = Dil.m("Özel kurallar: %d değişik") % sayi if sayi > 0 else "Özel kurallar: Yok"
+
+
+## Seçili kurallardan şu an açık olanlar (deneme sıfırlanınca kilitlenen kural düşer).
+func _secili_kurallar() -> Dictionary[String, String]:
+	var sonuc: Dictionary[String, String] = {}
+	for id: String in _kurallar.secimler:
+		if Magaza.acik_mi("kural", id):
+			sonuc[id] = _kurallar.secimler[id]
+	return sonuc
 
 
 ## Bir seçeneğin altındaki açıklama; panel açıklama değişince zıplamasın diye yeri sabittir.
@@ -758,7 +805,7 @@ func _yeni_oyun_onaylandi() -> void:
 		return
 	_alt_paneli_kapat(_yeni_oyun_paneli)
 	_kok.hide()
-	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk())
+	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk(), _secili_kurallar())
 
 
 func _kaydi_silindi() -> void:

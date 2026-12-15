@@ -1218,6 +1218,17 @@ Adımlar:
 - Görüntü: `tests/gorsel_mucadele.gd -- <klasör> <önek> tr <mücadele id>` paket listesini, mağazayı
   ve o mücadelenin 30. günündeki göstergesini çeker.
 
+## Paket: P3 Özel kurallar (2026-12-15)
+
+- `OzelKurallar` (data/custom_rules.json), `Oyun.kurallar` (yalnızca varsayılandan farklılar, kayıtta),
+  `Oyun.kural_degeri(id)`. Ekonomi hızı `_gelir_carpani`'na (önbellekli `_ekonomi_hizi`), savaş sıklığı
+  YZ savaş ilanı olasılığına, "Barış: Yok" `Baris.sart_ozeti` engeline ve `_yz_baris_dusun`'a bağlı.
+  Eşit başlangıç senaryodan sonra: 3 piyade, ortanca hazine, filo/kanat yok.
+- Özel kurallı oyunda `Basarimlar.denetle` boş döner. Ekonomi hızı ücretsiz; ötekiler `ozel_kurallar`
+  ürünü ya da tam sürüm (`acar.kural`).
+- Arayüz: `KurallarPaneli`, yeni oyun panelinde savaş sisinin yanında düğme. Görüntü:
+  `tests/gorsel_premium.gd -- <klasör> <önek> tr kurallar`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

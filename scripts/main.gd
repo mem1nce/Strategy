@@ -394,10 +394,11 @@ func _otomatik_kaydet() -> void:
 ## kayıt uygulanmadan taze kurulmuştu; yalnızca seçilen savaş sisi tercihi uygulanır, oyuncu
 ## normal "Ülkeni seç" akışıyla karşılaşır.
 func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN,
-		zorluk: String = Zorluk.VARSAYILAN) -> void:
+		zorluk: String = Zorluk.VARSAYILAN, kurallar: Dictionary = {}) -> void:
 	_oyun.savas_sisi = savas_sisi
 	_oyun.zorluk = zorluk
 	Senaryo.uygula(_oyun, senaryo)
+	OzelKurallar.uygula(_oyun, kurallar)
 	_harita.savaslari_yenile()
 	_harita.diplomasiyi_yenile()
 	_harita.birlikleri_yenile()

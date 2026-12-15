@@ -244,6 +244,13 @@ var zorluk: String = Zorluk.VARSAYILAN:
 		_zorluk_tanimi = Zorluk.tanim(deger)
 		zorluk = deger if not _zorluk_tanimi.is_empty() else Zorluk.VARSAYILAN
 var _zorluk_tanimi: Dictionary = {}
+## Özel kurallar (bkz. OzelKurallar): kural id'si -> seçenek id'si; yalnızca varsayılandan farklılar.
+var kurallar: Dictionary[String, String] = {}:
+	set(deger):
+		kurallar = deger
+		_ekonomi_hizi = kural_degeri("ekonomi_hizi")
+## "Ekonomi hızı" kuralının çarpanı; gelir çok sık hesaplandığı için saklanır.
+var _ekonomi_hizi: float = 1.0
 ## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
 var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
@@ -1149,6 +1156,8 @@ func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart:
 ## olan YZ, karşısının kabul edeceği en hafif şartı teklif eder (TASARIM 8d). Oyuncuyla olan
 ## savaşlar oyuncunun kararıdır; bunlara dokunulmaz.
 func _yz_baris_dusun(ulke_id: String, su_anki_saat: int) -> void:
+	if kural_degeri("baris") <= 0.0:
+		return
 	for dusman: Variant in (_ulke_savaslari.get(ulke_id, {}) as Dictionary).keys():
 		var diger: String = str(dusman)
 		if diger == oyuncu_ulkesi:
@@ -1564,11 +1573,21 @@ func ulkenin_geliri(ulke_id: String, su_anki_saat: int) -> float:
 	return toplam * _gelir_carpani(ulke_id)
 
 
-## Gelir çarpanı: Sanayi teknolojisi, ülkenin gelir bonusu ve istikrarı.
+## Gelir çarpanı: Sanayi teknolojisi, ülkenin gelir bonusu, istikrarı ve "Ekonomi hızı" kuralı.
 func _gelir_carpani(ulke_id: String) -> float:
 	return Teknoloji.gelir_carpani(teknoloji_seviyesi(ulke_id, "sanayi")) * (1.0 + UlkeBonuslari.deger(ulke_id, "gelir")) \
-			* istikrar.gelir_carpani(ulke_id) \
+			* istikrar.gelir_carpani(ulke_id) * _ekonomi_hizi \
 			* (zorluk_carpani("gelir") * kararlar.gelir_carpani() if ulke_id == oyuncu_ulkesi else 1.0)
+
+
+## Özel kuralın bu oyundaki değeri (seçilmediyse varsayılan seçeneğinki).
+func kural_degeri(kural_id: String) -> float:
+	return float(OzelKurallar.secenek(kural_id, kurallar.get(kural_id, "")).get("deger", 1.0))
+
+
+## Varsayılandan farklı en az bir özel kural var mı (varsa başarım açılmaz)?
+func ozel_kurallar_var_mi() -> bool:
+	return not kurallar.is_empty()
 
 
 ## Seçili zorluğun oyuncuya uygulanan çarpanı ("gelir", "hazine", "hasar", "yz_savas_esigi").
@@ -2096,7 +2115,7 @@ func _savas_ilanini_degerlendir(ulke_id: String, su_anki_saat: int) -> void:
 		return
 	if _ulkenin_savas_sayisi(ulke_id) >= _yz_azami_eszamanli_savas:
 		return
-	if _rng.randf() >= _yz_savas_ilani_olasiligi:
+	if _rng.randf() >= _yz_savas_ilani_olasiligi * kural_degeri("savas_sikligi"):
 		return
 	# Günlük neti eksi olan ya da hazinesinde `_yz_savas_sandigi_gun` günlük gelir bulunmayan ülke
 	# yeni savaş açmaz (savaşta bakım artar, ticaret kesilir).
@@ -2273,6 +2292,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
 		"zorluk": zorluk,
+		"kurallar": kurallar,
 		"haberler": haberler.kayit_verisi(),
 		"tarihce": tarihce.kayit_verisi(),
 		"simdiki_saat": simdiki_saat,
@@ -2373,6 +2393,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	mucadele.kayittan_yukle(veri.get("mucadele", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
+	kurallar = OzelKurallar.temizle(veri.get("kurallar", {}))
 	haberler.kayittan_yukle(veri.get("haberler", []))
 	tarihce.kayittan_yukle(veri.get("tarihce", {}))
 	simdiki_saat = int(veri.get("simdiki_saat", 0))
