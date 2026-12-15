@@ -8,6 +8,8 @@ const UST_BOSLUK: float = 180.0
 const ALT_BOSLUK: float = 340.0
 ## Dokunulan noktada bölge yoksa bu yarıçap içindeki en yakın bölge seçilir (ekran pikseli).
 const YAKIN_DOKUNMA_YARICAPI: float = 30.0
+## Savaş ilanında ve başkent düşünce kamera sarsıntısı (ekran pikseli; bkz. HaritaKamerasi.sars).
+const SARSINTI_GUCU: float = 14.0
 ## Bütçe kalemlerinin simgeleri (art/icons).
 const BUTCE_SIMGELERI: Dictionary[String, String] = {
 	"sanayi": "sanayi", "ticaret": "ticaret", "ihracat": "gelir", "gecis": "gecit", "tazminat": "baris",
@@ -116,13 +118,18 @@ func _ready() -> void:
 	_oyun.gorunurluk_degisti.connect(_gorunurluk_degisti)
 	_oyun.bolge_el_degistirdi.connect(_bolge_el_degistirdi)
 	_oyun.muharebe_basladi.connect(_muharebe_basladi)
-	_oyun.insa_tamamlandi.connect(func(ulke_id: String, _bolge_id: String) -> void:
+	_oyun.insa_tamamlandi.connect(func(ulke_id: String, bolge_id: String, ne: String) -> void:
 		if ulke_id == _oyun.oyuncu_ulkesi:
-			_ses.cal("uretim"))
+			_ses.cal("uretim")
+			_harita.yazi_efekti(bolge_id, "✓ " + ne, ArayuzTemasi.VURGU))
 	_oyun.savas_ilan_edildi.connect(func(a: String, b: String) -> void:
 		if _oyun.oyuncu_ulkesi in [a, b]:
 			_ses.cal("savas_ilani")
-			_muzigi_guncelle())
+			_muzigi_guncelle()
+		# Sana savaş açıldı: kamera sarsılır, telefon titrer.
+		if b == _oyun.oyuncu_ulkesi and a != _oyun.oyuncu_ulkesi:
+			_kamera.sars(SARSINTI_GUCU)
+			Titresim.titret(Titresim.UZUN))
 	_oyun.isyan_basladi.connect(func(bolge_id: String) -> void:
 		if _oyun.dunya.bolgeler[bolge_id].sahip == _oyun.oyuncu_ulkesi:
 			_ses.cal("isyan"))
@@ -258,10 +265,21 @@ func _dugum_eklendi(dugum: Node) -> void:
 
 
 ## Bir bölge el değiştirdi: görünüyorsa kısa bir parlama; oyuncu aldıysa ses.
-func _bolge_el_degistirdi(bolge_id: String, _eski: String, yeni: String) -> void:
+func _bolge_el_degistirdi(bolge_id: String, eski: String, yeni: String) -> void:
 	_harita.parlat(bolge_id)
-	if yeni == _oyun.oyuncu_ulkesi and yeni != "":
+	if not _oyun.oyuncu_secildi_mi():
+		return
+	var bolge: Bolge = _oyun.dunya.bolgeler[bolge_id]
+	if yeni == _oyun.oyuncu_ulkesi:
 		_ses.cal("ele_gecirme")
+		_harita.yazi_efekti(bolge_id, "+ " + bolge.ad, ArayuzTemasi.BASARI)
+		_harita.halka_efekti(bolge_id, ArayuzTemasi.BASARI)
+	elif eski == _oyun.oyuncu_ulkesi:
+		_harita.yazi_efekti(bolge_id, "− " + bolge.ad, ArayuzTemasi.TEHLIKE)
+		_harita.halka_efekti(bolge_id, ArayuzTemasi.TEHLIKE)
+		Titresim.titret(Titresim.ORTA)
+		if bolge_id == _oyun.dunya.ulkeler[eski].baskent_bolgesi:
+			_kamera.sars(SARSINTI_GUCU)
 
 
 ## Yeni bir muharebe başladı: oyuncunun bölgesinde ya da oyuncunun tümenleriyle olduysa ses.
@@ -276,6 +294,8 @@ func _muharebe_basladi(bolge_id: String) -> void:
 				break
 	if ilgili:
 		_ses.cal("muharebe")
+		_harita.halka_efekti(bolge_id, ArayuzTemasi.TEHLIKE)
+		Titresim.titret(Titresim.KISA)
 
 
 ## Oyuncunun savaştığı bir ülke teslim olunca tam ekran şerit ve ses.

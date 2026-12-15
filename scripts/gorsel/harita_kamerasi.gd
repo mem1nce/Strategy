@@ -76,6 +76,18 @@ func menu_gezintisi() -> void:
 			_sinirla(), bati if hedef == dogu else dogu, hedef, MENU_GEZINTI_SURESI)
 
 
+## Kamerayı kısa bir süre sarsar (`guc` ekran pikseli; TASARIM 10d). Konuma değil kaymaya
+## (offset) uygulanır, böylece kaydırma ve odaklanma bozulmaz.
+func sars(guc: float, sure: float = 0.4) -> void:
+	if Ayarlar.animasyonlar_azaltilmis:
+		return
+	var sarsinti: Tween = create_tween()
+	sarsinti.tween_method(func(t: float) -> void:
+		var kalan: float = guc * (1.0 - t) / maxf(zoom.x, 0.001)
+		offset = Vector2(randf_range(-kalan, kalan), randf_range(-kalan, kalan)), 0.0, 1.0, sure)
+	sarsinti.tween_callback(func() -> void: offset = Vector2.ZERO)
+
+
 ## Bütün dünyayı gösterir (menüden oyuna geçerken).
 func dunyayi_goster() -> void:
 	odaklan(_alan)

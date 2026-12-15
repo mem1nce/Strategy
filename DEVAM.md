@@ -1144,6 +1144,14 @@ Adımlar:
   29/28/29/24/27/28, iflas 5/3/6/2/3/2 (tohum 1-6). Hedefler: teslim 5-30, iflas 0-10.
 - Açık kalan: koşu süresi hedefi (120 sn) tutmuyor; tek başına 172 sn (1671 bölge).
 
+## Paket: his, yapay zekâ, olaylar, ilk 10 dakika, İngilizce (2026-12-15)
+
+### His ve geri bildirim ✅
+- TASARIM 10d. `HaritaGorunumu.yazi_efekti()` / `halka_efekti()` (yol katmanında çizilir),
+  `HaritaKamerasi.sars()` (offset'e uygulanır), `arayuz/titresim.gd` (yalnızca telefonda; Android
+  "vibrate" izni açıldı), üst çubukta sayarak değişen hazine. `Oyun.insa_tamamlandi` artık işin adını da
+  taşır. Ayarlar'da "Titreşim" (ses sırasında).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

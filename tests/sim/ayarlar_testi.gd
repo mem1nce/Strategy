@@ -19,6 +19,17 @@ func sina_3b_model_ayari_kalici() -> String:
 	return "" if tamam else "3B model ayarı kalıcı olmalı."
 
 
+func sina_titresim_ayari_kalici() -> String:
+	Ayarlar.titresim = false
+	Ayarlar.kaydet()
+	Ayarlar.titresim = true
+	Ayarlar.yukle()
+	var tamam: bool = not Ayarlar.titresim
+	Ayarlar.titresim = true
+	Ayarlar.kaydet()
+	return "" if tamam else "Titreşim ayarı kalıcı olmalı."
+
+
 func sina_ayarlar_kaydedilip_geri_yuklenir() -> String:
 	_dosyayi_sil()
 	Ayarlar.animasyonlar_azaltilmis = true

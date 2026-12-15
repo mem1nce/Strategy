@@ -402,3 +402,9 @@ kaydırma, tekerlek = yakınlaştırma.
 79. **Barıştan sonra eve dönüş** — Savaştığın ülkenin toprağında tümenin varken barış yap → muharebe
     durmalı, ertesi gün "… tümenin yabancı topraktan eve dönüyor" bildirimi gelmeli ve tümenler kendi
     en yakın bölgene yürümeli.
+
+80. **His ve geri bildirim** — Bir bölge al → bölgenin üstünde yeşil "+ Ad" yükselmeli, halka
+    genişlemeli; bölge kaybedince kırmızı "− Ad". Tümen bitince "✓ Piyade tümen". Fabrika kurunca üstteki
+    hazine sayarak azalmalı ve kısa kırmızı yanmalı. Sana savaş ilan edilince ekran hafifçe sarsılmalı.
+    Telefonda bu anlarda titremeli; Ayarlar → "Titreşim: Kapalı" iken titrememeli. "Animasyonlar:
+    Azaltılmış" iken yazı, halka ve sarsıntı olmamalı.

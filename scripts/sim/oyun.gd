@@ -49,7 +49,8 @@ signal muharebe_basladi(bolge_id: String)
 ## Bir bölge (işgal, muharebe ya da teslimle) el değiştirdiğinde yayılır.
 signal bolge_el_degistirdi(bolge_id: String, eski_sahip: String, yeni_sahip: String)
 ## Bir inşa işi (tümen, fabrika, tahkimat) tamamlandığında yayılır.
-signal insa_tamamlandi(ulke_id: String, bolge_id: String)
+## `ne`: biten işin adı ("Piyade tümen", "Fabrika"…).
+signal insa_tamamlandi(ulke_id: String, bolge_id: String, ne: String)
 ## Savaş sisi açıkken oyuncunun gördüğü bölgeler değiştiğinde yayılır (bkz. oyuncu_bolgeyi_goruyor_mu).
 signal gorunurluk_degisti
 ## Ticaret anlaşmaları ya da ambargolar değişince yayılır (bkz. Ticaret).
@@ -1465,7 +1466,7 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 		_:
 			if bolge != null:
 				bolge.fabrika_sanayisi += _fabrika_sanayi_artisi
-	insa_tamamlandi.emit(is_.sahip, is_.bolge_id)
+	insa_tamamlandi.emit(is_.sahip, is_.bolge_id, ne)
 	if is_.sahip == oyuncu_ulkesi and bolge != null:
 		bildirim_gonder.emit("%s tamamlandı: %s." % [ne, bolge.ad], is_.bolge_id)
 

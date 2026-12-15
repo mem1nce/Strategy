@@ -29,6 +29,14 @@ var _ulke_karti: PanelContainer = null
 var _bayrak_yeri: HBoxContainer = null
 var _ulke_adi: Label = null
 var _hazine: HBoxContainer = null
+## Hazine sayma animasyonu (bkz. _hazineyi_goster).
+const SAYMA_SURESI: float = 0.4
+const BUYUK_DEGISIM: float = 50.0
+const BUYUK_DEGISIM_ORANI: float = 0.1
+var _gosterilen_hazine: float = NAN
+var _hedef_hazine: float = 0.0
+var _sayma: Tween = null
+var _vurgu_rengi: Color = Color(0.0, 0.0, 0.0, 0.0)
 var _gelir: HBoxContainer = null
 var _tumen: HBoxContainer = null
 var _bolge: HBoxContainer = null
@@ -76,14 +84,47 @@ func oyuncuyu_goster(ulke: Ulke) -> void:
 ## Oyuncunun kaynaklarını yazar: hazine (eksiyse borç, kırmızı), günlük net, tümen ve bölge
 ## sayısı.
 func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> void:
-	var hazine_yazisi: Label = _hazine.get_child(1)
-	hazine_yazisi.text = Bicim.tutar(hazine)
-	hazine_yazisi.add_theme_color_override("font_color", ArayuzTemasi.VURGU if hazine >= 0.0 else ArayuzTemasi.TEHLIKE)
+	_hazineyi_goster(hazine)
 	var net_yazisi: Label = _gelir.get_child(1)
 	net_yazisi.text = "%s%s/gün" % ["+" if net >= 0.0 else "", Bicim.tutar(net)]
 	net_yazisi.add_theme_color_override("font_color", ArayuzTemasi.BASARI if net >= 0.0 else ArayuzTemasi.TEHLIKE)
 	(_tumen.get_child(1) as Label).text = str(tumen)
 	(_bolge.get_child(1) as Label).text = str(bolge)
+
+
+## Hazine yeni değerine `SAYMA_SURESI` saniyede sayarak gelir; büyük değişimde yazı kısa bir an
+## büyür ve artışta yeşil, azalışta kırmızı yanar (TASARIM 10d). Animasyonlar azaltılmışsa doğrudan yazar.
+func _hazineyi_goster(hazine: float) -> void:
+	var yazi: Label = _hazine.get_child(1)
+	var eski: float = _gosterilen_hazine
+	_hedef_hazine = hazine
+	if _sayma != null:
+		_sayma.kill()
+		_sayma = null
+	if is_nan(eski) or Ayarlar.animasyonlar_azaltilmis or not is_visible_in_tree() or is_equal_approx(eski, hazine):
+		_hazine_yazisini_yaz(hazine)
+		return
+	_sayma = create_tween()
+	_sayma.tween_method(_hazine_yazisini_yaz, eski, hazine, SAYMA_SURESI)
+	if absf(hazine - eski) >= maxf(BUYUK_DEGISIM, absf(eski) * BUYUK_DEGISIM_ORANI):
+		yazi.pivot_offset = yazi.size * 0.5
+		_vurgu_rengi = ArayuzTemasi.BASARI if hazine > eski else ArayuzTemasi.TEHLIKE
+		var buyume: Tween = create_tween()
+		buyume.tween_property(yazi, "scale", Vector2.ONE * 1.18, 0.12)
+		buyume.tween_property(yazi, "scale", Vector2.ONE, 0.3)
+		buyume.tween_callback(func() -> void:
+			_vurgu_rengi = Color(0.0, 0.0, 0.0, 0.0)
+			_hazine_yazisini_yaz(_hedef_hazine)).set_delay(0.4)
+
+
+func _hazine_yazisini_yaz(deger: float) -> void:
+	_gosterilen_hazine = deger
+	var yazi: Label = _hazine.get_child(1)
+	yazi.text = Bicim.tutar(deger)
+	var renk: Color = ArayuzTemasi.VURGU if deger >= 0.0 else ArayuzTemasi.TEHLIKE
+	if _vurgu_rengi.a > 0.0:
+		renk = _vurgu_rengi
+	yazi.add_theme_color_override("font_color", renk)
 
 
 ## Petrol ve maden dengesi (üretim − tüketim): artı yeşil, eksi kırmızı.

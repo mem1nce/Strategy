@@ -135,6 +135,7 @@ var _animasyonlar: Button = null
 var _ses_duzeyi: Label = null
 var _sessiz: Button = null
 var _muzik: Button = null
+var _titresim: Button = null
 var _tema: Button = null
 var _modeller: Button = null
 var _alt_baslik: Label = null
@@ -507,6 +508,14 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 	var artir: Button = _dugme_ekle(ses_sirasi, "+")
 	artir.custom_minimum_size = KUCUK_DUGME_BOYUTU
 	artir.pressed.connect(_ses_duzeyini_degistir.bind(SES_ADIMI))
+	_titresim = _dugme_ekle(ses_sirasi, "")
+	_titresim.toggle_mode = true
+	_titresim.button_pressed = Ayarlar.titresim
+	_titresim.toggled.connect(func(acik: bool) -> void:
+		Ayarlar.titresim = acik
+		Ayarlar.kaydet()
+		_ayar_yazilarini_yenile()
+		Titresim.titret(Titresim.KISA))
 
 	dikey.add_child(izgara)
 	_tema = _dugme_ekle(izgara, "")
@@ -587,6 +596,7 @@ func _ayar_yazilarini_yenile() -> void:
 	_tema.text = "Harita teması:\n%s" % HaritaPaleti.tema()["ad"]
 	_modeller.text = "3B modeller: Açık" if _modeller.button_pressed else "3B modeller: Kapalı"
 	_muzik.text = "Müzik: Açık" if _muzik.button_pressed else "Müzik: Kapalı"
+	_titresim.text = "Titreşim: Açık" if _titresim.button_pressed else "Titreşim: Kapalı"
 	if _rehber != null:
 		_rehber.text = "Rehber: Açık" if _rehber.button_pressed else "Rehber: Kapalı"
 	if _grafik != null:

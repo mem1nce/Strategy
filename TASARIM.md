@@ -1009,6 +1009,21 @@ Animasyonlar ve sesler yalnızca sunumdur; simülasyonu değiştirmez ve yavaşl
 - **Arayüz:** paneller solarak açılıp kapanır, düğmeler basılınca hafifçe küçülür, bildirim
   kartları sağdan kayarak gelir (`arayuz/gecis.gd`). Zafer, kaybetme ve oyuncunun savaştığı bir
   ülkenin teslimi ekranın ortasında kısa, tam genişlikte bir şeritle duyurulur (`SeritPaneli`).
+- **His ve geri bildirim** (yalnızca oyuncuyu ilgilendiren olaylarda):
+  - **Yükselen yazı:** oyuncu bir bölge alınca bölgenin üstünde yeşil "+ Bölge adı", kaybedince
+    kırmızı "− Bölge adı"; inşaatı bitince "✓ Piyade tümen" gibi kısa bir yazı 1,6 saniyede
+    yükselip solar.
+  - **Halka:** aynı olaylarda ve oyuncuyu ilgilendiren bir muharebe başlayınca bölgenin
+    ortasından genişleyen bir halka (0,9 sn; muharebede kırmızı).
+  - **Sarsıntı:** oyuncuya savaş ilan edilince ve oyuncunun başkenti düşünce kamera kısa
+    (0,4 sn) sarsılır.
+  - **Titreşim** (telefonda): oyuncuya savaş ilan edilince, oyuncu bölge kaybedince ve oyuncuyu
+    ilgilendiren muharebe başlayınca kısa titreşim. Ayarlar'da "Titreşim: Açık / Kapalı";
+    animasyon ayarından bağımsızdır.
+  - **Hazine:** üst çubuktaki hazine yeni değerine 0,4 saniyede sayarak gelir; büyük bir
+    değişimde (en az 50 ya da %10) yazı kısa bir an büyür ve yeşil (artış) ya da kırmızı
+    (azalış) yanar.
+  - Animasyonlar "Azaltılmış" ya da en yüksek hızdayken yazı, halka, sarsıntı ve sayma olmaz.
 - Üst katman yalnızca ekranda süren bir animasyon varken her kare yeniden çizilir. Ekran dışındaki
   tümenler ve parlamalar çizilmez. En yüksek oyun hızında ve "Azaltılmış" seçiliyken tümenler
   kaymaz (eskisi gibi bölgelerinde görünür), işaret atmaz, parlama ve panel geçişi olmaz.
@@ -1304,6 +1319,7 @@ istenen aşama yapılır.
 | 7m | ✅ | **Zorluk seviyesi** | Kolay, Normal, Zor; yalnızca oyuncuyu etkileyen çarpanlar (bkz. 5b) |
 | 7n | ✅ | **Dünya haberleri ve oyun özeti** | Haber günlüğü, okunmamış rozeti ve haber şeridi; zafer/kaybetme ekranında ve Sıralama panelinde grafikli oyun özeti (bkz. 12, 12a) |
 | 7o | ✅ | **3B modeller ve şehir binaları** | Yakın görünümde birlik modelleri; başkent, fabrika, liman ve kale binaları (bkz. 10d-1) |
+| 7p | ✅ | **His ve geri bildirim** | Yükselen yazılar, halka, kamera sarsıntısı, telefonda titreşim, sayarak değişen hazine (bkz. 10d) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

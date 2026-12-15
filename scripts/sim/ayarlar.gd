@@ -25,6 +25,8 @@ static var rehber_adimi: int = 0
 static var harita_temasi: String = "standart"
 ## Yakınlaşınca haritada 3B birlik modelleri (bkz. ModelKatmani).
 static var modeller_3b: bool = true
+## Telefonda önemli olaylarda kısa titreşim (bkz. Titresim).
+static var titresim: bool = true
 
 
 static func kaydet() -> void:
@@ -41,6 +43,7 @@ static func kaydet() -> void:
 		"rehber_adimi": rehber_adimi,
 		"harita_temasi": harita_temasi,
 		"modeller_3b": modeller_3b,
+		"titresim": titresim,
 	}))
 	dosya.close()
 
@@ -55,6 +58,7 @@ static func yukle() -> void:
 	rehber_adimi = 0
 	harita_temasi = "standart"
 	modeller_3b = true
+	titresim = true
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -70,3 +74,4 @@ static func yukle() -> void:
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
 	harita_temasi = str(sozluk.get("harita_temasi", "standart"))
 	modeller_3b = bool(sozluk.get("modeller_3b", true))
+	titresim = bool(sozluk.get("titresim", true))

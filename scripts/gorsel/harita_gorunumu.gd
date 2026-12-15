@@ -81,6 +81,13 @@ const MUHAREBE_ATIS_GENLIGI: float = 0.15
 const GUC_CUBUGU_BOYUTU: Vector2 = Vector2(52.0, 8.0)
 const PARLAMA_SURESI_MS: int = 700
 const PARLAMA_OPAKLIGI: float = 0.55
+## Yükselen yazı ve halka efektleri (TASARIM 10d, "His ve geri bildirim"; ekran pikseli).
+const YAZI_EFEKTI_SURESI_MS: int = 1600
+const YAZI_EFEKTI_YUKSELMESI: float = 70.0
+const YAZI_EFEKTI_BOYUTU: int = 30
+const HALKA_SURESI_MS: int = 900
+const HALKA_YARICAPI: float = 110.0
+const HALKA_KALINLIGI: float = 8.0
 
 # Yazılar.
 const YAZI_RENGI: Color = Color.WHITE
@@ -232,6 +239,8 @@ var _komsular_gorunur: bool = false
 var _yazi_tipi: Font = null
 ## Ele geçirilip parlayan bölgeler: bölge id'si -> {"bas": başlangıç (ms), "ag": beyaz ağ}.
 var _parlamalar: Dictionary[String, Dictionary] = {}
+## Süren efektler: {"tur": "yazi"/"halka", "bolge_id", "metin", "renk", "bas"}.
+var _efektler: Array[Dictionary] = []
 ## Yürüyen tümenler (kayarak çizilir): "kaynak>hedef|sahip" -> özet.
 var _yuruyen_ozetler: Dictionary[String, Dictionary] = {}
 ## Son çizimde ekranda süren bir animasyon (kayan tümen, atan muharebe işareti, parlama)
@@ -538,6 +547,57 @@ func parlat(bolge_id: String) -> void:
 	_parlamalar[bolge_id] = {"bas": Time.get_ticks_msec(), "ag": ag}
 	_animasyon_suruyor = true
 	_ust_katmani_yenile()
+
+
+## Bölgenin üstünde yükselip solan kısa bir yazı (ör. "+ Dedeağaç").
+func yazi_efekti(bolge_id: String, metin: String, renk: Color) -> void:
+	_efekt_ekle({"tur": "yazi", "bolge_id": bolge_id, "metin": metin, "renk": renk})
+
+
+## Bölgenin ortasından genişleyen bir halka.
+func halka_efekti(bolge_id: String, renk: Color) -> void:
+	_efekt_ekle({"tur": "halka", "bolge_id": bolge_id, "renk": renk})
+
+
+func _efekt_ekle(efekt: Dictionary) -> void:
+	if _oyun == null or not _animasyon_acik() or not _dunya.bolgeler.has(efekt["bolge_id"]) \
+			or not _oyun.oyuncu_bolgeyi_goruyor_mu(efekt["bolge_id"]):
+		return
+	efekt["bas"] = Time.get_ticks_msec()
+	_efektler.append(efekt)
+	_animasyon_suruyor = true
+	_ust_katmani_yenile()
+
+
+func _efektleri_ciz(olcek: float) -> void:
+	var simdi: int = Time.get_ticks_msec()
+	var gorunen: Rect2 = _gorunen_alan()
+	for efekt: Dictionary in _efektler.duplicate():
+		var yazi: bool = efekt["tur"] == "yazi"
+		var t: float = float(simdi - int(efekt["bas"])) / float(YAZI_EFEKTI_SURESI_MS if yazi else HALKA_SURESI_MS)
+		if t >= 1.0:
+			_efektler.erase(efekt)
+			continue
+		_animasyon_suruyor = true
+		var merkez: Vector2 = _dunya.bolgeler[efekt["bolge_id"]].etiket
+		if not gorunen.has_point(merkez):
+			continue
+		var renk: Color = efekt["renk"]
+		_cizim.draw_set_transform(merkez, 0.0, Vector2(olcek, olcek))
+		if yazi:
+			# Hızlı belirir, yavaşça yükselir, son üçte birde solar.
+			var opaklik: float = clampf(t * 8.0, 0.0, 1.0) * clampf((1.0 - t) * 3.0, 0.0, 1.0)
+			var metin: String = efekt["metin"]
+			var genislik: float = _kalin_yazi_tipi.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, YAZI_EFEKTI_BOYUTU).x
+			var konum: Vector2 = Vector2(-genislik * 0.5, -40.0 - YAZI_EFEKTI_YUKSELMESI * ease(t, 0.4))
+			_cizim.draw_string_outline(_kalin_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					YAZI_EFEKTI_BOYUTU, 7, Color(YAZI_KENAR_RENGI, YAZI_KENAR_RENGI.a * opaklik))
+			_cizim.draw_string(_kalin_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					YAZI_EFEKTI_BOYUTU, Color(renk, opaklik))
+		else:
+			var yaricap: float = HALKA_YARICAPI * ease(t, 0.5)
+			_cizim.draw_arc(Vector2.ZERO, yaricap, 0.0, TAU, 48, Color(renk, 1.0 - t), HALKA_KALINLIGI * (1.0 - t * 0.6), true)
+	_cizim.draw_set_transform(Vector2.ZERO)
 
 
 func _parlamalari_ciz() -> void:
@@ -1142,6 +1202,8 @@ func _yol_katmanini_ciz() -> void:
 	if not _parlamalar.is_empty():
 		_parlamalari_ciz()
 	_yol_cizgilerini_ciz(1.0 / _yakinlik)
+	if not _efektler.is_empty():
+		_efektleri_ciz(1.0 / _yakinlik)
 
 
 ## Ülke ve bölge adları, şehir işaretleri, duran tümen kartları.
