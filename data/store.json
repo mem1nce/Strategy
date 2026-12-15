@@ -1,15 +1,23 @@
 {
-	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo ve tema id'leri.",
+	"not": "Mağaza ürünleri (bkz. TASARIM.md 10e-2). id'ler Google Play'deki ürün id'leriyle aynı olmalı. Fiyat burada yazmaz, ödeme sağlayıcısından gelir. acar: ürünün kilidini açtığı senaryo, tema ve mücadele id'leri.",
 	"urunler": [
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası) ve bütün harita temaları.",
+			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları ve bütün mücadele paketleri.",
 			"simge": "baskent",
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
-				"tema": ["eski_kagit", "gece"]
+				"tema": ["eski_kagit", "gece"],
+				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"]
 			}
+		},
+		{
+			"id": "mucadele_paketi_1",
+			"ad": "Mücadele paketi 1",
+			"aciklama": "6 yeni mücadele: gelirini büyüt, krizden çık, karşılık ver, sıralamada yüksel, silahlı bir dünyada büyü, iki cephede dayan. Tam sürümde zaten var.",
+			"simge": "mucadele",
+			"acar": {"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"]}
 		},
 		{
 			"id": "tema_paketi",

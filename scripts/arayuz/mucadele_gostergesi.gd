@@ -56,9 +56,28 @@ func goster(ozet: Dictionary) -> void:
 	show()
 
 
-## "14 / 18 bölge" (sıradaki yıldızın eşiği) ya da "Kayıp: 1 bölge (en çok 1)" (şu anki yıldızları
-## korumak için en çok kaç bölge kaybedilebileceği).
+## Ölçünün kısa metni: hedef göstergesindeki "14 / 18 bölge", "Kayıp: 1 bölge (en çok 1)",
+## "Gelir: 12,4 / 15,0", "Güç sırası: 31 (hedef ilk 25)", "Alınan: 2 / 4 bölge". "Kayıp"ta sınır,
+## şu anki yıldızları korumak için en çok kaç bölge kaybedilebileceğidir; ötekilerde sıradaki
+## yıldızın eşiği.
 static func hedef_metni(ozet: Dictionary) -> String:
-	if Mucadele.cok_iyi_mi(str(ozet["olcu"])):
-		return Dil.m("%d / %d bölge") % [int(ozet["deger"]), int(ozet["esik"])]
-	return Dil.m("Kayıp: %d bölge (en çok %d)") % [int(ozet["deger"]), int(ozet["esik"])]
+	var olcu: String = ozet["olcu"]
+	var deger: String = deger_metni(olcu, float(ozet["deger"]))
+	var esik: String = deger_metni(olcu, float(ozet["esik"]))
+	match olcu:
+		"kayip":
+			return Dil.m("Kayıp: %s bölge (en çok %s)") % [deger, esik]
+		"gelir":
+			return Dil.m("Gelir: %s / %s") % [deger, esik]
+		"guc_sirasi":
+			return Dil.m("Güç sırası: %s (hedef ilk %s)") % [deger, esik]
+		"alinan":
+			return Dil.m("Alınan: %s / %s bölge") % [deger, esik]
+	return Dil.m("%s / %s bölge") % [deger, esik]
+
+
+## Ölçünün bir değeri: küsuratlı gelir bir ondalıkla ("12,4"), ötekiler ve tam gelir eşikleri tam sayı.
+static func deger_metni(olcu: String, deger: float) -> String:
+	if olcu == "gelir" and not is_equal_approx(deger, roundf(deger)):
+		return Bicim.tutar(deger)
+	return str(roundi(deger))

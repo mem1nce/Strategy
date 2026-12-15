@@ -375,6 +375,11 @@ canlandırmaz.
 - **Ölçüler:**
   - `bolge`: oyuncunun bölge sayısı; çok olan iyidir.
   - `kayip`: oyuncunun başlangıç bölgelerinden artık kendisinde olmayanların sayısı; az olan iyidir.
+  - `gelir`: oyuncunun son günkü toplam geliri (bir ondalığa yuvarlanır, üst çubuktaki gibi); çok
+    olan iyidir.
+  - `guc_sirasi`: güç sıralamasındaki yeri (1 en güçlü; bkz. sıralama paneli); az olan iyidir.
+  - `alinan`: `savas` ülkelerinin oyun başındaki bölgelerinden şu an oyuncunun elinde olanların
+    sayısı; çok olan iyidir.
 - **Yıldız:** "çok iyi" ölçüde aşılan, "az iyi" ölçüde altında kalınan eşik sayısı (0-3).
   - Süre dolunca mücadele biter ve yıldız o anki ölçüden hesaplanır.
   - "Çok iyi" ölçüde üçüncü eşiğe süre dolmadan ulaşılırsa mücadele hemen 3 yıldızla biter.
@@ -384,15 +389,20 @@ canlandırmaz.
 - **En iyi yıldızlar** oyunlar arasında kalıcıdır: `user://mucadeleler.json` (başarımlar gibi
   kayıttan ayrı; sınamalar ayrı dosya kullanır). Yalnızca daha iyisi yazılır.
 - **Kilit:** bir mağaza ürününün `acar.mucadele` listesinde geçen mücadele kilitlidir (10e-2).
-  P1'deki iki mücadele ücretsizdir.
+  P1'deki iki mücadele ücretsizdir. Paketteki her mücadele tam sürümde de vardır.
 - **Başlangıç:** senaryo ve zorluk uygulanır, oyuncunun ülkesi seçilir (ülke seçme adımı yok),
   başlangıç bölgeleri ve saati saklanır; `savas_gun` 0 ise savaşlar hemen başlar.
 - **Arayüz:**
   - Ana menüde **"Mücadeleler"** düğmesi; her mücadele bir kart: ad, ülke, süre, hedef, açıklama,
-    en iyi yıldızlar ve "Başla" (kilitliyse "Mağazada gör"). Kayıtlı oyun varken başlamak, yeni
+    en iyi yıldızlar ve "Başla" (kilitliyse "Mağazada gör"). Kartlar pakete göre gruplanır
+    ("Ücretsiz", "Mücadele paketi 1"…); grup başlığında kilitliyse "Kilitli" rozeti ve gruptaki
+    toplam yıldız ("4 / 18") yazar. Grubun paketi, mücadeleyi açan ürünlerin en dar olanıdır
+    (`Magaza.paketi`; tam sürüm değil, paketin kendisi). Kayıtlı oyun varken başlamak, yeni
     oyundaki gibi eski kaydın silineceğini sorar.
-  - Oyunda üst çubuğun altında hedef göstergesi: yıldızlar, "7 / 9 bölge" (sıradaki yıldızın eşiği) ya
-    da "Kayıp: 1 bölge (en çok 3)" (şu anki yıldızları korumak için sınır) ve kalan gün; dokunulmaz.
+  - Oyunda üst çubuğun altında hedef göstergesi: yıldızlar, ölçü ve kalan gün; dokunulmaz. Ölçü
+    "7 / 9 bölge", "Gelir: 12,4 / 15,0", "Güç sırası: 31 (hedef ilk 25)", "Alınan: 2 / 4 bölge"
+    (sıradaki yıldızın eşiği) ya da "Kayıp: 1 bölge (en çok 3)" (şu anki yıldızları korumak için
+    sınır).
   - Bitince sonuç ekranı: yıldızlar, başlık ("Mücadele tamamlandı" / "Mücadele başarısız"), oyun
     özeti; "Kapat"tan sonra oynamaya devam edilebilir.
 - **Kayıt:** mücadele id'si, başlangıç saati, başlangıç bölgeleri, savaşların başlayıp başlamadığı
@@ -401,6 +411,22 @@ canlandırmaz.
   - **Küçük ülke, büyük hayal:** Macaristan (5 bölge) ile 3 yılda büyü (`bolge`; 9 / 12 / 16 bölge).
   - **Dayan:** Finlandiya; Norveç 90 gün sonra savaş açacak, bir yıl barışa yanaşmayacak; hazırlan
     ve savaş başladıktan sonra 2 yıl topraklarını koru (`kayip`; en çok 6 / 3 / 1 bölge kaybı).
+- **Mücadele paketi 1** (`mucadele_paketi_1`; tam sürümde de var), kolaydan zora:
+  - **Kalkınma hamlesi:** Vietnam, 2 yıl; günlük gelir 13 / 16 / 20 (başta ~9,4). Yapay zekâ
+    sonda 10-12,5'te kalıyor.
+  - **Kriz yılı:** İspanya, Büyük kriz senaryosu, 1 yıl; günlük gelir 90 / 100 / 110. Yapay zekâ 82-86.
+  - **Karşılık:** Kenya; Etiyopya 30 gün sonra savaş açar; savaş başladıktan sonra 1 yılda onun
+    18 bölgesinden 12 / 15 / 18'ini al (`alinan`; teslim ettirmek kalanını da verir). Yapay zekâ
+    sonda 5-10 (yıl içinde en çok 12-14). (Hazırlıksız başlayınca hiçbir şey yapmayan oyuncu 5 günde
+    teslim oluyordu; Tanzanya'ya karşı yapay zekâ bile 12-16 alıyordu, fazla kolay.)
+  - **Zirveye tırman:** Kazakistan (güç sırası ~62), 3 yıl; sonda güç sıralamasında ilk 25 / 15 / 8.
+    Yapay zekâ sonda 28-35 (bir koşuda teslim oldu); sıra yıl içinde çok oynar.
+  - **Silahların gölgesinde:** Polonya, Silahlanma yarışı senaryosu, 3 yıl; 16 / 22 / 30 bölge.
+    Saldırgan yapay zekâ sonda 4, 13, 34.
+  - **İki cephe:** Arjantin; Şili ve Bolivya 180 gün sonra birlikte savaş açar, bir yıl barış yok;
+    savaş başladıktan sonra 2 yıl (`kayip`; en çok 10 / 5 / 2). Yapay zekâ 11-17 kaybediyor.
+    (90 gün hazırlıkla yapay zekâ 20-24 kaybedip teslim oluyordu; Kenya'ya Etiyopya ve Somali
+    birlikte saldırınca 3 koşunun 2'sinde teslim; Mısır ve Tayland'da iki komşu fazla zayıf.)
   Ülkeler ve eşikler ölçüm koşularıyla seçilir (`tests/mucadele_olc.gd`): oyuncu ülkesini yapay
   zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
   şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
@@ -1196,10 +1222,12 @@ data/tutorial.json'da (başlık, metin, simge, bitiren olay).
 Oyun ücretsizdir; satın alımlar tek seferlik ve kalıcıdır. **Satılmayanlar:** hazine, asker,
 hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilirlik seçenekleri.
 
-- **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo ve tema id'leri).
-  Bir ürünün `acar` listesinde geçen senaryo ya da tema, onu açan ürünlerden en az biri alınana
+- **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo, tema ve mücadele
+  id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
   kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
-  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo ve bütün harita temaları.
+  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları ve bütün
+    mücadele paketleri.
+  - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
@@ -1457,7 +1485,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | # | Durum | Aşama | İçerik |
 |---|---|---|---|
 | P1 | ✅ | **Mücadeleler** | Hedefli, süreli, 1-3 yıldızlı bölümler; mücadele ekranı, oyun içi hedef göstergesi, sonuç ekranı, kalıcı en iyi yıldızlar; 2 ücretsiz bölüm (bkz. 5c) |
-| P2 | ⬜ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
+| P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
 | P3 | ⬜ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
 | P4 | ⬜ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
 | P5 | ⬜ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |

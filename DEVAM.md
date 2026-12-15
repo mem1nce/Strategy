@@ -1200,6 +1200,24 @@ Adımlar:
 - Görsel denetim: `tests/gorsel_mucadele.gd` (menü, liste, hazırlık, oyun içi, barış yasağı,
   olay kartı, sonuç).
 
+## Paket: P2 Mücadele paketi 1 (2026-12-15)
+
+- Yeni ölçüler (`Mucadele.olc` artık float döndürür): `gelir` (günlük gelir, bir ondalık), `guc_sirasi`
+  (az olan iyi, erken bitirmez), `alinan` (`savas` ülkelerinin başlangıç bölgelerinden oyuncunun
+  elindekiler). Göstergede "kayıp" dışında hep sıradaki yıldızın eşiği yazar (`KORUNAN_OLCULER`).
+- 6 mücadele (data/challenges.json) ve `mucadele_paketi_1` ürünü; tam sürüm de hepsini açar.
+  `Magaza.paketi(tur, id)`: öğeyi açan en dar ürün; mücadele listesi buna göre gruplanır
+  (grup başlığı, "Kilitli" rozeti, toplam yıldız).
+- Mağaza ürün listesi kaydırılabilir oldu (dört ürün 1080 yüksekliğe sığmıyordu).
+- Ölçümler (`tests/mucadele_olc.gd` artık `--olcu` ve `--senaryo` alır):
+  - Kenya–Tanzanya ilk gün savaşla: pasif oyuncu 5 günde teslim; 30 gün hazırlıkla yapay zekâ 12-16
+    alıyordu (kolay). Etiyopya'ya karşı 30 gün hazırlıkla yapay zekâ 5-10 → eşikler 12 / 15 / 18.
+  - İki cephe: Kolombiya (Venezuela+Ekvador) ve Kenya (Etiyopya+Somali) teslim oluyordu, Mısır ve
+    Tayland'ın komşuları fazla zayıf; Arjantin (Şili+Bolivya) 180 gün hazırlıkla 11-17 kayıp → 10 / 5 / 2.
+  - Gerçek tanımlarla son koşu (tohum 7, 8): yapay zekâ çoğunlukla 0-1 yıldız, bazen 2.
+- Görüntü: `tests/gorsel_mucadele.gd -- <klasör> <önek> tr <mücadele id>` paket listesini, mağazayı
+  ve o mücadelenin 30. günündeki göstergesini çeker.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

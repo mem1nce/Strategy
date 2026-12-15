@@ -445,3 +445,20 @@ kaydırma, tekerlek = yakınlaştırma.
     - Ülken teslim olursa "Mücadele başarısız" ve "ülken teslim oldu" yazmalı, ayrıca "Kaybettin" paneli
       ikinci kez çıkmamalı. Mücadelede kıtanın %60'ını alsan da "Zafer!" çıkmamalı.
     - Türkçe seçiliyken bütün düğmeler Türkçe olmalı (önceki sürümde düğmeler İngilizce görünebiliyordu).
+86. **Mücadele paketi 1** — Ana menü → "Mücadeleler" → listenin başında "Ücretsiz" başlığı ve sağında
+    "★ 0 / 6" gibi toplam yıldız; aşağı kaydırınca "Mücadele paketi 1" başlığı, yanında "Kilitli" rozeti
+    ve altı kart (Kalkınma hamlesi, Kriz yılı, Karşılık, Zirveye tırman, Silahların gölgesinde, İki cephe).
+    Kilitli kartlarda "Başla" yerine "Mağazada gör" olmalı.
+    - "Mağazada gör"e bas → mağazada "Mücadele paketi 1" ürünü olmalı; liste kaydırılabilmeli (dört ürün).
+      Deneme modunda paketi al → mağazayı kapat → mücadele listesine dönülmeli, "Kilitli" rozeti
+      kalkmalı ve kartlarda "Başla" çıkmalı. "Denemeyi sıfırla" → yeniden kilitlenmeli. "Tam sürüm"
+      alınınca da paket açılmalı ve paket mağazada "Sende zaten var" demeli.
+    - "Kalkınma hamlesi" → gösterge "Gelir: 8,1 / 13" gibi; fabrika kurdukça gelir artmalı.
+    - "Zirveye tırman" → gösterge "Güç sırası: 62 (hedef ilk 25)" gibi; tümen kurdukça sıra küçülmeli.
+      Sıra hedefe girse de mücadele süre dolmadan bitmemeli.
+    - "Karşılık" → önce "Savaşa 30 gün", sonra Etiyopya savaş açmalı; gösterge "Alınan: 0 / 12 bölge".
+      Etiyopya'nın bölgelerini aldıkça sayı artmalı; 18'in hepsini alınca (ya da Etiyopya teslim olunca)
+      mücadele hemen 3 yıldızla bitmeli.
+    - "Kriz yılı" Büyük kriz senaryosuyla, "Silahların gölgesinde" Silahlanma yarışı senaryosuyla
+      başlamalı (senaryolar kilitli olsa da paket açıksa oynanabilmeli).
+    - İngilizcede kartlar ve göstergeler İngilizce olmalı ("Development drive", "Income: 8.1 / 13").

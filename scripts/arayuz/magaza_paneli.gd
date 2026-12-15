@@ -13,6 +13,8 @@ const SATIN_AL_BOYUTU: Vector2 = Vector2(280.0, 104.0)
 const ALT_DUGME_BOYUTU: Vector2 = Vector2(420.0, 96.0)
 const SIMGE_BOYUTU: float = 56.0
 const ORNEK_BOYUTU: Vector2 = Vector2(22.0, 22.0)
+## Ürün kartlarının kaydırılan alanı (dört ürün ekrana sığmıyor).
+const LISTE_YUKSEKLIGI: float = 600.0
 
 var _kartlar: VBoxContainer = null
 var _durum: Label = null
@@ -36,8 +38,13 @@ func _ready() -> void:
 
 	_durum = Bilesenler.ikincil_yazi()
 	panel.govde.add_child(_durum)
+	var kaydirici: ScrollContainer = ScrollContainer.new()
+	kaydirici.custom_minimum_size = Vector2(0.0, LISTE_YUKSEKLIGI)
+	kaydirici.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.govde.add_child(kaydirici)
 	_kartlar = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
-	panel.govde.add_child(_kartlar)
+	_kartlar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	kaydirici.add_child(_kartlar)
 
 	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	panel.govde.add_child(alt)

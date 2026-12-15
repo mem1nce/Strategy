@@ -70,10 +70,21 @@ func sina_veri_dosyasi_gecerli() -> String:
 			return "%s: üç yıldız eşiği olmalı." % id
 		var cok_iyi: bool = Mucadele.cok_iyi_mi(str(t["olcu"]))
 		for i: int in range(1, esikler.size()):
-			if (cok_iyi and int(esikler[i]) <= int(esikler[i - 1])) or (not cok_iyi and int(esikler[i]) >= int(esikler[i - 1])):
+			if (cok_iyi and float(esikler[i]) <= float(esikler[i - 1])) or (not cok_iyi and float(esikler[i]) >= float(esikler[i - 1])):
 				return "%s: eşikler zorlaşacak sırada olmalı." % id
-		if cok_iyi and int(esikler[0]) <= (dunya.ulkeler[str(t["ulke"])] as Ulke).baslangic_bolgeleri.size():
+		if t["olcu"] == "bolge" and int(esikler[0]) <= (dunya.ulkeler[str(t["ulke"])] as Ulke).baslangic_bolgeleri.size():
 			return "%s: bir yıldız için büyümek gerekmeli." % id
+		if t["olcu"] == "guc_sirasi" and int(esikler[esikler.size() - 1]) < 1:
+			return "%s: güç sırası 1'den küçük olamaz." % id
+		if t["olcu"] == "alinan":
+			var dusman_bolgesi: int = 0
+			for dusman: Variant in (t.get("savas", []) as Array):
+				dusman_bolgesi += (dunya.ulkeler[str(dusman)] as Ulke).baslangic_bolgeleri.size()
+			if int(esikler[esikler.size() - 1]) > dusman_bolgesi:
+				return "%s: düşmanın o kadar bölgesi yok (%d)." % [id, dusman_bolgesi]
+		# Bir pakette satılan her mücadele tam sürümde de olmalı (TASARIM 14a).
+		if not Magaza.paketi("mucadele", id).is_empty() and not _tam_surum_acar(id):
+			return "%s: pakette ama tam sürümde değil." % id
 		for dusman: Variant in (t.get("savas", []) as Array):
 			if not dunya.ulkeler.has(str(dusman)) or not dunya.ulkeler_komsu_mu(str(dusman), str(t["ulke"])):
 				return "%s: savaş ülkesi haritada yok ya da komşu değil: %s." % [id, dusman]
@@ -82,6 +93,13 @@ func sina_veri_dosyasi_gecerli() -> String:
 	if sayi < 2:
 		return "En az iki mücadele olmalı, %d var." % sayi
 	return ""
+
+
+func _tam_surum_acar(mucadele_id: String) -> bool:
+	for u: Dictionary in Magaza.urunler():
+		if u["id"] == "tam_surum":
+			return ((u.get("acar", {}) as Dictionary).get("mucadele", []) as Array).has(mucadele_id)
+	return false
 
 
 func sina_baslangic_ulkeyi_secer_ve_savaslari_acar() -> String:
@@ -306,3 +324,99 @@ func sina_hazirlik_suresinden_sonra_savas_baslar() -> String:
 	if not yeni.mucadele.savaslar_basladi:
 		return "Savaşların başladığı kayıttan gelmeli."
 	return ""
+
+
+func _olcu_tanimi(olcu: String, esikler: Array, savas: Array = []) -> Dictionary:
+	return {"id": "_sina_" + olcu, "ad": "Sınama", "aciklama": "", "simge": "alan", "ulke": "TUR",
+		"senaryo": "serbest", "zorluk": "normal", "sure_gun": 100, "olcu": olcu, "yildizlar": esikler,
+		"savas": savas}
+
+
+func sina_gelir_olcusu() -> String:
+	var oyun: Oyun = _oyun(_olcu_tanimi("gelir", [30.0, 40.0, 50.0]))
+	oyun.gun_basladi(24)
+	var beklenen: float = snappedf(oyun.ekonomi.gunluk_gelir(oyun, "TUR"), 0.1)
+	if not is_equal_approx(oyun.mucadele.olc(oyun), beklenen):
+		return "Gelir ölçüsü günlük gelir olmalı: %s, beklenen %s." % [oyun.mucadele.olc(oyun), beklenen]
+	if Mucadele.yildiz_hesapla(oyun.mucadele.tanim("_sina_gelir"), 45.0) != 2:
+		return "45 gelir iki yıldız etmeli."
+	var ozet: Dictionary = oyun.mucadele.ozet(oyun, 24)
+	if not is_equal_approx(float(ozet["esik"]), 30.0):
+		return "Gelirde sıradaki eşik 30 olmalı, %s." % ozet["esik"]
+	if MucadeleGostergesi.hedef_metni(ozet).find("30") == -1:
+		return "Gösterge eşiği yazmalı: %s" % MucadeleGostergesi.hedef_metni(ozet)
+	return ""
+
+
+func sina_guc_sirasi_olcusu() -> String:
+	var oyun: Oyun = _oyun(_olcu_tanimi("guc_sirasi", [40, 20, 1]))
+	var sira: int = -1
+	var siralama: Array[Dictionary] = oyun.guc_siralamasi()
+	for i: int in siralama.size():
+		if siralama[i]["ulke_id"] == "TUR":
+			sira = i + 1
+	if int(oyun.mucadele.olc(oyun)) != sira:
+		return "Güç sırası %d olmalı, %d." % [sira, int(oyun.mucadele.olc(oyun))]
+	if Mucadele.cok_iyi_mi("guc_sirasi"):
+		return "Güç sırasında az olan iyi olmalı."
+	# Ordu büyüyünce sıra birinciliğe çıkar; ölçü erken bitirmez, süre dolunca 3 yıldız verir.
+	var baskent: String = (oyun.dunya.ulkeler["TUR"] as Ulke).baskent_bolgesi
+	for i: int in 200:
+		var birlik: Birlik = Birlik.new()
+		birlik.sahip = "TUR"
+		birlik.bolge_id = baskent
+		birlik.guc = 100.0
+		oyun.birlikler.append(birlik)
+	oyun._dizini_gecersiz_kil()
+	if int(oyun.mucadele.olc(oyun)) != 1:
+		return "200 tümenle birinci olmalı, %d." % int(oyun.mucadele.olc(oyun))
+	if oyun.mucadele.gunu_isle(oyun, 24) != -1:
+		return "Güç sırası süre dolmadan bitirmemeli."
+	var ozet: Dictionary = oyun.mucadele.ozet(oyun, 24)
+	if int(ozet["yildiz"]) != 3 or int(ozet["esik"]) != 1:
+		return "Özette 3 yıldız ve eşik 1 olmalı: %s" % ozet
+	if oyun.mucadele.gunu_isle(oyun, 100 * 24) != 3:
+		return "Süre dolunca 3 yıldız vermeli."
+	return ""
+
+
+func sina_alinan_olcusu_erken_biter() -> String:
+	var oyun: Oyun = _oyun(_olcu_tanimi("alinan", [1, 2, 3], ["GRC"]))
+	if int(oyun.mucadele.olc(oyun)) != 0:
+		return "Başta alınan bölge 0 olmalı."
+	var yunan: PackedStringArray = (oyun.dunya.ulkeler["GRC"] as Ulke).baslangic_bolgeleri
+	oyun.dunya.bolgeler[yunan[0]].sahip = "TUR"
+	oyun.dunya.bolgeler[yunan[1]].sahip = "BGR"
+	if int(oyun.mucadele.olc(oyun)) != 1:
+		return "Yalnızca oyuncunun aldığı sayılmalı, %d." % int(oyun.mucadele.olc(oyun))
+	if oyun.mucadele.gunu_isle(oyun, 24) != -1:
+		return "Bir bölgeyle bitmemeli."
+	oyun.dunya.bolgeler[yunan[1]].sahip = "TUR"
+	oyun.dunya.bolgeler[yunan[2]].sahip = "TUR"
+	if oyun.mucadele.gunu_isle(oyun, 48) != 3:
+		return "Üçüncü eşiğe ulaşınca 3 yıldızla erken bitmeli."
+	return ""
+
+
+func sina_paket_mucadeleleri_kilitli() -> String:
+	var paketli: Array[String] = []
+	for t: Dictionary in Mucadele.tanimlar():
+		var paket: Dictionary = Magaza.paketi("mucadele", str(t["id"]))
+		if not paket.is_empty():
+			if paket["id"] == "tam_surum":
+				return "%s: en dar paket tam sürüm olmamalı." % t["id"]
+			paketli.append(str(t["id"]))
+	if paketli.is_empty():
+		return "Paketli mücadele yok."
+	Magaza.sahip_olunanlar = {}
+	if Magaza.acik_mi("mucadele", paketli[0]):
+		return "Alınmamış paketin mücadelesi kilitli olmalı."
+	if not Magaza.acik_mi("mucadele", "kucuk_ulke") or not Magaza.acik_mi("mucadele", "dayan"):
+		return "Ücretsiz mücadeleler açık olmalı."
+	Magaza.sahip_olunanlar = {"tam_surum": true}
+	var hata: String = ""
+	for id: String in paketli:
+		if not Magaza.acik_mi("mucadele", id):
+			hata = "Tam sürüm %s'i açmalı." % id
+	Magaza.sahip_olunanlar = {}
+	return hata

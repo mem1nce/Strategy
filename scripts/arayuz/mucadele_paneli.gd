@@ -2,6 +2,7 @@ class_name MucadelePaneli
 extends PanelContainer
 ## Mücadeleler ekranı (TASARIM.md 5c, STIL.md): her mücadele bir kart (simge, ad, ülke ve süre,
 ## açıklama, yıldız eşikleri, en iyi yıldızlar ve "Başla" ya da kilitliyse "Mağazada gör").
+## Kartlar pakete göre gruplanır; her grubun başında adı, toplam yıldızı ve kilitliyse rozeti.
 
 signal kapat_basildi
 signal basla_istendi(mucadele_id: String)
@@ -13,6 +14,7 @@ const BASLA_BOYUTU: Vector2 = Vector2(260.0, 104.0)
 const SIMGE_BOYUTU: float = 56.0
 const BAYRAK_YUKSEKLIGI: float = 26.0
 const YILDIZ_BOYUTU: float = 40.0
+const GRUP_YILDIZ_BOYUTU: float = 28.0
 
 ## Ülke adı ve bayrağı için (kartlar dünyadaki ülkeye bakar).
 var dunya: Dunya = null
@@ -48,8 +50,46 @@ func yenile() -> void:
 		return
 	for cocuk: Node in _kartlar.get_children():
 		cocuk.queue_free()
+	var grup: String = "-"
 	for t: Dictionary in Mucadele.tanimlar():
+		var paket: Dictionary = Magaza.paketi("mucadele", str(t["id"]))
+		if str(paket.get("id", "")) != grup:
+			grup = str(paket.get("id", ""))
+			_kartlar.add_child(_grup_basligi(paket))
 		_kartlar.add_child(_kart(t))
+
+
+## Grubun başlığı: paketin adı ("Ücretsiz" ya da ürün adı), kilitliyse "Kilitli" rozeti ve
+## gruptaki toplam yıldız ("4 / 18").
+func _grup_basligi(paket: Dictionary) -> HBoxContainer:
+	var paket_id: String = str(paket.get("id", ""))
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	var ad: Label = Bilesenler.baslik(str(paket["ad"]) if paket_id != "" else "Ücretsiz", ArayuzTemasi.YAZI_GOVDE)
+	ad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sira.add_child(ad)
+	var toplam: int = 0
+	var en_cok: int = 0
+	var kilitli: bool = false
+	for t: Dictionary in Mucadele.tanimlar():
+		if str(Magaza.paketi("mucadele", str(t["id"])).get("id", "")) != paket_id:
+			continue
+		toplam += Mucadele.en_iyi(str(t["id"]))
+		en_cok += Mucadele.YILDIZ_SAYISI
+		kilitli = kilitli or not Magaza.acik_mi("mucadele", str(t["id"]))
+	if kilitli:
+		var rozet: PanelContainer = Bilesenler.rozet("Kilitli")
+		rozet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		sira.add_child(rozet)
+	var bosluk: Control = Control.new()
+	bosluk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sira.add_child(bosluk)
+	var yildiz: TextureRect = Simgeler.dugum("yildiz_dolu", GRUP_YILDIZ_BOYUTU, ArayuzTemasi.VURGU)
+	yildiz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sira.add_child(yildiz)
+	var sayi: Label = Bilesenler.ikincil_yazi("%d / %d" % [toplam, en_cok])
+	sayi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sira.add_child(sayi)
+	return sira
 
 
 func _kart(t: Dictionary) -> PanelContainer:
@@ -110,13 +150,22 @@ static func _sure_metni(gun: int) -> String:
 	return Dil.m("%d yıl") % roundi(gun / 365.0) if gun % 365 == 0 else Dil.m("%d gün") % gun
 
 
-## Yıldız eşiklerinin metni ("Yıldızlar: 8 / 12 / 18 bölge").
+## Yıldız eşiklerinin metni ("Yıldızlar: 9 / 12 / 16 bölgeye ulaş").
 static func hedef_metni(t: Dictionary) -> String:
+	var olcu: String = t["olcu"]
 	var esikler: Array = t["yildizlar"]
-	var sayilar: String = " / ".join(PackedStringArray(esikler.map(func(e: Variant) -> String: return str(int(e)))))
-	if Mucadele.cok_iyi_mi(str(t["olcu"])):
-		return Dil.m("Yıldızlar: %s bölgeye ulaş") % sayilar
-	return Dil.m("Yıldızlar: en çok %s bölge kaybet") % sayilar
+	var sayilar: String = " / ".join(PackedStringArray(esikler.map(func(e: Variant) -> String:
+		return MucadeleGostergesi.deger_metni(olcu, float(e)))))
+	match olcu:
+		"kayip":
+			return Dil.m("Yıldızlar: en çok %s bölge kaybet") % sayilar
+		"gelir":
+			return Dil.m("Yıldızlar: günlük %s gelire ulaş") % sayilar
+		"guc_sirasi":
+			return Dil.m("Yıldızlar: güç sıralamasında ilk %s") % sayilar
+		"alinan":
+			return Dil.m("Yıldızlar: düşmandan %s bölge al") % sayilar
+	return Dil.m("Yıldızlar: %s bölgeye ulaş") % sayilar
 
 
 ## `dolu` tanesi dolu, kalanı boş üç yıldız.

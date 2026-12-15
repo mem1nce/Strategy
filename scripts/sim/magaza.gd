@@ -43,7 +43,7 @@ static func sahip_mi(urun_id: String) -> bool:
 	return sahip_olunanlar.has(urun_id)
 
 
-## `tur` ("senaryo" ya da "tema") içindeki öğe kullanılabilir mi: hiçbir ürün kilitlemiyorsa ya
+## `tur` ("senaryo", "tema" ya da "mucadele") içindeki öğe kullanılabilir mi: hiçbir ürün kilitlemiyorsa ya
 ## da açan ürünlerden biri alındıysa.
 static func acik_mi(tur: String, oge_id: String) -> bool:
 	var kilitli: bool = false
@@ -53,6 +53,24 @@ static func acik_mi(tur: String, oge_id: String) -> bool:
 				return true
 			kilitli = true
 	return not kilitli
+
+
+## Öğeyi açan ürünlerden en dar olanı (en az şey açan; ör. tam sürüm değil, paketin kendisi).
+## Hiçbir ürün açmıyorsa (ücretsizse) boş sözlük.
+static func paketi(tur: String, oge_id: String) -> Dictionary:
+	var sonuc: Dictionary = {}
+	var en_az: int = 0
+	for u: Dictionary in urunler():
+		var acar: Dictionary = u.get("acar", {})
+		if not (acar.get(tur, []) as Array).has(oge_id):
+			continue
+		var sayi: int = 0
+		for liste: Variant in acar.values():
+			sayi += (liste as Array).size()
+		if sonuc.is_empty() or sayi < en_az:
+			sonuc = u
+			en_az = sayi
+	return sonuc
 
 
 ## Alınmamış ürünün açtığı her şey başka bir ürünle zaten açık mı? Böyle ürün satılmaz (oyuncu

@@ -8,8 +8,11 @@ const TANIM_DOSYASI: String = "res://data/challenges.json"
 const KAYIT_DOSYASI: String = "user://mucadeleler.json"
 const YILDIZ_SAYISI: int = 3
 ## Değeri çok olanın iyi olduğu ölçüler; ötekilerde az olan iyidir.
-const COK_IYI_OLCULER: Array[String] = ["bolge"]
-const OLCULER: Array[String] = ["bolge", "kayip"]
+const COK_IYI_OLCULER: Array[String] = ["bolge", "gelir", "alinan"]
+const OLCULER: Array[String] = ["bolge", "kayip", "gelir", "guc_sirasi", "alinan"]
+## Çoğunlukla yalnızca kötüleşen ölçüler: göstergede sıradaki yıldızın eşiği yerine eldeki
+## yıldızları korumanın sınırı gösterilir.
+const KORUNAN_OLCULER: Array[String] = ["kayip"]
 
 ## En iyi yıldızların dosyası. Sınamalar bunu ayrı bir dosyaya çevirir (bkz. tests/calistirici.gd).
 static var dosya: String = KAYIT_DOSYASI
@@ -52,11 +55,11 @@ static func cok_iyi_mi(olcu: String) -> bool:
 
 
 ## Ölçülen değerin kaç yıldız ettiği (0-3).
-static func yildiz_hesapla(t: Dictionary, deger: int) -> int:
+static func yildiz_hesapla(t: Dictionary, deger: float) -> int:
 	var sayi: int = 0
 	var cok_iyi: bool = cok_iyi_mi(str(t["olcu"]))
 	for esik: Variant in (t["yildizlar"] as Array):
-		if (cok_iyi and deger >= int(esik)) or (not cok_iyi and deger <= int(esik)):
+		if (cok_iyi and deger >= float(esik)) or (not cok_iyi and deger <= float(esik)):
 			sayi += 1
 	return sayi
 
@@ -173,17 +176,37 @@ func baris_yasak_mi(oyun: Oyun, a: String, b: String, su_anki_saat: int) -> bool
 	return diger != "" and (t.get("savas", []) as Array).has(diger)
 
 
-## Ölçünün şu anki değeri.
-func olc(oyun: Oyun) -> int:
+## Ölçünün şu anki değeri (gelirde ondalıklı, ötekilerde tam sayı).
+func olc(oyun: Oyun) -> float:
 	var t: Dictionary = tanim(id)
+	var oyuncu: String = oyun.oyuncu_ulkesi
 	match str(t.get("olcu", "")):
 		"bolge":
-			return oyun.dunya.ulkenin_bolge_sayisi(oyun.oyuncu_ulkesi)
+			return oyun.dunya.ulkenin_bolge_sayisi(oyuncu)
+		"gelir":
+			# Ekranda bir ondalıkla gösterilir; yıldız da ekrandaki değerle hesaplansın.
+			return snappedf(oyun.ekonomi.gunluk_gelir(oyun, oyuncu), 0.1)
+		"guc_sirasi":
+			var siralama: Array[Dictionary] = oyun.guc_siralamasi()
+			for i: int in siralama.size():
+				if siralama[i]["ulke_id"] == oyuncu:
+					return i + 1
+			return siralama.size() + 1
+		"alinan":
+			var sayi: int = 0
+			for dusman: Variant in (t.get("savas", []) as Array):
+				var ulke: Ulke = oyun.dunya.ulkeler.get(str(dusman))
+				if ulke == null:
+					continue
+				for bolge_id: String in ulke.baslangic_bolgeleri:
+					if oyun.dunya.bolgeler[bolge_id].sahip == oyuncu:
+						sayi += 1
+			return sayi
 		"kayip":
 			var sayi: int = 0
 			for bolge_id: String in baslangic_bolgeleri:
 				var bolge: Bolge = oyun.dunya.bolgeler.get(bolge_id)
-				if bolge == null or bolge.sahip != oyun.oyuncu_ulkesi:
+				if bolge == null or bolge.sahip != oyuncu:
 					sayi += 1
 			return sayi
 	return 0
@@ -204,9 +227,9 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> int:
 		return -1
 	if not savaslar_basladi and savas_saati() >= 0 and su_anki_saat >= savas_saati():
 		_savaslari_baslat(oyun, su_anki_saat)
-	var deger: int = olc(oyun)
+	var deger: float = olc(oyun)
 	var esikler: Array = t["yildizlar"]
-	if cok_iyi_mi(str(t["olcu"])) and deger >= int(esikler[esikler.size() - 1]):
+	if cok_iyi_mi(str(t["olcu"])) and deger >= float(esikler[esikler.size() - 1]):
 		return bitir(YILDIZ_SAYISI)
 	if kalan_gun(su_anki_saat) == 0:
 		return bitir(yildiz_hesapla(t, deger))
@@ -222,20 +245,21 @@ func bitir(yeni_yildiz: int) -> int:
 
 
 ## Oyun içi hedef göstergesinin ve sonuç ekranının verisi: {ad, olcu, deger, esik, yildiz (şu anki
-## değerle), kalan_gun, savasa_kalan_gun (hazırlık bittiyse 0), bitti}. `esik`, "çok iyi" ölçüde sıradaki yıldızın eşiği; "az iyi" ölçüde
-## şu anki yıldızları korumak için sınır (hiç yıldız yoksa birinci yıldızın sınırı).
+## değerle), kalan_gun, savasa_kalan_gun (hazırlık bittiyse 0), bitti}. `esik`, KORUNAN_OLCULER'de
+## şu anki yıldızları korumak için sınır (hiç yıldız yoksa birinci yıldızın sınırı); ötekilerde
+## sıradaki yıldızın eşiği (üç yıldızdaysa üçüncününki).
 func ozet(oyun: Oyun, su_anki_saat: int) -> Dictionary:
 	var t: Dictionary = tanim(id)
 	if t.is_empty():
 		return {}
-	var deger: int = olc(oyun)
+	var deger: float = olc(oyun)
 	var simdi: int = yildiz if bitti else yildiz_hesapla(t, deger)
 	var esikler: Array = t["yildizlar"]
 	return {
 		"ad": t.get("ad", ""),
 		"olcu": t["olcu"],
 		"deger": deger,
-		"esik": int(esikler[mini(simdi, esikler.size() - 1)]) if cok_iyi_mi(str(t["olcu"])) else int(esikler[maxi(simdi - 1, 0)]),
+		"esik": float(esikler[maxi(simdi - 1, 0)]) if str(t["olcu"]) in KORUNAN_OLCULER else float(esikler[mini(simdi, esikler.size() - 1)]),
 		"yildiz": simdi,
 		"kalan_gun": kalan_gun(su_anki_saat),
 		"savasa_kalan_gun": 0 if savaslar_basladi or savas_saati() < 0
