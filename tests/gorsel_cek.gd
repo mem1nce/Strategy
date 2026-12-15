@@ -23,6 +23,7 @@ func _initialize() -> void:
 	Ayarlar.ayar_dosyasi = "user://sinama_ayarlar.json"
 	Basarimlar.dosya = "user://sinama_basarimlar.json"
 	Magaza.dosya = "user://sinama_satin_alimlar.json"
+	Mucadele.dosya = "user://sinama_mucadeleler.json"
 	# Dil sınama ayar dosyasına yazılır; main.gd açılışta oradan okur.
 	Ayarlar.yukle()
 	Ayarlar.dil = argumanlar[2] if argumanlar.size() > 2 else "tr"
@@ -73,6 +74,9 @@ func _calistir() -> void:
 	menu.call("_alt_paneli_ac", menu.get("_basarimlar_paneli"))
 	await _cek("39_basarimlar")
 	menu.call("_alt_paneli_kapat", menu.get("_basarimlar_paneli"))
+	menu.call("_alt_paneli_ac", menu.get("_mucadele_paneli"))
+	await _cek("46_mucadeleler")
+	menu.call("_alt_paneli_kapat", menu.get("_mucadele_paneli"))
 	# Yeni oyun paneli: senaryo seçimi (Ateş çemberi gösterilir, sonra serbest oyuna dönülür).
 	menu.set("_senaryo_sirasi", 3)
 	menu.call("_senaryo_yazisini_yenile")

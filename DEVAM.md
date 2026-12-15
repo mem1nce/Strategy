@@ -1180,6 +1180,26 @@ Adımlar:
   paragraf dizisine, lisans girişi satır dizisine çevrildi (const içinde Dil.m çağrılamaz). Bildirim
   simgesi kuralları iki dilde anahtar kelime taşır. `gorsel_cek.gd` üçüncü argüman `en` ile İngilizce çeker.
 
+## Paket: premium yol haritası, P1 Mücadeleler (2026-12-15)
+
+- TASARIM.md 14a: premium içerik yol haritası (P1–P7). P1 bitti, diğerleri bekliyor.
+- TASARIM.md 5c: mücadele kuralları. Veri `data/challenges.json`, kod `scripts/sim/mucadele.gd`,
+  en iyi yıldızlar `user://mucadeleler.json`.
+- Arayüz: ana menüde "Mücadeleler" düğmesi (Başarımlar sağ alta, Mağaza'nın yanına taşındı),
+  mücadele paneli (kartlar), oyun içi hedef göstergesi, yıldızlı sonuç ekranı.
+- Barış yasağı (`barissiz_gun`) eklendi; olmasa oyuncu ilk gün tazminatla barış satın alabiliyordu.
+- Mücadele bittiği gün karar kartı açıksa sonuç ekranı kart kapanana kadar ertelenir.
+- Ölçümler (`tests/mucadele_olc.gd`):
+  - Macaristan, 3 yıl, saldırgan yapay zekâ: en fazla 10 bölgeye ulaştı. Eşikler 9 / 12 / 16.
+  - Finlandiya – Norveç, 90 gün hazırlık + 2 yıl: kayıplar 1–10 arası, pasif oynayan teslim oluyor.
+    Eşikler 6 / 3 / 1. İsveç'e karşı ve aynı anda iki düşmana karşı çok zordu.
+- Hata düzeltmeleri:
+  - Türkçe modda bazı düğmeler İngilizce görünüyordu (Godot yedek dili "en").
+    `Dil.uygula` artık İngilizce çeviriyi yalnızca İngilizcede yüklüyor; dil_testi'ne eklendi.
+  - Sınama çalıştırıcısı betik hatası veren sınamayı "geçti" sayıyordu; artık başarısız sayıyor.
+- Görsel denetim: `tests/gorsel_mucadele.gd` (menü, liste, hazırlık, oyun içi, barış yasağı,
+  olay kartı, sonuç).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

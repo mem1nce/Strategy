@@ -51,6 +51,7 @@ const SINAMA_SINIFLARI: Array[Script] = [
 	preload("res://tests/sim/magaza_testi.gd"),
 	preload("res://tests/sim/zorluk_testi.gd"),
 	preload("res://tests/sim/haber_testi.gd"),
+	preload("res://tests/sim/mucadele_testi.gd"),
 ]
 
 
@@ -63,6 +64,8 @@ const SINAMA_AYAR_DOSYASI: String = "user://sinama_ayarlar.json"
 const SINAMA_BASARIM_DOSYASI: String = "user://sinama_basarimlar.json"
 ## Sınamaların kullandığı satın alım dosyası.
 const SINAMA_SATIN_ALIM_DOSYASI: String = "user://sinama_satin_alimlar.json"
+## Sınamaların kullandığı mücadele dosyası; oyuncunun en iyi yıldızlarına dokunulmaz.
+const SINAMA_MUCADELE_DOSYASI: String = "user://sinama_mucadeleler.json"
 
 
 func _init() -> void:
@@ -71,6 +74,8 @@ func _init() -> void:
 	Basarimlar.dosya = SINAMA_BASARIM_DOSYASI
 	Basarimlar.acilanlar = {}
 	Magaza.dosya = SINAMA_SATIN_ALIM_DOSYASI
+	Mucadele.dosya = SINAMA_MUCADELE_DOSYASI
+	Mucadele.en_iyiler = {}
 	var toplam: int = 0
 	var basarisiz: int = 0
 	var argumanlar: PackedStringArray = OS.get_cmdline_user_args()
@@ -85,12 +90,14 @@ func _init() -> void:
 			if not ad.begins_with("sina_"):
 				continue
 			toplam += 1
-			var hata: String = sinama.call(ad)
+			# Betik hatasında call() metin döndürmez; o da başarısız sayılır.
+			var donen: Variant = sinama.call(ad)
+			var hata: String = donen if donen is String else "betik hatası (yukarıdaki SCRIPT ERROR'a bak)"
 			if hata != "":
 				basarisiz += 1
 				print("BAŞARISIZ %s.%s: %s" % [sinif.resource_path.get_file(), ad, hata])
 	for dosya: String in [SINAMA_KAYIT_DOSYASI, SINAMA_AYAR_DOSYASI, SINAMA_BASARIM_DOSYASI,
-			SINAMA_SATIN_ALIM_DOSYASI]:
+			SINAMA_SATIN_ALIM_DOSYASI, SINAMA_MUCADELE_DOSYASI]:
 		if FileAccess.file_exists(dosya):
 			DirAccess.remove_absolute(dosya)
 	print("%d / %d sınama geçti." % [toplam - basarisiz, toplam])

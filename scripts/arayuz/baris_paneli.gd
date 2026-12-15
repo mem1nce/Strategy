@@ -147,8 +147,13 @@ func goster(ozet: Dictionary) -> void:
 	_puan_yazisi.add_theme_color_override("font_color", renk)
 	for cocuk: Node in _gerekceler.get_children():
 		cocuk.queue_free()
+	var engel: String = str(sart.get("engel", ""))
+	if engel != "":
+		var engel_yazisi: Label = Bilesenler.ikincil_yazi(engel)
+		engel_yazisi.add_theme_color_override("font_color", ArayuzTemasi.TEHLIKE)
+		_gerekceler.add_child(engel_yazisi)
 	var gerekceler: Array = sart.get("gerekceler", [])
-	if gerekceler.is_empty():
+	if gerekceler.is_empty() and engel == "":
 		_gerekceler.add_child(Bilesenler.ikincil_yazi("Savaş başabaş gidiyor."))
 	for gerekce: Array in gerekceler:
 		var satir: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
@@ -174,7 +179,7 @@ func goster(ozet: Dictionary) -> void:
 	var kabul: bool = bool(sart["kabul"])
 	_onizleme_rozeti.add_child(Bilesenler.rozet("Kabul eder" if kabul else "Reddeder",
 			ArayuzTemasi.BASARI if kabul else ArayuzTemasi.TEHLIKE, ArayuzTemasi.VURGU_USTU))
-	_onizleme.text = Dil.m("Puanın %+d · bu şart %+d istiyor") % [roundi(puan), roundi(float(sart["bedel"]))]
+	_onizleme.text = engel if engel != "" else Dil.m("Puanın %+d · bu şart %+d istiyor") % [roundi(puan), roundi(float(sart["bedel"]))]
 	show()
 
 

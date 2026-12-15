@@ -1,7 +1,7 @@
 class_name AnaMenu
 extends CanvasLayer
-## Açılışta gösterilen ana menü: Yeni oyun, Devam et, Nasıl oynanır, Ayarlar. "Yeni oyun"
-## önce oyun seçeneklerini (savaş sisi) soran küçük bir panel açar.
+## Açılışta gösterilen ana menü: Yeni oyun, Mücadeleler, Devam et, Nasıl oynanır, Ayarlar; sağ altta
+## Başarımlar ve Mağaza. "Yeni oyun" önce oyun seçeneklerini soran küçük bir panel açar.
 ##
 ## Oyuncu bir seçim yapana kadar haritanın üstünde durur ve dokunuşu yutar. "Devam et" ve
 ## "Ayarlar -> Kaydı sil" yalnızca bir kayıt varken etkindir.
@@ -9,6 +9,8 @@ extends CanvasLayer
 ## Oyuncu yeni oyun panelinde "Başla"yı onayladığında (varsa eski kayıt zaten silindikten
 ## sonra) seçtiği savaş sisi tercihiyle yayılır.
 signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String)
+## Oyuncu bir mücadeleyi başlattığında (varsa eski kayıt zaten silindikten sonra) yayılır.
+signal mucadele_istendi(mucadele_id: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
 signal devam_istendi
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
@@ -30,7 +32,8 @@ const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu m
 		"Bayraklar: lipis/flag-icons (MIT).", "Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).",
 		"Simgeler bu oyun için çizilmiştir."]
 const DUGME_BOYUTU: Vector2 = Vector2(420.0, 112.0)
-const MAGAZA_DUGMESI_BOYUTU: Vector2 = Vector2(280.0, 112.0)
+## Sağ alttaki Başarımlar ve Mağaza düğmelerinin boyutu.
+const MAGAZA_DUGMESI_BOYUTU: Vector2 = Vector2(320.0, 112.0)
 const METIN_GENISLIGI: float = 1400.0
 ## "Nasıl oynanır" metninin görünen yüksekliği; daha uzun metin kaydırılır.
 const METIN_YUKSEKLIGI: float = 720.0
@@ -52,6 +55,7 @@ const NASIL_OYNANIR_PARAGRAFLARI: Array[String] = [
 	"İnsan gücü: her tümen 10 bin asker ister; asker sayın nüfusuna bağlıdır ve yavaşça yenilenir. Kendi toprağında duran hırpalanmış tümenler buradan takviye alıp güçlenir.",
 	"Hava kuvvetleri: \"Tümen kur\"dan hava kanadı kur. Savaştığın ülkenin bölgesinde \"Hava görevi\" ile kanat gönder: oradaki muharebede tümenlerine destek olur, muharebe yoksa bölgeyi bombalar. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir.",
 	"Senaryolar: yeni oyun açarken kriz, silahlanma yarışı, savaşlarla ya da ittifaklarla dolu bir dünyada başlamayı seçebilirsin (bunlar tam sürümdedir; serbest oyun ücretsizdir).",
+	"Mücadeleler: belli bir ülkeyle, belli bir sürede bir hedefe ulaşmaya çalış. Üstte hedefin ve kalan gün yazar; sonunda en çok üç yıldız alırsın. En iyi sonucun saklanır.",
 	"Zorluk: yeni oyun açarken Kolay, Normal ya da Zor seç. Yalnızca senin gelirini, hazineni, tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir.",
 	"Haberler: soldaki gazete düğmesi dünyada olan biteni listeler; habere dokununca harita oraya gider. Sıralama panelindeki \"Ülkem\" ülkenin oyun başından beri nasıl büyüdüğünü gösterir.",
 	"Görevler: üst çubuktaki \"Görevler\"de her zaman üç hedefin olur; bitirince ödül alırsın, yerine yenisi gelir. Başarımlar oyunlar arasında kalır; ana menüden bakabilirsin.",
@@ -102,7 +106,14 @@ var _dil: Button = null
 var _tema: Button = null
 var _modeller: Button = null
 var _alt_baslik: Label = null
-var _magaza_dugmesi: Button = null
+## Sağ alttaki düğmeler (Başarımlar, Mağaza); bir alt panel açıkken gizlenir.
+var _sag_alt: HBoxContainer = null
+var _mucadele_paneli: CenterContainer = null
+var _mucadele_listesi: MucadelePaneli = null
+## Onay bekleyen mücadele; boşsa onay penceresi yeni oyun içindir.
+var _bekleyen_mucadele: String = ""
+## Mücadele kartlarındaki ülke adı ve bayrağı için (main.gd kur()'dan önce verir).
+var dunya: Dunya = null
 var _magaza_paneli: CenterContainer = null
 ## Mağaza kapanınca dönülecek alt panel (yeni oyun); yoksa ana menüye dönülür.
 var _magaza_donusu: CenterContainer = null
@@ -174,6 +185,12 @@ func kur() -> void:
 	yeni_oyun.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
 	yeni_oyun.pressed.connect(_yeni_oyun_basildi)
 
+	_mucadele_paneli = _mucadele_paneli_olustur()
+	var mucadeleler: Button = _dugme_ekle(dikey, "Mücadeleler", "mucadele")
+	mucadeleler.pressed.connect(func() -> void:
+		_mucadele_listesi.yenile()
+		_alt_paneli_ac(_mucadele_paneli))
+
 	_devam = _dugme_ekle(dikey, "Devam et", "tarih")
 	_devam.pressed.connect(func() -> void:
 		_kok.hide()
@@ -191,10 +208,6 @@ func kur() -> void:
 	nasil_oynanir.pressed.connect(func() -> void: _alt_paneli_ac(_nasil_oynanir_paneli))
 
 	_basarimlar_paneli = _basarimlar_paneli_olustur()
-	var basarimlar: Button = _dugme_ekle(dikey, "Başarımlar", "basarim")
-	basarimlar.pressed.connect(func() -> void:
-		_basarimlari_doldur()
-		_alt_paneli_ac(_basarimlar_paneli))
 
 	_lisanslar_paneli = _bilgi_paneli_olustur("Lisanslar", "lisans", _lisans_metni())
 	_ayarlar_paneli = _ayarlar_paneli_olustur()
@@ -206,7 +219,7 @@ func kur() -> void:
 	_kok.hide()
 
 
-## Mağaza paneli ve sağ alttaki düğmesi (sol sütunda altıncı düğmeye yer yok).
+## Mağaza paneli; sağ altta Başarımlar ve Mağaza düğmeleri (sol sütunda altıncı düğmeye yer yok).
 func _magazayi_kur() -> void:
 	_magaza_paneli = CenterContainer.new()
 	_magaza_paneli.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -217,15 +230,45 @@ func _magazayi_kur() -> void:
 	panel.sahiplik_degisti.connect(_sahiplik_degisti)
 	_magaza_paneli.hide()
 
-	_magaza_dugmesi = Bilesenler.ikincil_dugme("Mağaza", "magaza", MAGAZA_DUGMESI_BOYUTU)
-	_magaza_dugmesi.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-	_magaza_dugmesi.offset_left = -SOL_BOSLUK - MAGAZA_DUGMESI_BOYUTU.x
-	_magaza_dugmesi.offset_right = -SOL_BOSLUK
-	_magaza_dugmesi.offset_top = -ArayuzTemasi.BOSLUK_6 - MAGAZA_DUGMESI_BOYUTU.y
-	_magaza_dugmesi.offset_bottom = -ArayuzTemasi.BOSLUK_6
-	_magaza_dugmesi.pressed.connect(func() -> void: _magazayi_ac(null))
-	_kok.add_child(_magaza_dugmesi)
+	_sag_alt = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	_sag_alt.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_sag_alt.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_sag_alt.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_sag_alt.offset_right = -SOL_BOSLUK
+	_sag_alt.offset_bottom = -ArayuzTemasi.BOSLUK_6
+	_kok.add_child(_sag_alt)
+	var basarimlar: Button = Bilesenler.ikincil_dugme("Başarımlar", "basarim", MAGAZA_DUGMESI_BOYUTU)
+	basarimlar.pressed.connect(func() -> void:
+		_basarimlari_doldur()
+		_alt_paneli_ac(_basarimlar_paneli))
+	_sag_alt.add_child(basarimlar)
+	var magaza: Button = Bilesenler.ikincil_dugme("Mağaza", "magaza", MAGAZA_DUGMESI_BOYUTU)
+	magaza.pressed.connect(func() -> void: _magazayi_ac(null))
+	_sag_alt.add_child(magaza)
 	_sahiplik_degisti()
+
+
+## Mücadele listesi (TASARIM 5c); kilitli bir mücadeleden mağazaya gidilirse geri buraya dönülür.
+func _mucadele_paneli_olustur() -> CenterContainer:
+	var ortalayici: CenterContainer = CenterContainer.new()
+	ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_kok.add_child(ortalayici)
+	_mucadele_listesi = MucadelePaneli.new()
+	_mucadele_listesi.dunya = dunya
+	ortalayici.add_child(_mucadele_listesi)
+	_mucadele_listesi.kapat_basildi.connect(func() -> void: _alt_paneli_kapat(ortalayici))
+	_mucadele_listesi.magaza_istendi.connect(func() -> void: _magazayi_ac(ortalayici))
+	_mucadele_listesi.basla_istendi.connect(_mucadele_basla_basildi)
+	ortalayici.hide()
+	return ortalayici
+
+
+func _mucadele_basla_basildi(mucadele_id: String) -> void:
+	_bekleyen_mucadele = mucadele_id
+	if _kayit_var:
+		_yeni_oyun_onayi.popup_centered()
+	else:
+		_yeni_oyun_onaylandi()
 
 
 ## `donus` verilirse (yeni oyun paneli) mağaza kapanınca oraya dönülür.
@@ -248,6 +291,7 @@ func _magazayi_kapat() -> void:
 ## Satın alımdan sonra kilitler, tema ve destekçi yazısı yenilenir.
 func _sahiplik_degisti() -> void:
 	_senaryo_yazisini_yenile()
+	_mucadele_listesi.yenile()
 	_ayar_yazilarini_yenile()
 	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
 	tema_degisti.emit()
@@ -315,7 +359,8 @@ func geri_basildi() -> bool:
 		_lisanslar_paneli.hide()
 		Gecis.ac(_ayarlar_paneli)
 		return true
-	for panel: CenterContainer in [_yeni_oyun_paneli, _ayarlar_paneli, _nasil_oynanir_paneli, _basarimlar_paneli]:
+	for panel: CenterContainer in [_yeni_oyun_paneli, _ayarlar_paneli, _nasil_oynanir_paneli, _basarimlar_paneli,
+			_mucadele_paneli]:
 		if panel.visible:
 			_alt_paneli_kapat(panel)
 			return true
@@ -579,14 +624,14 @@ func _ayar_yazilarini_yenile() -> void:
 
 func _alt_paneli_ac(panel: CenterContainer) -> void:
 	_ana_ortalayici.hide()
-	_magaza_dugmesi.hide()
+	_sag_alt.hide()
 	Gecis.ac(panel)
 
 
 func _alt_paneli_kapat(panel: CenterContainer) -> void:
 	panel.hide()
 	Gecis.ac(_ana_ortalayici)
-	_magaza_dugmesi.show()
+	_sag_alt.show()
 
 
 ## Yeni oyun seçenekleri: yan yana zorluk ve senaryo (altlarında açıklamaları), savaş sisi,
@@ -694,6 +739,7 @@ func _yeni_oyun_basildi() -> void:
 
 
 func _basla_basildi() -> void:
+	_bekleyen_mucadele = ""
 	if not Magaza.acik_mi("senaryo", _secili_senaryo()):
 		_magazayi_ac(_yeni_oyun_paneli)
 		return
@@ -705,6 +751,11 @@ func _basla_basildi() -> void:
 
 func _yeni_oyun_onaylandi() -> void:
 	KayitYoneticisi.sil()
+	if _bekleyen_mucadele != "":
+		_alt_paneli_kapat(_mucadele_paneli)
+		_kok.hide()
+		mucadele_istendi.emit(_bekleyen_mucadele)
+		return
 	_alt_paneli_kapat(_yeni_oyun_paneli)
 	_kok.hide()
 	yeni_oyun_istendi.emit(_savas_sisi.button_pressed, _secili_senaryo(), _secili_zorluk())

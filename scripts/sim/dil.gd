@@ -12,7 +12,9 @@ static var kod: String = "tr"
 static var _ceviri: Translation = null
 
 
-## Çeviri dosyasını bir kez yükler ve seçili dili uygular.
+## Çeviri dosyasını bir kez yükler ve seçili dili uygular. İngilizce çeviri yalnızca İngilizce
+## seçiliyken çeviri sunucusundadır: Godot, seçili dilde çeviri bulamayınca yedek dile (varsayılanı
+## "en") bakar; çeviri hep yüklü olsaydı Türkçede de düz metinler İngilizce görünürdü.
 static func uygula(yeni_kod: String) -> void:
 	kod = yeni_kod if DILLER.has(yeni_kod) else "tr"
 	if _ceviri == null:
@@ -23,7 +25,10 @@ static func uygula(yeni_kod: String) -> void:
 			var karsilik: String = str(metinler[kaynak])
 			if karsilik != "":
 				_ceviri.add_message(kaynak, karsilik)
+	if kod == "en":
 		TranslationServer.add_translation(_ceviri)
+	else:
+		TranslationServer.remove_translation(_ceviri)
 	TranslationServer.set_locale(kod)
 
 

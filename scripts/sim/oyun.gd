@@ -41,6 +41,8 @@ signal oyun_kaybedildi
 ## Oyuncunun kıtasındaki bölgelerin ZAFER_ORANI (×0,6) kadarı kendisinin olunca bir kez
 ## yayılır (zafer); sonrasında oynamaya devam edilebilir, oyun kilitlenmez.
 signal oyun_kazanildi
+## Mücadele bittiğinde bir kez yayılır (bkz. Mucadele; teslimde 0 yıldız, oyun_kaybedildi'den önce).
+signal mucadele_bitti(yildiz: int)
 ## Oyuncuyla ilgili önemli bir olay olduğunda (sana savaş ilanı, bölge kaybı/kazancı,
 ## üretim bitti) kısa bir bildirim metni ve -varsa, kamerayı odaklamak için- ilgili
 ## bölge id'siyle yayılır. Bölge id'si yoksa (ör. gelecekte eklenebilecek bölgesiz bir
@@ -227,6 +229,8 @@ var insan_gucu: InsanGucu = InsanGucu.new()
 var gorevler: Gorevler = Gorevler.new()
 ## Oyuncunun olayları ve kararları (TASARIM 8i).
 var kararlar: Kararlar = Kararlar.new()
+## Oyun bir mücadeleyse durumu (TASARIM 5c); değilse id'si boştur.
+var mucadele: Mucadele = Mucadele.new()
 ## Oyunun başladığı senaryo (bkz. Senaryo; yalnızca bilgi, etkileri oyun durumundadır).
 var senaryo: String = "serbest"
 ## Dünya haberleri (bkz. Haberler) ve oyuncunun büyüme grafiği (bkz. Tarihce).
@@ -938,6 +942,8 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	ulke_teslim_oldu.emit(ulke_id, galip_id)
 	_savaslarini_dusur(ulke_id)
 	if ulke_id == oyuncu_ulkesi:
+		if mucadele.suruyor_mu():
+			mucadele_bitti.emit(mucadele.bitir(0))
 		oyun_kaybedildi.emit()
 	_zaferi_kontrol_et()
 
@@ -957,7 +963,8 @@ func _savaslarini_dusur(ulke_id: String) -> void:
 ## oyun_kazanildi yayar. Bir bölgenin kıtası, "ev sahibi" ülkesinin (bkz. _bolge_ev_sahibi)
 ## kıtasıdır; kimin elinde olduğundan bağımsızdır.
 func _zaferi_kontrol_et() -> void:
-	if oyuncu_ulkesi == "" or _zafer_kazanildi:
+	# Mücadelede kıta zaferi denetlenmez; hedefi mücadele belirler.
+	if oyuncu_ulkesi == "" or _zafer_kazanildi or mucadele.var_mi():
 		return
 	var oyuncu: Ulke = dunya.ulkeler.get(oyuncu_ulkesi)
 	if oyuncu == null:
@@ -1238,6 +1245,9 @@ func gun_basladi(su_anki_saat: int) -> void:
 	hava.gunu_isle(self)
 	ekonomi.gunu_isle(self, su_anki_saat)
 	tarihce.gunu_isle(self, su_anki_saat)
+	var mucadele_yildizi: int = mucadele.gunu_isle(self, su_anki_saat)
+	if mucadele_yildizi >= 0:
+		mucadele_bitti.emit(mucadele_yildizi)
 	_ulke_birlik_bolgelerini_hesapla()
 	hazine_degisti.emit()
 	birlikler_degisti.emit()
@@ -2259,6 +2269,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"insan_gucu": insan_gucu.kayit_verisi(),
 		"gorevler": gorevler.kayit_verisi(),
 		"kararlar": kararlar.kayit_verisi(),
+		"mucadele": mucadele.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
 		"zorluk": zorluk,
@@ -2359,6 +2370,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
 	kararlar.kayittan_yukle(veri.get("kararlar", {}))
+	mucadele.kayittan_yukle(veri.get("mucadele", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
 	haberler.kayittan_yukle(veri.get("haberler", []))

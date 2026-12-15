@@ -1,14 +1,18 @@
 class_name SonucPaneli
 extends PanelContainer
 ## Ekranın ortasında zafer ya da kaybetme bildirimi gösterir (bkz. Arayuz.zaferi_goster,
-## kaybi_goster) ve oyun özetini (OzetGorunumu). Oyunu kilitlemez; "Kapat" ile gizlenir, oyun arka planda sürer.
+## kaybi_goster, mucadele_sonucunu_goster) ve oyun özetini (OzetGorunumu); mücadelede başlığın
+## üstünde yıldızlar da çıkar. Oyunu kilitlemez; "Kapat" ile gizlenir, oyun arka planda sürer.
 
 ## "Kapat" düğmesine basıldığında yayılır.
 signal kapat_basildi
 
 const DUGME_BOYUTU: Vector2 = Vector2(220.0, 112.0)
 const METIN_GENISLIGI: float = 1000.0
+const YILDIZ_BOYUTU: float = 88.0
 
+## Mücadele sonucunun yıldızları (yalnızca mücadelede dolu ve görünür).
+var _yildizlar: CenterContainer = null
 var _baslik: Label = null
 var _metin: Label = null
 var _ozet: OzetGorunumu = null
@@ -19,6 +23,9 @@ func _ready() -> void:
 	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_3)
 	dikey.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(dikey)
+
+	_yildizlar = CenterContainer.new()
+	dikey.add_child(_yildizlar)
 
 	_baslik = Bilesenler.baslik("", ArayuzTemasi.YAZI_DEV)
 	_baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -44,7 +51,13 @@ func _ready() -> void:
 	hide()
 
 
-func goster(baslik: String, metin: String, baslik_rengi: Color, ozet: Dictionary) -> void:
+## `yildiz` 0 ya da fazlaysa (mücadele) başlığın üstünde o kadar dolu yıldız gösterilir.
+func goster(baslik: String, metin: String, baslik_rengi: Color, ozet: Dictionary, yildiz: int = -1) -> void:
+	for cocuk: Node in _yildizlar.get_children():
+		cocuk.queue_free()
+	_yildizlar.visible = yildiz >= 0
+	if yildiz >= 0:
+		_yildizlar.add_child(MucadelePaneli.yildiz_sirasi(yildiz, YILDIZ_BOYUTU))
 	_ozet.goster(ozet)
 	_baslik.text = baslik
 	_baslik.add_theme_color_override("font_color", baslik_rengi)

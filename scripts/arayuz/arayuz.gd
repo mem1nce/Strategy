@@ -110,6 +110,7 @@ var _ticaret_paneli: TicaretPaneli = null
 var _diplomasi_paneli: DiplomasiPaneli = null
 var _baris_paneli: BarisPaneli = null
 var _rehber_karti: RehberKarti = null
+var _mucadele_gostergesi: MucadeleGostergesi = null
 var _serit: SeritPaneli = null
 var _mod_secici: HaritaModuSecici = null
 ## Android geri tuşuyla oyundan ana menüye dönmeden önce sorulan onay.
@@ -143,8 +144,15 @@ func kur(dunya: Dunya) -> void:
 	rehber_yeri.offset_left = ORTA_PANEL_SOL_BOSLUGU
 	rehber_yeri.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
 	kok.add_child(rehber_yeri)
+	# Mücadelenin hedef göstergesi rehber kartının üstünde durur (ikisi aynı anda görünebilir).
+	var rehber_yigini: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	rehber_yigini.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rehber_yeri.add_child(rehber_yigini)
+	_mucadele_gostergesi = MucadeleGostergesi.new()
+	_mucadele_gostergesi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rehber_yigini.add_child(_mucadele_gostergesi)
 	_rehber_karti = RehberKarti.new()
-	rehber_yeri.add_child(_rehber_karti)
+	rehber_yigini.add_child(_rehber_karti)
 	_rehber_karti.anladim_basildi.connect(func() -> void: rehber_anladim.emit())
 	_rehber_karti.atla_basildi.connect(func() -> void: rehber_kapat.emit())
 
@@ -420,6 +428,27 @@ func zaferi_goster(ozet: Dictionary) -> void:
 	_sonuc_paneli.goster("Zafer!",
 			Dil.m("Kıtandaki bölgelerin en az %%%d'ı artık senin. Oynamaya devam edebilirsin.") % roundi(Oyun.ZAFER_ORANI * 100),
 			ArayuzTemasi.ETKIN_RENK, ozet)
+
+
+## Mücadelenin hedef göstergesini günceller (`ozet`: Mucadele.ozet(); boşsa gizlenir).
+func mucadeleyi_goster(ozet: Dictionary) -> void:
+	_mucadele_gostergesi.goster(ozet)
+
+
+## Mücadele bitti: yıldızlar, başlık ve oyun özeti ortada gösterilir.
+func mucadele_sonucunu_goster(yildiz: int, ad: String, teslim: bool, ozet: Dictionary) -> void:
+	var basarili: bool = yildiz > 0
+	serit_goster("MÜCADELE TAMAMLANDI" if basarili else "MÜCADELE BAŞARISIZ",
+			ArayuzTemasi.ETKIN_RENK if basarili else KAYBETME_RENGI)
+	var metin: String
+	if teslim:
+		metin = Dil.m("%s: ülken teslim oldu.") % ad
+	elif basarili:
+		metin = Dil.m("%s: %d yıldız. Oynamaya devam edebilirsin.") % [ad, yildiz]
+	else:
+		metin = Dil.m("%s: hedefe ulaşılamadı. Oynamaya devam edebilirsin.") % ad
+	_sonuc_paneli.goster("Mücadele tamamlandı" if basarili else "Mücadele başarısız", metin,
+			ArayuzTemasi.ETKIN_RENK if basarili else KAYBETME_RENGI, ozet, yildiz)
 
 
 ## Ülke olayı kartını ortada gösterir (`ozet`: Kararlar.ozet()).

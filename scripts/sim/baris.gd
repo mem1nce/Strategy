@@ -97,8 +97,8 @@ func devredilecek_bolgeler(oyun: Oyun, veren: String, alan: String, sayi: int, s
 
 ## `teklif_eden`in `hedef`e önerdiği şartın özeti: {"tazminat": int (−30…+30), "bolge": int
 ## (gerçekten devredilebilen, işaretli), "bolgeler": Array[String], "bedel": float, "puan": float,
-## "gerekceler": Array, "kabul": bool}. Bölge artıysa hedeften teklif edene, eksiyse teklif
-## edenden hedefe geçer.
+## "gerekceler": Array, "engel": String (boş değilse şart ne olursa olsun reddedilir), "kabul": bool}.
+## Bölge artıysa hedeften teklif edene, eksiyse teklif edenden hedefe geçer.
 func sart_ozeti(oyun: Oyun, teklif_eden: String, hedef: String, tazminat: int, bolge_sayisi: int,
 		su_anki_saat: int) -> Dictionary:
 	tazminat = clampi(tazminat, -azami_tazminat, azami_tazminat)
@@ -112,8 +112,12 @@ func sart_ozeti(oyun: Oyun, teklif_eden: String, hedef: String, tazminat: int, b
 	var ayrinti: Dictionary = puan_ayrintisi(oyun, teklif_eden, hedef, su_anki_saat)
 	var puan: float = float(ayrinti["puan"])
 	var tutar: float = bedel(tazminat, gercek)
+	# Mücadelenin barışsız günlerinde hiçbir şart kabul edilmez (TASARIM 5c).
+	var engel: String = ""
+	if oyun.mucadele.baris_yasak_mi(oyun, teklif_eden, hedef, su_anki_saat):
+		engel = Dil.m("Mücadele: ilk %d gün barış yapılamaz.") % int(Mucadele.tanim(oyun.mucadele.id).get("barissiz_gun", 0))
 	return {"tazminat": tazminat, "bolge": gercek, "bolgeler": bolgeler, "bedel": tutar, "puan": puan,
-			"gerekceler": ayrinti["gerekceler"], "kabul": puan >= tutar - 0.001}
+			"gerekceler": ayrinti["gerekceler"], "engel": engel, "kabul": engel == "" and puan >= tutar - 0.001}
 
 
 ## Yapay zekâ (kaybeden) için: karşının kabul edeceği en hafif şart (önce az tazminat, sonra

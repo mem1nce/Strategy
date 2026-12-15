@@ -355,6 +355,56 @@ hiçbir seviyede değişmez (uzun koşu ölçümleri geçerli kalır). Normal b�
 | YZ'nin oyuncuya savaş ilanı güç eşiği (`yz_savas_esigi`) | ×1,5 | ×1 | ×0,65 |
 | YZ'nin oyuncuya dokunmadığı gün (`dokunulmazlik_gun`) | 180 | 90 | 30 |
 
+## 5c. Mücadeleler
+
+`sim/mucadele.gd` (Mucadele); tanımlar data/challenges.json. Mücadele, belli bir ülkeyle belli
+bir sürede belli bir hedefe ulaşılan bölümdür. Kurallarla tanımlanır; gerçek bir çatışmayı
+canlandırmaz.
+
+- **Tanım:** ad, açıklama, simge, `ulke` (oyuncunun ülkesi), `senaryo` (5a'daki id), `zorluk`,
+  `sure_gun`, `olcu`, `yildizlar` (üç eşik) ve isteğe bağlı `savas` (oyuncuya savaş açacak
+  ülkelerin id'leri), `savas_gun` ve `barissiz_gun`. Savaş sisi kapalıdır.
+- **Hazırlık:** `savas` listesindeki ülkeler mücadelenin `savas_gun`. gününde (0: hemen) oyuncuya
+  savaş açar; hazırlıkta kurulan pakt bu savaşı önlemez, kurulan ittifak ise olağan kurala göre
+  müttefiki savaşa sokar. Hazırlık sürerken göstergede "Savaşa 45 gün" yazar. (Hazırlıksız
+  başlayan savunmada küçük ordulu ülke ilk haftalarda, ne yapılırsa yapılsın, toprağının çoğunu
+  kaybediyordu.)
+- **Barışsız günler:** o ülkelerle savaş başladıktan sonraki ilk `barissiz_gun` gün barış yapılamaz
+  (iki yönde de; yoksa oyuncu tazminatla barış satın alıp hedefi savaşmadan tutturabilirdi). Barış
+  panelinde "Reddeder" ve nedeni yazar. Süre dolunca barış olağan kurallarla yapılır.
+- **Ölçüler:**
+  - `bolge`: oyuncunun bölge sayısı; çok olan iyidir.
+  - `kayip`: oyuncunun başlangıç bölgelerinden artık kendisinde olmayanların sayısı; az olan iyidir.
+- **Yıldız:** "çok iyi" ölçüde aşılan, "az iyi" ölçüde altında kalınan eşik sayısı (0-3).
+  - Süre dolunca mücadele biter ve yıldız o anki ölçüden hesaplanır.
+  - "Çok iyi" ölçüde üçüncü eşiğe süre dolmadan ulaşılırsa mücadele hemen 3 yıldızla biter.
+  - Oyuncunun ülkesi teslim olursa mücadele 0 yıldızla biter.
+  - Mücadele bir kez biter (`Oyun.mucadele_bitti(yildiz)`); oyun kilitlenmez, oyuncu serbestçe
+    sürdürebilir. Mücadelede kıta zaferi (12) denetlenmez.
+- **En iyi yıldızlar** oyunlar arasında kalıcıdır: `user://mucadeleler.json` (başarımlar gibi
+  kayıttan ayrı; sınamalar ayrı dosya kullanır). Yalnızca daha iyisi yazılır.
+- **Kilit:** bir mağaza ürününün `acar.mucadele` listesinde geçen mücadele kilitlidir (10e-2).
+  P1'deki iki mücadele ücretsizdir.
+- **Başlangıç:** senaryo ve zorluk uygulanır, oyuncunun ülkesi seçilir (ülke seçme adımı yok),
+  başlangıç bölgeleri ve saati saklanır; `savas_gun` 0 ise savaşlar hemen başlar.
+- **Arayüz:**
+  - Ana menüde **"Mücadeleler"** düğmesi; her mücadele bir kart: ad, ülke, süre, hedef, açıklama,
+    en iyi yıldızlar ve "Başla" (kilitliyse "Mağazada gör"). Kayıtlı oyun varken başlamak, yeni
+    oyundaki gibi eski kaydın silineceğini sorar.
+  - Oyunda üst çubuğun altında hedef göstergesi: yıldızlar, "7 / 9 bölge" (sıradaki yıldızın eşiği) ya
+    da "Kayıp: 1 bölge (en çok 3)" (şu anki yıldızları korumak için sınır) ve kalan gün; dokunulmaz.
+  - Bitince sonuç ekranı: yıldızlar, başlık ("Mücadele tamamlandı" / "Mücadele başarısız"), oyun
+    özeti; "Kapat"tan sonra oynamaya devam edilebilir.
+- **Kayıt:** mücadele id'si, başlangıç saati, başlangıç bölgeleri, savaşların başlayıp başlamadığı
+  ve bitti mi, kaç yıldız oyun kaydındadır.
+- **Mücadeleler (ücretsiz):**
+  - **Küçük ülke, büyük hayal:** Macaristan (5 bölge) ile 3 yılda büyü (`bolge`; 9 / 12 / 16 bölge).
+  - **Dayan:** Finlandiya; Norveç 90 gün sonra savaş açacak, bir yıl barışa yanaşmayacak; hazırlan
+    ve savaş başladıktan sonra 2 yıl topraklarını koru (`kayip`; en çok 6 / 3 / 1 bölge kaybı).
+  Ülkeler ve eşikler ölçüm koşularıyla seçilir (`tests/mucadele_olc.gd`): oyuncu ülkesini yapay
+  zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
+  şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
+
 ## 6. Zaman
 
 - **1 tick = 1 oyun saati.** Simülasyon tick ile ilerler; kare hızına bağlı değildir.
@@ -1396,6 +1446,23 @@ istenen aşama yapılır.
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,
 çok oyunculu oyun.
+
+### 14a. Premium içerik yol haritası
+
+Satılan her şey 10e-2'deki kurala uyar: oyun gücü, hızlandırma ve şans kutusu satılmaz; alımlar
+tek seferlik ve kalıcıdır. Her aşama önce ücretsiz bir parçayla gelir ki oyuncu neyi aldığını
+bilsin. **Tam sürüm**, çıkan ve çıkacak bütün senaryo ve mücadele paketlerini kapsar. Gerçek satış,
+Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp deneme ödemesiyle sınanır.
+
+| # | Durum | Aşama | İçerik |
+|---|---|---|---|
+| P1 | ✅ | **Mücadeleler** | Hedefli, süreli, 1-3 yıldızlı bölümler; mücadele ekranı, oyun içi hedef göstergesi, sonuç ekranı, kalıcı en iyi yıldızlar; 2 ücretsiz bölüm (bkz. 5c) |
+| P2 | ⬜ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
+| P3 | ⬜ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
+| P4 | ⬜ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
+| P5 | ⬜ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
+| P6 | ⬜ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
+| P7 | ⬜ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
 hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün her biri üretimin en az

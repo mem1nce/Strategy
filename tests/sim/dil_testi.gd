@@ -42,6 +42,10 @@ func sina_dil_degisince_metinler_cevrilir() -> String:
 		return "Karşılığı olmayan metin olduğu gibi kalmalı."
 	if Dil.m("Kapat") != "Kapat" or TranslationServer.get_locale() != "tr":
 		return "Türkçeye dönünce metinler Türkçe olmalı."
+	# Düğme ve başlıklar çeviri sunucusundan kendiliğinden çevrilir; Türkçede yedek dile (en)
+	# düşmemeli.
+	if String(TranslationServer.translate("Kapat")) != "Kapat":
+		return "Türkçede arayüz metinleri İngilizceye düşmemeli: %s" % TranslationServer.translate("Kapat")
 	return ""
 
 

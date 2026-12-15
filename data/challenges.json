@@ -1,0 +1,7 @@
+{
+	"not": "Mücadeleler (bkz. TASARIM.md 5c). Kurallarla tanımlanır; gerçek bir çatışmayı canlandırmaz. olcu: bolge (çok olan iyi) ya da kayip (başlangıç bölgelerinden kaybedilen; az olan iyi). yildizlar: 1, 2 ve 3 yıldızın eşikleri. savas: oyuncuya savaş açacak ülkeler; savas_gun: kaçıncı gün açacakları (0: hemen); barissiz_gun: savaş başladıktan sonra kaç gün barış yapılamaz. Ülke ve eşikler tests/mucadele_olc.gd ölçümleriyle seçilir.",
+	"mucadeleler": [
+		{"id": "kucuk_ulke", "ad": "Küçük ülke, büyük hayal", "aciklama": "Küçük bir ülkeyle başla, üç yılda komşularının arasında büyü.", "simge": "alan", "ulke": "HUN", "senaryo": "serbest", "zorluk": "normal", "sure_gun": 1095, "olcu": "bolge", "yildizlar": [9, 12, 16]},
+		{"id": "dayan", "ad": "Dayan", "aciklama": "Güçlü bir komşun 90 gün sonra sana savaş açacak ve bir yıl barışa yanaşmayacak. Hazırlan, sonra iki yıl topraklarını koru.", "simge": "tahkimat", "ulke": "FIN", "senaryo": "serbest", "zorluk": "normal", "sure_gun": 820, "olcu": "kayip", "savas": ["NOR"], "savas_gun": 90, "barissiz_gun": 365, "yildizlar": [6, 3, 1]}
+	]
+}

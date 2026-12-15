@@ -428,3 +428,20 @@ kaydırma, tekerlek = yakınlaştırma.
 84. **Akıllı yapay zekâ** — Güçlü bir komşunun sınırında oyna ve savaşa gir → düşman tümenleri tek tek değil
     yan yana bölgelerden birlikte saldırmalı, boş bıraktığın bölgeye tek tümen girmeli, arkadaki tümenleri
     cepheye yürümeli. Sen kazanırken ve bölge alırken bir süre sonra karşı taraf barış teklif etmeli.
+
+85. **Mücadeleler** — Ana menüde "Yeni oyun"un altında "Mücadeleler" olmalı; "Başarımlar" ve "Mağaza" sağ
+    altta yan yana durmalı. "Mücadeleler"e bas → iki kart: ad, bayrak, ülke ve süre, açıklama, sarı yıldız
+    eşikleri, sağda üç boş yıldız ve "Başla". Kayıt varken "Başla" → eski kaydın silineceğini sormalı.
+    - "Dayan"ı başlat → ülke seçmeden doğrudan o ülkeyle başlamalı. Üst çubuğun altında "Savaşa 90 gün"
+      (kırmızı) yazan bir gösterge çıkmalı ve her gün azalmalı. Sıfıra inince komşu sana savaş ilan
+      etmeli; gösterge "Kayıp: 0 bölge (en çok 1)" ve kalan günü göstermeli.
+    - Savaştayken barış panelini aç → en ağır şartta bile "Reddeder" ve "Mücadele: ilk 365 gün barış
+      yapılamaz." yazmalı.
+    - "Küçük ülke, büyük hayal"i başlat → gösterge "5 / 9 bölge" gibi bir sonraki yıldızın eşiğini
+      göstermeli; bölge aldıkça sayı artmalı, yıldızlar dolmalı.
+    - Süre bitince (ya da büyümede son eşiğe ulaşınca) oyun durmalı, ortada yıldızlar ve "Mücadele
+      tamamlandı" / "Mücadele başarısız" çıkmalı. "Kapat"tan sonra oynamaya devam edilebilmeli. Ana menüye
+      dön → mücadele kartında kazandığın yıldızlar dolu görünmeli; daha kötü bir sonuç bunları azaltmamalı.
+    - Ülken teslim olursa "Mücadele başarısız" ve "ülken teslim oldu" yazmalı, ayrıca "Kaybettin" paneli
+      ikinci kez çıkmamalı. Mücadelede kıtanın %60'ını alsan da "Zafer!" çıkmamalı.
+    - Türkçe seçiliyken bütün düğmeler Türkçe olmalı (önceki sürümde düğmeler İngilizce görünebiliyordu).

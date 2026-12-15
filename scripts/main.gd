@@ -31,6 +31,10 @@ var _harita: HaritaGorunumu = null
 var _kamera: HaritaKamerasi = null
 var _arayuz: Arayuz = null
 var _ana_menu: AnaMenu = null
+## Mücadele sonucunun gösterildiği saat; aynı saatteki kaybetme paneli yinelenmez.
+var _mucadele_sonucu_saati: int = -1
+## Ülke olayı kartı açıkken biten mücadelenin yıldızı; kart kapanınca sonuç gösterilir (yoksa -1).
+var _ertelenen_mucadele_yildizi: int = -1
 var _ses: SesYoneticisi = null
 var _muzik: MuzikYoneticisi = null
 ## Açılışta bulunan kayıt (varsa); "Devam et" seçilince uygulanır (bkz. _devam_secildi).
@@ -65,6 +69,7 @@ func _ready() -> void:
 	Ayarlar.yukle()
 	Dil.uygula(Ayarlar.dil if Ayarlar.dil != "" else Dil.varsayilan())
 	Basarimlar.yukle()
+	Mucadele.yukle()
 	Magaza.baslat()
 	_ses = SesYoneticisi.new()
 	_ses.name = "Ses"
@@ -91,6 +96,7 @@ func _ready() -> void:
 	_oyun.hazine_degisti.connect(_hazine_degisti)
 	_oyun.oyun_kazanildi.connect(_oyun_kazanildi)
 	_oyun.oyun_kaybedildi.connect(_oyun_kaybedildi)
+	_oyun.mucadele_bitti.connect(_mucadele_bitti)
 	Zaman.saat_gecti.connect(_oyun.saat_ilerledi)
 	Zaman.saat_gecti.connect(func(_saat: int) -> void: _uretimi_guncelle())
 	Zaman.saat_gecti.connect(func(_saat: int) -> void: _teknoloji_ilerlemesini_guncelle())
@@ -245,8 +251,10 @@ func _ready() -> void:
 	_ana_menu = AnaMenu.new()
 	_ana_menu.name = "AnaMenu"
 	add_child(_ana_menu)
+	_ana_menu.dunya = _oyun.dunya
 	_ana_menu.kur()
 	_ana_menu.yeni_oyun_istendi.connect(_yeni_oyun_secildi)
+	_ana_menu.mucadele_istendi.connect(_mucadele_secildi)
 	_ana_menu.devam_istendi.connect(_devam_secildi)
 	_ana_menu.grafik_degisti.connect(_harita.grafigi_uygula)
 	_ana_menu.tema_degisti.connect(_harita.temayi_uygula)
@@ -396,6 +404,46 @@ func _yeni_oyun_secildi(savas_sisi: bool, senaryo: String = Senaryo.VARSAYILAN,
 	_muzigi_guncelle()
 	_arayuz.visible = true
 	_kamera.dunyayi_goster()
+
+
+## Ana menüde bir mücadele başlatıldı (AnaMenu eski kaydı zaten sildi): mücadele taze oyuna
+## uygulanır; ülke seçme adımı yoktur (bkz. Mucadele.baslat).
+func _mucadele_secildi(mucadele_id: String) -> void:
+	_arayuz.visible = true
+	if not _oyun.mucadele.baslat(_oyun, mucadele_id, Zaman.toplam_saat):
+		push_error("Mücadele başlatılamadı: %s" % mucadele_id)
+		_yeni_oyun_secildi(true)
+		return
+	_harita.savaslari_yenile()
+	_harita.diplomasiyi_yenile()
+	_harita.birlikleri_yenile()
+	_muzigi_guncelle()
+
+
+## Mücadele bitti (TASARIM 5c): oyun durur, yıldızlar ve özet gösterilir. Aynı gün bir ülke olayı
+## çıktıysa sonuç, oyuncu kararını seçince gösterilir (iki kart üst üste binmesin).
+func _mucadele_bitti(yildiz: int) -> void:
+	_mucadele_sonucu_saati = Zaman.toplam_saat
+	Zaman.durdur()
+	if _oyun.kararlar.bekleyen != "":
+		_ertelenen_mucadele_yildizi = yildiz
+		return
+	_mucadele_sonucunu_goster(yildiz)
+
+
+func _mucadele_sonucunu_goster(yildiz: int) -> void:
+	_ertelenen_mucadele_yildizi = -1
+	var teslim: bool = _oyun.dunya.ulkenin_bolge_sayisi(_oyun.oyuncu_ulkesi) == 0
+	_arayuz.mucadele_sonucunu_goster(yildiz, str(Mucadele.tanim(_oyun.mucadele.id).get("ad", "")), teslim,
+			_oyun_ozeti())
+	_mucadeleyi_guncelle()
+	_ses.cal("zafer" if yildiz > 0 else "kaybetme")
+	if yildiz > 0:
+		Titresim.titret(Titresim.KISA)
+
+
+func _mucadeleyi_guncelle() -> void:
+	_arayuz.mucadeleyi_goster(_oyun.mucadele.ozet(_oyun, Zaman.toplam_saat))
 
 
 ## Ana menüde "Devam et" seçildi: açılışta okunan kaydı şimdi uygular.
@@ -700,6 +748,7 @@ func _kaynaklari_guncelle() -> void:
 	_arayuz.insan_gucunu_goster(_oyun.insan_gucu.havuz(_oyun, ulke_id), _oyun.insan_gucu.tumen_insan)
 	if _arayuz.butce_acik_mi():
 		_arayuz.butceyi_goster(_butce_ozeti())
+	_mucadeleyi_guncelle()
 
 
 ## Bütçe panelinin verisi: kalemler (simge, ad, değer), net, borç, limit, iflas ve oyuncunun
@@ -1152,6 +1201,8 @@ func _karar_secildi(sira: int) -> void:
 	_ses.cal("onay")
 	_arayuz.bildirim_goster(Dil.m("Karar: %s%s") % [ad, " — " + etki if etki != "" else ""], "")
 	_kaynaklari_guncelle()
+	if _ertelenen_mucadele_yildizi >= 0:
+		_mucadele_sonucunu_goster(_ertelenen_mucadele_yildizi)
 
 
 ## Özet ekranının verisi (bkz. Tarihce.ozet, OzetGorunumu.goster).
@@ -1177,6 +1228,9 @@ func _haber_ozeti() -> Array:
 
 ## Oyuncunun ülkesi teslim olunca çağrılır.
 func _oyun_kaybedildi() -> void:
+	# Mücadele teslimle az önce bittiyse sonucu zaten gösterildi.
+	if _mucadele_sonucu_saati == Zaman.toplam_saat:
+		return
 	_arayuz.kaybi_goster(_oyun_ozeti())
 	_ses.cal("kaybetme")
 	Zaman.durdur()
