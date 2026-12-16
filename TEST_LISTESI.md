@@ -573,3 +573,12 @@ kaydırma, tekerlek = yakınlaştırma.
       "Kıtandaki bölgelerin…".
     - Kaydet, çık, devam et → aynı sefer sürmeli.
     - İngilizcede "Silk Road", "Southeast Asia and Oceania", "Continental campaigns 2".
+96. **Görünüm paketi 2** — Ana menü → Mağaza: "Görünüm paketi 2" kartında Gün batımı ve Orman renk
+    örnekleri. Mağaza paneli ekrana sığmalı (sağdaki "Satın al" ve kapat düğmeleri görünmeli); tam
+    sürüm kartında temalar alt alta satırlara bölünmeli. Deneme modunda paketi al:
+    - Ayarlar → "Ses paketi" Standart → Bozkır arasında dönmeli (Seyir alınmadıysa atlanır). Bozkır'da
+      menü müziği flüte benzer bir ezgiyle çalmalı; tıklama sesleri biraz pes ve kuru olmalı.
+    - "Harita teması" Gün batımı (koyu mor deniz, sıcak renkler) ve Orman'a (koyu yeşil deniz, toprak
+      tonları) geçmeli; komşu ülkeler ayırt edilebilmeli.
+    - Oyunda savaşa gir → savaş müziği de Bozkır paketinden (davullu, flütlü) çalmalı.
+    - İngilizcede "Sound pack: Steppe", "Sunset", "Forest", "Look pack 2".

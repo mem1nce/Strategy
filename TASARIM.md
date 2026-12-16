@@ -1387,6 +1387,13 @@ Premium P7. Oyunun gücünü değiştirmez; yalnızca görünüm ve ses.
   yankı ekler). Ayarlar'daki **"Ses paketi"** düğmesi açık paketler arasında döner; çalan müzik
   hemen yeni paketten sürer. Kilitli paket atlanır, mağazada görünür (`acar.ses`).
 - Ürün `gorunum_paketi` (`acar.tema: [buzul, col]`, `acar.ses: [seyir]`); tam sürüm de açar.
+- **Görünüm paketi 2** (Premium P12; `gorunum_paketi_2`, `acar.tema: [gun_batimi, orman]`,
+  `acar.ses: [bozkir]`; tam sürüm de açar):
+  - **Gün batımı** teması: sıcak mercan, kehribar, erik ve gül tonları; koyu mor deniz.
+  - **Orman** teması: yosun, çam, toprak ve yaban mersini tonları; koyu yeşil-mavi deniz.
+  - **Bozkır** ses paketi (music/bozkir/, sounds/bozkir/): üç yeni parça; ezgi flüte benzer (yumuşak
+    giriş, hafif titreşim ve nefes sesi), pad yerine uzun tutulan beşli (dem). Efektler standart
+    efektlerden biraz pesleştirilip kısa, ahşap oda yansımalarıyla üretilir (Seyir'den daha kuru).
 
 ## 10f. Ülke bonusları
 
@@ -1662,7 +1669,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P9 | ✅ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
 | P10 | ✅ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
 | P11 | ✅ | **Kıta seferleri 2** | Birden çok kıtaya yayılan bölgesel seferler: Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya |
-| P12 | ⬜ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
+| P12 | ✅ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
 hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün her biri üretimin en az

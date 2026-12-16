@@ -4,16 +4,16 @@
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "7 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası, Altın çağ, Kırılgan barış, Devler çağı), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod, Bayrak atölyesi ve Seyir ses paketi.",
+			"aciklama": "7 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası, Altın çağ, Kırılgan barış, Devler çağı), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod, Bayrak atölyesi, Seyir ve Bozkır ses paketleri.",
 			"simge": "baskent",
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar", "altin_cag", "kirilgan_baris", "devler"],
-				"tema": ["eski_kagit", "gece", "buzul", "col"],
+				"tema": ["eski_kagit", "gece", "buzul", "col", "gun_batimi", "orman"],
 				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe", "petrol_firtinasi", "bati_afrika", "ittifak_agi", "cemberin_ortasi", "karsi_hamle", "uc_cephe"],
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
 				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika", "akdeniz", "ipek_yolu", "pasifik"],
 				"ozellik": ["serbest_mod"],
-				"ses": ["seyir"],
+				"ses": ["seyir", "bozkir"],
 				"desen": ["hac", "capraz", "ucgen", "yildiz", "daire"],
 				"renk": ["ek_renkler"]
 			}
@@ -87,6 +87,13 @@
 			"aciklama": "Buzul ve Çöl harita temaları ile Seyir ses paketi: üç yeni müzik parçası ve daha yumuşak efektler. Tam sürümde zaten var.",
 			"simge": "ses",
 			"acar": {"tema": ["buzul", "col"], "ses": ["seyir"]}
+		},
+		{
+			"id": "gorunum_paketi_2",
+			"ad": "Görünüm paketi 2",
+			"aciklama": "Gün batımı ve Orman harita temaları ile Bozkır ses paketi: flüte benzer ezgili üç yeni müzik parçası ve kuru, tok efektler. Tam sürümde zaten var.",
+			"simge": "ses",
+			"acar": {"tema": ["gun_batimi", "orman"], "ses": ["bozkir"]}
 		},
 		{
 			"id": "destek",

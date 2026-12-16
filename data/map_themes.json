@@ -36,6 +36,8 @@
 			"ulkeler": ["#B5523B", "#D08544", "#E2C07A", "#A5A15A", "#6F8A55", "#5F9C95", "#7C6E9C", "#B07FA0", "#8C5A3C"],
 			"deniz": {"derin": "#0B2B2E", "orta": "#134549", "kiyi": "#2E7470"},
 			"kagit_gucu": 0.12
-		}
+		},
+		{"id": "gun_batimi", "ad": "Gün batımı", "ulkeler": ["#E0644F", "#F2A65A", "#F4D58D", "#B5C77A", "#5FA38C", "#7FA7D6", "#7A5BA8", "#D88BB8", "#A23E6B"], "deniz": {"derin": "#1A1030", "orta": "#2B1C48", "kiyi": "#5B3F73"}, "kagit_gucu": 0.05},
+		{"id": "orman", "ad": "Orman", "ulkeler": ["#A8553F", "#C98B4E", "#D9C37E", "#8FAE5B", "#4E7D4A", "#6FA3A0", "#4F6B9A", "#8A6BA3", "#7B4B5E"], "deniz": {"derin": "#0A1F1E", "orta": "#123331", "kiyi": "#2E5E58"}, "kagit_gucu": 0.1}
 	]
 }

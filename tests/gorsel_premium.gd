@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak, senaryo, bolgesel. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -56,7 +56,9 @@ func _calistir() -> void:
 		"duzen":
 			await _duzen(ana, menu)
 		"gorunum":
-			await _gorunum(ana, menu)
+			await _gorunum(ana, menu, "gorunum_paketi", "seyir", ["buzul", "col"], "g")
+		"gorunum2":
+			await _gorunum(ana, menu, "gorunum_paketi_2", "bozkir", ["gun_batimi", "orman"], "h")
 		"bayrak":
 			await _bayrak(ana, menu)
 		"senaryo":
@@ -249,20 +251,20 @@ func _bayrak(ana: Node, menu: AnaMenu) -> void:
 
 
 ## Görünüm paketi (TASARIM 10e-3): mağaza kartı, ayarlarda ses paketi, Buzul ve Çöl temalarıyla harita.
-func _gorunum(ana: Node, menu: AnaMenu) -> void:
+func _gorunum(ana: Node, menu: AnaMenu, urun: String, ses_paketi: String, temalar: Array[String], onek: String) -> void:
 	menu.call("_sahiplik_degisti")
 	menu.call("_magazayi_ac", null)
 	var kaydirma: ScrollContainer = _ilk_kaydirma(menu)
 	if kaydirma != null:
 		await _bekle(10)
 		kaydirma.scroll_vertical = int(kaydirma.get_v_scroll_bar().max_value)
-	await _cek("g1_magaza")
+	await _cek(onek + "1_magaza")
 	menu.call("_magazayi_kapat")
-	Magaza.sahip_olunanlar = {"gorunum_paketi": true}
-	Ayarlar.ses_paketi = "seyir"
+	Magaza.sahip_olunanlar = {urun: true}
+	Ayarlar.ses_paketi = ses_paketi
 	menu.call("_sahiplik_degisti")
 	menu.call("_alt_paneli_ac", menu.get("_ayarlar_paneli"))
-	await _cek("g2_ayarlar")
+	await _cek(onek + "2_ayarlar")
 	menu.call("_alt_paneli_kapat", menu.get("_ayarlar_paneli"))
 	var muzik: Node = ana.get("_muzik")
 	print("müzik parçası: ", muzik.call("calan_parca"), " · ", SesPaketleri.yol("muzik", "menu.wav"))
@@ -271,11 +273,11 @@ func _gorunum(ana: Node, menu: AnaMenu) -> void:
 	var oyun: Oyun = ana.get("_oyun")
 	var harita: Node = ana.get("_harita")
 	var kamera: Node = ana.get("_kamera")
-	for tema: String in ["buzul", "col"]:
+	for tema: String in temalar:
 		Ayarlar.harita_temasi = tema
 		harita.call("temayi_uygula")
 		kamera.call("odaklan", oyun.dunya.ulkeler["DEU"].anakara_kutusu.grow(600.0))
-		await _cek("g3_" + tema, 90)
+		await _cek(onek + "3_" + tema, 90)
 	Ayarlar.harita_temasi = "standart"
 	Ayarlar.ses_paketi = "standart"
 

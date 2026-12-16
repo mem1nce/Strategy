@@ -1325,6 +1325,17 @@ Adımlar:
 - Yeni oyundaki sefer kilit yazısı da açan paketin adını söyler.
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr bolgesel`.
 
+## Paket: P12 Görünüm paketi 2 (2026-12-16)
+
+- Temalar Gün batımı ve Orman (en yakın ülke çifti ΔE ~21-22; Buzul 13,6, Gece 15,5). Ses paketi Bozkır:
+  `tools/muzik_uret.py` BOZKIR (`flut` ezgisi, `"pad": "dem"`), `tools/ses_uret.py` `bozkir()`
+  (perde 0,93, kısa oda yansımaları). Standart ve Seyir dosyalarının md5'i değişmedi.
+  music/bozkir/*.import: Seyir'in dosyalarından uid/path satırları silinerek yazıldı, `--import` doldurdu.
+- Ürün `gorunum_paketi_2`; tam sürüm de açar.
+- Mağaza: tam sürüm kartı 6 temanın örneklerini tek satıra dizip paneli ekrandan taşırıyordu;
+  `_tema_ornekleri` artık HFlowContainer (alt satıra geçer).
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr gorunum2`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

@@ -113,9 +113,12 @@ func _kart(urun: Dictionary) -> PanelContainer:
 	return kart
 
 
-## Her temanın adı ve ülke renklerinden küçük kareler.
-func _tema_ornekleri(idler: Array) -> HBoxContainer:
-	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
+## Her temanın adı ve ülke renklerinden küçük kareler; sığmayan tema alt satıra geçer (tam sürüm
+## kartında bütün temalar var).
+func _tema_ornekleri(idler: Array) -> HFlowContainer:
+	var sira: HFlowContainer = HFlowContainer.new()
+	sira.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_3)
+	sira.add_theme_constant_override("v_separation", ArayuzTemasi.BOSLUK_1)
 	for t: Dictionary in HaritaPaleti.temalar():
 		if not idler.has(t["id"]):
 			continue

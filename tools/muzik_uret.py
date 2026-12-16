@@ -11,9 +11,10 @@ notalarından seçilir; bu yüzden her çalıştırmada aynı sonuç çıkar. Pa
 taşan sönümler başa eklenir, yankı da döngü üzerinde hesaplanır, başı ile sonu kesintisiz birleşir.
 Çıktı: 22 050 Hz, tek kanal, 16 bit.
 
-İki ses paketi üretilir (bkz. TASARIM.md 10e-3): standart (music/) ve "Seyir" (music/seyir/). Seyir
-parçaları başka akorlar ve tempoyla, telli çalgıya benzer (ağır sönen, parlak başlangıçlı) bir ezgi
-ve daha parlak bir pad sesiyle yazılır.
+Üç ses paketi üretilir (bkz. TASARIM.md 10e-3): standart (music/), "Seyir" (music/seyir/) ve "Bozkır"
+(music/bozkir/). Seyir parçaları başka akorlar ve tempoyla, telli çalgıya benzer (ağır sönen, parlak
+başlangıçlı) bir ezgi ve daha parlak bir pad sesiyle yazılır. Bozkır parçalarında ezgi flüte benzer
+(yumuşak giriş, titreşim, nefes), pad yerine akorun kökü ve beşlisi uzun tutulur (dem).
 """
 
 import wave
@@ -75,10 +76,36 @@ SEYIR = {
     },
 }
 
+# Bozkır paketi (premium P12, TASARIM 10e-3): "ezgi": "flut", "pad": "dem" (kök ve beşli).
+BOZKIR = {
+    # Re, geniş ve durgun: I - VII - III - I (modal).
+    "menu": {
+        "tempo": 52, "olcu": 16, "tohum": 201, "ezgi_yogunlugu": 0.26, "davul": False,
+        "ezgi": "flut", "pad": "dem",
+        "akorlar": [[38, 50, 57, 62], [36, 48, 55, 60], [41, 53, 60, 65], [38, 50, 57, 62]],
+        "dizi": [62, 65, 67, 69, 72, 74, 77],
+    },
+    # La minör beşlisi, yürüyen: i - VII - VI - VII.
+    "baris": {
+        "tempo": 68, "olcu": 16, "tohum": 211, "ezgi_yogunlugu": 0.36, "davul": False,
+        "ezgi": "flut", "pad": "dem",
+        "akorlar": [[45, 57, 64, 69], [43, 55, 62, 67], [41, 53, 60, 65], [43, 55, 62, 67]],
+        "dizi": [64, 67, 69, 72, 74, 76, 79],
+    },
+    # Mi frigyen, gergin: i - II - i - VII.
+    "savas": {
+        "tempo": 88, "olcu": 16, "tohum": 223, "ezgi_yogunlugu": 0.3, "davul": True,
+        "ezgi": "flut", "pad": "dem",
+        "akorlar": [[40, 52, 59, 64], [41, 53, 60, 65], [40, 52, 59, 64], [38, 50, 57, 62]],
+        "dizi": [64, 65, 67, 71, 72, 74, 76],
+    },
+}
+
 # Paket -> (klasör, parçalar).
 PAKETLER = {
     "standart": (KOK / "music", PARCALAR),
     "seyir": (KOK / "music" / "seyir", SEYIR),
+    "bozkir": (KOK / "music" / "bozkir", BOZKIR),
 }
 
 
@@ -140,6 +167,20 @@ def telli(nota, sure):
     return 0.8 * dalga * np.clip(t / 0.004, 0.0, 1.0) * np.exp(-1.6 * t)
 
 
+def flut(nota, sure):
+    """Flüte benzer ezgi notası: yumuşak giriş, gecikmeli titreşim, zayıf ikinci kısmi ve nefes sesi."""
+    t = np.arange(int(sure * ORNEKLEME)) / ORNEKLEME
+    f = frekans(nota)
+    titresim = 1.0 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.25) / 0.4, 0.0, 1.0)
+    faz = 2 * np.pi * np.cumsum(f * titresim) / ORNEKLEME
+    dalga = np.sin(faz) + 0.12 * np.sin(2 * faz)
+    # Nefes: nota başına sabit tohumlu gürültü, kaba alçak geçirgenle yumuşatılmış.
+    gurultu = np.random.default_rng(nota).standard_normal(len(t))
+    nefes = np.convolve(gurultu, np.ones(9) / 9.0, mode="same") * 0.08 * np.exp(-3.0 * t)
+    zarf = np.clip(t / 0.08, 0.0, 1.0) * np.exp(-0.9 * t) * np.clip((sure - t) / 0.3, 0.0, 1.0)
+    return 0.8 * (dalga + nefes) * zarf
+
+
 def davul(guclu):
     t = np.arange(int(0.5 * ORNEKLEME)) / ORNEKLEME
     f = 95.0 * np.exp(-9.0 * t) + 42.0
@@ -177,7 +218,8 @@ def parca_uret(tanim):
     for o in range(tanim["olcu"]):
         akor = akorlar[o % len(akorlar)]
         bas_ = int(o * olcu_suresi * ORNEKLEME)
-        ekle(pad_izi, pad(akor[1:], olcu_suresi, tanim.get("pad_parlak", 0.25)), bas_)
+        pad_notalari = [akor[1], akor[1] + 7] if tanim.get("pad") == "dem" else akor[1:]
+        ekle(pad_izi, pad(pad_notalari, olcu_suresi, tanim.get("pad_parlak", 0.25)), bas_)
         for v in (0, 2):
             ekle(bas_izi, bas(akor[0] - 12 if akor[0] > 40 else akor[0], 2 * vurus), bas_ + int(v * vurus * ORNEKLEME))
         # Ezgi: sekizliklerde, akor notalarına ve diziye yakın, küçük adımlarla.
@@ -192,7 +234,8 @@ def parca_uret(tanim):
             havuz = akor_notalari if akor_notalari and rng.random() < 0.6 else adaylar
             nota = int(rng.choice(havuz))
             onceki = nota
-            ezgi_notasi = telli(nota, 2.5) if tanim.get("ezgi") == "telli" else can(nota, 2.0)
+            ezgi_turu = tanim.get("ezgi")
+            ezgi_notasi = telli(nota, 2.5) if ezgi_turu == "telli" else (flut(nota, 1.6) if ezgi_turu == "flut" else can(nota, 2.0))
             ekle(ezgi_izi, ezgi_notasi, bas_ + int(s * vurus / 2 * ORNEKLEME))
         if tanim["davul"]:
             for v, guclu in ((0, True), (1.5, False), (2, True), (3.5, False)):

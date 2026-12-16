@@ -21,11 +21,13 @@ func sina_temalar_gecerli() -> String:
 		for anahtar: String in ["derin", "orta", "kiyi"]:
 			if not (t.get("deniz", {}) as Dictionary).has(anahtar):
 				return "%s: deniz rengi %s yok." % [t["id"], anahtar]
-	for id: String in ["buzul", "col"]:
+	var paketler: Dictionary = {"buzul": "gorunum_paketi", "col": "gorunum_paketi",
+		"gun_batimi": "gorunum_paketi_2", "orman": "gorunum_paketi_2"}
+	for id: String in paketler:
 		if not idler.has(id):
 			return "%s teması olmalı." % id
-		if str(Magaza.paketi("tema", id).get("id", "")) != "gorunum_paketi":
-			return "%s, görünüm paketiyle açılmalı." % id
+		if str(Magaza.paketi("tema", id).get("id", "")) != paketler[id]:
+			return "%s, %s ile açılmalı." % [id, paketler[id]]
 	return ""
 
 
@@ -41,6 +43,8 @@ func sina_ses_paketleri_tam() -> String:
 			return "%s paketinde her ses olmalı." % t["id"]
 	if str(Magaza.paketi("ses", "seyir").get("id", "")) != "gorunum_paketi":
 		return "Seyir paketi görünüm paketiyle açılmalı."
+	if str(Magaza.paketi("ses", "bozkir").get("id", "")) != "gorunum_paketi_2":
+		return "Bozkır paketi görünüm paketi 2 ile açılmalı."
 	if not Magaza.acik_mi("ses", "standart"):
 		return "Standart ses paketi ücretsiz olmalı."
 	return ""

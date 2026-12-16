@@ -223,13 +223,35 @@ def seyir(dalga):
     return sonuc
 
 
+# Bozkır paketi (P12): hafifçe pes, kısa ahşap oda yansımaları (Seyir'den kuru).
+BOZKIR_PERDE = 0.93
+BOZKIR_YANSIMA = ((0.023, 0.35), (0.037, 0.25), (0.051, 0.18), (0.071, 0.1))
+
+
+def bozkir(dalga):
+    """Standart sesten Bozkır paketi sesi: biraz pes, hafif yumuşak, kısa oda yansımalı."""
+    dalga = np.asarray(dalga, dtype=float)
+    yeni_uzunluk = int(len(dalga) / BOZKIR_PERDE)
+    konum = np.arange(yeni_uzunluk) * BOZKIR_PERDE
+    pes = np.interp(konum, np.arange(len(dalga)), dalga)
+    yumusak = np.convolve(pes, np.ones(3) / 3.0, mode="same")
+    kuyruk = int(max(g for g, _ in BOZKIR_YANSIMA) * ORNEKLEME) + 1
+    sonuc = np.concatenate([yumusak, np.zeros(kuyruk)])
+    for gecikme, kazanc in BOZKIR_YANSIMA:
+        g = int(gecikme * ORNEKLEME)
+        sonuc[g:g + len(yumusak)] += kazanc * yumusak
+    return sonuc
+
+
 def main():
     CIKTI.mkdir(exist_ok=True)
     (CIKTI / "seyir").mkdir(exist_ok=True)
+    (CIKTI / "bozkir").mkdir(exist_ok=True)
     for ad, uretici in SESLER.items():
         dalga = uretici()
         yaz(CIKTI / (ad + ".wav"), dalga)
         yaz(CIKTI / "seyir" / (ad + ".wav"), seyir(dalga))
+        yaz(CIKTI / "bozkir" / (ad + ".wav"), bozkir(dalga))
         print("%-11s %.2f sn" % (ad + ".wav", len(dalga) / ORNEKLEME))
 
 
