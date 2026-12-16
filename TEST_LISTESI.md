@@ -528,3 +528,14 @@ kaydırma, tekerlek = yakınlaştırma.
     - Oyunda savaşa gir → savaş müziği de Seyir paketinden çalmalı.
     - "Denemeyi sıfırla" → ses paketi ve tema Standart'a dönmeli.
     - İngilizcede "Sound pack: Voyage", "Glacier", "Desert", "Look pack".
+92. **Mücadele paketi 2** — Ana menü → Mücadeleler → listenin en altında "Mücadele paketi 2" grubu,
+    "Kilitli" rozeti ve "0 / 18"; altı kartta "Mağazada gör". Mağazada "Mücadele paketi 2" kartı olmalı.
+    Deneme modunda paketi al:
+    - Altı mücadele "Başla" ile açılmalı: Petrol fırtınası (Suudi Arabistan, Büyük kriz), Batı Afrika'nın
+      yükselişi (Nijerya), İttifak ağı (Romanya, İttifaklar dünyası), Çemberin ortasında (Türkiye,
+      Ateş çemberi), Karşı hamle (Fas; Cezayir 30 gün sonra saldırır), Üç cephe (Zimbabve; Mozambik,
+      Botsvana ve Zambiya 180 gün sonra birlikte saldırır).
+    - Üç cephe: göstergede "Savaşa 180 gün"; süre dolunca üç ülke de savaş açmalı ve bir yıl barış
+      "Reddeder" olmalı.
+    - Tam sürüm sahibinde paket "Sende zaten var" göstermeli.
+    - İngilizcede "Challenge pack 2", "Oil storm", "Three fronts".

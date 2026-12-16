@@ -427,6 +427,22 @@ canlandırmaz.
     savaş başladıktan sonra 2 yıl (`kayip`; en çok 10 / 5 / 2). Yapay zekâ 11-17 kaybediyor.
     (90 gün hazırlıkla yapay zekâ 20-24 kaybedip teslim oluyordu; Kenya'ya Etiyopya ve Somali
     birlikte saldırınca 3 koşunun 2'sinde teslim; Mısır ve Tayland'da iki komşu fazla zayıf.)
+- **Mücadele paketi 2** (`mucadele_paketi_2`; tam sürümde de var), kolaydan zora:
+  - **Petrol fırtınası:** Suudi Arabistan, Büyük kriz senaryosu, 2 yıl; günlük gelir 120 / 135 / 150
+    (başta ~13). Yapay zekâ 107-113.
+  - **Batı Afrika'nın yükselişi:** Nijerya (19 bölge), 3 yıl; 28 / 38 / 48 bölge. Yapay zekâ hiç
+    savaşmadan 19'da kalıyor; saldırgan yapay zekâ 37-46'ya çıkıp bir koşuda 6'ya düştü.
+  - **İttifak ağı:** Romanya (güç sırası ~56), İttifaklar dünyası senaryosu, 3 yıl; sonda ilk
+    60 / 45 / 30. Yapay zekâ sonda 85-111.
+  - **Çemberin ortasında:** Türkiye, Ateş çemberi senaryosu, 2 yıl; 24 / 28 / 34 bölge. Yapay zekâ
+    15-23; saldırgan yapay zekâ iki koşuda da teslim oldu.
+  - **Karşı hamle:** Fas; Cezayir 30 gün sonra savaş açar; 1 yılda onun 21 bölgesinden
+    12 / 16 / 20'sini al. Yapay zekâ bir koşuda 11 aldı, ötekinde teslim oldu. (Peru'ya Ekvador ya da
+    Kolombiya saldırınca yapay zekâ bile üç ayda hepsini alıyordu; Ekvador'a Peru saldırınca
+    yapay zekâ iki ayda teslim oluyordu.)
+  - **Üç cephe:** Zimbabve; Mozambik, Botsvana ve Zambiya 180 gün sonra birlikte savaş açar, bir yıl
+    barış yok; savaş başladıktan sonra 2 yıl (`kayip`; en çok 6 / 3 / 1). Yapay zekâ 4 koşunun
+    ikisinde teslim oldu, ikisinde savaşı kazandı. (İki saldırganla 2 koşuda hiç kayıp yoktu.)
   Ülkeler ve eşikler ölçüm koşularıyla seçilir (`tests/mucadele_olc.gd`): oyuncu ülkesini yapay
   zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
   şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
@@ -1301,6 +1317,7 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları, bütün
     mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve ses paketleri.
   - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
+  - **Mücadele paketi 2** (`mucadele_paketi_2`): 6 mücadele (bkz. 5c).
   - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
   - **Kıta seferleri** (`kita_seferleri`): Güney Amerika dışındaki dört sefer (bkz. 5e).
   - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
@@ -1606,6 +1623,16 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P5 | ✅ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
 | P6 | ✅ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
 | P7 | ✅ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
+
+**İkinci dalga** (aynı kurallar; her aşama tam sürüme de eklenir):
+
+| # | Durum | Aşama | İçerik |
+|---|---|---|---|
+| P8 | ✅ | **Mücadele paketi 2** | 6 yeni bölüm: yeni ülkeler, senaryolu bölümler ve iki cepheli savunma |
+| P9 | ⬜ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
+| P10 | ⬜ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
+| P11 | ⬜ | **Kıta seferleri 2** | Okyanusya seferi ve birden çok kıtaya yayılan bölgesel seferler |
+| P12 | ⬜ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
 hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün her biri üretimin en az

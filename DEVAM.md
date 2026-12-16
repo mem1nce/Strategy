@@ -1285,6 +1285,16 @@ Adımlar:
   yazıldı (loop_mode=2).
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr gorunum`.
 
+## Paket: P8 Mücadele paketi 2 (2026-12-16)
+
+- 6 yeni mücadele data/challenges.json'da, `mucadele_paketi_2` ürünü; tam sürüm de açar. Eşikler
+  `tests/mucadele_olc.gd` koşularıyla seçildi (sonuçlar TASARIM 5c'de). Elenen adaylar: Angola
+  (Kongo DC + Namibya saldırısı fazla kolay), Ekvador/Peru (bir yön çok kolay, öteki çok zor),
+  Bulgaristan Ateş çemberinde (yapay zekâ hiç büyümüyor), Mısır Büyük krizde (gelir çok oynak).
+- Savunma mücadeleleri (Üç cephe) çok oynak: aynı ayarla yapay zekâ ya teslim oluyor ya savaşı kazanıyor.
+- Görüntü: `tests/gorsel_mucadele.gd -- <klasör> <önek> tr <mücadele id>`; "paket açık" görüntüsü
+  artık o mücadelenin paketini açar.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

@@ -9,7 +9,7 @@
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
 				"tema": ["eski_kagit", "gece", "buzul", "col"],
-				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"],
+				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe", "petrol_firtinasi", "bati_afrika", "ittifak_agi", "cemberin_ortasi", "karsi_hamle", "uc_cephe"],
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
 				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"],
 				"ozellik": ["serbest_mod"],
@@ -22,6 +22,13 @@
 			"aciklama": "6 yeni mücadele: gelirini büyüt, krizden çık, karşılık ver, sıralamada yüksel, silahlı bir dünyada büyü, iki cephede dayan. Tam sürümde zaten var.",
 			"simge": "mucadele",
 			"acar": {"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe"]}
+		},
+		{
+			"id": "mucadele_paketi_2",
+			"ad": "Mücadele paketi 2",
+			"aciklama": "6 yeni mücadele: petrol krizinde büyü, Batı Afrika'da genişle, ittifaklar dünyasında yüksel, savaşların ortasında fırsat kolla, karşı hamle yap, üç cephede dayan. Tam sürümde zaten var.",
+			"simge": "mucadele",
+			"acar": {"mucadele": ["petrol_firtinasi", "bati_afrika", "ittifak_agi", "cemberin_ortasi", "karsi_hamle", "uc_cephe"]}
 		},
 		{
 			"id": "ozel_kurallar",

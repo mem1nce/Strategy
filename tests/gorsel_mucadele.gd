@@ -115,7 +115,7 @@ func _paket(ana: Node, menu: AnaMenu) -> void:
 	menu.call("_magazayi_ac", menu.get("_mucadele_paneli"))
 	await _cek("p2_magaza")
 	menu.call("_magazayi_kapat")
-	Magaza.sahip_olunanlar = {"mucadele_paketi_1": true}
+	Magaza.sahip_olunanlar = {str(Magaza.paketi("mucadele", _paket_mucadelesi).get("id", "mucadele_paketi_1")): true}
 	liste.call("yenile")
 	await _bekle(10)
 	kaydirici.scroll_vertical = baslik_y
