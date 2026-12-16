@@ -98,14 +98,14 @@ func _satir(haber: Dictionary) -> Button:
 	sira.add_child(Simgeler.dugum(tur[0], 36.0, tur[1]))
 	var yazi: Label = Label.new()
 	yazi.text = str(haber["metin"])
-	yazi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(yazi, ArayuzTemasi.YAZI_KUCUK)
 	yazi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yazi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	yazi.max_lines_visible = 2
 	sira.add_child(yazi)
 	var tarih: Label = Bilesenler.ikincil_yazi(str(haber["tarih"]))
-	tarih.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_MINIK)
+	ArayuzTemasi.yazi_ayarla(tarih, ArayuzTemasi.YAZI_MINIK)
 	tarih.custom_minimum_size = Vector2(TARIH_GENISLIGI, 0.0)
 	tarih.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tarih.size_flags_vertical = Control.SIZE_SHRINK_CENTER

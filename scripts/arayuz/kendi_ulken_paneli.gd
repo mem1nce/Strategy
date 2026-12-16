@@ -43,7 +43,7 @@ func _ready() -> void:
 	_ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_ad.max_length = int(HaritaDuzeni.ayarlar().get("ad_azami_harf", 24))
 	_ad.placeholder_text = str(HaritaDuzeni.ayarlar().get("varsayilan_ad", ""))
-	_ad.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_ALT_BASLIK)
+	ArayuzTemasi.yazi_ayarla(_ad, ArayuzTemasi.YAZI_ALT_BASLIK)
 	ad_sirasi.add_child(_ad)
 
 	var renk_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)

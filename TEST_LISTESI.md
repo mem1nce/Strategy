@@ -632,3 +632,33 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Savaş ekonomisi": tümen kur düğmesindeki fiyat düşmeli.
     - Kaydet, çık, devam et → politikalar ve kilit aynı kalmalı.
     - İngilizcede "Policies", "Mobilisation", "War economy".
+102. **Altyapı (yollar)** — Kendi bölgene dokun: inşa düğmeleri simgesi üstte, iki satır yazılı olmalı
+    ("Liman 0/3 / 150", "Fabrika / 500", "Tahkimat 0/3 / 40", "Yol 0/2 / 150"); tümenli bölgede de
+    hepsi ekrana sığmalı ("Tümen kur" kesilmemeli).
+    - "Yol"a bas: hazine 150 azalmalı, "Yol sıraya alındı: …" bildirimi, üst çubukta "Yol · 240 sa".
+      Düğme bir sonraki seviyenin bedelini (300) göstermeli; iki yol sıraya alınınca soluk "Yol 0/2 / Tam".
+    - 10 gün sonra iş bitince düğme "Yol 1/2" olmalı.
+    - Yollu iki bölge arasında yürüyen tümen yolsuzdan daha erken varmalı.
+    - Kaydet, çık, devam et → yol seviyesi aynı kalmalı.
+    - İngilizcede "Road", "Full".
+103. **İstihbarat (casus ağı)** — Savaş sisi açık yeni oyunda uzak bir ülkeye dokun (Diplomasi paneli):
+    altta "Casus ağı kur (100)" olmalı. Bas: hazine 100 azalmalı, "… içinde casus ağı kuruluyor (20 gün)."
+    bildirimi, rozet "Casus ağı %0", düğme kırmızı "Casus ağını dağıt".
+    - Günler geçtikçe rozetteki yüzde artmalı; 20 gün sonra "Casus ağın kuruldu: … artık görünüyor."
+      bildirimi; o ülkenin bölgeleri koyuluğunu kaybetmeli, tümenleri haritada görünmeli.
+    - Dördüncü bir ülkeye kurmayı dene: "En çok 3 casus ağın olabilir." bildirimi.
+    - "Casus ağını dağıt" → ülke yeniden sisin içinde kalmalı.
+    - Kaydet, çık, devam et → ağ ve doluluğu aynı kalmalı.
+    - İngilizcede "Build spy network (100)".
+104. **Yazı boyutu** — Ana menü → Ayarlar: sağ üstte × (Kapat) olmalı, en altta "Yazı boyutu: Normal".
+    Bas: menü yeniden kurulmalı, düğme "Yazı boyutu: Büyük", başlık ve açıklama yazıları biraz büyümeli
+    (düğme yazıları aynı kalır).
+    - Oyunda tümen paneli, bölge paneli, bütçe (kaynak tablosu ve grafik yan yana) ve diplomasi paneli
+      ekrana sığmalı; hiçbir şey kenardan taşmamalı.
+    - Oyunu kapatıp aç: "Büyük" kalmalı. İngilizcede "Text size: Large".
+105. **Günün mücadelesi** — Ana menü → Mücadeleler: en üstte "Günün mücadelesi · <bugünün tarihi>" ve
+    kartı (ülke, süre, "Yıldızlar: 3 / 6 / 10 bölge kazan", "Başla").
+    - Başla: oyun o ülkeyle açılmalı; göstergede "Kazanılan: 0 / 3 bölge".
+    - Uygulamayı kapatıp aç: aynı gün aynı ülke ve hedef gelmeli; ertesi gün (ya da telefonun tarihini
+      değiştirince) başka bir mücadele gelmeli.
+    - Kaydet, çık, devam et → mücadele ve gösterge sürmeli. İngilizcede "Daily challenge".

@@ -1,7 +1,8 @@
 class_name InsaDugmeleri
 extends RefCounted
-## Bölge ve birlik panellerindeki "Tümen kur" / "Fabrika kur" / "Tahkimat kur" / "Liman kur"
-## düğmelerini kurar.
+## Bölge ve birlik panellerindeki "Tümen kur" / "Fabrika" / "Tahkimat" / "Liman" / "Yol" düğmelerini
+## kurar. Panellere sığsınlar diye ikincil düğmelerin simgesi üstte, yazısı iki satırdır (ad ve
+## seviye / fiyat).
 ##
 ## Düğmeler panel açılırken (maliyetler henüz bilinmeden) kurulur; main.gd oyun kurulunca
 ## fabrika maliyetini, bölge seçildikçe de o bölgenin tahkimat durumunu bildirir. Tümen
@@ -20,11 +21,18 @@ static var liman_kurulabilir: bool = false
 ## Seçili bölgenin liman seviyesi ve bir sonraki seviyenin maliyeti (en yüksekteyse 0).
 static var _liman_seviyesi: int = 0
 static var _liman_maliyeti: float = -1.0
+## Seçili bölgenin altyapı (yol) seviyesi, bir sonraki seviyenin maliyeti (en yüksekteyse 0) ve en
+## yüksek seviye (TASARIM 8n).
+static var _yol_seviyesi: int = 0
+static var _yol_maliyeti: float = -1.0
+static var yol_azami: int = 2
 
 
+## Simgesi üstte duran (ikincil) inşa düğmelerinin en küçük genişliği.
+const DAR_GENISLIK: float = 128.0
 ## Düğmelerin simgeleri (art/icons).
 const SIMGELER: Dictionary[String, String] = {"tumen": "ordu", "fabrika": "fabrika", "tahkimat": "tahkimat",
-	"liman": "liman"}
+	"liman": "liman", "yol": "kamyon"}
 
 
 ## `tur` "tumen", "fabrika", "tahkimat" ya da "liman"dır. Düğmeye basılınca `sinyal` bu türle yayılır.
@@ -33,7 +41,13 @@ static func dugme_olustur(tur: String, boyut: Vector2, sinyal: Signal, birincil:
 	var dugme: Button = Bilesenler.birincil_dugme("", SIMGELER[tur], boyut) if birincil \
 			else Bilesenler.ikincil_dugme("", SIMGELER[tur], boyut)
 	dugme.add_theme_constant_override("icon_max_width", 34)
-	dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
+	if not birincil:
+		dugme.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		dugme.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		dugme.add_theme_constant_override("icon_max_width", 26)
+		dugme.add_theme_constant_override("h_separation", 0)
+		dugme.custom_minimum_size.x = minf(boyut.x, DAR_GENISLIK)
 	dugme.set_meta("tur", tur)
 	dugme.pressed.connect(func() -> void: sinyal.emit(tur))
 	_dugmeler.append(dugme)
@@ -66,6 +80,15 @@ static func liman_durumunu_ayarla(kiyi: bool, seviye: int, maliyet: float) -> vo
 	_hepsini_yenile()
 
 
+## Seçili bölgenin altyapısını yazar; `maliyet` 0 ise (kuyruktakilerle birlikte) en yüksek seviyededir
+## ve düğme kapanır.
+static func yol_durumunu_ayarla(seviye: int, maliyet: float, azami: int) -> void:
+	_yol_seviyesi = seviye
+	_yol_maliyeti = maliyet
+	yol_azami = azami
+	_hepsini_yenile()
+
+
 static func _hepsini_yenile() -> void:
 	for dugme: Button in _dugmeler:
 		if is_instance_valid(dugme):
@@ -77,22 +100,22 @@ static func _yaziyi_yenile(dugme: Button) -> void:
 		"tumen":
 			dugme.text = "Tümen kur"
 		"fabrika":
-			dugme.text = "Fabrika kur" if _fabrika_maliyeti < 0.0 else Dil.m("Fabrika kur\n(%d)") % roundi(_fabrika_maliyeti)
+			dugme.text = Dil.m("Fabrika") if _fabrika_maliyeti < 0.0 else Dil.m("Fabrika\n%d") % roundi(_fabrika_maliyeti)
 		"tahkimat":
 			dugme.disabled = _tahkimat_maliyeti == 0.0
-			var ust: String = Dil.m("Tahkimat %d/%d") % [_tahkimat_seviyesi, tahkimat_azami]
-			if _tahkimat_maliyeti == 0.0:
-				dugme.text = ust + Dil.m("\nTam")
-			elif _tahkimat_maliyeti < 0.0:
-				dugme.text = "Tahkimat kur"
-			else:
-				dugme.text = ust + Dil.m("\nKur (%d)") % roundi(_tahkimat_maliyeti)
+			dugme.text = _iki_satir(Dil.m("Tahkimat %d/%d") % [_tahkimat_seviyesi, tahkimat_azami], _tahkimat_maliyeti)
 		"liman":
 			dugme.disabled = _liman_maliyeti == 0.0
-			var ust: String = Dil.m("Liman %d/3") % _liman_seviyesi if _liman_seviyesi > 0 else Dil.m("Liman kur")
-			if _liman_maliyeti == 0.0:
-				dugme.text = ust + Dil.m("\nTam")
-			elif _liman_maliyeti < 0.0:
-				dugme.text = ust
-			else:
-				dugme.text = ust + (Dil.m("\nKur (%d)") if _liman_seviyesi > 0 else "\n(%d)") % roundi(_liman_maliyeti)
+			dugme.text = _iki_satir(Dil.m("Liman %d/3") % _liman_seviyesi, _liman_maliyeti)
+		"yol":
+			dugme.disabled = _yol_maliyeti == 0.0
+			dugme.text = _iki_satir(Dil.m("Yol %d/%d") % [_yol_seviyesi, yol_azami], _yol_maliyeti)
+
+
+## "Ad seviye" ve altında fiyat (maliyet 0 ise "Tam", bilinmiyorsa yalnızca ad).
+static func _iki_satir(ust: String, maliyet: float) -> String:
+	if maliyet == 0.0:
+		return ust + "\n" + Dil.m("Tam")
+	if maliyet < 0.0:
+		return ust
+	return "%s\n%d" % [ust, roundi(maliyet)]

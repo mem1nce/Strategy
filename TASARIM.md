@@ -274,7 +274,7 @@ menü. Dört düğme:
   `Oyun.kayittan_yukle()` ve `Zaman.durumu_uygula()` ile uygulanır (bkz. 11. Kayıt).
 - **Nasıl oynanır:** oyunun amacını ve temel eylemlerini özetleyen, kapatılabilir bir
   bilgi paneli açar.
-- **Ayarlar:** animasyonlar, ses, sessiz, müzik, **Harita teması** (bkz. 10e-2), **Grafik: Yüksek / Düşük** (bkz. 10d), **"Kaydı
+- **Ayarlar:** animasyonlar, ses, sessiz, müzik, **Harita teması** (bkz. 10e-2), **Grafik: Yüksek / Düşük** (bkz. 10d), **Yazı boyutu** (bkz. 10h), **"Kaydı
   sil"** (onaylı, kayıt yoksa pasif) ve **Lisanslar** (dış kaynakların lisans metinleri,
   `lisanslar/`).
 - Menünün arkasında harita yavaşça kayar (animasyonlar azaltılmışsa durur).
@@ -451,6 +451,21 @@ canlandırmaz.
   Ülkeler ve eşikler ölçüm koşularıyla seçilir (`tests/mucadele_olc.gd`): oyuncu ülkesini yapay
   zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
   şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
+
+## 5c-1. Günün mücadelesi
+
+Her gün herkese aynı, tarihten türeyen bir mücadele; sunucu yoktur.
+
+- **Tanım:** id `gunluk_YYYY-AA-GG` (cihazın yerel tarihi). Tanım, tarih metninden türeyen tohumla
+  (FNV-1a, bütün cihazlarda aynı) data/challenges.json → "gunluk" havuzundan seçilir: `ulkeler`
+  (orta büyüklükte, komşulu ülkeler), `zorluklar` ve `secenekler` (süre ve yıldız eşikleri).
+  Senaryo her zaman serbest; savaş sisi kapalı (öteki mücadeleler gibi).
+- **Ölçü `kazanilan`:** oyuncunun bölge sayısı eksi başlangıçtaki bölge sayısı (net kazanç); çok olan
+  iyidir. Eşikler ülkeden bağımsızdır (ör. 3 yılda 3 / 6 / 10 bölge).
+- Yükleme: kayıttaki id'den tanım aynı tarihle yeniden türetilir (gece yarısı geçse de aynı mücadele
+  sürer). En iyi yıldız, her gün için ayrı, öteki mücadelelerle aynı dosyada saklanır.
+- **Arayüz:** Mücadeleler ekranının en üstünde "Günün mücadelesi · 16 Aralık 2026" grubu ve kartı;
+  ücretsizdir. Hedef: "Yıldızlar: 3 / 6 / 10 bölge kazan"; göstergede "Kazanılan: 2 / 3 bölge".
 
 ## 5d. Özel kurallar
 
@@ -1051,11 +1066,26 @@ Her ülkenin iki politikası vardır; başlangıçta ikisi de ortadaki (olağan)
 - **İkmal menzili:** bir tümen, kara komşusunun kara komşusu altyapısı en az 1 olan kendi (ya da
   müttefik) bölgesiyse de ikmallidir (yol, ikmali bir bölge öteye taşır).
 - **El değiştirme:** bölge başkasına geçince altyapı kalır (yol yıkılmaz).
-- **Arayüz:** bölge ve tümen panelinde "Yol 1/2 · 150" inşa düğmesi; bölge panelinde "Altyapı" satırı.
-  Panellere sığsın diye inşa düğmeleri simgesi üstte, iki satır yazılı dar düğmelerdir.
+- **Arayüz:** bölge ve tümen panelinde "Yol 0/2" (altında bedel; en üst seviyede "Tam") inşa düğmesi;
+  düğme bölgenin o anki seviyesini de gösterir. Panellere sığsın diye ikincil inşa düğmeleri (liman,
+  fabrika, tahkimat, yol) simgesi üstte, iki satır yazılı dar düğmelerdir.
 - **Yapay zekâ:** barıştaki YZ, hazinesi bedelin üç katından çoksa düşünmelerinde `yz_olasilik`
-  (%3) zarla bir sınır bölgesine yol yapar.
+  (%1; %3'te yapay zekâ çok hızlı yayılıp teslim sayısı hedefi aştı) zarla bir sınır bölgesine yol yapar.
 - **Kayıt:** bölgenin altyapısı kayıtta (değişmiş bölgelerle) saklanır.
+
+## 8o. İstihbarat (casus ağı)
+
+`sim/istihbarat.gd` (`Oyun.istihbarat`); sayılar data/balance.json → "istihbarat".
+
+- **Kurmak:** yabancı bir ülkenin Diplomasi panelinde "Casus ağı kur" (`kurma_bedeli` 100 hazine).
+  Aynı anda en çok `azami_ag` (3) ağ. Ağ her gün `1 / kurulum_gun` (20 gün) dolar.
+- **Etki:** dolan ağ, savaş sisi açıkken hedef ülkenin bütün bölgelerini görünür yapar (tümenleri,
+  muharebeleri ve tahkimatı haritada görünür; bkz. 10c). Ağ dolunca bildirim gelir.
+- **Dağıtmak:** aynı düğme "Casus ağını dağıt" olur; bedel geri verilmez.
+- **Arayüz:** Diplomasi panelinde rozet "Casus ağı %N" (kurulurken) ya da "Casus ağı · görüyorsun".
+- **Sınırlar:** yalnızca oyuncu kurar (yapay zekâ 10c'deki kuralla görür, casus ağı kurmaz). Hedef ya
+  da sahibi teslim olunca ağ silinir. Sis kapalıyken de kurulabilir ama etkisi görünmez.
+- **Kayıt:** ağlar ve dolulukları kayıtta saklanır.
 
 ## 9. Ekonomi
 
@@ -1569,6 +1599,16 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
 - Simülasyon dili bilmez; yalnızca kullanıcıya giden metinleri (bildirim, haber) `Dil.m` ile kurar.
   Kayıtta saklanan eski haberler yazıldıkları dilde kalır.
 
+## 10h. Yazı boyutu
+
+- Ayarlar → "Yazı boyutu: Normal / Büyük" (`Ayarlar.yazi_buyuk`, ayar dosyasında saklanır).
+- "Büyük"te arayüzdeki okunan yazılar (Label: başlıklar, açıklamalar, istatistikler, bildirimler)
+  `ArayuzTemasi.YAZI_BUYUK_OLCEGI` (×1,12) kadar büyür. Düğme yazıları değişmez: düğme boyutları
+  16:9 ekrana sığacak biçimde sabittir. Arayüz kodu yazı boyutunu `ArayuzTemasi.yazi_ayarla(düğüm, YAZI_…)`
+  ile verir (Label ise ölçekler); tema da aynı ölçekle kurulur.
+- Değişince sahne yeniden kurulur (dil değişimi gibi, bkz. 10g). Haritadaki yazılar (ülke adları,
+  tümen sayıları) değişmez; onları yakınlaştırma büyütür.
+
 ## 11. Kayıt
 
 **Üç kayıt yuvası** (14b D4): 1. yuva `user://kayit.json` (eski tek kayıt olduğu gibi 1. yuvada
@@ -1815,10 +1855,10 @@ her aşama ayrı sınanır ve gönderilir.
 | D3 | ✅ | **Kukla devlet** | Barışta bir ülkeyi yutmak yerine bağlı devlet yapmak: gelir payı, savaşlara katılım, bağımsızlık isteği (bkz. 8l) |
 | D4 | ✅ | **Kayıt yuvaları** | Üç ayrı kayıt; ana menüde yuva seçimi (bkz. 11) |
 | D5 | ✅ | **Ülke politikaları** | Askerlik ve ekonomi politikası seçimi; değiştirmenin bedeli (bkz. 8m) |
-| D6 | ⬜ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal (bkz. 8n) |
-| D7 | ⬜ | **İstihbarat** | Bir ülkeye casus ağı kurup savaş sisinin içini görmek |
-| D8 | ⬜ | **Yazı boyutu** | Ayarlarda yazı boyutu (okunurluk) |
-| D9 | ⬜ | **Günlük mücadele** | Her gün herkese aynı, tarihten türeyen bir mücadele; sunucusuz |
+| D6 | ✅ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal (bkz. 8n) |
+| D7 | ✅ | **İstihbarat** | Bir ülkeye casus ağı kurup savaş sisinin içini görmek (bkz. 8o) |
+| D8 | ✅ | **Yazı boyutu** | Ayarlarda yazı boyutu (okunurluk; bkz. 10h) |
+| D9 | ✅ | **Günlük mücadele** | Her gün herkese aynı, tarihten türeyen bir mücadele; sunucusuz (bkz. 5c-1) |
 
 ## 15. Geçmiş
 

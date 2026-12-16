@@ -6,7 +6,7 @@ extends PanelContainer
 ## (bkz. main.gd, _diplomasi_ozeti) ve düğmeler `eylem_istendi` ile bildirilir.
 
 signal kapat_basildi
-## `eylem`: "ittifak", "ittifak_cik", "pakt", "ticaret", "ticaret_bitir", "ambargo", "ambargo_kaldir".
+## `eylem`: "ittifak", "ittifak_cik", "pakt", "ticaret", "ticaret_bitir", "ambargo", "ambargo_kaldir", "casus".
 signal eylem_istendi(ulke_id: String, eylem: String)
 
 const GENISLIK: float = 1000.0
@@ -23,6 +23,7 @@ var _ittifak: Button = null
 var _pakt: Button = null
 var _ticaret: Button = null
 var _ambargo: Button = null
+var _casus: Button = null
 var _ulke_id: String = ""
 var _ozet: Dictionary = {}
 
@@ -75,6 +76,11 @@ func _ready() -> void:
 	_pakt = _dugme(izgara, "baris")
 	_ticaret = _dugme(izgara, "ticaret")
 	_ambargo = _dugme(izgara, "ambargo")
+	# Casus ağı (TASARIM 8o) ızgaranın altında tam genişlikte.
+	_casus = Bilesenler.ikincil_dugme("", "sis", Vector2(0.0, DUGME_BOYUTU.y))
+	ArayuzTemasi.yazi_ayarla(_casus, ArayuzTemasi.YAZI_KUCUK)
+	_casus.pressed.connect(func() -> void: eylem_istendi.emit(_ulke_id, "casus"))
+	govde.add_child(_casus)
 	_ittifak.pressed.connect(func() -> void:
 		eylem_istendi.emit(_ulke_id, "ittifak_cik" if bool(_ozet.get("muttefik", false)) else "ittifak"))
 	_pakt.pressed.connect(func() -> void: eylem_istendi.emit(_ulke_id, "pakt"))
@@ -87,7 +93,7 @@ func _ready() -> void:
 
 func _dugme(izgara: GridContainer, simge: String) -> Button:
 	var dugme: Button = Bilesenler.ikincil_dugme("", simge, DUGME_BOYUTU)
-	dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
 	izgara.add_child(dugme)
 	return dugme
 
@@ -95,7 +101,8 @@ func _dugme(izgara: GridContainer, simge: String) -> Button:
 ## `ozet`: {"ulke": Ulke, "yakinlik": float, "gerekceler": [[metin, puan]], "ittifak_esigi": float,
 ## "muttefik": bool, "pakt_gun": int (pakt yoksa 0), "ticaret": bool, "ambargo_sen": bool,
 ## "ambargo_ona": bool, "savasta": bool, "ateskes_gun": int (barış sonrası ateşkes yoksa 0), "muttefikleri": Array[String] (adlar),
-## "ittifak_dolu": bool (iki taraftan birinin müttefik sınırı dolu)}.
+## "ittifak_dolu": bool (iki taraftan birinin müttefik sınırı dolu), "casus": float (ağın doluluğu
+## 0-1, ağ yoksa -1), "casus_bedeli": int}.
 func goster(ozet: Dictionary) -> void:
 	_ozet = ozet
 	var ulke: Ulke = ozet["ulke"]
@@ -127,6 +134,11 @@ func goster(ozet: Dictionary) -> void:
 		_rozetler.add_child(Bilesenler.rozet("Ticaret ortağı", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
 	if bool(ozet.get("ambargo_sen", false)) or bool(ozet.get("ambargo_ona", false)):
 		_rozetler.add_child(Bilesenler.rozet("Ambargo", ArayuzTemasi.VURGU, ArayuzTemasi.VURGU_USTU))
+	var casus: float = float(ozet.get("casus", -1.0))
+	if casus >= 1.0:
+		_rozetler.add_child(Bilesenler.rozet("Casus ağı · görüyorsun", ArayuzTemasi.BASARI, ArayuzTemasi.VURGU_USTU))
+	elif casus >= 0.0:
+		_rozetler.add_child(Bilesenler.rozet(Dil.m("Casus ağı %%%d") % floori(casus * 100.0)))
 	if _rozetler.get_child_count() == 0:
 		_rozetler.add_child(Bilesenler.rozet("Tarafsız"))
 
@@ -167,6 +179,8 @@ func goster(ozet: Dictionary) -> void:
 	var ambargo: bool = bool(ozet.get("ambargo_sen", false))
 	_ambargo.text = "Ambargoyu kaldır" if ambargo else "Ambargo uygula"
 	_ambargo.disabled = savasta
+	_casus.text = "Casus ağını dağıt" if casus >= 0.0 else Dil.m("Casus ağı kur (%d)") % int(ozet.get("casus_bedeli", 0))
+	_casus.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME if casus >= 0.0 else &""
 	show()
 
 

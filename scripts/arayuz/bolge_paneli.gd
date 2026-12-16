@@ -68,6 +68,7 @@ var _savas_onayi: ConfirmationDialog = null
 var _tumen_kur: Button = null
 var _fabrika_kur: Button = null
 var _tahkimat_kur: Button = null
+var _yol_kur: Button = null
 var _liman_kur: Button = null
 var _baris: Button = null
 var _diplomasi: Button = null
@@ -83,7 +84,7 @@ func _ready() -> void:
 	_secim_gorunumunu_kur(yatay)
 
 	_komsular = Bilesenler.ikincil_dugme("", "diplomasi", DUGME_BOYUTU)
-	_komsular.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_komsular, ArayuzTemasi.YAZI_KUCUK)
 	_komsular.toggle_mode = true
 	_komsular.toggled.connect(_komsular_basildi)
 	yatay.add_child(_komsular)
@@ -106,12 +107,12 @@ func _ready() -> void:
 	yatay.add_child(_baris)
 
 	_diplomasi = Bilesenler.ikincil_dugme("Diplomasi", "ittifak", DUGME_BOYUTU)
-	_diplomasi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_diplomasi, ArayuzTemasi.YAZI_KUCUK)
 	_diplomasi.pressed.connect(func() -> void: diplomasi_istendi.emit(_ulke_id))
 	yatay.add_child(_diplomasi)
 
 	_hava = Bilesenler.ikincil_dugme("", "ucak", DUGME_BOYUTU)
-	_hava.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_hava, ArayuzTemasi.YAZI_KUCUK)
 	_hava.pressed.connect(func() -> void: hava_istendi.emit(_hava_geri))
 	_hava.hide()
 	yatay.add_child(_hava)
@@ -122,6 +123,8 @@ func _ready() -> void:
 	yatay.add_child(_fabrika_kur)
 	_tahkimat_kur = InsaDugmeleri.dugme_olustur("tahkimat", DUGME_BOYUTU, insa_istendi)
 	yatay.add_child(_tahkimat_kur)
+	_yol_kur = InsaDugmeleri.dugme_olustur("yol", DUGME_BOYUTU, insa_istendi)
+	yatay.add_child(_yol_kur)
 	_tumen_kur = InsaDugmeleri.dugme_olustur("tumen", DUGME_BOYUTU, insa_istendi, true)
 	yatay.add_child(_tumen_kur)
 
@@ -206,7 +209,7 @@ func _secim_gorunumunu_kur(yatay: HBoxContainer) -> void:
 		cubuklar.add_child(cubuk)
 		var deger: Label = Label.new()
 		deger.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-		deger.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+		ArayuzTemasi.yazi_ayarla(deger, ArayuzTemasi.YAZI_KUCUK)
 		deger.custom_minimum_size.x = 150.0
 		cubuklar.add_child(deger)
 		_cubuklar[bilgi[0]] = [cubuk, deger]
@@ -259,6 +262,7 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 	_tumen_kur.visible = insa_dugmeleri_gorunur
 	_fabrika_kur.visible = insa_dugmeleri_gorunur
 	_tahkimat_kur.visible = insa_dugmeleri_gorunur
+	_yol_kur.visible = insa_dugmeleri_gorunur
 	_liman_kur.visible = insa_dugmeleri_gorunur and InsaDugmeleri.liman_kurulabilir
 	# Diplomasi düğmesi, oyun içinde yabancı bir ülkenin bölgesinde görünür.
 	_diplomasi.visible = not oyna_dugmesi_gorunur and not insa_dugmeleri_gorunur and not sefer_disi

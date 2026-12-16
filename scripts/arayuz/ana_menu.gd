@@ -182,7 +182,7 @@ func kur() -> void:
 	baslik.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
 	dikey.add_child(baslik)
 	_alt_baslik = Bilesenler.ikincil_yazi(ALT_BASLIK)
-	_alt_baslik.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_GOVDE)
+	ArayuzTemasi.yazi_ayarla(_alt_baslik, ArayuzTemasi.YAZI_GOVDE)
 	dikey.add_child(_alt_baslik)
 	var cizgi: ColorRect = ColorRect.new()
 	cizgi.color = ArayuzTemasi.VURGU
@@ -221,7 +221,7 @@ func kur() -> void:
 		devam_istendi.emit())
 	# Kayıt yuvası: dokundukça 1 → 2 → 3 → 1 (TASARIM 11).
 	_yuva_dugmesi = Bilesenler.ikincil_dugme("", "", Vector2(YUVA_DUGME_GENISLIGI, DUGME_BOYUTU.y))
-	_yuva_dugmesi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_yuva_dugmesi, ArayuzTemasi.YAZI_KUCUK)
 	_yuva_dugmesi.pressed.connect(func() -> void:
 		yuva_degisti.emit(_yuva % KayitYoneticisi.YUVA_SAYISI + 1))
 	devam_sirasi.add_child(_yuva_dugmesi)
@@ -462,7 +462,7 @@ func _bilgi_paneli_olustur(baslik_metni: String, simge: String, govde_metni: Str
 	govde.text = govde_metni
 	govde.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	govde.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	govde.add_theme_font_size_override("font_size", METIN_YAZI_BOYUTU)
+	ArayuzTemasi.yazi_ayarla(govde, METIN_YAZI_BOYUTU)
 	govde.add_theme_constant_override("paragraph_spacing", PARAGRAF_ARALIGI)
 	kaydirici.add_child(govde)
 
@@ -576,7 +576,7 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 
 	dikey.add_child(izgara)
 	_tema = _dugme_ekle(izgara, "")
-	_tema.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_tema, ArayuzTemasi.YAZI_KUCUK)
 	_tema.pressed.connect(_temayi_degistir)
 	_modeller = _dugme_ekle(izgara, "")
 	_modeller.toggle_mode = true
@@ -641,6 +641,13 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		Dil.uygula(Ayarlar.dil)
 		get_tree().reload_current_scene.call_deferred())
 
+	# Yazı boyutu (TASARIM 10h): bütün arayüz yeni boyutla kurulsun diye sahne yeniden kurulur.
+	var yazi_boyutu: Button = _dugme_ekle(izgara, "Yazı boyutu: Büyük" if Ayarlar.yazi_buyuk else "Yazı boyutu: Normal")
+	yazi_boyutu.pressed.connect(func() -> void:
+		Ayarlar.yazi_buyuk = not Ayarlar.yazi_buyuk
+		Ayarlar.kaydet()
+		get_tree().reload_current_scene.call_deferred())
+
 	# Ses paketi: açık paketler arasında döner (kilitliler mağazada; TASARIM 10e-3).
 	_ses_paketi = _dugme_ekle(izgara, "")
 	_ses_paketi.pressed.connect(func() -> void:
@@ -649,10 +656,12 @@ func _ayarlar_paneli_olustur() -> CenterContainer:
 		_ayar_yazilarini_yenile()
 		ses_paketi_degisti.emit())
 
-	var kapat: Button = _dugme_ekle(izgara, "Kapat")
+	# Kapat başlıkta (satır sayısı ekrana sığsın). Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve
+	# müzik, rehber ve kayıt, lisanslar ve dil, yazı boyutu ve ses paketi.
+	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
+	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kapat.pressed.connect(func() -> void: _alt_paneli_kapat(ortalayici))
-	# Sıralar: animasyon ve grafik, tema ve 3B, sessiz ve müzik, rehber ve kayıt, lisanslar ve dil,
-	# ses paketi ve kapat.
+	panel.sag_alan.add_child(kapat)
 	izgara.move_child(_grafik, 1)
 
 	ortalayici.hide()

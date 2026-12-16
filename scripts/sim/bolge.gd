@@ -49,6 +49,9 @@ var isyan: float = 0.0
 ## Liman seviyesi (0-3; yalnızca kıyı bölgelerinde). Ticaret kapasitesini ve anlaşmaların
 ## değerini artırır (bkz. Ticaret). Başlangıç seviyesi data/trade.json'dan gelir.
 var liman: int = 0
+## Altyapı (yol) seviyesi (0-2; TASARIM 8n): yürüyüşü hızlandırır, ikmali bir bölge öteye taşır.
+## Bölge el değiştirince kalır.
+var altyapi: int = 0
 ## Bölge, en az bir kıyı (deniz) sınırına değiyor mu?
 var kiyi: bool = false
 ## Bölge adının ve işaretlerinin çizileceği nokta (en büyük çokgenin içinde).

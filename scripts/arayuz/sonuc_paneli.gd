@@ -34,7 +34,7 @@ func _ready() -> void:
 	dikey.add_child(_baslik)
 
 	_metin = Bilesenler.ikincil_yazi()
-	_metin.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_GOVDE)
+	ArayuzTemasi.yazi_ayarla(_metin, ArayuzTemasi.YAZI_GOVDE)
 	_metin.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_metin.custom_minimum_size = Vector2(METIN_GENISLIGI, 0.0)

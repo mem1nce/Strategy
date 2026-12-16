@@ -81,6 +81,13 @@ func yol_suresi(yol: Array[String]) -> float:
 	return toplam
 
 
+## İki komşu bölge arasındaki tek adımın süresi (saat; bağlantı yoksa 0).
+func adim_suresi(bolge_a: String, bolge_b: String) -> float:
+	if not _bolge_id.has(bolge_a) or not _bolge_id.has(bolge_b):
+		return 0.0
+	return _compute_cost(_bolge_id[bolge_a], _bolge_id[bolge_b])
+
+
 ## Verilen bölgeleri (geçilemez) ve bölge çiftleri arasındaki bağlantıları geçici olarak kapatır;
 ## geri_ac() için gereken kaydı döndürür (ör. düşmanın tuttuğu geçitler, bkz. Oyun.birlikleri_yurut).
 func gecici_kapat(bolgeler: Array[String], ciftler: Array[Vector2i]) -> Dictionary:

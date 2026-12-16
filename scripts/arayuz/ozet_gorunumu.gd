@@ -73,8 +73,8 @@ func goster(ozet: Dictionary) -> void:
 func _satir(simge: String, etiket: String, deger: String, yon: int = 0) -> void:
 	var satir: IstatistikSatiri = IstatistikSatiri.new(simge, etiket)
 	satir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	satir.etiket.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_MINIK)
-	satir.deger.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_MINIK)
+	ArayuzTemasi.yazi_ayarla(satir.etiket, ArayuzTemasi.YAZI_MINIK)
+	ArayuzTemasi.yazi_ayarla(satir.deger, ArayuzTemasi.YAZI_MINIK)
 	var renk: Color = ArayuzTemasi.YAZI
 	if yon > 0:
 		renk = ArayuzTemasi.BASARI

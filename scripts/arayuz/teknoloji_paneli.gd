@@ -57,7 +57,7 @@ func _ready() -> void:
 			var kutu: Button = Button.new()
 			kutu.custom_minimum_size = KUTU_BOYUTU
 			kutu.focus_mode = Control.FOCUS_NONE
-			kutu.add_theme_font_size_override("font_size", KUTU_YAZI_BOYUTU)
+			ArayuzTemasi.yazi_ayarla(kutu, KUTU_YAZI_BOYUTU)
 			kutu.add_theme_color_override("font_disabled_color", KAPALI_YAZI_RENGI)
 			kutu.pressed.connect(func() -> void: arastirma_istendi.emit(dal))
 			satir.add_child(kutu)

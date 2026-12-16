@@ -55,7 +55,8 @@ sonra kod.
 
 7. **Yeni her ekran ve panel [STIL.md](STIL.md)'ye ve ortak temaya uyar.**
    - Renk, yazı tipi, yazı boyutu, boşluk ve köşe yarıçapı `ArayuzTemasi` sabitlerinden
-     alınır; koda elle renk ya da boyut yazılmaz.
+     alınır; koda elle renk ya da boyut yazılmaz. Yazı boyutu `ArayuzTemasi.yazi_ayarla(düğüm, YAZI_…)`
+     ile verilir ki "Yazı boyutu: Büyük" ayarı uygulansın (TASARIM 10h).
    - Düğme, kart, başlıklı panel, istatistik satırı, sekme, ilerleme çubuğu, rozet ve
      bildirim kartı `Bilesenler` / `BaslikliPanel` / `IstatistikSatiri` / `SekmeGrubu`
      bileşenleriyle kurulur. Simgeler `art/icons/` altındadır ve `tools/simgeler_uret.py`

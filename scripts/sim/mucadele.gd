@@ -8,8 +8,10 @@ const TANIM_DOSYASI: String = "res://data/challenges.json"
 const KAYIT_DOSYASI: String = "user://mucadeleler.json"
 const YILDIZ_SAYISI: int = 3
 ## Değeri çok olanın iyi olduğu ölçüler; ötekilerde az olan iyidir.
-const COK_IYI_OLCULER: Array[String] = ["bolge", "gelir", "alinan"]
-const OLCULER: Array[String] = ["bolge", "kayip", "gelir", "guc_sirasi", "alinan"]
+const COK_IYI_OLCULER: Array[String] = ["bolge", "gelir", "alinan", "kazanilan"]
+const OLCULER: Array[String] = ["bolge", "kayip", "gelir", "guc_sirasi", "alinan", "kazanilan"]
+## Günün mücadelesinin id öneki; ardından yerel tarih gelir ("gunluk_2026-12-16"; TASARIM 5c-1).
+const GUNLUK_ONEKI: String = "gunluk_"
 ## Çoğunlukla yalnızca kötüleşen ölçüler: göstergede sıradaki yıldızın eşiği yerine eldeki
 ## yıldızları korumanın sınırı gösterilir.
 const KORUNAN_OLCULER: Array[String] = ["kayip"]
@@ -43,10 +45,52 @@ static func tanimlar() -> Array[Dictionary]:
 
 
 static func tanim(mucadele_id: String) -> Dictionary:
+	if mucadele_id.begins_with(GUNLUK_ONEKI):
+		return gunluk_tanim(mucadele_id.trim_prefix(GUNLUK_ONEKI))
 	for t: Dictionary in tanimlar():
 		if t["id"] == mucadele_id:
 			return t
 	return {}
+
+
+## Bugünün (cihazın yerel tarihi) günlük mücadele id'si.
+static func bugunku_gunluk_id() -> String:
+	return GUNLUK_ONEKI + Time.get_date_string_from_system()
+
+
+## "YYYY-AA-GG" tarihinin günlük mücadelesi: havuzdan, tarih metninin FNV-1a özetiyle tohumlanan
+## üreteçle seçilir; her cihazda aynıdır. Tarih ya da havuz bozuksa boş sözlük.
+static func gunluk_tanim(tarih: String) -> Dictionary:
+	var havuz: Dictionary = VeriOkuyucu.sozluk_oku(TANIM_DOSYASI).get("gunluk", {})
+	var ulkeler: Array = havuz.get("ulkeler", [])
+	var zorluklar: Array = havuz.get("zorluklar", [Zorluk.VARSAYILAN])
+	var secenekler: Array = havuz.get("secenekler", [])
+	if tarih.length() != 10 or ulkeler.is_empty() or secenekler.is_empty():
+		return {}
+	var uretec: RandomNumberGenerator = RandomNumberGenerator.new()
+	uretec.seed = tarih_tohumu(tarih)
+	var secenek: Dictionary = secenekler[uretec.randi_range(0, secenekler.size() - 1)]
+	return {
+		"id": GUNLUK_ONEKI + tarih,
+		"ad": Dil.m("Günün mücadelesi"),
+		"aciklama": Dil.m("Bugün herkes aynı ülke ve hedefle oynar. Yarın yeni bir mücadele gelir."),
+		"simge": "tarih",
+		"ulke": str(ulkeler[uretec.randi_range(0, ulkeler.size() - 1)]),
+		"senaryo": "serbest",
+		"zorluk": str(zorluklar[uretec.randi_range(0, zorluklar.size() - 1)]),
+		"sure_gun": int(secenek.get("sure_gun", 1095)),
+		"olcu": "kazanilan",
+		"yildizlar": (secenek.get("yildizlar", [3, 6, 10]) as Array).duplicate(),
+		"tarih": tarih,
+	}
+
+
+## Metnin 32 bitlik FNV-1a özeti (String.hash'e bağlı kalmamak için elle; her cihazda aynı).
+static func tarih_tohumu(metin: String) -> int:
+	var ozet: int = 2166136261
+	for bayt: int in metin.to_utf8_buffer():
+		ozet = ((ozet ^ bayt) * 16777619) & 0xFFFFFFFF
+	return ozet
 
 
 ## Ölçünün değeri çok olan mı iyidir?
@@ -202,6 +246,8 @@ func olc(oyun: Oyun) -> float:
 					if oyun.dunya.bolgeler[bolge_id].sahip == oyuncu:
 						sayi += 1
 			return sayi
+		"kazanilan":
+			return oyun.dunya.ulkenin_bolge_sayisi(oyuncu) - baslangic_bolgeleri.size()
 		"kayip":
 			var sayi: int = 0
 			for bolge_id: String in baslangic_bolgeleri:

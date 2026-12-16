@@ -62,10 +62,10 @@ func _draw() -> void:
 
 func _yaz(metin: String, konum: Vector2, hiza: HorizontalAlignment, renk: Color) -> void:
 	var font: Font = ArayuzTemasi.arayuz_fontu(600)
-	var genislik: float = font.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.YAZI_MINIK).x
+	var genislik: float = font.get_string_size(metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.yazi(ArayuzTemasi.YAZI_MINIK)).x
 	var kayma: float = 0.0
 	if hiza == HORIZONTAL_ALIGNMENT_RIGHT:
 		kayma = -genislik
 	elif hiza == HORIZONTAL_ALIGNMENT_CENTER:
 		kayma = -genislik * 0.5
-	draw_string(font, konum + Vector2(kayma, 0.0), metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.YAZI_MINIK, renk)
+	draw_string(font, konum + Vector2(kayma, 0.0), metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.yazi(ArayuzTemasi.YAZI_MINIK), renk)

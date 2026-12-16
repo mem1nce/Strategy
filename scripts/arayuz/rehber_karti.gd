@@ -41,7 +41,7 @@ func _ready() -> void:
 	ust.add_child(_rozet_yeri)
 	_metin = Label.new()
 	_metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_metin.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_metin, ArayuzTemasi.YAZI_KUCUK)
 	_metin.add_theme_color_override("font_color", ArayuzTemasi.IKINCIL_YAZI)
 	yazilar.add_child(_metin)
 	var dugmeler: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
@@ -51,7 +51,7 @@ func _ready() -> void:
 	anladim.pressed.connect(func() -> void: anladim_basildi.emit())
 	dugmeler.add_child(anladim)
 	var atla: Button = Bilesenler.ikincil_dugme("Rehberi kapat", "", DUGME_BOYUTU)
-	atla.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(atla, ArayuzTemasi.YAZI_KUCUK)
 	atla.pressed.connect(func() -> void: atla_basildi.emit())
 	dugmeler.add_child(atla)
 	hide()

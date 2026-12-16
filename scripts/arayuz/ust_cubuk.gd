@@ -183,6 +183,8 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 			tur_adi = "Filo"
 		InsaIsi.Tur.KANAT:
 			tur_adi = "Hava kanadı"
+		InsaIsi.Tur.ALTYAPI:
+			tur_adi = "Yol"
 	var metin: String = Dil.m("%s · %d sa") % [tur_adi, is_.kalan_saat]
 	if kuyrukta_baska > 1:
 		metin += Dil.m("  +%d sırada") % (kuyrukta_baska - 1)
@@ -281,7 +283,7 @@ func _zaman_hapini_kur() -> void:
 	tarih.add_child(Simgeler.dugum("tarih", 30.0))
 	_tarih = Label.new()
 	_tarih.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	_tarih.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_tarih, ArayuzTemasi.YAZI_KUCUK)
 	tarih.add_child(_tarih)
 	sira.add_child(tarih)
 

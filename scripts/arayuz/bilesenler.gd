@@ -34,7 +34,7 @@ static func arac_dugmesi(metin: String, simge: String, boyut: Vector2 = Vector2(
 	dugme.toggle_mode = true
 	dugme.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dugme.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_MINIK)
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_MINIK)
 	dugme.add_theme_constant_override("icon_max_width", 36)
 	return dugme
 
@@ -47,7 +47,7 @@ static func simgeli_deger(simge: String, renk: Color = ArayuzTemasi.YAZI) -> HBo
 	sonuc.add_child(Simgeler.dugum(simge, 28.0, ArayuzTemasi.IKINCIL_YAZI))
 	var yazi: Label = Label.new()
 	yazi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	yazi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(yazi, ArayuzTemasi.YAZI_KUCUK)
 	yazi.add_theme_color_override("font_color", renk)
 	sonuc.add_child(yazi)
 	return sonuc
@@ -104,7 +104,7 @@ static func baslik(metin: String, boyut: int = ArayuzTemasi.YAZI_BASLIK) -> Labe
 	yazi.text = metin
 	yazi.theme_type_variation = ArayuzTemasi.BASLIK_YAZISI
 	if boyut != ArayuzTemasi.YAZI_BASLIK:
-		yazi.add_theme_font_size_override("font_size", boyut)
+		ArayuzTemasi.yazi_ayarla(yazi, boyut)
 	return yazi
 
 

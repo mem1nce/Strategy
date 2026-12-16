@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube, komutan, kukla, yuva, politika. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube, komutan, kukla, yuva, politika, altyapi, istihbarat, yazi, gunluk. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -24,6 +24,7 @@ func _initialize() -> void:
 	Ayarlar.yukle()
 	Ayarlar.dil = argumanlar[2] if argumanlar.size() > 2 else "tr"
 	Ayarlar.rehber_adimi = -1
+	Ayarlar.yazi_buyuk = _asama == "yazi"
 	Ayarlar.kaydet()
 	_calistir.call_deferred()
 
@@ -75,7 +76,17 @@ func _calistir() -> void:
 			await _yuva(ana)
 		"politika":
 			await _politika(ana, menu)
+		"altyapi":
+			await _altyapi(ana, menu)
+		"istihbarat":
+			await _istihbarat(ana, menu)
+		"yazi":
+			await _yazi(ana, menu)
+		"gunluk":
+			await _gunluk(ana, menu)
 	Magaza.sahip_olunanlar = {}
+	Ayarlar.yazi_buyuk = false
+	Ayarlar.kaydet()
 	quit(0)
 
 
@@ -230,6 +241,89 @@ func _politika(ana: Node, menu: AnaMenu) -> void:
 	await _cek("o2_politikalar", 40)
 	ana.call("_politika_secildi", Politikalar.ASKERLIK, "seferberlik")
 	await _cek("o3_seferberlik", 40)
+
+
+## Altyapı (TASARIM 8n): tümensiz bölgenin panelinde "Yol" düğmesi, sonra tümenli panelde yol sıralanmış.
+func _altyapi(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	oyun.hazineler["TUR"] = 2000.0
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["TUR"].anakara_kutusu.grow(200.0))
+	var bos: String = ""
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
+		if oyun.bolgedeki_birlikler(bolge.id).is_empty():
+			bos = bolge.id
+			break
+	ana.call("_bolgeyi_sec", bos)
+	await _cek("y1_bolge_yol", 60)
+	ana.call("_insa_istendi", "yol")
+	await _cek("y2_yol_siralandi", 30)
+	var baskent: String = oyun.dunya.ulkeler["TUR"].baskent_bolgesi
+	oyun.dunya.bolgeler[baskent].altyapi = 2
+	ana.call("_bolgeyi_sec", baskent)
+	await _cek("y3_tumenli_tam", 30)
+
+
+## İstihbarat (TASARIM 8o): Yunanistan'ın Diplomasi panelinde "Casus ağı kur", kuruluyor, sonra
+## dolmuş ağla sisin içi görünür.
+func _istihbarat(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	oyun.savas_sisi = true
+	oyun.hazineler["TUR"] = 1000.0
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["ESP"].anakara_kutusu.grow(900.0))
+	var arayuz: Node = ana.get("_arayuz")
+	arayuz.call("diplomasiyi_goster", ana.call("_diplomasi_ozeti", "ESP"))
+	await _cek("i1_casus_kur", 60)
+	ana.call("_diplomasi_eylemi", "ESP", "casus")
+	await _cek("i2_kuruluyor", 30)
+	oyun.istihbarat.aglar["TUR"]["ESP"] = 1.0
+	oyun._oyuncu_gorunurlugunu_guncelle()
+	arayuz.call("acik_paneli_kapat")
+	await _cek("i3_sis_acildi", 40)
+
+
+## Yazı boyutu (TASARIM 10h): "Büyük" yazıyla ayarlar, bölge/tümen paneli ve diplomasi paneli.
+func _yazi(ana: Node, menu: AnaMenu) -> void:
+	menu.call("_alt_paneli_ac", menu.get("_ayarlar_paneli"))
+	await _cek("z1_ayarlar", 40)
+	menu.call("_alt_paneli_kapat", menu.get("_ayarlar_paneli"))
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["TUR"].anakara_kutusu.grow(200.0))
+	ana.call("_bolgeyi_sec", oyun.dunya.ulkeler["TUR"].baskent_bolgesi)
+	await _cek("z2_tumen_paneli", 60)
+	var bos: String = ""
+	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
+		if oyun.bolgedeki_birlikler(bolge.id).is_empty():
+			bos = bolge.id
+			break
+	ana.call("_bolgeyi_sec", bos)
+	await _cek("z3_bolge_paneli", 30)
+	var arayuz: Node = ana.get("_arayuz")
+	arayuz.call("diplomasiyi_goster", ana.call("_diplomasi_ozeti", "GRC"))
+	await _cek("z4_diplomasi", 40)
+	arayuz.call("butceyi_goster", ana.call("_butce_ozeti"))
+	await _cek("z5_butce", 40)
+
+
+## Günün mücadelesi (TASARIM 5c-1): mücadeleler ekranının başında günlük kart, sonra oyundaki gösterge.
+func _gunluk(ana: Node, menu: AnaMenu) -> void:
+	menu.call("_alt_paneli_ac", menu.get("_mucadele_paneli"))
+	await _cek("g1_mucadeleler", 40)
+	menu.call("_alt_paneli_kapat", menu.get("_mucadele_paneli"))
+	menu.call("_mucadele_basla_basildi", Mucadele.bugunku_gunluk_id())
+	await _bekle(90)
+	await _cek("g2_gosterge", 40)
 
 
 ## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle

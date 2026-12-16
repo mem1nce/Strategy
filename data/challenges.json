@@ -15,5 +15,16 @@
 		{"id": "cemberin_ortasi", "ad": "Çemberin ortasında", "aciklama": "Dünyanın dört bir yanında savaşlar başlamış. İki yılda kargaşadan yararlanıp büyü; fazla hırslanırsan her şeyi kaybedebilirsin.", "simge": "muharebe", "ulke": "TUR", "senaryo": "ates_cemberi", "zorluk": "normal", "sure_gun": 730, "olcu": "bolge", "yildizlar": [24, 28, 34]},
 		{"id": "karsi_hamle", "ad": "Karşı hamle", "aciklama": "Büyük komşun bir ay sonra sana savaş açacak. Hazırlan, sonra bir yıl içinde onun topraklarını al.", "simge": "savas", "ulke": "MAR", "senaryo": "serbest", "zorluk": "normal", "sure_gun": 395, "olcu": "alinan", "savas": ["DZA"], "savas_gun": 30, "yildizlar": [12, 16, 20]},
 		{"id": "uc_cephe", "ad": "Üç cephe", "aciklama": "Üç komşun altı ay sonra birlikte saldıracak ve bir yıl barışa yanaşmayacak. Bu paketin en zoru: hazırlan ve dayan.", "simge": "tahkimat", "ulke": "ZWE", "senaryo": "serbest", "zorluk": "normal", "sure_gun": 910, "olcu": "kayip", "savas": ["MOZ", "BWA", "ZMB"], "savas_gun": 180, "barissiz_gun": 365, "yildizlar": [6, 3, 1]}
-	]
+	],
+	"gunluk": {
+		"not": "Günün mücadelesi (TASARIM 5c-1): tarih tohumuyla bir ülke, zorluk ve seçenek seçilir; ölçü 'kazanilan'.",
+		"ulkeler": ["HUN", "ROU", "BGR", "SRB", "AUT", "CZE", "GRC", "PRT", "KEN", "ETH", "NGA", "GHA",
+			"CMR", "COL", "PER", "CHL", "VNM", "THA", "MYS", "IRQ", "SYR", "MAR", "PAK", "BOL", "PRY", "TUN"],
+		"zorluklar": ["kolay", "normal", "normal", "zor"],
+		"secenekler": [
+			{"sure_gun": 730, "yildizlar": [2, 4, 7]},
+			{"sure_gun": 1095, "yildizlar": [3, 6, 10]},
+			{"sure_gun": 1825, "yildizlar": [5, 9, 14]}
+		]
+	}
 }

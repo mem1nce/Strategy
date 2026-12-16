@@ -27,6 +27,8 @@ const YAZI_ALT_BASLIK: int = 34
 const YAZI_GOVDE: int = 30
 const YAZI_KUCUK: int = 25
 const YAZI_MINIK: int = 21
+## "Yazı boyutu: Büyük" ayarında bütün yazı boyutlarının çarpanı.
+const YAZI_BUYUK_OLCEGI: float = 1.12
 
 # --- Boşluk ızgarası, köşe, gölge (STIL.md) -----------------------------------
 const BOSLUK_1: int = 8
@@ -73,10 +75,28 @@ const CINZEL: String = "res://assets/fonts/Cinzel.ttf"
 
 ## Tek paylaşılan Theme kaynağı; ilk çağrıda kurulur, sonrasında aynı nesne döner.
 static var _tema: Theme = null
+static var _tema_olcegi: float = 1.0
 static var _yazi_tipleri: Dictionary[String, Font] = {}
 
 
 ## Arayüz yazı tipi (Inter) verilen ağırlıkta (400 normal, 600 yarı kalın).
+## Yazı boyutu ayarının çarpanı (TASARIM 10h): "Büyük"te YAZI_BUYUK_OLCEGI.
+static func yazi_olcegi() -> float:
+	return YAZI_BUYUK_OLCEGI if Ayarlar.yazi_buyuk else 1.0
+
+
+## Bir yazı boyutunun ayara göre ölçeklenmiş hâli (okunan yazılar, yani Label'lar için).
+static func yazi(boyut: int) -> int:
+	return roundi(boyut * yazi_olcegi())
+
+
+## Düğüme yazı boyutu verir: Label ve RichTextLabel ayara göre büyür; düğmelerin yazısı sabit kalır,
+## çünkü düğme boyutları ekrana sığacak biçimde sabittir (TASARIM 10h).
+static func yazi_ayarla(dugum: Control, boyut: int) -> void:
+	var olcekli: bool = dugum is Label or dugum is RichTextLabel
+	dugum.add_theme_font_size_override("font_size", yazi(boyut) if olcekli else boyut)
+
+
 static func arayuz_fontu(agirlik: int = 400) -> Font:
 	return _font(INTER, agirlik)
 
@@ -102,11 +122,14 @@ static func _font(yol: String, agirlik: int) -> Font:
 
 
 static func olustur() -> Theme:
-	if _tema != null:
+	# Yazı boyutu ayarı değişince (sahne yeniden kurulurken) tema yeniden oluşturulur.
+	if _tema != null and is_equal_approx(_tema_olcegi, yazi_olcegi()):
 		return _tema
+	_tema_olcegi = yazi_olcegi()
 	var tema: Theme = Theme.new()
 	tema.default_font = arayuz_fontu(400)
 	tema.default_font_size = YAZI_GOVDE
+	tema.set_font_size("font_size", "Label", yazi(YAZI_GOVDE))
 
 	# Paneller: yüzey zemin, ince kenar, gölge.
 	var panel: StyleBoxFlat = kutu(YUZEY, KOSE_BUYUK, BOSLUK_3)
@@ -133,15 +156,15 @@ static func olustur() -> Theme:
 	tema.set_color("font_color", "Label", YAZI)
 	tema.set_type_variation(BASLIK_YAZISI, "Label")
 	tema.set_font("font", BASLIK_YAZISI, baslik_fontu(700))
-	tema.set_font_size("font_size", BASLIK_YAZISI, YAZI_BASLIK)
+	tema.set_font_size("font_size", BASLIK_YAZISI, yazi(YAZI_BASLIK))
 	tema.set_type_variation(ALT_BASLIK_YAZISI, "Label")
 	tema.set_font("font", ALT_BASLIK_YAZISI, arayuz_fontu(600))
-	tema.set_font_size("font_size", ALT_BASLIK_YAZISI, YAZI_ALT_BASLIK)
+	tema.set_font_size("font_size", ALT_BASLIK_YAZISI, yazi(YAZI_ALT_BASLIK))
 	tema.set_type_variation(IKINCIL_YAZI_TURU, "Label")
 	tema.set_color("font_color", IKINCIL_YAZI_TURU, IKINCIL_YAZI)
-	tema.set_font_size("font_size", IKINCIL_YAZI_TURU, YAZI_KUCUK)
+	tema.set_font_size("font_size", IKINCIL_YAZI_TURU, yazi(YAZI_KUCUK))
 	tema.set_type_variation(MINIK_YAZI_TURU, "Label")
-	tema.set_font_size("font_size", MINIK_YAZI_TURU, YAZI_MINIK)
+	tema.set_font_size("font_size", MINIK_YAZI_TURU, yazi(YAZI_MINIK))
 
 	# İkincil (varsayılan) düğme. Dokunmatik ekranda "üzerine gelme" olmadığı için hover
 	# görünümü normalle aynıdır. Toggle düğmenin basılı (açık) hâli vurgu rengindedir.

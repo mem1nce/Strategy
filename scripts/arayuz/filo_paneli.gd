@@ -52,18 +52,18 @@ func _ready() -> void:
 	guc_sirasi.add_child(_guc)
 	_guc_yazisi = Label.new()
 	_guc_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	_guc_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_guc_yazisi, ArayuzTemasi.YAZI_KUCUK)
 	guc_sirasi.add_child(_guc_yazisi)
 	_durum = Bilesenler.ikincil_yazi()
 	bilgi.add_child(_durum)
 
 	var ayir: Button = Bilesenler.ikincil_dugme("Yarısını\nayır", "", DUGME_BOYUTU)
-	ayir.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(ayir, ArayuzTemasi.YAZI_KUCUK)
 	ayir.pressed.connect(func() -> void: yarisini_ayir_basildi.emit())
 	yatay.add_child(ayir)
 	var terhis: Button = Bilesenler.ikincil_dugme("Terhis\net", "", DUGME_BOYUTU)
 	terhis.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
-	terhis.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(terhis, ArayuzTemasi.YAZI_KUCUK)
 	terhis.pressed.connect(func() -> void:
 		_terhis_onayi.dialog_text = Dil.m("%d filo terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez.") % _gosterilen_sayi
 		_terhis_onayi.popup_centered())

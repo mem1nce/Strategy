@@ -737,6 +737,10 @@ func _insa_istendi(tur: String) -> void:
 		_siralama_sonucunu_bildir(_oyun.liman_sirala(ulke_id, _secili_bolge_id), "Liman",
 				_oyun.ticaret.liman_maliyeti(liman))
 		_tahkimat_dugmesini_guncelle()
+	elif tur == "yol":
+		var yol: int = _oyun.sonraki_altyapi_seviyesi(ulke_id, _secili_bolge_id)
+		_siralama_sonucunu_bildir(_oyun.altyapi_sirala(ulke_id, _secili_bolge_id), "Yol", _oyun.altyapi_maliyeti(yol))
+		_tahkimat_dugmesini_guncelle()
 	elif tur == "tahkimat":
 		var seviye: int = _oyun.sonraki_tahkimat_seviyesi(ulke_id, _secili_bolge_id)
 		_siralama_sonucunu_bildir(_oyun.tahkimat_sirala(ulke_id, _secili_bolge_id), "Tahkimat",
@@ -791,6 +795,9 @@ func _tahkimat_dugmesini_guncelle() -> void:
 	var liman: int = _oyun.sonraki_liman_seviyesi(_oyun.oyuncu_ulkesi, _secili_bolge_id)
 	InsaDugmeleri.liman_durumunu_ayarla(_oyun.ticaret.kiyi_bolgeleri.has(_secili_bolge_id), bolge.liman,
 			_oyun.ticaret.liman_maliyeti(liman) if liman > 0 else 0.0)
+	var yol: int = _oyun.sonraki_altyapi_seviyesi(_oyun.oyuncu_ulkesi, _secili_bolge_id)
+	InsaDugmeleri.yol_durumunu_ayarla(bolge.altyapi, _oyun.altyapi_maliyeti(yol) if yol > 0 else 0.0,
+			_oyun.altyapi_azami_seviye())
 	_arayuz.filo_secenegini_ayarla(_oyun.donanma.filo_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi, _secili_bolge_id),
 			_oyun.donanma.maliyet, _oyun.donanma.sure_saat)
 
@@ -805,7 +812,7 @@ func _tahkimat_degisti(bolge_id: String) -> void:
 	else:
 		# Birlik kartı açık: seçimi ("Yarısını ayır" ile küçülmüş olabilir) bozmadan yenile.
 		_arayuz.birligi_goster(_oyun.dunya.bolgeler[bolge_id], _secili_birlikler,
-				_oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi])
+				_oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi], _oyun.komutan_durumu(_secili_birlikler))
 
 
 ## "Teknoloji" düğmesi açıldı: alt panel aynı yeri kapladığı için seçim kaldırılır.
@@ -1226,6 +1233,8 @@ func _diplomasi_ozeti(ulke_id: String) -> Dictionary:
 		"ittifak_dolu": d.ittifak_sayisi(ben) >= d.azami_muttefik or d.ittifak_sayisi(ulke_id) >= d.azami_muttefik,
 		"kukla_bagimsizlik": roundi(d.bagimsizlik(ulke_id)) if d.efendisi(ulke_id) == ben else -1,
 		"efendi": _oyun.dunya.ulkeler[d.efendisi(ulke_id)].ad if d.kukla_mi(ulke_id) and d.efendisi(ulke_id) != ben else "",
+		"casus": _oyun.istihbarat.doluluk(ben, ulke_id),
+		"casus_bedeli": roundi(_oyun.istihbarat.kurma_bedeli),
 	}
 
 
@@ -1269,6 +1278,17 @@ func _diplomasi_eylemi(ulke_id: String, eylem: String) -> void:
 			_ticaret_anlasmasi_istendi(ulke_id, eylem == "ticaret")
 		"ambargo", "ambargo_kaldir":
 			_ambargo_istendi(ulke_id, eylem == "ambargo")
+		"casus":
+			var vardi: bool = _oyun.istihbarat.doluluk(ben, ulke_id) >= 0.0
+			var neden: String = _oyun.casus_agi_degistir(ulke_id)
+			if neden != "":
+				_ses.cal("hata")
+				_arayuz.bildirim_goster(Dil.m(neden), ulke.baskent_bolgesi)
+			else:
+				_ses.cal("onay")
+				_arayuz.bildirim_goster((Dil.m("%s içindeki casus ağını dağıttın.") if vardi
+						else Dil.m("%s içinde casus ağı kuruluyor (%d gün).")) % ([ulke.ad] if vardi
+						else [ulke.ad, _oyun.istihbarat.kurulum_gun]), ulke.baskent_bolgesi)
 	_diplomasi_panelini_yenile()
 
 
@@ -1633,7 +1653,8 @@ func _yarisini_ayir_istendi() -> void:
 		return
 	_secili_birlikler = ayrilan
 	var bolge: Bolge = _oyun.dunya.bolgeler[bolge_id]
-	_arayuz.birligi_goster(bolge, _secili_birlikler, _oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi])
+	_arayuz.birligi_goster(bolge, _secili_birlikler, _oyun.dunya.ulkeler[_oyun.oyuncu_ulkesi],
+			_oyun.komutan_durumu(_secili_birlikler))
 
 
 ## Oyuncu ülkesini seçti: ülke işaretlenir, kamera oraya kayar, zaman düğmeleri açılır.

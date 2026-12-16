@@ -124,7 +124,7 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 
 
 func _kucuk_yazi(dugme: Button) -> void:
-	dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
 
 
 ## `ozet`: {"ulke": Ulke, "sart": Baris.sart_ozeti() sözlüğü, "bolge_adlari": Array[String],

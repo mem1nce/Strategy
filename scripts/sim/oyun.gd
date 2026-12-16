@@ -129,6 +129,12 @@ var _tahkimat_azami: int = 3
 var _tahkimat_avantaji: float = 0.15
 var _tahkimat_taban_maliyet: float = 80.0
 var _tahkimat_suresi_saat: int = 240
+## Altyapı (TASARIM 8n).
+var _altyapi_azami: int = 2
+var _altyapi_taban_maliyet: float = 150.0
+var _altyapi_suresi_saat: int = 240
+var _altyapi_hiz_payi: float = 0.15
+var _yz_altyapi_olasiligi: float = 0.03
 ## Yeni kurulan tümenin başlangıç gücü (OrduKurucu'nun kullandığı değerle aynı; bkz.
 ## data/balance.json -> "ordu").
 var _baslangic_gucu: float = 100.0
@@ -244,6 +250,8 @@ var duzen: HaritaDuzeni = HaritaDuzeni.new()
 var komutanlar: Komutanlar = Komutanlar.new()
 ## Ülke politikaları (TASARIM 8m).
 var politikalar: Politikalar = Politikalar.new()
+## Casus ağları (TASARIM 8o).
+var istihbarat: Istihbarat = Istihbarat.new()
 ## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
 var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
@@ -320,6 +328,12 @@ func _init(yeni_dunya: Dunya) -> void:
 	_tahkimat_avantaji = float(tahkimat_ayarlari.get("seviye_avantaji", _tahkimat_avantaji))
 	_tahkimat_taban_maliyet = float(tahkimat_ayarlari.get("taban_maliyet", _tahkimat_taban_maliyet))
 	_tahkimat_suresi_saat = int(tahkimat_ayarlari.get("sure_saat", _tahkimat_suresi_saat))
+	var altyapi_ayarlari: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("altyapi", {})
+	_altyapi_azami = int(altyapi_ayarlari.get("azami_seviye", _altyapi_azami))
+	_altyapi_taban_maliyet = float(altyapi_ayarlari.get("taban_maliyet", _altyapi_taban_maliyet))
+	_altyapi_suresi_saat = int(altyapi_ayarlari.get("sure_saat", _altyapi_suresi_saat))
+	_altyapi_hiz_payi = float(altyapi_ayarlari.get("hiz_payi", _altyapi_hiz_payi))
+	_yz_altyapi_olasiligi = float(altyapi_ayarlari.get("yz_olasilik", _yz_altyapi_olasiligi))
 	birlikler_degisti.connect(_oyuncu_gorunurlugunu_guncelle)
 	bolge_sahipligi_degisti.connect(_oyuncu_gorunurlugunu_guncelle)
 	# Lambda değil yöntem bağlanır: kendine bağlı bir lambda Oyun'u kendi sinyalinde tutup
@@ -397,7 +411,9 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 func _yola_cikar(tasinacaklar: Array[Birlik], yol: Array[String], su_anki_saat: int) -> void:
 	var sahip: String = tasinacaklar[0].sahip
 	var hedef_bolge_id: String = yol[yol.size() - 1]
-	var sure: float = dunya.yol_bulucu.yol_suresi(yol)
+	var sure: float = 0.0
+	for i: int in yol.size() - 1:
+		sure += dunya.yol_bulucu.adim_suresi(yol[i], yol[i + 1]) * altyapi_hiz_carpani(yol[i], yol[i + 1])
 	# Yığın en yavaş türünün hızıyla yürür; Lojistik teknolojisi süreyi kısaltır.
 	var carpan: float = 0.0
 	for birlik: Birlik in tasinacaklar:
@@ -834,13 +850,24 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 	return toplam
 
 
+## Bir sınırı geçerken adım süresinin çarpanı: iki bölgenin altyapısından küçüğü kadar seviye başına
+## `_altyapi_hiz_payi` kısalır (TASARIM 8n).
+func altyapi_hiz_carpani(bolge_a: String, bolge_b: String) -> float:
+	var a: Bolge = dunya.bolgeler.get(bolge_a)
+	var b: Bolge = dunya.bolgeler.get(bolge_b)
+	if a == null or b == null:
+		return 1.0
+	return 1.0 - _altyapi_hiz_payi * mini(a.altyapi, b.altyapi)
+
+
 ## Bölgede savunanın araziden aldığı çarpan (dağda ×1,3).
 func arazi_savunma_carpani(bolge_id: String) -> float:
 	return _dag_savunma if dunya.arazi_turu(bolge_id) == "dag" else 1.0
 
 
 ## İkmal (TASARIM 8c): duran tümen, bölgesi kendisinin ya da müttefikinin ise, böyle bir bölgeye
-## kara komşusuysa ya da o kıyıda kendi filosu duruyorsa ikmallidir.
+## kara komşusuysa, o kıyıda kendi filosu duruyorsa ya da iki adım ötede yollu (altyapı ≥ 1) böyle bir
+## bölge varsa ikmallidir.
 func ikmalli_mi(birlik: Birlik) -> bool:
 	var bolge: Bolge = dunya.bolgeler.get(birlik.bolge_id)
 	if bolge == null:
@@ -853,6 +880,12 @@ func ikmalli_mi(birlik: Birlik) -> bool:
 	for filo: Filo in donanma.bolgedeki_filolar(bolge.id):
 		if filo.sahip == birlik.sahip:
 			return true
+	# Yol ikmali bir bölge öteye taşır (TASARIM 8n).
+	for komsu_id: String in bolge.kara_komsulari:
+		for ote_id: String in dunya.bolgeler[komsu_id].kara_komsulari:
+			var ote: Bolge = dunya.bolgeler[ote_id]
+			if ote.altyapi >= 1 and _dost_mu(birlik.sahip, ote.sahip):
+				return true
 	return false
 
 
@@ -986,6 +1019,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	hava.ulke_yok_oldu(self, ulke_id)
 	komutanlar.ulkeyi_sil(ulke_id)
 	politikalar.ulkeyi_sil(ulke_id)
+	istihbarat.ulkeyi_sil(ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -1361,6 +1395,7 @@ func gun_basladi(su_anki_saat: int) -> void:
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
 	komutanlar.yz_gunu_isle(self, _komutan_yonetilenleri())
+	_casus_aglarini_isle()
 	gorevler.gunu_isle(self, _rng.randf)
 	if kararlar.gunu_isle(self, su_anki_saat, _rng.randf) != "":
 		karar_geldi.emit()
@@ -1435,6 +1470,35 @@ func sonraki_tahkimat_seviyesi(ulke_id: String, bolge_id: String) -> int:
 		if is_.tur == InsaIsi.Tur.TAHKIMAT and is_.bolge_id == bolge_id:
 			seviye += 1
 	return seviye if seviye <= _tahkimat_azami else 0
+
+
+## Verilen ülkenin, verilen (kendi) bölgesinde altyapıyı bir seviye yükseltecek işi sıralar (TASARIM 8n).
+func altyapi_sirala(ulke_id: String, bolge_id: String) -> bool:
+	var seviye: int = sonraki_altyapi_seviyesi(ulke_id, bolge_id)
+	if seviye < 1:
+		return false
+	return _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.ALTYAPI, altyapi_maliyeti(seviye), _altyapi_suresi_saat)
+
+
+## Bölgenin altyapısının, kuyruktaki işler de bitince ulaşacağı seviyenin bir fazlası; en yüksek
+## seviyeye zaten ulaşılacaksa (ya da bölge yoksa) 0.
+func sonraki_altyapi_seviyesi(ulke_id: String, bolge_id: String) -> int:
+	var bolge: Bolge = dunya.bolgeler.get(bolge_id)
+	if bolge == null:
+		return 0
+	var seviye: int = bolge.altyapi + 1
+	for is_: InsaIsi in (insa_kuyruklari.get(ulke_id, []) as Array):
+		if is_.tur == InsaIsi.Tur.ALTYAPI and is_.bolge_id == bolge_id:
+			seviye += 1
+	return seviye if seviye <= _altyapi_azami else 0
+
+
+func altyapi_maliyeti(seviye: int) -> float:
+	return _altyapi_taban_maliyet * seviye
+
+
+func altyapi_azami_seviye() -> int:
+	return _altyapi_azami
 
 
 ## `seviye`ye yükseltmenin maliyeti (seviye arttıkça pahalılaşır).
@@ -1595,6 +1659,11 @@ func _insayi_tamamla(is_: InsaIsi) -> void:
 				bolge.tahkimat = mini(_tahkimat_azami, bolge.tahkimat + 1)
 				tahkimat_degisti.emit(bolge.id)
 			ne = "Tahkimat"
+		InsaIsi.Tur.ALTYAPI:
+			if bolge != null and bolge.sahip == is_.sahip:
+				bolge.altyapi = mini(_altyapi_azami, bolge.altyapi + 1)
+				tahkimat_degisti.emit(bolge.id)
+			ne = "Yol"
 		InsaIsi.Tur.KANAT:
 			# Bölge bu arada el değiştirdiyse kanat doğmaz.
 			if bolge == null or bolge.sahip != is_.sahip:
@@ -1809,6 +1878,7 @@ func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) 
 	_savas_ilanini_degerlendir(ulke_id, su_anki_saat)
 	_yz_arastirma_dusun(ulke_id)
 	_yz_tahkimat_dusun(ulke_id)
+	_yz_altyapi_dusun(ulke_id)
 	if _ulkenin_savasta_mi(ulke_id):
 		if not onbellek.has("birlik_dizini"):
 			onbellek["birlik_dizini"] = _bolgelere_gore_birlikler()
@@ -2222,6 +2292,29 @@ func _yz_tahkimat_dusun(ulke_id: String) -> void:
 		tahkimat_sirala(ulke_id, secilen.id)
 
 
+## Barıştaki YZ, hazinesi bedelin üç katından çoksa küçük bir zarla yolu en düşük sınır bölgesine
+## yol yapar (TASARIM 8n).
+func _yz_altyapi_dusun(ulke_id: String) -> void:
+	if _rng.randf() >= _yz_altyapi_olasiligi or _ulkenin_savasta_mi(ulke_id):
+		return
+	var secilen: Bolge = null
+	for bolge: Bolge in dunya.ulkenin_bolgeleri(ulke_id):
+		if sonraki_altyapi_seviyesi(ulke_id, bolge.id) == 0:
+			continue
+		var sinirda: bool = false
+		for komsu_id: String in bolge.kara_komsulari:
+			if dunya.bolgeler[komsu_id].sahip != ulke_id:
+				sinirda = true
+				break
+		if sinirda and (secilen == null or bolge.altyapi < secilen.altyapi):
+			secilen = bolge
+	if secilen == null:
+		return
+	var maliyet: float = altyapi_maliyeti(sonraki_altyapi_seviyesi(ulke_id, secilen.id))
+	if float(hazineler.get(ulke_id, 0.0)) >= maliyet * 3.0:
+		altyapi_sirala(ulke_id, secilen.id)
+
+
 ## Yaklaşık ayda bir (yz_savas_ilani_gun_araligi) değerlendirilir: zaten azami sayıda
 ## savaştaysa ya da zar (küçük bir olasılık) tutmazsa hiçbir şey yapmaz. Tutarsa, doğrudan
 ## komşu olup kendisinden en az yz_savas_ilani_esigi (×2) kat güçsüz, henüz savaşılmayan
@@ -2328,9 +2421,39 @@ func _oyuncu_gorunurlugunu_guncelle() -> void:
 			if birlik.sahip == oyuncu_ulkesi:
 				birlik_bolgeleri[birlik.bolge_id] = true
 		yeni = Gorunurluk.gorunur_bolgeler(dunya, oyuncu_ulkesi, birlik_bolgeleri)
+		# Dolmuş casus ağları hedefin bütün bölgelerini gösterir (TASARIM 8o).
+		for hedef: String in istihbarat.gorulen_ulkeler(oyuncu_ulkesi):
+			for bolge: Bolge in dunya.ulkenin_bolgeleri(hedef):
+				yeni[bolge.id] = true
 	if yeni != _oyuncu_gorunenleri:
 		_oyuncu_gorunenleri = yeni
 		gorunurluk_degisti.emit()
+
+
+## Gün başında casus ağlarını doldurur; oyuncunun ağı dolunca bildirir ve görünürlüğü yeniler.
+func _casus_aglarini_isle() -> void:
+	var oyuncununki_doldu: bool = false
+	for cift: PackedStringArray in istihbarat.gunu_isle():
+		if cift[0] == oyuncu_ulkesi and dunya.ulkeler.has(cift[1]):
+			oyuncununki_doldu = true
+			var hedef: Ulke = dunya.ulkeler[cift[1]]
+			bildirim_gonder.emit(Dil.m("Casus ağın kuruldu: %s artık görünüyor.") % hedef.ad, hedef.baskent_bolgesi)
+	if oyuncununki_doldu:
+		_oyuncu_gorunurlugunu_guncelle()
+
+
+## Oyuncu bir ülkeye casus ağı kurar ya da (varsa) dağıtır; olmazsa nedenini, olursa boş metin döndürür.
+func casus_agi_degistir(hedef: String) -> String:
+	if istihbarat.doluluk(oyuncu_ulkesi, hedef) >= 0.0:
+		if istihbarat.dagit(oyuncu_ulkesi, hedef):
+			_oyuncu_gorunurlugunu_guncelle()
+		return ""
+	var neden: String = istihbarat.engel(self, oyuncu_ulkesi, hedef)
+	if neden != "":
+		return neden
+	istihbarat.kur(self, oyuncu_ulkesi, hedef)
+	hazine_degisti.emit()
+	return ""
 
 
 ## Zafer için kıtadaki bölgelerin ne kadarı gerekir (seferde daha az; bkz. TASARIM 5e).
@@ -2367,12 +2490,12 @@ func kaydet_icin_veri() -> Dictionary:
 	var bolgeler: Array = []
 	for bolge: Bolge in dunya.bolge_listesi:
 		if bolge.isgal_saati == -1 and bolge.fabrika_sanayisi == 0.0 and bolge.tahkimat == 0 \
-				and bolge.sahip == bolge.ev_sahibi and bolge.isyan == 0.0:
+				and bolge.sahip == bolge.ev_sahibi and bolge.isyan == 0.0 and bolge.altyapi == 0:
 			continue  # Hiç değişmemiş bölge; yer kaplamasın.
 		bolgeler.append({
 			"id": bolge.id, "sahip": bolge.sahip,
 			"isgal_saati": bolge.isgal_saati, "fabrika_sanayisi": bolge.fabrika_sanayisi,
-			"tahkimat": bolge.tahkimat, "isyan": bolge.isyan,
+			"tahkimat": bolge.tahkimat, "isyan": bolge.isyan, "altyapi": bolge.altyapi,
 		})
 
 	var birlik_verisi: Array = []
@@ -2424,6 +2547,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"kararlar": kararlar.kayit_verisi(),
 		"komutanlar": komutanlar.kayit_verisi(),
 		"politikalar": politikalar.kayit_verisi(),
+		"istihbarat": istihbarat.kayit_verisi(),
 		"mucadele": mucadele.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
@@ -2456,6 +2580,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 		bolge.fabrika_sanayisi = float(b.get("fabrika_sanayisi", 0.0))
 		bolge.tahkimat = clampi(int(b.get("tahkimat", 0)), 0, _tahkimat_azami)
 		bolge.isyan = clampf(float(b.get("isyan", 0.0)), 0.0, 100.0)
+		bolge.altyapi = clampi(int(b.get("altyapi", 0)), 0, _altyapi_azami)
 
 	birlikler = []
 	_saat_dizini_saati = -1
@@ -2506,6 +2631,8 @@ func kayittan_yukle(veri: Dictionary) -> void:
 
 	_zafer_kazanildi = bool(veri.get("zafer_kazanildi", false))
 	yz_oyuncuyu_yonetsin = bool(veri.get("yz_oyuncuyu_yonetsin", false))
+	# Görünürlük (savas_sisi ataması) casus ağlarına bakar; önce onlar yüklenir.
+	istihbarat.kayittan_yukle(veri.get("istihbarat", {}))
 	# 3. sürüm kayıtlarda bu alan yok: savaş sisi açık sayılır.
 	savas_sisi = bool(veri.get("savas_sisi", true))
 

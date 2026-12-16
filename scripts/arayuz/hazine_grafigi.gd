@@ -21,9 +21,12 @@ func _draw() -> void:
 	if _degerler.size() < 2:
 		var yazi: String = "Grafik birkaç gün sonra dolar."
 		var font: Font = ArayuzTemasi.arayuz_fontu(400)
-		var genislik: float = font.get_string_size(yazi, HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.YAZI_MINIK).x
-		draw_string(font, Vector2((size.x - genislik) * 0.5, size.y * 0.5 + 8.0), yazi,
-				HORIZONTAL_ALIGNMENT_LEFT, -1.0, ArayuzTemasi.YAZI_MINIK, ArayuzTemasi.SOLUK_YAZI)
+		# Dar grafikte yazı satırlara bölünür ve dikeyde ortalanır.
+		var boyut: int = ArayuzTemasi.yazi(ArayuzTemasi.YAZI_MINIK)
+		var genislik: float = size.x - 2.0 * ArayuzTemasi.BOSLUK_1
+		var yukseklik: float = font.get_multiline_string_size(yazi, HORIZONTAL_ALIGNMENT_CENTER, genislik, boyut).y
+		draw_multiline_string(font, Vector2(ArayuzTemasi.BOSLUK_1, (size.y - yukseklik) * 0.5 + font.get_ascent(boyut)),
+				yazi, HORIZONTAL_ALIGNMENT_CENTER, genislik, boyut, -1, ArayuzTemasi.SOLUK_YAZI)
 		return
 	var en_az: float = 0.0
 	var en_cok: float = 0.0

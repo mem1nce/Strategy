@@ -74,7 +74,7 @@ func _ready() -> void:
 	guc_sirasi.add_child(_guc)
 	_guc_yazisi = Label.new()
 	_guc_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	_guc_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_guc_yazisi, ArayuzTemasi.YAZI_KUCUK)
 	guc_sirasi.add_child(_guc_yazisi)
 
 	var tecrube_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
@@ -84,30 +84,30 @@ func _ready() -> void:
 	tecrube_sirasi.add_child(_tecrube_yildizlari)
 	_tecrube_yazisi = Label.new()
 	_tecrube_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	_tecrube_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_tecrube_yazisi, ArayuzTemasi.YAZI_KUCUK)
 	tecrube_sirasi.add_child(_tecrube_yazisi)
 	var komutan_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
 	bilgi.add_child(komutan_sirasi)
 	komutan_sirasi.add_child(Bilesenler.ikincil_yazi("Komutan"))
 	_komutan_yazisi = Label.new()
 	_komutan_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	_komutan_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_komutan_yazisi, ArayuzTemasi.YAZI_KUCUK)
 	_komutan_yazisi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_komutan_yazisi.custom_minimum_size.x = 120.0
 	_komutan_yazisi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	komutan_sirasi.add_child(_komutan_yazisi)
 
 	_komutan_dugmesi = Bilesenler.ikincil_dugme("", "", Vector2(120.0, DUGME_BOYUTU.y))
-	_komutan_dugmesi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_komutan_dugmesi, ArayuzTemasi.YAZI_KUCUK)
 	_komutan_dugmesi.pressed.connect(func() -> void: komutan_istendi.emit(_komutan_eylemi))
 	yatay.add_child(_komutan_dugmesi)
 	var ayir: Button = Bilesenler.ikincil_dugme("Yarısını\nayır", "", Vector2(130.0, DUGME_BOYUTU.y))
-	ayir.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(ayir, ArayuzTemasi.YAZI_KUCUK)
 	ayir.pressed.connect(func() -> void: yarisini_ayir_basildi.emit())
 	yatay.add_child(ayir)
 	var terhis: Button = Bilesenler.ikincil_dugme("Terhis\net", "", Vector2(120.0, DUGME_BOYUTU.y))
 	terhis.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
-	terhis.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(terhis, ArayuzTemasi.YAZI_KUCUK)
 	terhis.pressed.connect(func() -> void:
 		_terhis_onayi.dialog_text = Dil.m("%d tümen terhis edilsin mi?\nBakımları biter, harcanan para geri gelmez.") % _gosterilen_sayi
 		_terhis_onayi.popup_centered())
@@ -119,6 +119,7 @@ func _ready() -> void:
 	yatay.add_child(_liman_kur)
 	yatay.add_child(InsaDugmeleri.dugme_olustur("fabrika", DUGME_BOYUTU, insa_istendi))
 	yatay.add_child(InsaDugmeleri.dugme_olustur("tahkimat", DUGME_BOYUTU, insa_istendi))
+	yatay.add_child(InsaDugmeleri.dugme_olustur("yol", DUGME_BOYUTU, insa_istendi))
 	yatay.add_child(InsaDugmeleri.dugme_olustur("tumen", DUGME_BOYUTU, insa_istendi, true))
 	hide()
 

@@ -71,7 +71,7 @@ func ekle(metin: String, bolge_id: String, ulke: Ulke = null, simge: String = "b
 	yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	yazi.max_lines_visible = 2
 	yazi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	yazi.add_theme_font_size_override("font_size", YAZI_BOYUTU)
+	ArayuzTemasi.yazi_ayarla(yazi, YAZI_BOYUTU)
 	icerik.add_child(yazi)
 
 	add_child(yuva)
@@ -110,12 +110,12 @@ func teklif_ekle(metin: String, ulke: Ulke, tur: String = "ticaret") -> void:
 	yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	yazi.max_lines_visible = 2
 	yazi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	yazi.add_theme_font_size_override("font_size", YAZI_BOYUTU)
+	ArayuzTemasi.yazi_ayarla(yazi, YAZI_BOYUTU)
 	icerik.add_child(yazi)
 	var ulke_id: String = ulke.id
 	for secenek: Array in [["Kabul", true], ["Reddet", false]]:
 		var dugme: Button = Bilesenler.ikincil_dugme(secenek[0], "", TEKLIF_DUGMESI)
-		dugme.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+		ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
 		var kabul: bool = secenek[1]
 		dugme.pressed.connect(func() -> void:
 			kart.queue_free()

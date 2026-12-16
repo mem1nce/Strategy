@@ -1388,6 +1388,38 @@ commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
 - Arayüz: ButcePaneli başlığında "Politikalar" → `politikalar_istendi` → `main._politika_ozeti` →
   PolitikaPaneli (bütçe ile aynı ortalayıcıda; `Arayuz._butceyi_kapat` ikisini kapatır).
 
+### D6 Altyapı
+
+- `Bolge.altyapi` (0-2), `InsaIsi.Tur.ALTYAPI` (iş adı "Yol"); `Oyun.altyapi_sirala`,
+  `sonraki_altyapi_seviyesi`, `altyapi_maliyeti`. Sayılar balance.json → "altyapi".
+- Hız: `_yola_cikar` adım adım `YolBulucu.adim_suresi × altyapi_hiz_carpani` toplar (yol seçimi
+  A* ile değişmez). İkmal: `ikmalli_mi` sonunda iki adım öteye yollu dost bölge araması.
+- YZ `_yz_altyapi_dusun` (`_yz_tahkimat_dusun`'dan sonra). Arayüz: `InsaDugmeleri.yol_durumunu_ayarla`,
+  ikincil düğmeler simgesi üstte (`DAR_GENISLIK` 128); `main._insa_istendi("yol")`.
+
+### D7 İstihbarat
+
+- `sim/istihbarat.gd` (Istihbarat, `Oyun.istihbarat`): `aglar` {sahip: {hedef: doluluk 0-1}}, `kur`,
+  `dagit`, `gunu_isle`, `gorulen_ulkeler`. `Oyun._casus_aglarini_isle` (gün başı), `casus_agi_degistir`.
+- Görünürlük: `_oyuncu_gorunurlugunu_guncelle` dolmuş ağların hedef bölgelerini ekler. Yüklemede ağlar
+  `savas_sisi` atamasından önce yüklenir (atama görünürlüğü hesaplar).
+- Arayüz: DiplomasiPaneli altında tam genişlikte "Casus ağı kur (100)" / "Casus ağını dağıt" (eylem "casus").
+
+### D8 Yazı boyutu
+
+- `Ayarlar.yazi_buyuk`; `ArayuzTemasi.yazi(boyut)` ve `yazi_ayarla(dugum, boyut)` (yalnızca Label /
+  RichTextLabel ölçeklenir; düğmeler sabit). Tema ölçek değişince yeniden kurulur (`_tema_olcegi`).
+- Yeni arayüz kodunda `add_theme_font_size_override` yerine `ArayuzTemasi.yazi_ayarla` kullan.
+- Ayarlar panelinde "Kapat" başlıktaki × oldu; bütçe panelinde kaynak tablosu ile grafik yan yana
+  (panel 16:9'da taşıyordu).
+
+### D9 Günün mücadelesi
+
+- `Mucadele.tanim(id)` "gunluk_YYYY-AA-GG" id'lerini `gunluk_tanim(tarih)` ile üretir (havuz
+  challenges.json → "gunluk"; tohum `tarih_tohumu`, FNV-1a). Yeni ölçü "kazanilan" (net bölge kazancı).
+- MucadelePaneli en üstte günlük grup ve kart; gösterge ve hedef metinlerine "kazanilan" eklendi.
+- D6 dengesi: altyapı `yz_olasilik` 0.03 → 0.01 (uzun koşuda teslim 34'e çıkmıştı; şimdi 25 / 22).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

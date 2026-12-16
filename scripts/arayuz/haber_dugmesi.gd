@@ -49,7 +49,7 @@ func _init() -> void:
 	_serit_simgesi = Simgeler.dugum("haber", 30.0, ArayuzTemasi.VURGU)
 	sira.add_child(_serit_simgesi)
 	_serit_yazisi = Label.new()
-	_serit_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(_serit_yazisi, ArayuzTemasi.YAZI_KUCUK)
 	sira.add_child(_serit_yazisi)
 	set_process(false)
 

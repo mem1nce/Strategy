@@ -126,3 +126,31 @@ func sina_el_degistirme_ve_muharebe_olaylari_yayilir() -> String:
 	if olaylar.count("muharebe:TUR_1") != 1:
 		return "Muharebe başlarken muharebe_basladi bir kez yayılmalı (sürerken yeniden değil): %s" % [olaylar]
 	return ""
+
+
+func sina_yazi_boyutu_kalici_ve_olcekler() -> String:
+	Ayarlar.yazi_buyuk = true
+	Ayarlar.kaydet()
+	Ayarlar.yazi_buyuk = false
+	Ayarlar.yukle()
+	var kalici: bool = Ayarlar.yazi_buyuk
+	var buyuk: int = ArayuzTemasi.yazi(ArayuzTemasi.YAZI_GOVDE)
+	var tema_buyuk: int = ArayuzTemasi.olustur().get_font_size("font_size", "Label")
+	Ayarlar.yazi_buyuk = false
+	Ayarlar.kaydet()
+	var tema_normal: int = ArayuzTemasi.olustur().get_font_size("font_size", "Label")
+	if not kalici:
+		return "Yazı boyutu ayarı kalıcı olmalı."
+	if buyuk != roundi(ArayuzTemasi.YAZI_GOVDE * ArayuzTemasi.YAZI_BUYUK_OLCEGI) or ArayuzTemasi.yazi(ArayuzTemasi.YAZI_GOVDE) != ArayuzTemasi.YAZI_GOVDE:
+		return "Büyük yazıda boyutlar ölçeklenmeli, normalde değişmemeli."
+	if tema_buyuk <= tema_normal:
+		return "Tema yeni ölçekle yeniden kurulmalı (%d / %d)." % [tema_buyuk, tema_normal]
+	Ayarlar.yazi_buyuk = true
+	var dugme: Button = Button.new()
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
+	var dugme_boyutu: int = dugme.get_theme_font_size("font_size")
+	dugme.free()
+	Ayarlar.yazi_buyuk = false
+	if dugme_boyutu != ArayuzTemasi.YAZI_KUCUK:
+		return "Düğme yazısı ölçeklenmemeli."
+	return ""

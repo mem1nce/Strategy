@@ -50,6 +50,15 @@ func yenile() -> void:
 		return
 	for cocuk: Node in _kartlar.get_children():
 		cocuk.queue_free()
+	# Günün mücadelesi en üstte (TASARIM 5c-1).
+	var gunluk: Dictionary = Mucadele.tanim(Mucadele.bugunku_gunluk_id())
+	if not gunluk.is_empty():
+		var baslik: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+		var ad: Label = Bilesenler.baslik(Dil.m("Günün mücadelesi · %s") % Takvim.gun_metni(Takvim.tarihten_unix(str(gunluk["tarih"])), 0),
+				ArayuzTemasi.YAZI_GOVDE)
+		baslik.add_child(ad)
+		_kartlar.add_child(baslik)
+		_kartlar.add_child(_kart(gunluk))
 	var grup: String = "-"
 	for t: Dictionary in Mucadele.tanimlar():
 		var paket: Dictionary = Magaza.paketi("mucadele", str(t["id"]))
@@ -165,6 +174,8 @@ static func hedef_metni(t: Dictionary) -> String:
 			return Dil.m("Yıldızlar: güç sıralamasında ilk %s") % sayilar
 		"alinan":
 			return Dil.m("Yıldızlar: düşmandan %s bölge al") % sayilar
+		"kazanilan":
+			return Dil.m("Yıldızlar: %s bölge kazan") % sayilar
 	return Dil.m("Yıldızlar: %s bölgeye ulaş") % sayilar
 
 

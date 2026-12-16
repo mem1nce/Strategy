@@ -73,6 +73,8 @@ static func hedef_metni(ozet: Dictionary) -> String:
 			return Dil.m("Güç sırası: %s (hedef ilk %s)") % [deger, esik]
 		"alinan":
 			return Dil.m("Alınan: %s / %s bölge") % [deger, esik]
+		"kazanilan":
+			return Dil.m("Kazanılan: %s / %s bölge") % [deger, esik]
 	return Dil.m("%s / %s bölge") % [deger, esik]
 
 

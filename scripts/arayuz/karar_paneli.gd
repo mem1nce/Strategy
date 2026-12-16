@@ -20,7 +20,7 @@ func _init() -> void:
 	custom_minimum_size = Vector2(GENISLIK, 0.0)
 	govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
 	_metin = Bilesenler.ikincil_yazi()
-	_metin.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_GOVDE)
+	ArayuzTemasi.yazi_ayarla(_metin, ArayuzTemasi.YAZI_GOVDE)
 	_metin.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	govde.add_child(_metin)
 	_secenekler = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)

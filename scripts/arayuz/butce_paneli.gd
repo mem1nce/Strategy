@@ -9,7 +9,7 @@ signal kapat_basildi
 signal politikalar_basildi
 
 const GENISLIK: float = 1080.0
-const GRAFIK_BOYUTU: Vector2 = Vector2(0.0, 120.0)
+const GRAFIK_BOYUTU: Vector2 = Vector2(0.0, 100.0)
 
 var _gelirler: VBoxContainer = null
 var _giderler: VBoxContainer = null
@@ -57,14 +57,19 @@ func _ready() -> void:
 
 	_kaynaklar = GridContainer.new()
 	_kaynaklar.columns = 5
-	_kaynaklar.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_4)
+	_kaynaklar.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_2)
 	_kaynaklar.add_theme_constant_override("v_separation", 4)
-	govde.add_child(_kaynaklar)
-
-	govde.add_child(Bilesenler.ikincil_yazi("Hazine, son 90 gün"))
+	# Kaynak tablosu ile hazine grafiği yan yana: panel 16:9 ekrana (büyük yazıyla da) sığsın.
+	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
+	govde.add_child(alt)
+	alt.add_child(_kaynaklar)
+	var grafik_sutunu: VBoxContainer = Bilesenler.yigin(4)
+	grafik_sutunu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	alt.add_child(grafik_sutunu)
+	grafik_sutunu.add_child(Bilesenler.ikincil_yazi("Hazine, son 90 gün"))
 	_grafik = HazineGrafigi.new()
 	_grafik.custom_minimum_size = GRAFIK_BOYUTU
-	govde.add_child(_grafik)
+	grafik_sutunu.add_child(_grafik)
 	hide()
 
 
@@ -150,7 +155,7 @@ static func _deger_yazisi(metin: String, renk: Color) -> Label:
 	var yazi: Label = Label.new()
 	yazi.text = metin
 	yazi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	yazi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	ArayuzTemasi.yazi_ayarla(yazi, ArayuzTemasi.YAZI_KUCUK)
 	yazi.add_theme_color_override("font_color", renk)
 	return yazi
 

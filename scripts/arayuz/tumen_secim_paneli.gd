@@ -66,7 +66,7 @@ func _secenek_ekle(sira: HBoxContainer, anahtar: String, model: String) -> Butto
 	# Resim kendi renklerinde görünür (tema simgeleri boyar).
 	for durum: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]:
 		dugme.add_theme_color_override(durum, Color.WHITE)
-	dugme.add_theme_font_size_override("font_size", SECENEK_YAZI_BOYUTU)
+	ArayuzTemasi.yazi_ayarla(dugme, SECENEK_YAZI_BOYUTU)
 	dugme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dugme.pressed.connect(_secildi.bind(anahtar))
 	sira.add_child(dugme)

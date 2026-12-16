@@ -35,6 +35,8 @@ static var dil: String = ""
 
 ## Seçili kayıt yuvası (1-3; TASARIM 11).
 static var kayit_yuvasi: int = 1
+## "Yazı boyutu: Büyük" (TASARIM 10h); arayüz yazıları ArayuzTemasi.YAZI_BUYUK_OLCEGI ile büyür.
+static var yazi_buyuk: bool = false
 
 
 static func kaydet() -> void:
@@ -55,6 +57,7 @@ static func kaydet() -> void:
 		"titresim": titresim,
 		"dil": dil,
 		"kayit_yuvasi": kayit_yuvasi,
+		"yazi_buyuk": yazi_buyuk,
 	}))
 	dosya.close()
 
@@ -73,6 +76,7 @@ static func yukle() -> void:
 	titresim = true
 	dil = ""
 	kayit_yuvasi = 1
+	yazi_buyuk = false
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -92,3 +96,4 @@ static func yukle() -> void:
 	titresim = bool(sozluk.get("titresim", true))
 	dil = str(sozluk.get("dil", ""))
 	kayit_yuvasi = clampi(int(sozluk.get("kayit_yuvasi", 1)), 1, KayitYoneticisi.YUVA_SAYISI)
+	yazi_buyuk = bool(sozluk.get("yazi_buyuk", false))
