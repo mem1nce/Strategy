@@ -5,6 +5,8 @@ extends PanelContainer
 ## Yalnızca gösterir; veriyi main.gd hazırlar (bkz. main.gd, _butce_ozeti).
 
 signal kapat_basildi
+## "Politikalar" düğmesi (TASARIM 8m).
+signal politikalar_basildi
 
 const GENISLIK: float = 1080.0
 const GRAFIK_BOYUTU: Vector2 = Vector2(0.0, 120.0)
@@ -27,6 +29,9 @@ func _ready() -> void:
 	add_child(panel)
 	_durum_yeri = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
 	panel.sag_alan.add_child(_durum_yeri)
+	var politikalar: Button = Bilesenler.ikincil_dugme("Politikalar", "siyasi", Vector2(240.0, 96.0))
+	politikalar.pressed.connect(func() -> void: politikalar_basildi.emit())
+	panel.sag_alan.add_child(politikalar)
 	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
 	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	kapat.pressed.connect(func() -> void: kapat_basildi.emit())

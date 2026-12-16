@@ -47,6 +47,10 @@ signal bildirime_dokunuldu(bolge_id: String)
 signal harita_modu_degisti(mod: HaritaPaleti.Mod)
 ## Üst çubuktaki ülke kartına dokunuldu: main.gd bütçe özetini hazırlayıp butceyi_goster() çağırır.
 signal butce_istendi
+## Bütçe panelinde "Politikalar" (TASARIM 8m).
+signal politikalar_istendi
+## Politika panelinde bir seçenek onaylandı.
+signal politika_secildi(grup_id: String, secenek_id: String)
 ## Birlik kartındaki "Terhis et" onaylandı.
 signal terhis_istendi
 ## Birlik panelinde "Komutan ata" ("ata") ya da "Komutan tut" ("tut") istendi.
@@ -112,6 +116,7 @@ var _bildirim_kutusu: BildirimKutusu = null
 var _tumen_secim_paneli: TumenSecimPaneli = null
 var _teknoloji_paneli: TeknolojiPaneli = null
 var _butce_paneli: ButcePaneli = null
+var _politika_paneli: PolitikaPaneli = null
 var _ticaret_paneli: TicaretPaneli = null
 var _diplomasi_paneli: DiplomasiPaneli = null
 var _baris_paneli: BarisPaneli = null
@@ -169,8 +174,8 @@ func kur(dunya: Dunya) -> void:
 	_ust_cubuk.duzenle_istendi.connect(func() -> void: duzenle_istendi.emit())
 	_ust_cubuk.gorevler_degisti.connect(_gorevler_degisti)
 	_ust_cubuk.butce_istendi.connect(func() -> void:
-		if _butce_paneli.visible:
-			Gecis.kapat(_butce_paneli)
+		if _butce_paneli.visible or _politika_paneli.visible:
+			_butceyi_kapat()
 		else:
 			butce_istendi.emit())
 	_ust_cubuk.teknoloji_degisti.connect(_teknoloji_degisti)
@@ -282,7 +287,13 @@ func kur(dunya: Dunya) -> void:
 	kok.add_child(butce_ortalayici)
 	_butce_paneli = ButcePaneli.new()
 	butce_ortalayici.add_child(_butce_paneli)
-	_butce_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_butce_paneli))
+	_butce_paneli.kapat_basildi.connect(func() -> void: _butceyi_kapat())
+	_politika_paneli = PolitikaPaneli.new()
+	butce_ortalayici.add_child(_politika_paneli)
+	_politika_paneli.kapat_basildi.connect(func() -> void: _butceyi_kapat())
+	_butce_paneli.politikalar_basildi.connect(func() -> void: politikalar_istendi.emit())
+	_politika_paneli.politika_secildi.connect(func(grup_id: String, secenek_id: String) -> void:
+		politika_secildi.emit(grup_id, secenek_id))
 	_teknoloji_paneli.arastirma_istendi.connect(func(dal: String) -> void: arastirma_istendi.emit(dal))
 
 	var ticaret_ortalayici: CenterContainer = CenterContainer.new()
@@ -382,8 +393,8 @@ func acik_paneli_kapat() -> bool:
 	if _tumen_secim_paneli.visible:
 		Gecis.kapat(_tumen_secim_paneli)
 		return true
-	if _butce_paneli.visible:
-		Gecis.kapat(_butce_paneli)
+	if _butce_paneli.visible or _politika_paneli.visible:
+		_butceyi_kapat()
 		return true
 	if _ticaret_paneli.visible:
 		_ticaret_panelini_kapat()
@@ -588,6 +599,23 @@ func butceyi_goster(ozet: Dictionary) -> void:
 	_butce_paneli.goster(ozet)
 
 
+## Bütçe ve politika panellerini kapatır.
+func _butceyi_kapat() -> void:
+	Gecis.kapat(_butce_paneli)
+	Gecis.kapat(_politika_paneli)
+
+
+## Politika panelini bütçe panelinin yerinde açar ya da yeniler (bkz. PolitikaPaneli.goster).
+func politikalari_goster(ozet: Dictionary) -> void:
+	if _butce_paneli.visible:
+		_butce_paneli.hide()
+	_politika_paneli.goster(ozet)
+
+
+func politika_acik_mi() -> bool:
+	return _politika_paneli.visible
+
+
 func butce_acik_mi() -> bool:
 	return _butce_paneli.visible
 
@@ -598,7 +626,7 @@ func ticareti_goster(ozet: Dictionary) -> void:
 		_teknoloji_panelini_kapat()
 		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_baris_paneli)
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
 		_gorev_panelini_kapat()
@@ -628,7 +656,7 @@ func diplomasiyi_goster(ozet: Dictionary) -> void:
 		Gecis.kapat(_baris_paneli)
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_siralama_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
 		_gorev_panelini_kapat()
@@ -640,7 +668,7 @@ func barisi_goster(ozet: Dictionary) -> void:
 	if not _baris_paneli.visible:
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_siralama_paneli)
 		Gecis.kapat(_diplomasi_paneli)
 		_ust_cubuk.siralama_dugmesini_kapat()
@@ -710,7 +738,8 @@ func _haber_dugmesine_basildi() -> void:
 	_gorev_panelini_kapat()
 	_teknoloji_panelini_kapat()
 	_ticaret_panelini_kapat()
-	for panel: Control in [_butce_paneli, _diplomasi_paneli, _baris_paneli]:
+	_butceyi_kapat()
+	for panel: Control in [_diplomasi_paneli, _baris_paneli]:
 		Gecis.kapat(panel)
 	haberler_istendi.emit()
 
@@ -815,7 +844,7 @@ func _gorevler_degisti(acik: bool) -> void:
 		_ust_cubuk.siralama_dugmesini_kapat()
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_baris_paneli)
 		Gecis.kapat(_haber_paneli)
@@ -846,7 +875,7 @@ func _siralama_degisti(acik: bool) -> void:
 		_gorev_panelini_kapat()
 		_teknoloji_panelini_kapat()
 		_ticaret_panelini_kapat()
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_baris_paneli)
 		siralama_istendi.emit()
@@ -861,7 +890,7 @@ func _teknoloji_degisti(acik: bool) -> void:
 		_ust_cubuk.siralama_dugmesini_kapat()
 		_gorev_panelini_kapat()
 		_ticaret_panelini_kapat()
-		Gecis.kapat(_butce_paneli)
+		_butceyi_kapat()
 		Gecis.kapat(_diplomasi_paneli)
 		Gecis.kapat(_baris_paneli)
 		teknoloji_istendi.emit()

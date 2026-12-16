@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube, komutan, kukla, yuva. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube, komutan, kukla, yuva, politika. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -73,6 +73,8 @@ func _calistir() -> void:
 			await _kukla(ana, menu)
 		"yuva":
 			await _yuva(ana)
+		"politika":
+			await _politika(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -212,6 +214,22 @@ func _yuva(ana: Node) -> void:
 		KayitYoneticisi.sil()
 	Ayarlar.kayit_yuvasi = 1
 	Ayarlar.kaydet()
+
+
+## Ülke politikaları (TASARIM 8m): bütçe panelindeki düğme, politika paneli, seferberlikten sonra.
+func _politika(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	var arayuz: Node = ana.get("_arayuz")
+	arayuz.call("butceyi_goster", ana.call("_butce_ozeti"))
+	await _cek("o1_butce_dugmesi", 40)
+	arayuz.call("politikalari_goster", ana.call("_politika_ozeti"))
+	await _cek("o2_politikalar", 40)
+	ana.call("_politika_secildi", Politikalar.ASKERLIK, "seferberlik")
+	await _cek("o3_seferberlik", 40)
 
 
 ## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle

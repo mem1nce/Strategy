@@ -34,7 +34,7 @@ func sinirlar(oyun: Oyun) -> Dictionary[String, float]:
 		var oran: float = asker_orani if bolge.sahip == bolge.ev_sahibi else asker_orani * yabanci_orani
 		sonuc[bolge.sahip] = sonuc.get(bolge.sahip, 0.0) + float(bolge.nufus) * oran
 	for ulke_id: String in sonuc:
-		sonuc[ulke_id] = maxf(sonuc[ulke_id], asgari_tumen * tumen_insan)
+		sonuc[ulke_id] = maxf(sonuc[ulke_id] * oyun.politikalar.deger(ulke_id, "asker"), asgari_tumen * tumen_insan)
 	return sonuc
 
 

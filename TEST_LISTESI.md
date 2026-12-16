@@ -621,3 +621,14 @@ kaydırma, tekerlek = yakınlaştırma.
     - Oyunu kapatıp aç: en son seçtiğin yuva seçili gelmeli.
     - Ayarlar → "Kaydı sil" yalnızca seçili yuvayı silmeli.
     - İngilizcede "Slot 2", "Empty slot".
+101. **Ülke politikaları** — Oyunda sol üstteki ülke kartına dokun (Bütçe): başlıkta "Politikalar" düğmesi
+    olmalı. Bas: Askerlik (Gönüllü ordu / Zorunlu askerlik / Seferberlik) ve Ekonomi (Sivil / Karma /
+    Savaş ekonomisi) sıraları, seçililerin altında açıklaması.
+    - "Seferberlik"e dokun → onay penceresi ("100 hazine; 30 gün değiştirilemez"). "Evet" → hazine 100
+      azalmalı, "Yeni politika: Seferberlik." bildirimi, günlük gelir biraz düşmeli, Askerlik başlığının
+      yanında "30 gün kilitli" rozeti. "Vazgeç" → seçim eski hâline dönmeli.
+    - Kilitliyken başka askerlik seçeneğine dokun: "… gün sonra değiştirilebilir." bildirimi.
+    - Seferberlikte tümen kurulabilecek asker (insan gücü) artmalı; istikrar birkaç gün içinde düşmeli.
+    - "Savaş ekonomisi": tümen kur düğmesindeki fiyat düşmeli.
+    - Kaydet, çık, devam et → politikalar ve kilit aynı kalmalı.
+    - İngilizcede "Policies", "Mobilisation", "War economy".

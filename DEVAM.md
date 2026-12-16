@@ -1379,6 +1379,15 @@ commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
   sinama_kayit_2.json… olur; gerçek kayda dokunulmaz). `yuvayi_sec`, `yuva_ozeti`. `Ayarlar.kayit_yuvasi`.
 - main `_ready`'de yuvayı seçer; ana menüdeki "Yuva N" düğmesi `yuva_degisti` → `main._yuva_degisti`.
 
+### D5 Ülke politikaları
+
+- `sim/politikalar.gd` (Politikalar, `Oyun.politikalar`), seçenekler data/policies.json (gruplar →
+  seçenekler; etki alanları asker/gelir/istikrar/tumen_maliyeti/tumen_suresi). Olağan seçenek yazılmaz.
+- Bağlantılar: `_gelir_carpani`, `tumen_maliyeti`, `tumen_sirala` (süre), `InsanGucu.sinirlar`,
+  `Istikrar.hedef_ayrintisi` ("Politikalar" gerekçesi). YZ `_ulke_dusun` başında `yz_dusun`.
+- Arayüz: ButcePaneli başlığında "Politikalar" → `politikalar_istendi` → `main._politika_ozeti` →
+  PolitikaPaneli (bütçe ile aynı ortalayıcıda; `Arayuz._butceyi_kapat` ikisini kapatır).
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

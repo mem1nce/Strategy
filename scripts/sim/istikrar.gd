@@ -67,6 +67,9 @@ func hedef_ayrintisi(oyun: Oyun, ulke_id: String, paylar: Dictionary = {}) -> Di
 		gerekceler.append([Dil.m("Kaybedilen topraklar (%%%d)") % roundi(pay.x * 100.0), -kayip_cezasi * pay.x])
 	if pay.y > 0.0:
 		gerekceler.append([Dil.m("Yabancı topraklar (%%%d)") % roundi(pay.y * 100.0), -yabanci_cezasi * pay.y])
+	var politika: float = oyun.politikalar.deger(ulke_id, "istikrar")
+	if politika != 0.0:
+		gerekceler.append(["Politikalar", politika])
 	var hedef: float = taban
 	for g: Array in gerekceler:
 		hedef += float(g[1])

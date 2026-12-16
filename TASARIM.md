@@ -1013,6 +1013,50 @@ data/balance.json → "kukla".
   (YZ oyuncuya barış teklif etmez).
 - **Kayıt:** kuklalar diplomasi kaydında saklanır.
 
+## 8m. Ülke politikaları
+
+`sim/politikalar.gd` (Politikalar, `Oyun.politikalar`); seçenekler ve sayılar data/policies.json.
+Her ülkenin iki politikası vardır; başlangıçta ikisi de ortadaki (olağan) seçenektir.
+
+- **Askerlik:**
+  - Gönüllü ordu: asker sınırı ×0,7, istikrar hedefi +5.
+  - Zorunlu askerlik (olağan): etkisiz.
+  - Seferberlik: asker sınırı ×1,5, gelir −%10, istikrar hedefi −10.
+- **Ekonomi:**
+  - Sivil ekonomi: gelir +%10, tümen maliyeti +%15.
+  - Karma ekonomi (olağan): etkisiz.
+  - Savaş ekonomisi: tümen maliyeti −%15, tümen kurma süresi −%20, gelir −%10.
+- **Değiştirmek:** `degistirme_bedeli` (100) hazineye mal olur ve aynı politika `bekleme_gun` (30)
+  gün değiştirilemez. Borçta (hazine eksi) değiştirilemez.
+- **Etkiler:** gelir çarpanı `Oyun._gelir_carpani`'na; asker sınırı `InsanGucu.sinirlar`'a; tümen
+  maliyeti ve süresi `Oyun.tumen_maliyeti` / `tumen_sirala`'ya; istikrar hedefi `Istikrar`'ın
+  gerekçelerine ("Politikalar") eklenir.
+- **Arayüz:** bütçe panelinin başlığında "Politikalar" düğmesi; politika panelinde iki başlıklı bölüm,
+  her birinde üç seçenek (sekme) ve seçilinin açıklaması; seçim değişince bedel ve bekleme yazar.
+  Seçilemeyen (bekleyen ya da para yetmeyen) seçenekte nedeni yazar.
+- **Yapay zekâ:** savaştaki YZ (hazinesi bedelin iki katından çoksa) Seferberliğe geçer (ekonomi
+  politikasına dokunmaz: ikisi birlikte savaşları dengeyi bozacak kadar hızlandırıyordu); barıştaysa ve son değişiklikten bu yana `baris_donus_gun` (60) gün geçtiyse olağan seçeneklere
+  döner.
+- **Kayıt:** politikalar ve son değiştirme saatleri kayıtta saklanır.
+
+## 8n. Altyapı (yollar)
+
+`Bolge.altyapi` (0-2); sayılar data/balance.json → "altyapi".
+
+- **Kurmak:** kendi bölgende inşa kuyruğunda, tahkimat gibi seviye seviye: seviye 1 `taban_maliyet`
+  (150), seviye 2 bunun iki katı; süre `sure_saat` (240). İnşaat maden tüketir (fabrika gibi).
+- **Hız:** bir tümen bir sınırı geçerken o adımın süresi, iki bölgenin altyapısından küçüğü kadar
+  seviye başına `hiz_payi` (%15) kısalır (iki ucu da yollu olmalı). Yol seçimi değişmez; varış saati
+  kısalır.
+- **İkmal menzili:** bir tümen, kara komşusunun kara komşusu altyapısı en az 1 olan kendi (ya da
+  müttefik) bölgesiyse de ikmallidir (yol, ikmali bir bölge öteye taşır).
+- **El değiştirme:** bölge başkasına geçince altyapı kalır (yol yıkılmaz).
+- **Arayüz:** bölge ve tümen panelinde "Yol 1/2 · 150" inşa düğmesi; bölge panelinde "Altyapı" satırı.
+  Panellere sığsın diye inşa düğmeleri simgesi üstte, iki satır yazılı dar düğmelerdir.
+- **Yapay zekâ:** barıştaki YZ, hazinesi bedelin üç katından çoksa düşünmelerinde `yz_olasilik`
+  (%3) zarla bir sınır bölgesine yol yapar.
+- **Kayıt:** bölgenin altyapısı kayıtta (değişmiş bölgelerle) saklanır.
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -1770,8 +1814,8 @@ her aşama ayrı sınanır ve gönderilir.
 | D2 | ✅ | **Komutanlar** | Her ülkenin adlı komutanları; tümene atanır, yeteneği bölgedeki muharebeye etki eder, kazandıkça yükselir (bkz. 8k) |
 | D3 | ✅ | **Kukla devlet** | Barışta bir ülkeyi yutmak yerine bağlı devlet yapmak: gelir payı, savaşlara katılım, bağımsızlık isteği (bkz. 8l) |
 | D4 | ✅ | **Kayıt yuvaları** | Üç ayrı kayıt; ana menüde yuva seçimi (bkz. 11) |
-| D5 | ⬜ | **Ülke politikaları** | Askerlik ve ekonomi politikası seçimi; değiştirmenin bedeli |
-| D6 | ⬜ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal |
+| D5 | ✅ | **Ülke politikaları** | Askerlik ve ekonomi politikası seçimi; değiştirmenin bedeli (bkz. 8m) |
+| D6 | ⬜ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal (bkz. 8n) |
 | D7 | ⬜ | **İstihbarat** | Bir ülkeye casus ağı kurup savaş sisinin içini görmek |
 | D8 | ⬜ | **Yazı boyutu** | Ayarlarda yazı boyutu (okunurluk) |
 | D9 | ⬜ | **Günlük mücadele** | Her gün herkese aynı, tarihten türeyen bir mücadele; sunucusuz |

@@ -1,0 +1,24 @@
+{
+	"not": "Ülke politikaları (bkz. TASARIM.md 8m). Her grupta ilk seçenek 'varsayilan' olarak işaretlidir. Etkiler: asker (asker sınırı çarpanı), gelir (gelire eklenen oran), istikrar (istikrar hedefine eklenen puan), tumen_maliyeti ve tumen_suresi (eklenen oran).",
+	"gruplar": [
+		{
+			"id": "askerlik", "ad": "Askerlik", "varsayilan": "zorunlu",
+			"secenekler": [
+				{"id": "gonullu", "ad": "Gönüllü ordu", "aciklama": "Asker sınırı −%30, istikrar +5", "asker": 0.7, "istikrar": 5},
+				{"id": "zorunlu", "ad": "Zorunlu askerlik", "aciklama": "Olağan: etkisi yok"},
+				{"id": "seferberlik", "ad": "Seferberlik", "aciklama": "Asker sınırı +%50, gelir −%10, istikrar −10", "asker": 1.5, "gelir": -0.1, "istikrar": -10}
+			]
+		},
+		{
+			"id": "ekonomi", "ad": "Ekonomi", "varsayilan": "karma",
+			"secenekler": [
+				{"id": "sivil", "ad": "Sivil ekonomi", "aciklama": "Gelir +%10, tümen maliyeti +%15", "gelir": 0.1, "tumen_maliyeti": 0.15},
+				{"id": "karma", "ad": "Karma ekonomi", "aciklama": "Olağan: etkisi yok"},
+				{"id": "savas", "ad": "Savaş ekonomisi", "aciklama": "Tümen maliyeti −%15, kurma süresi −%20, gelir −%10", "tumen_maliyeti": -0.15, "tumen_suresi": -0.2, "gelir": -0.1}
+			]
+		}
+	],
+	"degistirme_bedeli": 100,
+	"bekleme_gun": 30,
+	"baris_donus_gun": 60
+}

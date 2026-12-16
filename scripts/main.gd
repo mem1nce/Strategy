@@ -225,6 +225,10 @@ func _ready() -> void:
 			_arayuz.butceyi_goster(_butce_ozeti())
 			_rehber_olayi("butce_acildi"))
 	_arayuz.insa_istendi.connect(_insa_istendi)
+	_arayuz.politikalar_istendi.connect(func() -> void:
+		if _oyun.oyuncu_secildi_mi():
+			_arayuz.politikalari_goster(_politika_ozeti()))
+	_arayuz.politika_secildi.connect(_politika_secildi)
 	_arayuz.ticaret_istendi.connect(func() -> void:
 		if _oyun.oyuncu_secildi_mi():
 			_arayuz.ticareti_goster(_ticaret_ozeti())
@@ -436,6 +440,34 @@ func _guc_modunu_guncelle() -> void:
 	var akiyor: bool = not Zaman.durdu and not Zaman.kilitli
 	OS.low_processor_usage_mode = not akiyor
 	DisplayServer.screen_set_keep_on(akiyor)
+
+
+## Politika panelinin verisi (bkz. PolitikaPaneli.goster).
+func _politika_ozeti() -> Dictionary:
+	var p: Politikalar = _oyun.politikalar
+	var ben: String = _oyun.oyuncu_ulkesi
+	var gruplar: Array = []
+	for g: Variant in Politikalar.gruplar():
+		var grup: Dictionary = g
+		var grup_id: String = str(grup["id"])
+		gruplar.append({"id": grup_id, "ad": grup["ad"], "secenekler": grup["secenekler"],
+			"secili": p.secili(ben, grup_id), "kalan_gun": p.kalan_gun(ben, grup_id, Zaman.toplam_saat)})
+	return {"bedel": roundi(Politikalar.bedel()), "bekleme": Politikalar.bekleme_gun(), "gruplar": gruplar}
+
+
+## Politika panelinde bir seçenek onaylandı (TASARIM 8m).
+func _politika_secildi(grup_id: String, secenek_id: String) -> void:
+	var p: Politikalar = _oyun.politikalar
+	var ben: String = _oyun.oyuncu_ulkesi
+	var engel: String = p.engel(_oyun, ben, grup_id, secenek_id, Zaman.toplam_saat)
+	if engel != "" or not p.degistir(_oyun, ben, grup_id, secenek_id, Zaman.toplam_saat):
+		_ses.cal("hata")
+		_arayuz.bildirim_goster(engel, "")
+	else:
+		_ses.cal("onay")
+		_arayuz.bildirim_goster(Dil.m("Yeni politika: %s.") % str(Politikalar.secenek(grup_id, secenek_id).get("ad", "")), "")
+		_kaynaklari_guncelle()
+	_arayuz.politikalari_goster(_politika_ozeti())
 
 
 ## Ana menüde kayıt yuvası değişti (TASARIM 11): seçim kaydedilir, yuvanın kaydı okunur.

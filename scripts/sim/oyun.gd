@@ -242,6 +242,8 @@ var tekrar: Tekrar = Tekrar.new()
 var duzen: HaritaDuzeni = HaritaDuzeni.new()
 ## Komutanlar (TASARIM 8k).
 var komutanlar: Komutanlar = Komutanlar.new()
+## Ülke politikaları (TASARIM 8m).
+var politikalar: Politikalar = Politikalar.new()
 ## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
 var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
@@ -983,6 +985,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	donanma.ulke_yok_oldu(self, ulke_id)
 	hava.ulke_yok_oldu(self, ulke_id)
 	komutanlar.ulkeyi_sil(ulke_id)
+	politikalar.ulkeyi_sil(ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -1405,8 +1408,8 @@ func terhis_et(liste: Array[Birlik]) -> int:
 func tumen_sirala(ulke_id: String, bolge_id: String, tur: String = BirlikTurleri.VARSAYILAN) -> bool:
 	if not BirlikTurleri.gecerli_mi(tur) or not insan_gucu.tumen_kurulabilir_mi(self, ulke_id):
 		return false
-	if not _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.TUMEN, tumen_maliyeti(tur, ulke_id),
-			BirlikTurleri.sure_saat(tur), tur):
+	var sure: int = maxi(1, roundi(BirlikTurleri.sure_saat(tur) * (1.0 + politikalar.deger(ulke_id, "tumen_suresi"))))
+	if not _ise_sirala(ulke_id, bolge_id, InsaIsi.Tur.TUMEN, tumen_maliyeti(tur, ulke_id), sure, tur):
 		return false
 	insan_gucu.tumen_icin_harca(self, ulke_id)
 	return true
@@ -1497,7 +1500,7 @@ func tumen_maliyeti(tur: String = BirlikTurleri.VARSAYILAN, ulke_id: String = ""
 	var maliyet: float = BirlikTurleri.maliyet(tur)
 	if tur == "piyade":
 		maliyet *= 1.0 - UlkeBonuslari.deger(ulke_id, "piyade_indirimi")
-	return maliyet
+	return maliyet * (1.0 + politikalar.deger(ulke_id, "tumen_maliyeti"))
 
 
 ## Bir fabrika işinin maliyeti; arayüzdeki düğme yazısı için.
@@ -1688,7 +1691,7 @@ func ulkenin_geliri(ulke_id: String, su_anki_saat: int) -> float:
 ## Gelir çarpanı: Sanayi teknolojisi, ülkenin gelir bonusu, istikrarı ve "Ekonomi hızı" kuralı.
 func _gelir_carpani(ulke_id: String) -> float:
 	return Teknoloji.gelir_carpani(teknoloji_seviyesi(ulke_id, "sanayi")) * (1.0 + UlkeBonuslari.deger(ulke_id, "gelir")) \
-			* istikrar.gelir_carpani(ulke_id) * _ekonomi_hizi \
+			* istikrar.gelir_carpani(ulke_id) * _ekonomi_hizi * (1.0 + politikalar.deger(ulke_id, "gelir")) \
 			* (zorluk_carpani("gelir") * kararlar.gelir_carpani() if ulke_id == oyuncu_ulkesi else 1.0)
 
 
@@ -1788,6 +1791,7 @@ func _bolgelere_gore_birlikler() -> Dictionary[String, Array]:
 ## (bkz. _bolgelere_gore_birlikler) yalnızca savaştaki bir ülke düşünürken, saatte bir kez
 ## kurulup burada saklanır.
 func _ulke_dusun(ulke_id: String, su_anki_saat: int, onbellek: Dictionary = {}) -> void:
+	politikalar.yz_dusun(self, ulke_id, _ulkenin_savasta_mi(ulke_id), su_anki_saat)
 	_yz_terhis_dusun(ulke_id)
 	_yz_ambargo_dusun(ulke_id)
 	# Seyrek kararlar: her ülke `_yz_seyrek_karar_araligi` günde bir (günü ülkeye göre kaydırılır);
@@ -2419,6 +2423,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"gorevler": gorevler.kayit_verisi(),
 		"kararlar": kararlar.kayit_verisi(),
 		"komutanlar": komutanlar.kayit_verisi(),
+		"politikalar": politikalar.kayit_verisi(),
 		"mucadele": mucadele.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
@@ -2530,6 +2535,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	kararlar.kayittan_yukle(veri.get("kararlar", {}))
 	# Eski kayıtlarda komutan yok: ilk gün başında dağıtılır.
 	komutanlar.kayittan_yukle(veri.get("komutanlar", {}))
+	politikalar.kayittan_yukle(veri.get("politikalar", {}))
 	mucadele.kayittan_yukle(veri.get("mucadele", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))
