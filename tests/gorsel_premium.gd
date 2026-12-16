@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak, senaryo. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -59,6 +59,8 @@ func _calistir() -> void:
 			await _gorunum(ana, menu)
 		"bayrak":
 			await _bayrak(ana, menu)
+		"senaryo":
+			await _senaryo(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -78,6 +80,32 @@ func _kurallar(menu: AnaMenu) -> void:
 	await _cek("k3_kurallar_secili")
 	panel.kapat_basildi.emit()
 	await _cek("k4_yeni_oyun_secili")
+
+
+## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle
+## Devler çağı ve Kırılgan barışta oyunun 30. günü.
+func _senaryo(ana: Node, menu: AnaMenu) -> void:
+	menu.call("_sahiplik_degisti")
+	menu.call("_yeni_oyun_basildi")
+	var idler: Array = Senaryo.tanimlar().map(func(t: Dictionary) -> String: return str(t["id"]))
+	menu.set("_senaryo_sirasi", idler.find("devler"))
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("s1_devler_kilitli")
+	Magaza.sahip_olunanlar = {"senaryo_paketi_2": true}
+	menu.call("_sahiplik_degisti")
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("s2_devler_acik")
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("POL")
+	var zaman: Node = root.get_node("Zaman")
+	zaman.durdur()
+	for saat: int in range(1, 24 * 30 + 1):
+		zaman.bir_saat_ilerle()
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["POL"].anakara_kutusu.grow(900.0))
+	await _cek("s3_devler_30_gun", 90)
 
 
 ## Yeni oyun panelinde Avrupa seferi (kilitli), sonra Güney Amerika seferi: başlangıç, sefer dışı bir

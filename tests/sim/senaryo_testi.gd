@@ -15,7 +15,7 @@ func sina_butun_senaryolar_tanimli() -> String:
 		idler.append(str(t["id"]))
 		if str(t.get("ad", "")) == "" or str(t.get("aciklama", "")) == "":
 			return "Senaryonun adı ve açıklaması olmalı: %s" % t["id"]
-	for id: String in ["serbest", "buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"]:
+	for id: String in ["serbest", "buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar", "altin_cag", "kirilgan_baris", "devler"]:
 		if not idler.has(id):
 			return "%s senaryosu tanımlı olmalı." % id
 	if idler[0] != Senaryo.VARSAYILAN:
@@ -90,6 +90,44 @@ func sina_ittifaklar_dunyasi() -> String:
 		if oyun.diplomasi.muttefikleri(ulke.id).size() > oyun.diplomasi.azami_muttefik:
 			return "%s ittifak sınırını aşmamalı." % ulke.id
 	return ""
+
+
+func sina_senaryo_paketi_2() -> String:
+	var duz: Oyun = Oyun.new(Dunya.yukle())
+	var altin: Oyun = _oyun("altin_cag")
+	if not is_equal_approx(altin.hazineler["TUR"], duz.hazineler["TUR"] * 3.0) or not is_equal_approx(altin.istikrar.deger("BRA"), 90.0) \
+			or altin.ekonomi.olaylar.suren.get("id", "") != "ticaret_patlamasi" or altin._savaslar.size() != 0:
+		return "Altın çağ: hazine ×3, istikrar 90, ticaret patlaması, savaş yok."
+	var kirilgan: Oyun = _oyun("kirilgan_baris")
+	if kirilgan._savaslar.size() != 6 or not is_equal_approx(kirilgan.istikrar.deger("BRA"), 40.0) \
+			or kirilgan.ekonomi.olaylar.suren.get("id", "") != "kuresel_durgunluk":
+		return "Kırılgan barış: 6 savaş (%d), istikrar 40, durgunluk." % kirilgan._savaslar.size()
+	var devler: Oyun = _oyun("devler")
+	var ilk: Array[Dictionary] = duz.guc_siralamasi()
+	var buyuk: String = str(ilk[0]["ulke_id"])
+	var kucuk: String = str(ilk[20]["ulke_id"])
+	if not is_equal_approx(devler.hazineler[buyuk], duz.hazineler[buyuk] * 2.0) \
+			or not is_equal_approx(devler.hazineler[kucuk], duz.hazineler[kucuk]):
+		return "Devler çağı: yalnızca ilk 8 ülkenin hazinesi ×2 olmalı."
+	if _tumen_sayisi(devler, buyuk) != 2 * _tumen_sayisi(duz, buyuk) or _tumen_sayisi(devler, kucuk) != _tumen_sayisi(duz, kucuk):
+		return "Devler çağı: yalnızca ilk 8 ülkenin ordusu ×2 olmalı."
+	Magaza.sahip_olunanlar = {}
+	var hata: String = ""
+	if Magaza.acik_mi("senaryo", "devler") or str(Magaza.paketi("senaryo", "devler").get("id", "")) != "senaryo_paketi_2":
+		hata = "Devler çağı Senaryo paketi 2 ile açılmalı."
+	Magaza.sahip_olunanlar = {"tam_surum": true}
+	if hata == "" and not Magaza.acik_mi("senaryo", "altin_cag"):
+		hata = "Tam sürüm yeni senaryoları açmalı."
+	Magaza.sahip_olunanlar = {}
+	return hata
+
+
+func _tumen_sayisi(oyun: Oyun, ulke_id: String) -> int:
+	var sayi: int = 0
+	for b: Birlik in oyun.birlikler:
+		if b.sahip == ulke_id:
+			sayi += 1
+	return sayi
 
 
 func sina_senaryo_kayitta_korunur() -> String:

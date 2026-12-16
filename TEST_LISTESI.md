@@ -551,3 +551,12 @@ kaydırma, tekerlek = yakınlaştırma.
       bölge panelinde aynı bayrak görünmeli. Kaydet, çık, devam et → bayrak aynı kalmalı.
     - P6'dan kalan eski bir kayıt (şeritli bayrak) sorunsuz açılmalı.
     - İngilizcede "Pattern: Cross", "Flag workshop".
+94. **Senaryo paketi 2** — Ana menü → Yeni oyun → "Senaryo"ya bas: Altın çağ, Kırılgan barış ve Devler
+    çağı da gelmeli; açıklamanın altında "Kilitli: Senaryo paketi 2 ile açılır." ve "Mağazada gör".
+    Mağazada "Senaryo paketi 2" kartı olmalı. Deneme modunda al:
+    - Altın çağ: hazinen her zamankinin üç katı, istikrar 90; haberlerde ticaret patlaması; savaş yok.
+    - Kırılgan barış: haberlerde 6 savaş; istikrar 40; küresel durgunluk.
+    - Devler çağı: Sıralama panelindeki ilk ülkelerin (ABD, Çin…) başkentlerinde fazladan tümenler;
+      küçük bir ülkeyle oynayınca hazinen değişmemeli.
+    - Eski senaryolarda (ör. Büyük kriz) kilit yazısı "Tam sürüm ile açılır." olmalı.
+    - İngilizcede "Golden age", "Fragile peace", "Age of giants", "Scenario pack 2".

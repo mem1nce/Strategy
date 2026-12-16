@@ -796,7 +796,7 @@ func _senaryo_yazisini_yenile() -> void:
 	var t: Dictionary = tanimlar[_senaryo_sirasi % tanimlar.size()]
 	var acik: bool = Magaza.acik_mi("senaryo", str(t["id"]))
 	_senaryo.text = Dil.m("Senaryo: %s") % t["ad"]
-	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else Dil.m("\nKilitli: tam sürümle açılır."))
+	_senaryo_aciklamasi.text = str(t.get("aciklama", "")) + ("" if acik else Dil.m("\nKilitli: %s ile açılır.") % str(Magaza.paketi("senaryo", str(t["id"])).get("ad", "")))
 	_sefer_yazisini_yenile()
 	var sefer_acik: bool = Magaza.acik_mi("sefer", _secili_sefer())
 	_basla.text = "Başla" if acik and sefer_acik else "Mağazada gör"

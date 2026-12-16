@@ -333,9 +333,14 @@ canlandırmaz.
     savaşta başlar (her ülke en çok bir savaşta).
   - `otomatik_ittifak`: her ülke, ittifak sınırı elverdikçe en güçlü kara komşusuyla ittifak
     kurar (ülkeler güçten zayıfa sırayla).
+  - `buyuk_gucler`: {`sayi`, `ordu_carpani`, `hazine_carpani`}; başlangıçta güç sıralamasının ilk
+    `sayi` ülkesine (sıralama paneliyle aynı güç) yalnızca onlara uygulanan ordu ve hazine çarpanı.
 - Senaryolar: **Serbest oyun** (herkes barışta), **Büyük kriz** (hazineler ×0,5, istikrar 50,
   petrol krizi), **Silahlanma yarışı** (ordular ×1,5, hazineler ×2), **Ateş çemberi** (12 komşu
   çifti savaşta), **İttifaklar dünyası** (otomatik ittifaklar).
+- **Senaryo paketi 2** (`senaryo_paketi_2`; tam sürümde de var): **Altın çağ** (hazineler ×3,
+  istikrar 90, ticaret patlaması; barışçıl bir ekonomi yarışı), **Kırılgan barış** (6 komşu çifti
+  savaşta, istikrar 40, küresel durgunluk), **Devler çağı** (en güçlü 8 ülkenin ordusu ve hazinesi ×2).
 - Kayıtta senaryonun id'si saklanır (yalnızca bilgi; etkileri zaten oyun durumundadır).
 
 ## 5b. Zorluk seviyesi
@@ -1326,7 +1331,7 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
 - **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo, tema ve mücadele
   id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
   kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
-  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki 4 senaryo, bütün harita temaları, bütün
+  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki bütün senaryolar, bütün harita temaları, bütün
     mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve ses paketleri.
   - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
   - **Mücadele paketi 2** (`mucadele_paketi_2`): 6 mücadele (bkz. 5c).
@@ -1335,6 +1340,7 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
     (bkz. 5f).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
+  - **Senaryo paketi 2** (`senaryo_paketi_2`): Altın çağ, Kırılgan barış, Devler çağı (bkz. 5a).
   - **Bayrak atölyesi** (`bayrak_atolyesi`): kendi ülkene 5 yeni bayrak deseni ve 8 ek renk (bkz. 5f).
   - **Görünüm paketi** (`gorunum_paketi`): Buzul ve Çöl temaları ile "Seyir" ses paketi (bkz. 10e-3).
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
@@ -1643,7 +1649,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 |---|---|---|---|
 | P8 | ✅ | **Mücadele paketi 2** | 6 yeni bölüm: yeni ülkeler, senaryolu bölümler ve iki cepheli savunma |
 | P9 | ✅ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
-| P10 | ⬜ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
+| P10 | ✅ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
 | P11 | ⬜ | **Kıta seferleri 2** | Okyanusya seferi ve birden çok kıtaya yayılan bölgesel seferler |
 | P12 | ⬜ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
 

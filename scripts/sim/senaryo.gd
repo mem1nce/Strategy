@@ -48,14 +48,18 @@ static func uygula(oyun: Oyun, id: String) -> void:
 		_rastgele_savaslar(oyun, int(t["rastgele_savas"]))
 	if bool(t.get("otomatik_ittifak", false)):
 		_otomatik_ittifaklar(oyun)
+	if t.has("buyuk_gucler"):
+		_buyuk_gucler(oyun, t["buyuk_gucler"])
 	oyun._dizini_gecersiz_kil()
 
 
 ## Her ülkeye, başlangıç tümen sayısının (carpan − 1) katı kadar ek tümen (başkentinde, en
-## yaygın türünden).
-static func _ordulari_buyut(oyun: Oyun, carpan: float) -> void:
+## yaygın türünden). `yalniz` boş değilse yalnızca oradaki ülkelere.
+static func _ordulari_buyut(oyun: Oyun, carpan: float, yalniz: Dictionary = {}) -> void:
 	var sayilar: Dictionary[String, Dictionary] = {}
 	for birlik: Birlik in oyun.birlikler:
+		if not yalniz.is_empty() and not yalniz.has(birlik.sahip):
+			continue
 		var turler: Dictionary = sayilar.get_or_add(birlik.sahip, {})
 		turler[birlik.tur] = int(turler.get(birlik.tur, 0)) + 1
 	for ulke_id: String in sayilar:
@@ -103,6 +107,19 @@ static func _rastgele_savaslar(oyun: Oyun, sayi: int) -> void:
 		savasta[taraflar[0]] = true
 		savasta[taraflar[1]] = true
 		kalan -= 1
+
+
+## Güç sıralamasının ilk `ayar.sayi` ülkesine ordu ve hazine çarpanı (TASARIM 5a).
+static func _buyuk_gucler(oyun: Oyun, ayar: Dictionary) -> void:
+	var secilen: Dictionary = {}
+	for satir: Dictionary in oyun.guc_siralamasi().slice(0, int(ayar.get("sayi", 0))):
+		secilen[str(satir["ulke_id"])] = true
+	if secilen.is_empty():
+		return
+	var hazine_carpani: float = float(ayar.get("hazine_carpani", 1.0))
+	for ulke_id: Variant in secilen:
+		oyun.hazineler[ulke_id] = float(oyun.hazineler.get(ulke_id, 0.0)) * hazine_carpani
+	_ordulari_buyut(oyun, float(ayar.get("ordu_carpani", 1.0)), secilen)
 
 
 ## Ülkeler güçlüden zayıfa: her biri, ittifak sınırı elverdikçe en güçlü kara komşusuyla ittifak kurar.

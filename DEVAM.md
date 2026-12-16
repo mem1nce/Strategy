@@ -1306,6 +1306,15 @@ Adımlar:
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr bayrak`. Görüntülerde gerçek bir ülkenin
   bayrağına benzeyen renk birleşimleri kullanma.
 
+## Paket: P10 Senaryo paketi 2 (2026-12-16)
+
+- Altın çağ, Kırılgan barış (mevcut alanlarla) ve Devler çağı (yeni `buyuk_gucler` alanı:
+  `Senaryo._buyuk_gucler`, güç sıralamasının ilk N ülkesine ordu/hazine çarpanı; `_ordulari_buyut`
+  artık isteğe bağlı ülke süzgeci alır). Ürün `senaryo_paketi_2`; tam sürüm de açar.
+- Yeni oyundaki kilit yazısı artık senaryoyu açan en dar paketin adını söyler (`Magaza.paketi`).
+- 1 yıllık yapay zekâ koşuları hatasız: Devler çağında saldırgan ABD 46 → 87-109 bölge.
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr senaryo`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

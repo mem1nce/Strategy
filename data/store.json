@@ -4,10 +4,10 @@
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod, Bayrak atölyesi ve Seyir ses paketi.",
+			"aciklama": "7 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası, Altın çağ, Kırılgan barış, Devler çağı), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod, Bayrak atölyesi ve Seyir ses paketi.",
 			"simge": "baskent",
 			"acar": {
-				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
+				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar", "altin_cag", "kirilgan_baris", "devler"],
 				"tema": ["eski_kagit", "gece", "buzul", "col"],
 				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe", "petrol_firtinasi", "bati_afrika", "ittifak_agi", "cemberin_ortasi", "karsi_hamle", "uc_cephe"],
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
@@ -52,6 +52,13 @@
 			"aciklama": "Oyuna başlamadan her ülkenin sınırlarını değiştir; kendi ülkene istediğin kadar bölge ver. Tam sürümde zaten var.",
 			"simge": "siyasi",
 			"acar": {"ozellik": ["serbest_mod"]}
+		},
+		{
+			"id": "senaryo_paketi_2",
+			"ad": "Senaryo paketi 2",
+			"aciklama": "3 yeni başlangıç: Altın çağ (zengin ve barışçıl bir dünya), Kırılgan barış (dağınık savaşlar ve durgunluk), Devler çağı (en güçlü 8 ülke iki kat güçlü). Tam sürümde zaten var.",
+			"simge": "tarih",
+			"acar": {"senaryo": ["altin_cag", "kirilgan_baris", "devler"]}
 		},
 		{
 			"id": "bayrak_atolyesi",
