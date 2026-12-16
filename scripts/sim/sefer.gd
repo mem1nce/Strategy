@@ -1,6 +1,6 @@
 class_name Sefer
 extends RefCounted
-## Kıta seferleri (TASARIM.md 5e): yalnızca bir kıtada geçen oyun. Tanımlar data/campaigns.json'da;
+## Kıta seferleri (TASARIM.md 5e): yalnızca bir kıtada ya da bölgede (ülke listesi) geçen oyun. Tanımlar data/campaigns.json'da;
 ## oyunun seferi `Oyun.sefer`de (boşsa bütün dünya). Durum tutmaz.
 
 const TANIM_DOSYASI: String = "res://data/campaigns.json"
@@ -28,9 +28,28 @@ static func tanim(sefer_id: String) -> Dictionary:
 	return {}
 
 
-## Seferin kıtası (world.json'daki adıyla); sefer yoksa boş.
+## Seferin kıtası (world.json'daki adıyla); sefer yoksa ya da bölgesel seferse boş.
 static func kitasi(sefer_id: String) -> String:
 	return str(tanim(sefer_id).get("kita", ""))
+
+
+## Seferin ülkeleri (id -> true): bölgesel seferde `ulkeler` listesindekiler (haritada olanlar),
+## değilse kıtanın ülkeleri. Sefer yoksa boş.
+static func ulkeleri(dunya: Dunya, sefer_id: String) -> Dictionary:
+	var t: Dictionary = tanim(sefer_id)
+	var sonuc: Dictionary = {}
+	if t.is_empty():
+		return sonuc
+	if t.has("ulkeler"):
+		for ulke_id: Variant in (t["ulkeler"] as Array):
+			if dunya.ulkeler.has(str(ulke_id)):
+				sonuc[str(ulke_id)] = true
+		return sonuc
+	var kita: String = str(t.get("kita", ""))
+	for ulke: Ulke in dunya.ulke_listesi:
+		if ulke.kita == kita:
+			sonuc[ulke.id] = true
+	return sonuc
 
 
 ## Seferde kıtadaki bölgelerin ne kadarı alınınca kazanılır.
@@ -39,23 +58,18 @@ static func zafer_orani() -> float:
 	return float(_veri.get("zafer_orani", 0.5))
 
 
-## Seferin kıtasındaki ülke sayısı.
+## Seferin ülke sayısı.
 static func ulke_sayisi(dunya: Dunya, sefer_id: String) -> int:
-	var kita: String = kitasi(sefer_id)
-	var sayi: int = 0
-	for ulke: Ulke in dunya.ulke_listesi:
-		if ulke.kita == kita:
-			sayi += 1
-	return sayi
+	return ulkeleri(dunya, sefer_id).size()
 
 
-## Seferin kıtasındaki ülkelerin anakaralarını kapsayan kutu (kamera buraya odaklanır).
+## Seferin ülkelerinin anakaralarını kapsayan kutu (kamera buraya odaklanır).
 static func kutusu(dunya: Dunya, sefer_id: String) -> Rect2:
-	var kita: String = kitasi(sefer_id)
+	var ulkeler: Dictionary = ulkeleri(dunya, sefer_id)
 	var kutu: Rect2 = Rect2()
 	var ilk: bool = true
 	for ulke: Ulke in dunya.ulke_listesi:
-		if ulke.kita != kita:
+		if not ulkeler.has(ulke.id):
 			continue
 		kutu = ulke.anakara_kutusu if ilk else kutu.merge(ulke.anakara_kutusu)
 		ilk = false

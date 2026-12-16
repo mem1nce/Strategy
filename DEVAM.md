@@ -1315,6 +1315,16 @@ Adımlar:
 - 1 yıllık yapay zekâ koşuları hatasız: Devler çağında saldırgan ABD 46 → 87-109 bölge.
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr senaryo`.
 
+## Paket: P11 Kıta seferleri 2 (2026-12-16)
+
+- Sefer tanımında `kita` yerine `ulkeler` (id listesi) olabilir: `Sefer.ulkeleri(dunya, id)`.
+  `Oyun._sefer_kitasi` yerine `_sefer_ulkeleri` kümesi; `seferde_mi` kendi ülkeni (OZL) de içeride sayar.
+  Zafer seferde "ev sahibi seferde olan bölgeler"le sayılır; yazısı "Seferdeki bölgelerin…".
+- Seferler: Akdeniz (19), İpek Yolu (12), Güneydoğu Asya ve Okyanusya (17); ürün `kita_seferleri_2`.
+  Okyanusya tek başına yine yok (TASARIM 5e). Malta, Monako, Singapur, Filistin haritada ayrı ülke değil.
+- Yeni oyundaki sefer kilit yazısı da açan paketin adını söyler.
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr bolgesel`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

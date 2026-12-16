@@ -480,8 +480,17 @@ oynanır.
 
 `sim/sefer.gd` (Sefer); tanımlar data/campaigns.json. Kıta seferi, yalnızca bir kıtada geçen daha
 kısa bir oyundur. Yeni oyun panelinde senaryonun altındaki **"Harita"** düğmesi dokundukça "Bütün
-dünya" ve beş kıta (Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika) arasında döner; altında
-seferin açıklaması ve ülke sayısı yazar. Okyanusya seçenek değildir (7 ülkeyle tek bir ülke ağır basar).
+dünya", beş kıta (Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika) ve üç bölgesel sefer arasında
+döner; altında seferin açıklaması ve ülke sayısı yazar. Okyanusya tek başına seçenek değildir (7 ülkeyle
+tek bir ülke ağır basar); Güneydoğu Asya'yla birlikte bölgesel seferdir.
+
+- **Seferin ülkeleri:** tanımda `kita` varsa o kıtanın ülkeleri; `ulkeler` (ülke id listesi) varsa
+  yalnızca onlar (birden çok kıtaya yayılan bölgesel sefer). Aşağıda "kıta" denen her yerde bölgesel
+  seferde bu ülkeler anlaşılır. Kendi ülken (5f) seferin içindedir.
+- **Bölgesel seferler** (`kita_seferleri_2` ürünü; tam sürümde de var):
+  - **Akdeniz** (19 ülke): İspanya'dan Türkiye'ye ve Mısır'dan Fas'a kıyıdaş ülkeler.
+  - **İpek Yolu** (12 ülke): Türkiye, Kafkasya, İran, Orta Asya, Afganistan ve Moğolistan.
+  - **Güneydoğu Asya ve Okyanusya** (17 ülke): Myanmar'dan Yeni Zelanda'ya; adalar arası deniz savaşı.
 
 - **Sefer dışı ülkeler** (kıtası seferin kıtası olmayanlar) donar: yapay zekâları düşünmez (tümen,
   fabrika, araştırma yok), kimse onlara savaş ilan edemez, onlar da kimseye; pakt ve ittifak kurulamaz.
@@ -492,11 +501,12 @@ seferin açıklaması ve ülke sayısı yazar. Okyanusya seçenek değildir (7 �
   çıkmaz; ülke satırının yanında "Sefer dışı" rozeti olur.
 - **Ülke seçimi:** yalnızca seferin kıtasındaki ülkeler seçilebilir (`Oyun.oyuncuyu_sec` öteki
   ülkeleri reddeder).
-- **Zafer:** kıtadaki bölgelerin %50'si (sefer tanımındaki `zafer_orani`; olağan oyunda %60).
+- **Zafer:** seferdeki bölgelerin (ev sahibi seferin ülkesi olanlar) %50'si (sefer tanımındaki
+  `zafer_orani`; olağan oyunda kıtadaki bölgelerin %60'ı). Zafer yazısı seferde "Seferdeki bölgelerin…" der.
 - **Sıralama:** güç sıralaması yalnızca seferin ülkelerini sayar.
 - **Kayıt:** `Oyun.sefer` (sefer id'si, boşsa bütün dünya) kayıtta saklanır.
-- **Kilit:** Güney Amerika ücretsizdir; öteki dört kıta `kita_seferleri` ürünüyle (ya da tam sürümle)
-  açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
+- **Kilit:** Güney Amerika ücretsizdir; öteki dört kıta `kita_seferleri` ürünüyle, bölgesel seferler
+  `kita_seferleri_2` ürünüyle (ya da tam sürümle) açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
 - Mücadeleler bütün dünyada geçer; sefer seçimi onları etkilemez.
 
 ## 5f. Serbest mod ve kendi ülken
@@ -1337,6 +1347,7 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   - **Mücadele paketi 2** (`mucadele_paketi_2`): 6 mücadele (bkz. 5c).
   - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
   - **Kıta seferleri** (`kita_seferleri`): Güney Amerika dışındaki dört sefer (bkz. 5e).
+  - **Kıta seferleri 2** (`kita_seferleri_2`): Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya (bkz. 5e).
   - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
     (bkz. 5f).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
@@ -1650,7 +1661,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P8 | ✅ | **Mücadele paketi 2** | 6 yeni bölüm: yeni ülkeler, senaryolu bölümler ve iki cepheli savunma |
 | P9 | ✅ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
 | P10 | ✅ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
-| P11 | ⬜ | **Kıta seferleri 2** | Okyanusya seferi ve birden çok kıtaya yayılan bölgesel seferler |
+| P11 | ✅ | **Kıta seferleri 2** | Birden çok kıtaya yayılan bölgesel seferler: Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya |
 | P12 | ⬜ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,

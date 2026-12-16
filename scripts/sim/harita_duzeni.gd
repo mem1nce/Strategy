@@ -93,7 +93,7 @@ func _ozel_ulkeyi_kur(oyun: Oyun) -> Ulke:
 	if ulke == null:
 		ulke = Ulke.new()
 		ulke.id = ID
-		ulke.kita = oyun._sefer_kitasi
+		ulke.kita = Sefer.kitasi(oyun.sefer)
 		oyun.dunya.ulkeler[ID] = ulke
 		oyun.dunya.ulke_listesi.append(ulke)
 	ulke.ad = str(ozel.get("ad", ""))

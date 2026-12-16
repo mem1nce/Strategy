@@ -11,7 +11,7 @@
 				"tema": ["eski_kagit", "gece", "buzul", "col"],
 				"mucadele": ["kalkinma", "kriz_yili", "karsilik", "zirve", "silah_golgesi", "iki_cephe", "petrol_firtinasi", "bati_afrika", "ittifak_agi", "cemberin_ortasi", "karsi_hamle", "uc_cephe"],
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
-				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"],
+				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika", "akdeniz", "ipek_yolu", "pasifik"],
 				"ozellik": ["serbest_mod"],
 				"ses": ["seyir"],
 				"desen": ["hac", "capraz", "ucgen", "yildiz", "daire"],
@@ -45,6 +45,13 @@
 			"aciklama": "Avrupa, Asya, Afrika ve Kuzey Amerika'da geçen kısa oyunlar; öteki kıtalar donar. Güney Amerika ücretsiz. Tam sürümde zaten var.",
 			"simge": "alan",
 			"acar": {"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"]}
+		},
+		{
+			"id": "kita_seferleri_2",
+			"ad": "Kıta seferleri 2",
+			"aciklama": "3 bölgesel sefer: Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya. Tam sürümde zaten var.",
+			"simge": "alan",
+			"acar": {"sefer": ["akdeniz", "ipek_yolu", "pasifik"]}
 		},
 		{
 			"id": "serbest_mod",

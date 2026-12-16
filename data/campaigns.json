@@ -1,5 +1,5 @@
 {
-	"not": "Kıta seferleri (bkz. TASARIM.md 5e). kita: world.json'daki ülke kıtası. zafer_orani: kıtadaki bölgelerin ne kadarı alınınca kazanılır.",
+	"not": "Kıta seferleri (bkz. TASARIM.md 5e). kita: world.json'daki ülke kıtası; ya da ulkeler: ülke id listesi (bölgesel sefer). zafer_orani: seferdeki bölgelerin ne kadarı alınınca kazanılır.",
 	"seferler": [
 		{
 			"id": "avrupa",
@@ -30,6 +30,24 @@
 			"kita": "Güney Amerika",
 			"ad": "Güney Amerika",
 			"aciklama": "Az ülke, geniş topraklar: kısa ve dengeli bir sefer."
+		},
+		{
+			"id": "akdeniz",
+			"ulkeler": ["ESP", "FRA", "ITA", "SVN", "HRV", "BIH", "MNE", "ALB", "GRC", "TUR", "CYP", "SYR", "LBN", "ISR", "EGY", "LBY", "TUN", "DZA", "MAR"],
+			"ad": "Akdeniz",
+			"aciklama": "Üç kıtanın buluştuğu deniz: kıyıları tutan, ticaret yollarını tutar."
+		},
+		{
+			"id": "ipek_yolu",
+			"ulkeler": ["TUR", "GEO", "ARM", "AZE", "IRN", "TKM", "UZB", "KAZ", "KGZ", "TJK", "AFG", "MNG"],
+			"ad": "İpek Yolu",
+			"aciklama": "Kafkasya'dan Moğol bozkırına uzun kara yolları; denize çıkışı az."
+		},
+		{
+			"id": "pasifik",
+			"ulkeler": ["MMR", "THA", "LAO", "KHM", "VNM", "MYS", "IDN", "BRN", "PHL", "TLS", "PNG", "AUS", "NZL", "SLB", "VUT", "FJI", "NCL"],
+			"ad": "Güneydoğu Asya ve Okyanusya",
+			"aciklama": "Adalar ve boğazlar: donanmasız büyümek zor."
 		}
 	],
 	"zafer_orani": 0.5

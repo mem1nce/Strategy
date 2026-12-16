@@ -12,12 +12,17 @@ func _oyun(sefer: String, senaryo: String = "serbest") -> Oyun:
 func sina_veri_dosyasi_gecerli() -> String:
 	var dunya: Dunya = Dunya.yukle()
 	var tanimlar: Array[Dictionary] = Sefer.tanimlar()
-	if tanimlar.size() != 5:
-		return "Beş sefer olmalı, %d." % tanimlar.size()
+	if tanimlar.size() != 8:
+		return "Sekiz sefer olmalı, %d." % tanimlar.size()
 	for t: Dictionary in tanimlar:
-		for alan: String in ["id", "kita", "ad", "aciklama"]:
+		for alan: String in ["id", "ad", "aciklama"]:
 			if not t.has(alan):
 				return "%s: %s yok." % [t.get("id", "?"), alan]
+		if t.has("kita") == t.has("ulkeler"):
+			return "%s: ya kita ya ulkeler olmalı." % t["id"]
+		for ulke_id: Variant in (t.get("ulkeler", []) as Array):
+			if not dunya.ulkeler.has(str(ulke_id)):
+				return "%s: %s haritada yok." % [t["id"], ulke_id]
 		if Sefer.ulke_sayisi(dunya, str(t["id"])) < 10:
 			return "%s: kıtada en az 10 ülke olmalı." % t["id"]
 		if not Sefer.kutusu(dunya, str(t["id"])).has_area():
@@ -125,4 +130,47 @@ func sina_kilit() -> String:
 	for id: String in ["avrupa", "asya", "afrika", "kuzey_amerika"]:
 		if str(Magaza.paketi("sefer", id).get("id", "")) != "kita_seferleri":
 			return "%s, Kıta seferleri ürünüyle açılmalı." % id
+	for id: String in ["akdeniz", "ipek_yolu", "pasifik"]:
+		if str(Magaza.paketi("sefer", id).get("id", "")) != "kita_seferleri_2":
+			return "%s, Kıta seferleri 2 ürünüyle açılmalı." % id
+	return ""
+
+
+## Bölgesel sefer (TASARIM 5e): ülkeler kıtadan değil listeden; zafer seferdeki bölgelerle sayılır.
+func sina_bolgesel_sefer() -> String:
+	var oyun: Oyun = _oyun("akdeniz")
+	if not oyun.seferde_mi("TUR") or not oyun.seferde_mi("EGY") or not oyun.seferde_mi("ESP"):
+		return "Akdeniz'de üç kıtanın kıyı ülkeleri içeride olmalı."
+	if oyun.seferde_mi("DEU") or oyun.seferde_mi("SAU"):
+		return "Akdeniz'de kıyısı olmayan ülkeler dışarıda olmalı."
+	if not oyun.oyuncuyu_sec("ITA"):
+		return "Seferdeki ülke seçilebilmeli."
+	var zafer: Array[bool] = [false]
+	oyun.oyun_kazanildi.connect(func() -> void: zafer[0] = true)
+	var seferdeki: Array[Bolge] = []
+	for bolge: Bolge in oyun.dunya.bolge_listesi:
+		if oyun.seferde_mi(bolge.ev_sahibi):
+			seferdeki.append(bolge)
+	# Seferdeki bölgelerin yarısından biri eksik: zafer yok; yarısı: zafer.
+	var gereken: int = ceili(seferdeki.size() * Sefer.zafer_orani())
+	var verilen: int = 0
+	for bolge: Bolge in seferdeki:
+		if bolge.sahip == "ITA":
+			verilen += 1
+	for bolge: Bolge in seferdeki:
+		if verilen >= gereken - 1:
+			break
+		if bolge.sahip != "ITA":
+			bolge.sahip = "ITA"
+			verilen += 1
+	oyun._zaferi_kontrol_et()
+	if zafer[0]:
+		return "Gereken bölgeden biri eksikken zafer gelmemeli."
+	for bolge: Bolge in seferdeki:
+		if bolge.sahip != "ITA":
+			bolge.sahip = "ITA"
+			break
+	oyun._zaferi_kontrol_et()
+	if not zafer[0]:
+		return "Seferdeki bölgelerin yarısı alınınca zafer gelmeli (%d bölge)." % seferdeki.size()
 	return ""

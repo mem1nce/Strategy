@@ -259,9 +259,9 @@ var _ekonomi_hizi: float = 1.0
 var sefer: String = "":
 	set(deger):
 		sefer = deger
-		_sefer_kitasi = Sefer.kitasi(deger) if deger != "" else ""
-## Seferin kıtası; ülke başına çok sık sorulduğu için saklanır.
-var _sefer_kitasi: String = ""
+		_sefer_ulkeleri = Sefer.ulkeleri(dunya, deger) if deger != "" else {}
+## Seferin ülkeleri (id -> true; boşsa bütün dünya); ülke başına çok sık sorulduğu için saklanır.
+var _sefer_ulkeleri: Dictionary = {}
 ## Oyuncunun bu oyundaki sayaçları (başarımlar için; bkz. Basarimlar.SAYAC_OLCULERI).
 var sayaclar: Dictionary[String, int] = {}
 ## Savaş ilanında hedefin müttefiklerinin gücünün bu payı hedefe eklenir (YZ).
@@ -979,8 +979,8 @@ func _savaslarini_dusur(ulke_id: String) -> void:
 	savaslar_dustu.emit()
 
 
-## Oyuncunun kıtasındaki bölgelerin ZAFER_ORANI (×0,6) kadarı kendisinin olunca bir kez
-## oyun_kazanildi yayar. Bir bölgenin kıtası, "ev sahibi" ülkesinin (bkz. _bolge_ev_sahibi)
+## Oyuncunun kıtasındaki (seferde: seferdeki) bölgelerin zafer_orani() kadarı kendisinin olunca bir
+## kez oyun_kazanildi yayar. Bir bölgenin kıtası, "ev sahibi" ülkesinin (bkz. _bolge_ev_sahibi)
 ## kıtasıdır; kimin elinde olduğundan bağımsızdır.
 func _zaferi_kontrol_et() -> void:
 	# Mücadelede kıta zaferi denetlenmez; hedefi mücadele belirler.
@@ -993,7 +993,9 @@ func _zaferi_kontrol_et() -> void:
 	var sahip_olunan: int = 0
 	for bolge: Bolge in dunya.bolge_listesi:
 		var ev_ulke: Ulke = _bolge_ev_sahibi(bolge)
-		if ev_ulke == null or ev_ulke.kita != oyuncu.kita:
+		if ev_ulke == null:
+			continue
+		if (sefer == "" and ev_ulke.kita != oyuncu.kita) or (sefer != "" and not seferde_mi(ev_ulke.id)):
 			continue
 		toplam += 1
 		if bolge.sahip == oyuncu_ulkesi:
@@ -2239,10 +2241,10 @@ func zafer_orani() -> float:
 
 ## Ülke kıta seferinin içinde mi (sefer yoksa her ülke içindedir; bkz. TASARIM 5e).
 func seferde_mi(ulke_id: String) -> bool:
-	if _sefer_kitasi == "":
+	if _sefer_ulkeleri.is_empty():
 		return true
-	var ulke: Ulke = dunya.ulkeler.get(ulke_id)
-	return ulke != null and ulke.kita == _sefer_kitasi
+	# Kendi ülken yalnızca seferin bölgelerinden kurulur (TASARIM 5f).
+	return _sefer_ulkeleri.has(ulke_id) or ulke_id == HaritaDuzeni.ID
 
 
 func oyuncu_secildi_mi() -> bool:

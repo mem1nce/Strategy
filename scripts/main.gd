@@ -1243,7 +1243,7 @@ func _terhis_istendi() -> void:
 ## Oyuncu zafer kazanınca (kıtasının %60'ı kendisinin olunca) çağrılır. Önemli bir olay
 ## olduğu için oyun durur; oyuncu "Kapat"tan sonra "Devam"a basarak sürdürebilir.
 func _oyun_kazanildi() -> void:
-	_arayuz.zaferi_goster(_oyun_ozeti(), _oyun.zafer_orani())
+	_arayuz.zaferi_goster(_oyun_ozeti(), _oyun.zafer_orani(), _oyun.sefer != "")
 	_ses.cal("zafer")
 	Zaman.durdur()
 

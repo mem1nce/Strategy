@@ -560,3 +560,16 @@ kaydırma, tekerlek = yakınlaştırma.
       küçük bir ülkeyle oynayınca hazinen değişmemeli.
     - Eski senaryolarda (ör. Büyük kriz) kilit yazısı "Tam sürüm ile açılır." olmalı.
     - İngilizcede "Golden age", "Fragile peace", "Age of giants", "Scenario pack 2".
+95. **Kıta seferleri 2** — Ana menü → Yeni oyun → "Harita"ya bas: Güney Amerika'dan sonra Akdeniz, İpek
+    Yolu ve "Güneydoğu Asya ve Okyanusya" gelmeli; açıklamada ülke sayısı (19 / 12 / 17) ve "Kilitli:
+    Kıta seferleri 2 ile açılır." Avrupa'da kilit yazısı "Kıta seferleri ile açılır." olmalı. Deneme
+    modunda "Kıta seferleri 2"yi al:
+    - Akdeniz: yalnızca İspanya, Fransa, İtalya, Balkan kıyıları, Türkiye, Kıbrıs, Levant ve Kuzey Afrika
+      renkli; Almanya gri ("Sefer dışı"), seçilemez. Türkiye ile Mısır arasında savaş ilan edilebilmeli,
+      Türkiye ile Irak arasında edilememeli.
+    - İpek Yolu: kamera Kafkasya–Moğolistan'a odaklanmalı; Türkiye de seçilebilmeli.
+    - Güneydoğu Asya ve Okyanusya: Avustralya ve Endonezya seferde, Çin ve Hindistan dışarıda.
+    - Bir seferde zafer yazısı "Seferdeki bölgelerin %50 ya da fazlası…" demeli; bütün dünyada
+      "Kıtandaki bölgelerin…".
+    - Kaydet, çık, devam et → aynı sefer sürmeli.
+    - İngilizcede "Silk Road", "Southeast Asia and Oceania", "Continental campaigns 2".

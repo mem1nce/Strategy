@@ -438,10 +438,12 @@ func serit_goster(metin: String, renk: Color) -> void:
 ## Zafer bildirimini ortada gösterir. Oyun kilitlenmez; "sonrasında oynamaya devam edilebilir".
 ## `ozet`: main.gd, _oyun_ozeti() (bkz. OzetGorunumu.goster).
 ## `oran`: zafer için gereken bölge payı (bkz. Oyun.zafer_orani).
-func zaferi_goster(ozet: Dictionary, oran: float = Oyun.ZAFER_ORANI) -> void:
+## `seferde`: kıta seferinde mi (yazı "Seferdeki bölgelerin…" olur).
+func zaferi_goster(ozet: Dictionary, oran: float = Oyun.ZAFER_ORANI, seferde: bool = false) -> void:
 	serit_goster("ZAFER", ArayuzTemasi.ETKIN_RENK)
-	_sonuc_paneli.goster("Zafer!",
-			Dil.m("Kıtandaki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.") % roundi(oran * 100),
+	var metin: String = Dil.m("Seferdeki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.") if seferde \
+			else Dil.m("Kıtandaki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.")
+	_sonuc_paneli.goster("Zafer!", metin % roundi(oran * 100),
 			ArayuzTemasi.ETKIN_RENK, ozet)
 
 

@@ -813,10 +813,10 @@ func _sefer_yazisini_yenile() -> void:
 	_sefer.text = Dil.m("Harita: %s") % t["ad"]
 	var metin: String = str(t.get("aciklama", ""))
 	if dunya != null:
-		metin += Dil.m("\n%d ülke; öteki kıtalar donmuş. Kazanmak için bölgelerin %%%d ya da fazlası.") \
+		metin += Dil.m("\n%d ülke; ötekiler donmuş. Kazanmak için bölgelerin %%%d ya da fazlası.") \
 				% [Sefer.ulke_sayisi(dunya, sefer_id), roundi(Sefer.zafer_orani() * 100)]
 	if not Magaza.acik_mi("sefer", sefer_id):
-		metin += Dil.m("\nKilitli: Kıta seferleriyle açılır.")
+		metin += Dil.m("\nKilitli: %s ile açılır.") % str(Magaza.paketi("sefer", sefer_id).get("ad", ""))
 	_sefer_aciklamasi.text = metin
 
 

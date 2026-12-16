@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak, senaryo. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak, senaryo, bolgesel. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -61,6 +61,8 @@ func _calistir() -> void:
 			await _bayrak(ana, menu)
 		"senaryo":
 			await _senaryo(ana, menu)
+		"bolgesel":
+			await _bolgesel(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -80,6 +82,40 @@ func _kurallar(menu: AnaMenu) -> void:
 	await _cek("k3_kurallar_secili")
 	panel.kapat_basildi.emit()
 	await _cek("k4_yeni_oyun_secili")
+
+
+## Kıta seferleri 2 (TASARIM 5e): Güneydoğu Asya ve Okyanusya (kilitli), Akdeniz'de başlangıç, sefer
+## dışı bölge ve 60 gün sonrası (yapay zekâ Türkiye'yi yönetir), İpek Yolu başlangıcı.
+func _bolgesel(ana: Node, menu: AnaMenu) -> void:
+	var sira: Callable = func(id: String) -> int:
+		return Sefer.tanimlar().map(func(t: Dictionary) -> String: return str(t["id"])).find(id) + 1
+	menu.call("_sahiplik_degisti")
+	menu.call("_yeni_oyun_basildi")
+	menu.set("_sefer_sirasi", sira.call("pasifik"))
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("r1_pasifik_kilitli")
+	Magaza.sahip_olunanlar = {"kita_seferleri_2": true}
+	menu.call("_sahiplik_degisti")
+	menu.set("_sefer_sirasi", sira.call("akdeniz"))
+	menu.call("_senaryo_yazisini_yenile")
+	await _cek("r2_akdeniz_acik")
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _cek("r3_akdeniz_baslangic", 90)
+	ana.call("_bolgeyi_sec", "DEU_1")
+	await _cek("r4_sefer_disi")
+	var oyun: Oyun = ana.get("_oyun")
+	var zaman: Node = root.get_node("Zaman")
+	oyun.kararlar.gunluk_olasilik = 0.0
+	oyun.oyuncuyu_sec("TUR")
+	oyun.yz_oyuncuyu_yonetsin = true
+	oyun._yz_savas_ilani_olasiligi = 0.3
+	zaman.durdur()
+	for saat: int in 24 * 60:
+		zaman.bir_saat_ilerle()
+	ana.call("_bolgeyi_sec", "")
+	(ana.get("_kamera") as Node).call("odaklan", Sefer.kutusu(oyun.dunya, "akdeniz"))
+	await _cek("r5_akdeniz_60_gun", 60)
 
 
 ## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle
