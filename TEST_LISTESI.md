@@ -582,3 +582,13 @@ kaydırma, tekerlek = yakınlaştırma.
       tonları) geçmeli; komşu ülkeler ayırt edilebilmeli.
     - Oyunda savaşa gir → savaş müziği de Bozkır paketinden (davullu, flütlü) çalmalı.
     - İngilizcede "Sound pack: Steppe", "Sunset", "Forest", "Look pack 2".
+97. **Birlik tecrübesi** — Yeni oyun, bir ülke seç, kendi tümenlerinin olduğu bölgeye dokun: tümen
+    panelinde güç satırının altında "Tecrübe ☆☆☆ Acemi" olmalı.
+    - Bir komşuya savaş aç, tümenlerini bir düşman bölgesine yürüt; muharebe sürdükçe ve bölge
+      alınınca aynı tümenin tecrübesi artmalı (birkaç günlük muharebeden sonra "★☆☆ Deneyimli").
+    - Tümenlerin biri Usta (★★) ya da Seçkin (★★★) olunca sağ üstte "Piyade tümenin Usta oldu: …"
+      bildirimi gelmeli.
+    - Yıpranmış tecrübeli tümeni kendi toprağında bırak: birkaç gün takviye alınca güç artmalı, tecrübe
+      biraz düşmeli (yeni askerler acemi).
+    - Kaydet, çık, devam et → tecrübe aynı kalmalı.
+    - İngilizcede "Experience", "Green / Trained / Veteran / Elite".

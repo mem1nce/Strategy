@@ -95,6 +95,7 @@ func gunu_isle(oyun: Oyun) -> void:
 		if bolge == null or bolge.sahip != birlik.sahip:
 			continue
 		var artis: float = minf(minf(takviye_gucu, 100.0 - birlik.guc), mevcut / asker_basi_guc)
+		birlik.tecrube = Tecrube.takviye_sonrasi(birlik.tecrube, birlik.guc, birlik.guc + artis)
 		birlik.guc += artis
 		havuzlar[birlik.sahip] = mevcut - artis * asker_basi_guc
 	var kullanilan: Dictionary[String, float] = kullanilanlar(oyun)

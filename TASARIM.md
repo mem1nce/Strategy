@@ -942,6 +942,50 @@ metinler). Yalnızca oyuncuya çıkar; yapay zekâ ülkeleri karar vermez.
 - **Kayıt:** bekleyen olay, son olayın günü, son olaylar ve süren gelir etkileri kayıtta durur;
   kayıttan devam edilince bekleyen olay yeniden gösterilir.
 
+## 8j. Birlik tecrübesi
+
+Her tümenin 0-100 arası **tecrübesi** vardır (`Birlik.tecrube`); sayılar data/balance.json →
+"tecrube". Yeni kurulan ve oyun başındaki tümenler 0 ile başlar.
+
+- **Kazanç:** muharebedeki (saldıran ya da savunan) her tümen saatte `saatlik` (0,25) tecrübe
+  kazanır. Bir bölgeyi muharebeyle ele geçiren saldırgan tümenler ayrıca `zafer` (5) kazanır.
+- **Seviyeler** (`esikler` 25 / 60 / 90): **Acemi**, **Deneyimli**, **Usta**, **Seçkin**.
+- **Etki:** tümenin verdiği hasar seviyesine göre ×1,00 / ×1,05 / ×1,12 / ×1,20 (`carpanlar`).
+- **Takviye sulandırır:** takviyeyle gücü artan tümenin tecrübesi, eski gücün yeni güce oranıyla
+  çarpılır (yeni askerler acemidir).
+- **Arayüz:** tümen panelinde güç satırının altında "Tecrübe: Usta" (bölgedeki tümenlerin ortalaması;
+  yıldız simgeleri seviyeyi gösterir). Oyuncunun bir tümeni Usta ya da Seçkin olunca bildirim gelir.
+- **Kayıt:** tümenle birlikte saklanır (eski kayıtlarda 0).
+
+## 8k. Komutanlar
+
+`sim/komutanlar.gd` (Komutanlar, `Oyun.komutanlar`); ayarlar data/commanders.json. Komutanlar kurgusaldır:
+adları bir sıfat ve bir hayvan adından oluşur ("Demir Kartal", "Sessiz Kurt"); gerçek kişileri
+canlandırmaz.
+
+- **Komutan:** id, ülke, ad, **yetenek**, **seviye** (1-3), zafer sayısı ve atandığı tümen (yoksa boşta).
+- **Yetenekler** (seviye başına etki):
+  - **Saldırgan:** saldırırken tarafının hasarı +%5.
+  - **Savunmacı:** savunurken tarafının hasarı +%5.
+  - **Arazi ustası:** dağ ya da çölde (saldırı ve savunma) tarafının hasarı +%7.
+  - **Lojistikçi:** bulunduğu bölgedeki kendi tümenlerinin ikmalsiz güç kaybı %25 azalır.
+- **Etki:** bir bölgedeki muharebede her taraf, o bölgedeki kendi tümenlerine atanmış komutanlardan
+  hasarı en çok artıranın etkisini alır (komutanlar toplanmaz).
+- **Yükselme:** komutanın tarafı bir muharebeyi kazanınca (bölgeyi alınca ya da saldırgan geri çekilince
+  ya da tükenince) zafer sayısı 1 artar; 3 zaferde seviye 2, 8 zaferde seviye 3. Oyuncunun komutanı
+  yükselince bildirim gelir.
+- **Başlangıç:** her ülkenin tümen sayısının dörtte biri kadar (en az 1, en çok 4) komutanı vardır;
+  yetenek ve ad oyunun tohumlu üreteciyle seçilir.
+- **Komutan tutmak:** ülkenin komutan sınırı tümen sayısının dörtte biridir (en az 1, en çok 6). Sınırın
+  altındaysa `tutma_bedeli` (120) hazineyle yeni komutan tutulur.
+- **Atama:** tümen panelinde "Komutan" satırı: atanmış komutan varsa adı, yeteneği ve seviyesi yazar.
+  Yoksa "Komutan ata" (boştaki komutanların en yüksek seviyelisini bölgedeki ilk tümene atar) ya da
+  boşta komutan yoksa "Komutan tut (120)". Komutan tümeniyle birlikte yürür. Tümen yok olursa ya da
+  terhis edilirse komutan boşta kalır; ülke teslim olursa komutanları silinir.
+- **Yapay zekâ:** her gün boştaki komutanlarını en çok tümeni olan bölgelerindeki tümenlere atar;
+  hazinesi elverirse sınırına kadar komutan tutar.
+- **Kayıt:** komutanlar ve atamaları (tümen sırasıyla) kayıtta saklanır.
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -1676,6 +1720,23 @@ hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün h
 %15'i olur, koşu 120 saniyeden kısa sürer. Ekonomi: 0-10 ülke iflas eder, petrol ve maden
 fiyatı taban fiyatın 0,5-3 katında kalır, ticaret ortalama bir ülkenin gelirinin %15-35'i olur,
 ülke başına 2-5 anlaşma düşer.
+
+### 14b. Derinlik yol haritası
+
+Bu türdeki oyunlarda olup bizde olmayanlar; oyunun gücünü satmaz, herkese açıktır. Sırayla yapılır,
+her aşama ayrı sınanır ve gönderilir.
+
+| # | Durum | Aşama | İçerik |
+|---|---|---|---|
+| D1 | ✅ | **Birlik tecrübesi** | Savaşan tümen tecrübe kazanır (Acemi → Deneyimli → Usta → Seçkin) ve daha çok hasar verir; takviye tecrübeyi sulandırır (bkz. 8j) |
+| D2 | ⬜ | **Komutanlar** | Her ülkenin adlı komutanları; tümene atanır, yeteneği bölgedeki muharebeye etki eder, kazandıkça yükselir (bkz. 8k) |
+| D3 | ⬜ | **Kukla devlet** | Barışta bir ülkeyi yutmak yerine bağlı devlet yapmak: gelir payı, savaşlara katılım, bağımsızlık isteği |
+| D4 | ⬜ | **Kayıt yuvaları** | Üç ayrı kayıt; ana menüde yuva seçimi |
+| D5 | ⬜ | **Ülke politikaları** | Askerlik ve ekonomi politikası seçimi; değiştirmenin bedeli |
+| D6 | ⬜ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal |
+| D7 | ⬜ | **İstihbarat** | Bir ülkeye casus ağı kurup savaş sisinin içini görmek |
+| D8 | ⬜ | **Yazı boyutu** | Ayarlarda yazı boyutu (okunurluk) |
+| D9 | ⬜ | **Günlük mücadele** | Her gün herkese aynı, tarihten türeyen bir mücadele; sunucusuz |
 
 ## 15. Geçmiş
 

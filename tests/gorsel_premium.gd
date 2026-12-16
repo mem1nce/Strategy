@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -65,6 +65,8 @@ func _calistir() -> void:
 			await _senaryo(ana, menu)
 		"bolgesel":
 			await _bolgesel(ana, menu)
+		"tecrube":
+			await _tecrube(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -118,6 +120,28 @@ func _bolgesel(ana: Node, menu: AnaMenu) -> void:
 	ana.call("_bolgeyi_sec", "")
 	(ana.get("_kamera") as Node).call("odaklan", Sefer.kutusu(oyun.dunya, "akdeniz"))
 	await _cek("r5_akdeniz_60_gun", 60)
+
+
+## Birlik tecrübesi (TASARIM 8j): Türkiye'nin başkentindeki tümenler Usta, sonra Seçkin.
+func _tecrube(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	var baskent: String = oyun.dunya.ulkeler["TUR"].baskent_bolgesi
+	for birlik: Birlik in oyun.birlikler:
+		if birlik.bolge_id == baskent:
+			birlik.tecrube = 65.0
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["TUR"].anakara_kutusu.grow(200.0))
+	ana.call("_bolgeyi_sec", baskent)
+	await _cek("t1_usta", 60)
+	for birlik: Birlik in oyun.birlikler:
+		if birlik.bolge_id == baskent:
+			birlik.tecrube = 89.0
+	oyun._tecrube_ekle(oyun.birlikler.filter(func(b: Birlik) -> bool: return b.bolge_id == baskent)[0], 2.0)
+	ana.call("_bolgeyi_sec", baskent)
+	await _cek("t2_seckin_bildirim", 30)
 
 
 ## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle

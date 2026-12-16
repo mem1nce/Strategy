@@ -1336,6 +1336,19 @@ Adımlar:
   `_tema_ornekleri` artık HFlowContainer (alt satıra geçer).
 - Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr gorunum2`.
 
+## Derinlik yol haritası (TASARIM 14b, 2026-12-16)
+
+Kullanıcı "roadmap şeklinde ayarla, adım adım devam et, soru sorma" dedi (D1-D9). Her aşama ayrı
+commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
+
+### D1 Birlik tecrübesi
+
+- `sim/tecrube.gd` (Tecrube, durumsuz): balance.json → "tecrube" (`saatlik`, `zafer`, `seviyeler`
+  [{ad, esik, carpan}] — seviye adları `ad` alanında ki çeviri aracı toplasın).
+- `Birlik.tecrube`; `Oyun._tecrube_ekle` (oyuncunun tümeni Usta/Seçkin olunca `bildirim_gonder`),
+  `_zafer_tecrubesi`; `_verilen_hasar`'da `Tecrube.carpan`. Takviyede `Tecrube.takviye_sonrasi`.
+- Tümen panelinde ortalama tecrübe satırı (yıldızlar + ad). Görüntü: `gorsel_premium.gd … tecrube`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

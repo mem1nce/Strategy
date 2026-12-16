@@ -3,8 +3,8 @@ extends PanelContainer
 ## Alt panel: dokunulan bölgedeki, oyuncuya ait tümenleri gösterir. Seçim yokken gizlidir.
 ##
 ## Yalnızca oyuncunun kendi tümenlerinin olduğu bir bölgeye dokununca açılır (bkz. main.gd).
-## Bayraklı başlık, tür başına simgeli satırlar, ortalama güç çubuğu ve "başka bölgeye dokun"
-## ipucu. "Yarısını ayır" gösterilen tümenlerin yarısını ayırır; sonraki hedef seçimi yalnızca
+## Bayraklı başlık, tür başına simgeli satırlar, ortalama güç çubuğu, ortalama tecrübe (TASARIM 8j)
+## ve "başka bölgeye dokun" ipucu. "Yarısını ayır" gösterilen tümenlerin yarısını ayırır; sonraki hedef seçimi yalnızca
 ## ayrılan yarıyı yürütür. "Tümen kur" (ana düğme), "Fabrika kur" ve "Tahkimat kur" bu bölgede
 ## üretim sıralar. "Terhis et" (onaylı) gösterilen tümenleri dağıtır: bakımları biter.
 
@@ -25,6 +25,8 @@ var _sayi_rozeti: HBoxContainer = null
 var _turler: HBoxContainer = null
 var _guc: ProgressBar = null
 var _guc_yazisi: Label = null
+var _tecrube_yildizlari: HBoxContainer = null
+var _tecrube_yazisi: Label = null
 var _terhis_onayi: ConfirmationDialog = null
 var _gosterilen_sayi: int = 0
 var _liman_kur: Button = null
@@ -68,6 +70,16 @@ func _ready() -> void:
 	_guc_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	guc_sirasi.add_child(_guc_yazisi)
 
+	var tecrube_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	bilgi.add_child(tecrube_sirasi)
+	tecrube_sirasi.add_child(Bilesenler.ikincil_yazi("Tecrübe"))
+	_tecrube_yildizlari = Bilesenler.sira(0)
+	tecrube_sirasi.add_child(_tecrube_yildizlari)
+	_tecrube_yazisi = Label.new()
+	_tecrube_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
+	_tecrube_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	tecrube_sirasi.add_child(_tecrube_yazisi)
+
 	var ayir: Button = Bilesenler.ikincil_dugme("Yarısını\nayır", "", Vector2(170.0, DUGME_BOYUTU.y))
 	ayir.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	ayir.pressed.connect(func() -> void: yarisini_ayir_basildi.emit())
@@ -102,9 +114,11 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
 	_gosterilen_sayi = birlikler.size()
 
 	var toplam: float = 0.0
+	var tecrube: float = 0.0
 	var sayilar: Dictionary[String, int] = {}
 	for birlik: Birlik in birlikler:
 		toplam += birlik.guc
+		tecrube += birlik.tecrube / float(birlikler.size())
 		sayilar[birlik.tur] = sayilar.get(birlik.tur, 0) + 1
 	for cocuk: Node in _turler.get_children():
 		cocuk.queue_free()
@@ -116,5 +130,13 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
 	var oran: float = toplam / maxf(birlikler.size() * 100.0, 1.0)
 	_guc.value = clampf(oran, 0.0, 1.0)
 	_guc_yazisi.text = "%d" % roundi(toplam)
+	var seviye: int = Tecrube.seviye(tecrube)
+	for cocuk: Node in _tecrube_yildizlari.get_children():
+		cocuk.queue_free()
+	for i: int in Tecrube.seviye_sayisi() - 1:
+		var dolu: bool = i < seviye
+		_tecrube_yildizlari.add_child(Simgeler.dugum("yildiz_dolu" if dolu else "yildiz", 26.0,
+				ArayuzTemasi.VURGU if dolu else ArayuzTemasi.SOLUK_YAZI))
+	_tecrube_yazisi.text = Tecrube.ad(seviye)
 	_liman_kur.visible = InsaDugmeleri.liman_kurulabilir
 	show()

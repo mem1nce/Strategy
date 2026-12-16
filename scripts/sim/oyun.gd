@@ -735,11 +735,14 @@ func _muharebeyi_coz(bolge: Bolge, katilanlar: Array[Birlik], su_anki_saat: int)
 	_hasar_uygula(saldiranlar, savunanin_hasari * _saatlik_kayip_orani)
 	_olenleri_temizle(savunanlar)
 	_olenleri_temizle(saldiranlar)
+	for birlik: Birlik in savunanlar + saldiranlar:
+		_tecrube_ekle(birlik, Tecrube.saatlik())
 	birlikler_degisti.emit()
 
 	if saldiranlar.is_empty():
 		return  # Saldırgan tükendi; savunan (varsa) bölgede kalır.
 	if savunanlar.is_empty():
+		_zafer_tecrubesi(saldiranlar)
 		_bolgeyi_devret(bolge, saldiranlar[0].sahip, su_anki_saat)
 		return
 
@@ -749,9 +752,26 @@ func _muharebeyi_coz(bolge: Bolge, katilanlar: Array[Birlik], su_anki_saat: int)
 	var yeni_saldiran_guc: float = _toplam_guc(saldiranlar)
 	if yeni_savunan_guc < _cekilme_esigi * yeni_saldiran_guc:
 		_geri_cek(savunanlar, bolge.id)
+		_zafer_tecrubesi(saldiranlar)
 		_bolgeyi_devret(bolge, saldiranlar[0].sahip, su_anki_saat)
 	elif yeni_saldiran_guc < _cekilme_esigi * yeni_savunan_guc:
 		_geri_cek(saldiranlar, bolge.id)
+
+
+## Tümene tecrübe ekler (TASARIM 8j); oyuncunun tümeni Usta ya da Seçkin olunca bildirim gelir.
+func _tecrube_ekle(birlik: Birlik, miktar: float) -> void:
+	var onceki: int = Tecrube.seviye(birlik.tecrube)
+	birlik.tecrube = minf(Tecrube.AZAMI, birlik.tecrube + miktar)
+	var yeni: int = Tecrube.seviye(birlik.tecrube)
+	if yeni > onceki and yeni >= 2 and birlik.sahip == oyuncu_ulkesi:
+		var bolge: Bolge = dunya.bolgeler.get(birlik.bolge_id)
+		bildirim_gonder.emit(Dil.m("%s tümenin %s oldu: %s.") % [BirlikTurleri.ad(birlik.tur), Tecrube.ad(yeni),
+				bolge.ad if bolge != null else ""], birlik.bolge_id)
+
+
+func _zafer_tecrubesi(saldiranlar: Array[Birlik]) -> void:
+	for birlik: Birlik in saldiranlar:
+		_tecrube_ekle(birlik, Tecrube.zafer())
 
 
 ## Bir tarafın karşı tarafa bir saatte verdiği hasar (kayıp oranı uygulanmadan önce).
@@ -784,6 +804,7 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 		if saldiriyor and birlik.son_adim_nehir_mi:
 			carpan *= _nehir_cezasi
 		carpan *= hava.destek_carpani(self, birlik.sahip, bolge)
+		carpan *= Tecrube.carpan(birlik.tecrube)
 		toplam += birlik.guc * carpan
 	if not saldiriyor:
 		toplam *= _savunan_avantaji * tahkimat_carpani(bolge) * arazi_savunma_carpani(bolge.id)
@@ -2280,6 +2301,7 @@ func kaydet_icin_veri() -> Dictionary:
 	for birlik: Birlik in birlikler:
 		birlik_verisi.append({
 			"sahip": birlik.sahip, "tur": birlik.tur, "bolge_id": birlik.bolge_id, "guc": birlik.guc,
+			"tecrube": birlik.tecrube,
 			"hedef_bolge_id": birlik.hedef_bolge_id, "varis_saati": birlik.varis_saati,
 			"cikis_saati": birlik.cikis_saati,
 			"son_adim_deniz_mi": birlik.son_adim_deniz_mi,
@@ -2364,6 +2386,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 		birlik.tur = _gecerli_tur(str(b.get("tur", BirlikTurleri.VARSAYILAN)))
 		birlik.bolge_id = str(b.get("bolge_id", ""))
 		birlik.guc = float(b.get("guc", 0.0))
+		birlik.tecrube = clampf(float(b.get("tecrube", 0.0)), 0.0, Tecrube.AZAMI)
 		birlik.hedef_bolge_id = str(b.get("hedef_bolge_id", ""))
 		birlik.varis_saati = int(b.get("varis_saati", -1))
 		birlik.cikis_saati = int(b.get("cikis_saati", birlik.varis_saati))
