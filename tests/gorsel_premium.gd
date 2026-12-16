@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, gorunum2, bayrak, senaryo, bolgesel, tecrube, komutan, kukla, yuva. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -67,6 +67,12 @@ func _calistir() -> void:
 			await _bolgesel(ana, menu)
 		"tecrube":
 			await _tecrube(ana, menu)
+		"komutan":
+			await _komutan(ana, menu)
+		"kukla":
+			await _kukla(ana, menu)
+		"yuva":
+			await _yuva(ana)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -142,6 +148,70 @@ func _tecrube(ana: Node, menu: AnaMenu) -> void:
 	oyun._tecrube_ekle(oyun.birlikler.filter(func(b: Birlik) -> bool: return b.bolge_id == baskent)[0], 2.0)
 	ana.call("_bolgeyi_sec", baskent)
 	await _cek("t2_seckin_bildirim", 30)
+
+
+## Komutanlar (TASARIM 8k): başkentte "Komutan ata" düğmesi, atanmış komutan ve yükselme bildirimi.
+func _komutan(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	if not oyun.komutanlar.dagitildi:
+		oyun.komutanlar.baslangicta_dagit(oyun)
+	var baskent: String = oyun.dunya.ulkeler["TUR"].baskent_bolgesi
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["TUR"].anakara_kutusu.grow(200.0))
+	ana.call("_bolgeyi_sec", baskent)
+	await _cek("c1_komutan_ata", 60)
+	ana.call("_komutan_istendi", "ata")
+	await _cek("c2_komutan_atandi", 30)
+	var secili: Array[Birlik] = oyun.bolgedeki_birlikler(baskent)
+	for i: int in int((Komutanlar.ayarlar()["zafer_esikleri"] as Array)[0]):
+		oyun._komutan_zaferi(secili)
+	ana.call("_bolgeyi_sec", baskent)
+	await _cek("c3_komutan_yukseldi", 30)
+
+
+## Kukla devlet (TASARIM 8l): barış panelinde "Kukla" şartı, kabulden sonra diplomasi paneli ve bütçe.
+func _kukla(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	var oyun: Oyun = ana.get("_oyun")
+	oyun.oyuncuyu_sec("TUR")
+	oyun._savasa_gir("TUR", "GRC", 0)
+	oyun.savas_kayiplari["GRC>TUR"] = 5
+	(ana.get("_kamera") as Node).call("odaklan", oyun.dunya.ulkeler["GRC"].anakara_kutusu.grow(600.0))
+	ana.call("_baris_istendi", "GRC")
+	ana.set("_baris_sarti", Vector2i(BarisPaneli.KUKLA_TAZMINATI, 0))
+	(ana.get("_arayuz") as Node).call("barisi_goster", ana.call("_baris_ozeti", "GRC"))
+	await _cek("p1_baris_kukla", 40)
+	ana.call("_baris_teklifi_istendi", "GRC", BarisPaneli.KUKLA_TAZMINATI, 0)
+	oyun.diplomasi.kuklalar["GRC"]["bagimsizlik"] = 12.0
+	(ana.get("_arayuz") as Node).call("diplomasiyi_goster", ana.call("_diplomasi_ozeti", "GRC"))
+	await _cek("p2_diplomasi_kukla", 40)
+	(ana.get("_arayuz") as Node).call("acik_paneli_kapat")
+	oyun.ekonomi.gunu_isle(oyun, 24)
+	(ana.get("_arayuz") as Node).call("butceyi_goster", ana.call("_butce_ozeti"))
+	await _cek("p3_butce_kukla", 40)
+
+
+## Kayıt yuvaları (TASARIM 11): 2. yuvaya bir kayıt yazılır; menü 2. (dolu) ve 3. (boş) yuvada.
+## Sınama kayıt dosyasından türeyen yuvalar kullanılır ve sonunda silinir.
+func _yuva(ana: Node) -> void:
+	var oyun: Oyun = Oyun.new(Dunya.yukle())
+	oyun.oyuncuyu_sec("BRA")
+	KayitYoneticisi.yuvayi_sec(2)
+	KayitYoneticisi.kaydet(oyun, {"toplam_saat": 24 * 73})
+	ana.call("_yuva_degisti", 2)
+	await _cek("y1_yuva_dolu", 30)
+	ana.call("_yuva_degisti", 3)
+	await _cek("y2_yuva_bos", 30)
+	for yuva: int in [2, 3, 1]:
+		KayitYoneticisi.yuvayi_sec(yuva)
+		KayitYoneticisi.sil()
+	Ayarlar.kayit_yuvasi = 1
+	Ayarlar.kaydet()
 
 
 ## Senaryo paketi 2 (TASARIM 5a): yeni oyun panelinde Devler çağı (kilitli), sonra alınmış paketle

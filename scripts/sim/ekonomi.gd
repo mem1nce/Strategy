@@ -9,12 +9,13 @@ extends RefCounted
 const DENGE_DOSYASI: String = "res://data/balance.json"
 
 ## Bütçe kalemleri, panelde bu sırayla yazılır.
-const GELIR_KALEMLERI: Array[String] = ["sanayi", "ticaret", "ihracat", "gecis", "tazminat"]
-const GIDER_KALEMLERI: Array[String] = ["bakim", "ithalat", "faiz", "tazminat_odeme"]
+const GELIR_KALEMLERI: Array[String] = ["sanayi", "ticaret", "ihracat", "gecis", "tazminat", "kukla"]
+const GIDER_KALEMLERI: Array[String] = ["bakim", "ithalat", "faiz", "tazminat_odeme", "kukla_odeme"]
 const KALEM_ADLARI: Dictionary[String, String] = {
 	"sanayi": "Sanayi", "ticaret": "Ticaret", "ihracat": "Kaynak ihracatı", "gecis": "Geçiş ücretleri",
 	"tazminat": "Savaş tazminatı", "bakim": "Ordu bakımı",
 	"ithalat": "Kaynak ithalatı", "faiz": "Borç faizi", "tazminat_odeme": "Ödenen tazminat",
+	"kukla": "Kukla devlet payı", "kukla_odeme": "Efendiye ödenen pay",
 }
 
 var baslangic_gun_geliri: float = 60.0
@@ -234,9 +235,12 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 			"faiz": maxf(0.0, -hazine) * aylik_faiz / 30.0,
 			"tazminat": 0.0,
 			"tazminat_odeme": 0.0,
+			"kukla": 0.0,
+			"kukla_odeme": 0.0,
 		}
 		kalemler[ulke_id] = kalem
 	_tazminatlari_isle(oyun, su_anki_saat)
+	_kukla_paylarini_isle(oyun)
 	_toplam_onbellegi = {}
 
 	for ulke: Ulke in dunya.ulke_listesi:
@@ -273,6 +277,22 @@ func _tazminatlari_isle(oyun: Oyun, su_anki_saat: int) -> void:
 		var tutar: float = maxf(0.0, gelir) * float(t.get("oran", ESKI_TAZMINAT_ORANI))
 		kalemler[oduyen]["tazminat_odeme"] = float(kalemler[oduyen].get("tazminat_odeme", 0.0)) + tutar
 		kalemler[alan]["tazminat"] = float(kalemler[alan].get("tazminat", 0.0)) + tutar
+
+
+## Kuklalar (TASARIM 8l) bugünkü gelirlerinin (tazminat ve kukla payı hariç) `kukla_gelir_payi`'nı
+## efendilerine öder.
+func _kukla_paylarini_isle(oyun: Oyun) -> void:
+	for kukla: String in oyun.diplomasi.kuklalar:
+		var efendi: String = oyun.diplomasi.efendisi(kukla)
+		if not kalemler.has(kukla) or not kalemler.has(efendi):
+			continue
+		var gelir: float = 0.0
+		for kalem: String in GELIR_KALEMLERI:
+			if kalem != "tazminat" and kalem != "kukla":
+				gelir += float(kalemler[kukla].get(kalem, 0.0))
+		var tutar: float = maxf(0.0, gelir) * oyun.diplomasi.kukla_gelir_payi
+		kalemler[kukla]["kukla_odeme"] = float(kalemler[kukla].get("kukla_odeme", 0.0)) + tutar
+		kalemler[efendi]["kukla"] = float(kalemler[efendi].get("kukla", 0.0)) + tutar
 
 
 ## Barış şartındaki tazminat (TASARIM 8d): `oduyen` `tazminat_gun` gün boyunca günlük gelirinin

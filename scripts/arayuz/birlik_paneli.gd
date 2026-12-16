@@ -7,6 +7,8 @@ extends PanelContainer
 ## ve "başka bölgeye dokun" ipucu. "Yarısını ayır" gösterilen tümenlerin yarısını ayırır; sonraki hedef seçimi yalnızca
 ## ayrılan yarıyı yürütür. "Tümen kur" (ana düğme), "Fabrika kur" ve "Tahkimat kur" bu bölgede
 ## üretim sıralar. "Terhis et" (onaylı) gösterilen tümenleri dağıtır: bakımları biter.
+## "Komutan" satırı bölgedeki komutanı gösterir; yoksa "Komutan ata" ya da "Komutan tut" düğmesi çıkar
+## (TASARIM 8k).
 
 ## "Yarısını ayır" düğmesine basıldığında yayılır.
 signal yarisini_ayir_basildi
@@ -15,8 +17,10 @@ signal yarisini_ayir_basildi
 signal insa_istendi(tur: String)
 ## "Terhis et" onaylandığında yayılır.
 signal terhis_onaylandi
+## "Komutan ata" ("ata") ya da "Komutan tut" ("tut") düğmesine basıldığında yayılır.
+signal komutan_istendi(eylem: String)
 
-const DUGME_BOYUTU: Vector2 = Vector2(210.0, 112.0)
+const DUGME_BOYUTU: Vector2 = Vector2(180.0, 112.0)
 const BAYRAK_YUKSEKLIGI: float = 40.0
 
 var _bayrak_yeri: HBoxContainer = null
@@ -30,10 +34,13 @@ var _tecrube_yazisi: Label = null
 var _terhis_onayi: ConfirmationDialog = null
 var _gosterilen_sayi: int = 0
 var _liman_kur: Button = null
+var _komutan_yazisi: Label = null
+var _komutan_dugmesi: Button = null
+var _komutan_eylemi: String = ""
 
 
 func _ready() -> void:
-	var yatay: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
+	var yatay: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	add_child(yatay)
 
 	var bilgi: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
@@ -52,7 +59,7 @@ func _ready() -> void:
 	ipucu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ipucu.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	ipucu.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	ipucu.custom_minimum_size.x = 120.0
+	ipucu.custom_minimum_size.x = 80.0
 	baslik.add_child(ipucu)
 
 	_turler = Bilesenler.sira(ArayuzTemasi.BOSLUK_4)
@@ -79,12 +86,26 @@ func _ready() -> void:
 	_tecrube_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
 	_tecrube_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	tecrube_sirasi.add_child(_tecrube_yazisi)
+	var komutan_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	bilgi.add_child(komutan_sirasi)
+	komutan_sirasi.add_child(Bilesenler.ikincil_yazi("Komutan"))
+	_komutan_yazisi = Label.new()
+	_komutan_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
+	_komutan_yazisi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	_komutan_yazisi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_komutan_yazisi.custom_minimum_size.x = 120.0
+	_komutan_yazisi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	komutan_sirasi.add_child(_komutan_yazisi)
 
-	var ayir: Button = Bilesenler.ikincil_dugme("Yarısını\nayır", "", Vector2(170.0, DUGME_BOYUTU.y))
+	_komutan_dugmesi = Bilesenler.ikincil_dugme("", "", Vector2(120.0, DUGME_BOYUTU.y))
+	_komutan_dugmesi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	_komutan_dugmesi.pressed.connect(func() -> void: komutan_istendi.emit(_komutan_eylemi))
+	yatay.add_child(_komutan_dugmesi)
+	var ayir: Button = Bilesenler.ikincil_dugme("Yarısını\nayır", "", Vector2(130.0, DUGME_BOYUTU.y))
 	ayir.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	ayir.pressed.connect(func() -> void: yarisini_ayir_basildi.emit())
 	yatay.add_child(ayir)
-	var terhis: Button = Bilesenler.ikincil_dugme("Terhis\net", "", Vector2(150.0, DUGME_BOYUTU.y))
+	var terhis: Button = Bilesenler.ikincil_dugme("Terhis\net", "", Vector2(120.0, DUGME_BOYUTU.y))
 	terhis.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME
 	terhis.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
 	terhis.pressed.connect(func() -> void:
@@ -103,7 +124,8 @@ func _ready() -> void:
 
 
 ## Bölgedeki tümenleri gösterir. `birlikler` boş olmamalı (main.gd çağırmadan önce denetler).
-func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
+## `komutan`: {"komutan": komutan sözlüğü} ya da {"eylem": "ata" | "tut" | "", "bedel": tutma bedeli}.
+func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke, komutan: Dictionary = {}) -> void:
 	for cocuk: Node in _bayrak_yeri.get_children():
 		cocuk.queue_free()
 	_bayrak_yeri.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
@@ -138,5 +160,22 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
 		_tecrube_yildizlari.add_child(Simgeler.dugum("yildiz_dolu" if dolu else "yildiz", 26.0,
 				ArayuzTemasi.VURGU if dolu else ArayuzTemasi.SOLUK_YAZI))
 	_tecrube_yazisi.text = Tecrube.ad(seviye)
+	_komutani_yaz(komutan)
 	_liman_kur.visible = InsaDugmeleri.liman_kurulabilir
 	show()
+
+
+func _komutani_yaz(komutan: Dictionary) -> void:
+	_komutan_eylemi = str(komutan.get("eylem", ""))
+	if komutan.has("komutan"):
+		var k: Dictionary = komutan["komutan"]
+		_komutan_yazisi.text = Dil.m("%s · %s · %d. seviye") % [Komutanlar.ad(k),
+				str(Komutanlar.yetenek(str(k.get("yetenek", ""))).get("ad", "")), int(k.get("seviye", 1))]
+		_komutan_eylemi = ""
+	else:
+		_komutan_yazisi.text = Dil.m("Yok")
+	_komutan_dugmesi.visible = _komutan_eylemi != ""
+	if _komutan_eylemi == "ata":
+		_komutan_dugmesi.text = Dil.m("Komutan\nata")
+	elif _komutan_eylemi == "tut":
+		_komutan_dugmesi.text = Dil.m("Komutan\ntut (%d)") % int(komutan.get("bedel", 0))

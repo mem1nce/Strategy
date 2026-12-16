@@ -1,8 +1,9 @@
 class_name KayitYoneticisi
 extends RefCounted
-## Oyunun durumunu user:// altına tek bir JSON dosyası olarak kaydeder ve yükler.
+## Oyunun durumunu user:// altına JSON dosyası olarak kaydeder ve yükler.
 ##
-## Tek kayıt yuvası vardır; yeni kayıt eskisinin üzerine yazılır. Dosyada bir sürüm
+## Üç kayıt yuvası vardır (TASARIM 11); işlemler seçili yuvanın dosyasına (`kayit_dosyasi`) yapılır,
+## yeni kayıt eskisinin üzerine yazılır. Dosyada bir sürüm
 ## numarası durur; okurken sürüm uyuşmazsa kayıt yok sayılır (oyun sıfırdan başlar).
 
 ## 2: tümen türleri, teknoloji ve tahkimat eklendi.
@@ -19,6 +20,34 @@ const ACILABILEN_SURUMLER: Array[int] = [6]
 ## Kayıt dosyasının yolu. Sınamalar bunu ayrı bir dosyaya çevirir ki oyuncunun gerçek
 ## kaydına dokunmasınlar (bkz. tests/calistirici.gd).
 static var kayit_dosyasi: String = "user://kayit.json"
+const YUVA_SAYISI: int = 3
+
+
+## `yuva`nın dosyası: 1. yuva kökün kendisi (ör. kayit.json), diğerleri kayit_2.json, kayit_3.json.
+## Kök, o anki `kayit_dosyasi`'ndan türer; böylece sınamaların ayrı dosyası da ayrı yuvalara bölünür.
+static func yuva_dosyasi(yuva: int) -> String:
+	var kok: String = kayit_dosyasi.trim_suffix(".json")
+	for i: int in range(2, YUVA_SAYISI + 1):
+		kok = kok.trim_suffix("_%d" % i)
+	return kok + (".json" if yuva <= 1 else "_%d.json" % yuva)
+
+
+## Seçili yuvayı değiştirir (sonraki kayıt ve yüklemeler o dosyaya).
+static func yuvayi_sec(yuva: int) -> void:
+	kayit_dosyasi = yuva_dosyasi(clampi(yuva, 1, YUVA_SAYISI))
+
+
+## Yuvanın özeti: {"bos": bool, "eski": bool, "ulke": String, "saat": int}.
+static func yuva_ozeti(yuva: int) -> Dictionary:
+	var onceki: String = kayit_dosyasi
+	kayit_dosyasi = yuva_dosyasi(yuva)
+	var veri: Dictionary = _oku()
+	var eski: bool = eski_kayit_mi()
+	kayit_dosyasi = onceki
+	if veri.is_empty():
+		return {"bos": true, "eski": false, "ulke": "", "saat": 0}
+	return {"bos": false, "eski": eski or not ACILABILEN_SURUMLER.has(int(veri.get("surum", -1))),
+		"ulke": str(veri.get("oyuncu_ulkesi", "")), "saat": int((veri.get("zaman", {}) as Dictionary).get("toplam_saat", 0))}
 
 
 static func kayit_var_mi() -> bool:

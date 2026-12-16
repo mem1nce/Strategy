@@ -1,7 +1,8 @@
 class_name BarisPaneli
 extends PanelContainer
 ## Barış paneli (TASARIM.md 8d, STIL.md): başlıkta karşı ülke; savaş puanı çubuğu ve gerekçeleri;
-## "Tazminat" ve "Bölge" sekmeleri (Öde/Ver … Yok … İste); devredilecek bölgelerin adları; kabul
+## "Tazminat" ve "Bölge" sekmeleri (Öde/Ver … Yok … İste; tazminatta son seçenek "Kukla": karşı taraf
+## kukla devlet olur, TASARIM 8l); devredilecek bölgelerin adları; kabul
 ## önizlemesi ve "Teklif et". Yalnızca gösterir: şart değişince `sart_degisti` yayılır, main.gd
 ## yeni özeti (bkz. main.gd, _baris_ozeti) hazırlayıp goster()'i yeniden çağırır.
 
@@ -11,7 +12,9 @@ signal teklif_istendi(ulke_id: String, tazminat: int, bolge: int)
 
 const GENISLIK: float = 1000.0
 const BAYRAK_YUKSEKLIGI: float = 40.0
-const SEKME_BOYUTU: Vector2 = Vector2(124.0, 96.0)
+const SEKME_BOYUTU: Vector2 = Vector2(108.0, 96.0)
+## Tazminat sekmelerinde "Kukla" seçeneğinin sinyalle giden değeri (gerçek tazminat değildir).
+const KUKLA_TAZMINATI: int = 1000
 
 var _panel: BaslikliPanel = null
 var _puan_cubugu: ProgressBar = null
@@ -104,6 +107,8 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 		var metin: String = "Yok" if t == 0 else (Dil.m("Öde %%%d") % -t if t < 0 else Dil.m("İste %%%d") % t)
 		_kucuk_yazi(_tazminat_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
 		t += adim
+	_tazminat_degerleri.append(KUKLA_TAZMINATI)
+	_kucuk_yazi(_tazminat_sekmeleri.ekle("Kukla", "", SEKME_BOYUTU))
 	_tazminat_sekmeleri.secildi.connect(func(sira: int) -> void:
 		_tazminat = _tazminat_degerleri[sira]
 		sart_degisti.emit(_ulke_id, _tazminat, _bolge))
@@ -132,7 +137,7 @@ func goster(ozet: Dictionary) -> void:
 				int(ozet.get("azami_bolge", 3)))
 	# Seçili şart her zaman özetten gelir (main.gd saklar).
 	_ulke_id = ulke.id
-	_tazminat = int(sart["tazminat"])
+	_tazminat = KUKLA_TAZMINATI if bool(sart.get("kukla", false)) else int(sart["tazminat"])
 	_bolge = int(sart["bolge"])
 	_tazminat_sekmeleri.sec(_tazminat_degerleri.find(_tazminat))
 	_bolge_sekmeleri.sec(_bolge_degerleri.find(_bolge))
@@ -167,12 +172,17 @@ func goster(ozet: Dictionary) -> void:
 
 	var adlar: Array = ozet.get("bolge_adlari", [])
 	var gercek: int = int(sart["bolge"])
+	var kukla_notu: String = ""
+	if bool(sart.get("kukla", false)):
+		kukla_notu = Dil.m("%s kuklan olur: gelirinin %%%d'ini sana öder, savaşlarına katılır. ") \
+				% [ulke.ad, roundi(float(ozet.get("kukla_payi", 0.2)) * 100.0)]
 	if _bolge == 0:
-		_bolge_adlari.text = "Bölge alışverişi yok."
+		_bolge_adlari.text = Dil.m("Bölge alışverişi yok.")
 	elif adlar.is_empty():
-		_bolge_adlari.text = "Sınırda devredilebilecek bölge yok."
+		_bolge_adlari.text = Dil.m("Sınırda devredilebilecek bölge yok.")
 	else:
 		_bolge_adlari.text = Dil.m("%s: %s") % [Dil.m("İstenen") if gercek > 0 else Dil.m("Verilecek"), ", ".join(PackedStringArray(adlar))]
+	_bolge_adlari.text = kukla_notu + _bolge_adlari.text
 
 	for cocuk: Node in _onizleme_rozeti.get_children():
 		cocuk.queue_free()

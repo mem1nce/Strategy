@@ -45,6 +45,13 @@ var teklifler: Array[Dictionary] = []
 ## Oyuncunun reddettiği (ya da yanıtsız bıraktığı) ülke -> yeniden teklif edebileceği saat.
 var reddedilenler: Dictionary[String, int] = {}
 
+## Kukla devletler (TASARIM 8l): kukla id -> {"efendi": String, "bagimsizlik": float 0-100}.
+var kuklalar: Dictionary[String, Dictionary] = {}
+var kukla_bedeli: float = 50.0
+var kukla_gelir_payi: float = 0.2
+var kukla_gunluk_artis: float = 0.15
+var kukla_yz_olasilik: float = 0.4
+
 ## Ülke -> müttefikleri (ittifaklar değişince yeniden kurulur).
 var _muttefik_dizini: Dictionary[String, Array] = {}
 ## Gün başında temizlenen önbellek: ülke -> toplam tümen gücü.
@@ -73,6 +80,11 @@ func _init() -> void:
 	puan_ambargo = float(puanlar.get("ambargo", puan_ambargo))
 	puan_savas_hafizasi = float(puanlar.get("savas_hafizasi", puan_savas_hafizasi))
 	puan_tehdit = float(puanlar.get("tehdit", puan_tehdit))
+	var kukla: Dictionary = VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("kukla", {})
+	kukla_bedeli = float(kukla.get("kukla_bedeli", kukla_bedeli))
+	kukla_gelir_payi = float(kukla.get("gelir_payi", kukla_gelir_payi))
+	kukla_gunluk_artis = float(kukla.get("gunluk_artis", kukla_gunluk_artis))
+	kukla_yz_olasilik = float(kukla.get("yz_olasilik", kukla_yz_olasilik))
 
 
 static func anahtar(a: String, b: String) -> String:
@@ -100,10 +112,10 @@ func pakt_kalan_gun(a: String, b: String, su_anki_saat: int) -> int:
 	return maxi(1, ceili((paktlar[anahtar(a, b)] - su_anki_saat) / 24.0))
 
 
-## a, b'ye savaş ilan edebilir mi (diplomasi açısından): paktları ya da ittifakları yoksa ve
-## aralarında ateşkes sürmüyorsa.
+## a, b'ye savaş ilan edebilir mi (diplomasi açısından): a kukla değilse, paktları ya da
+## ittifakları yoksa ve aralarında ateşkes sürmüyorsa.
 func savas_ilan_edilebilir_mi(a: String, b: String, su_anki_saat: int) -> bool:
-	return not pakt_var_mi(a, b) and not muttefik_mi(a, b) and ateskes_kalan_gun(a, b, su_anki_saat) == 0
+	return not kukla_mi(a) and not pakt_var_mi(a, b) and not muttefik_mi(a, b) and ateskes_kalan_gun(a, b, su_anki_saat) == 0
 
 
 ## Son barıştan sonraki ateşkesin kalan günü (ateşkes yoksa 0).
@@ -167,8 +179,17 @@ func pakt_yapilabilir_mi(oyun: Oyun, a: String, b: String) -> bool:
 
 
 func ittifak_kurulabilir_mi(oyun: Oyun, a: String, b: String) -> bool:
-	return _gecerli_cift_mi(oyun, a, b) and not muttefik_mi(a, b) \
-			and muttefikleri(a).size() < azami_muttefik and muttefikleri(b).size() < azami_muttefik
+	return _gecerli_cift_mi(oyun, a, b) and not muttefik_mi(a, b) and not kukla_mi(a) and not kukla_mi(b) \
+			and ittifak_sayisi(a) < azami_muttefik and ittifak_sayisi(b) < azami_muttefik
+
+
+## Kukla ilişkileri dışındaki ittifak sayısı (ittifak sınırı bununla denetlenir).
+func ittifak_sayisi(ulke_id: String) -> int:
+	var sayi: int = 0
+	for m: Variant in muttefikleri(ulke_id):
+		if not _kukla_ciftimi(ulke_id, str(m)):
+			sayi += 1
+	return sayi
 
 
 func pakt_yap(oyun: Oyun, a: String, b: String, su_anki_saat: int) -> bool:
@@ -197,10 +218,90 @@ func ittifak_kur(oyun: Oyun, a: String, b: String) -> bool:
 func ittifaktan_cik(oyun: Oyun, a: String, b: String) -> bool:
 	if not muttefik_mi(a, b):
 		return false
+	if _kukla_ciftimi(a, b):
+		kuklayi_birak(oyun, b if efendisi(b) == a else a)
+		return true
 	ittifaklar.erase(anahtar(a, b))
 	_dizini_kur()
 	oyun.diplomasi_degisti.emit()
 	return true
+
+
+# --- Kukla devletler (TASARIM 8l) ------------------------------------------------------
+
+func kukla_mi(ulke_id: String) -> bool:
+	return kuklalar.has(ulke_id)
+
+
+## Kuklanın efendisi; kukla değilse boş.
+func efendisi(ulke_id: String) -> String:
+	return str((kuklalar.get(ulke_id, {}) as Dictionary).get("efendi", ""))
+
+
+## Ülkenin kuklaları (sıralı).
+func kuklalari(efendi: String) -> Array[String]:
+	var sonuc: Array[String] = []
+	for k: String in kuklalar:
+		if kuklalar[k]["efendi"] == efendi:
+			sonuc.append(k)
+	sonuc.sort()
+	return sonuc
+
+
+func bagimsizlik(ulke_id: String) -> float:
+	return float((kuklalar.get(ulke_id, {}) as Dictionary).get("bagimsizlik", 0.0))
+
+
+func _kukla_ciftimi(a: String, b: String) -> bool:
+	return efendisi(a) == b or efendisi(b) == a
+
+
+## `efendi`, `kukla`yı kukla edinebilir mi: ikisi de kukla değilse ve `kukla`nın kuklası yoksa.
+func kukla_yapilabilir_mi(efendi: String, kukla: String) -> bool:
+	return efendi != kukla and not kukla_mi(efendi) and not kukla_mi(kukla) and kuklalari(kukla).is_empty()
+
+
+## `kukla`yı `efendi`nin kuklası yapar: kuklanın başka ittifakları düşer, ikisi müttefik olur.
+func kukla_yap(oyun: Oyun, efendi: String, kukla: String) -> bool:
+	if not kukla_yapilabilir_mi(efendi, kukla):
+		return false
+	for k: String in ittifaklar.keys():
+		if k.split("|").has(kukla):
+			ittifaklar.erase(k)
+	ittifaklar[anahtar(efendi, kukla)] = true
+	kuklalar[kukla] = {"efendi": efendi, "bagimsizlik": 0.0}
+	_dizini_kur()
+	_teklifleri_temizle(efendi, kukla)
+	oyun.diplomasi_degisti.emit()
+	return true
+
+
+## Kukla ilişkisini (ve ittifakı) bitirir.
+func kuklayi_birak(oyun: Oyun, kukla: String) -> void:
+	var efendi: String = efendisi(kukla)
+	if efendi == "":
+		return
+	kuklalar.erase(kukla)
+	ittifaklar.erase(anahtar(efendi, kukla))
+	_dizini_kur()
+	oyun.diplomasi_degisti.emit()
+
+
+## Gün başında kuklaların bağımsızlık isteği artar; 100 olan bağımsızlığını ilan eder.
+func _kuklalari_isle(oyun: Oyun, su_anki_saat: int) -> void:
+	for kukla: String in kuklalar.keys():
+		var efendi: String = efendisi(kukla)
+		var oran: float = clampf(guc(oyun, kukla) / maxf(1.0, guc(oyun, efendi)) * 2.0, 0.5, 3.0)
+		kuklalar[kukla]["bagimsizlik"] = minf(100.0, bagimsizlik(kukla) + kukla_gunluk_artis * oran)
+		if bagimsizlik(kukla) < 100.0:
+			continue
+		kuklayi_birak(oyun, kukla)
+		var k_ulke: Ulke = oyun.dunya.ulkeler[kukla]
+		var e_ulke: Ulke = oyun.dunya.ulkeler[efendi]
+		oyun.haberler.ekle(oyun, Haberler.BARIS, Dil.m("%s, %s karşısında bağımsızlığını ilan etti.") % [k_ulke.ad, e_ulke.ad],
+				k_ulke.baskent_bolgesi, [kukla, efendi], su_anki_saat)
+		if efendi == oyun.oyuncu_ulkesi:
+			oyun.bildirim_gonder.emit(Dil.m("Kuklan %s bağımsızlığını ilan etti.") % k_ulke.ad, k_ulke.baskent_bolgesi)
 
 
 func _dizini_kur() -> void:
@@ -234,8 +335,11 @@ func baris_yapildi(a: String, b: String, su_anki_saat: int) -> void:
 	son_savaslar[anahtar(a, b)] = su_anki_saat
 
 
-## Teslim olan ülkenin paktları, ittifakları ve teklifleri düşer.
+## Teslim olan ülkenin paktları, ittifakları, kukla ilişkileri ve teklifleri düşer.
 func ulke_yok_oldu(oyun: Oyun, ulke_id: String) -> void:
+	for k: String in kuklalar.keys():
+		if k == ulke_id or kuklalar[k]["efendi"] == ulke_id:
+			kuklalar.erase(k)
 	for k: String in paktlar.keys():
 		if k.split("|").has(ulke_id):
 			paktlar.erase(k)
@@ -252,6 +356,7 @@ func ulke_yok_oldu(oyun: Oyun, ulke_id: String) -> void:
 ## Gün başında: süresi dolan paktlar ve teklifler düşer; güç önbelleği temizlenir.
 func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 	_guc_onbellegi = {}
+	_kuklalari_isle(oyun, su_anki_saat)
 	var degisti: bool = false
 	for k: String in paktlar.keys():
 		if paktlar[k] <= su_anki_saat:
@@ -393,7 +498,7 @@ func yz_dusun(oyun: Oyun, ulke_id: String, su_anki_saat: int, zar: float) -> voi
 
 func kayit_verisi() -> Dictionary:
 	return {"paktlar": paktlar, "ittifaklar": ittifaklar.keys(), "son_savaslar": son_savaslar,
-		"teklifler": teklifler, "reddedilenler": reddedilenler}
+		"teklifler": teklifler, "reddedilenler": reddedilenler, "kuklalar": kuklalar}
 
 
 func kayittan_yukle(veri: Dictionary) -> void:
@@ -413,6 +518,11 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	for t: Dictionary in (veri.get("teklifler", []) as Array):
 		teklifler.append({"kimden": str(t.get("kimden", "")), "kime": str(t.get("kime", "")),
 			"tur": str(t.get("tur", PAKT)), "bitis_saati": int(t.get("bitis_saati", 0))})
+	kuklalar = {}
+	var kv: Dictionary = veri.get("kuklalar", {})
+	for k: String in kv:
+		var d: Dictionary = kv[k]
+		kuklalar[k] = {"efendi": str(d.get("efendi", "")), "bagimsizlik": clampf(float(d.get("bagimsizlik", 0.0)), 0.0, 100.0)}
 	reddedilenler = {}
 	var r: Dictionary = veri.get("reddedilenler", {})
 	for k: String in r:

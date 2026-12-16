@@ -178,6 +178,13 @@
 		"yz_saldiri_esigi": 1.2,
 		"abluka_guncelleme_gun": 7
 	},
+	"kukla": {
+		"not": "Kukla devlet (TASARIM 8l): kukla_bedeli barış puanı; gelir_payi kuklanın günlük gelirinden efendiye; gunluk_artis bağımsızlık isteğinin günlük artışı (güç oranıyla ölçeklenir); yz_olasilik kazanan YZ'nin kukla istemesi.",
+		"kukla_bedeli": 50,
+		"gelir_payi": 0.2,
+		"gunluk_artis": 0.15,
+		"yz_olasilik": 0.4
+	},
 	"diplomasi": {
 		"pakt_suresi_gun": 365,
 		"ateskes_gun": 365,

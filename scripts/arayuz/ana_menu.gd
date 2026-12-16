@@ -13,6 +13,8 @@ signal yeni_oyun_istendi(savas_sisi: bool, senaryo: String, zorluk: String, kura
 signal mucadele_istendi(mucadele_id: String)
 ## Oyuncu "Devam et"e bastığında yayılır (yalnızca kayıt varken düğme etkindir).
 signal devam_istendi
+## Kayıt yuvası değişti (1-3; TASARIM 11).
+signal yuva_degisti(yuva: int)
 ## "Grafik: Yüksek / Düşük" değiştiğinde yayılır (harita gölgelendiricileri güncellenir).
 signal grafik_degisti
 ## "3B modeller" ayarı değişti.
@@ -34,6 +36,8 @@ const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu m
 		"Bayraklar: lipis/flag-icons (MIT).", "Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).",
 		"Simgeler bu oyun için çizilmiştir."]
 const DUGME_BOYUTU: Vector2 = Vector2(420.0, 112.0)
+## "Devam et"in yanındaki kayıt yuvası düğmesinin genişliği.
+const YUVA_DUGME_GENISLIGI: float = 120.0
 ## Sağ alttaki Başarımlar ve Mağaza düğmelerinin boyutu.
 const MAGAZA_DUGMESI_BOYUTU: Vector2 = Vector2(320.0, 112.0)
 const METIN_GENISLIGI: float = 1400.0
@@ -84,6 +88,9 @@ const NASIL_OYNANIR_PARAGRAFLARI: Array[String] = [
 var _kok: Control = null
 var _kayit_var: bool = false
 var _devam: Button = null
+var _yuva_dugmesi: Button = null
+var _yuva_ozeti: Label = null
+var _yuva: int = 1
 ## Kayıt dosyası eski bir sürüme aitse (açılamaz) başlığın altında görünen uyarı.
 var _eski_kayit_yazisi: Label = null
 var _kaydi_sil: Button = null
@@ -202,10 +209,27 @@ func kur() -> void:
 		_mucadele_listesi.yenile()
 		_alt_paneli_ac(_mucadele_paneli))
 
-	_devam = _dugme_ekle(dikey, "Devam et", "tarih")
+	var devam_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	devam_sirasi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	dikey.add_child(devam_sirasi)
+	_devam = Bilesenler.ikincil_dugme("Devam et", "tarih", Vector2(DUGME_BOYUTU.x - YUVA_DUGME_GENISLIGI - ArayuzTemasi.BOSLUK_2,
+			DUGME_BOYUTU.y))
+	_devam.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	devam_sirasi.add_child(_devam)
 	_devam.pressed.connect(func() -> void:
 		_kok.hide()
 		devam_istendi.emit())
+	# Kayıt yuvası: dokundukça 1 → 2 → 3 → 1 (TASARIM 11).
+	_yuva_dugmesi = Bilesenler.ikincil_dugme("", "", Vector2(YUVA_DUGME_GENISLIGI, DUGME_BOYUTU.y))
+	_yuva_dugmesi.add_theme_font_size_override("font_size", ArayuzTemasi.YAZI_KUCUK)
+	_yuva_dugmesi.pressed.connect(func() -> void:
+		yuva_degisti.emit(_yuva % KayitYoneticisi.YUVA_SAYISI + 1))
+	devam_sirasi.add_child(_yuva_dugmesi)
+	_yuva_ozeti = Bilesenler.ikincil_yazi()
+	_yuva_ozeti.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	_yuva_ozeti.custom_minimum_size.x = DUGME_BOYUTU.x
+	_yuva_ozeti.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	dikey.add_child(_yuva_ozeti)
 
 	_yeni_oyun_onayi = ArayuzTemasi.onay_penceresi_olustur()
 	_yeni_oyun_onayi.dialog_text = "Mevcut kayıt silinip yeni bir oyuna başlanacak. Emin misin?"
@@ -390,6 +414,13 @@ func goster(kayit_var: bool, eski_kayit: bool = false) -> void:
 	if eski_kayit:
 		_kaydi_sil.disabled = false
 	_kok.show()
+
+
+## Seçili kayıt yuvasını ve özetini yazar (bkz. main.gd, _yuva_ozeti_metni).
+func yuvayi_goster(yuva: int, ozet: String) -> void:
+	_yuva = yuva
+	_yuva_dugmesi.text = Dil.m("Yuva\n%d") % yuva
+	_yuva_ozeti.text = Dil.m("Yuva %d · %s") % [yuva, ozet]
 
 
 func _kayit_var_ayarla(kayit_var: bool) -> void:

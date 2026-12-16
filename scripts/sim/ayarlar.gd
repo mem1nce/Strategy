@@ -33,6 +33,10 @@ static var titresim: bool = true
 static var dil: String = ""
 
 
+## Seçili kayıt yuvası (1-3; TASARIM 11).
+static var kayit_yuvasi: int = 1
+
+
 static func kaydet() -> void:
 	var dosya: FileAccess = FileAccess.open(ayar_dosyasi, FileAccess.WRITE)
 	if dosya == null:
@@ -50,6 +54,7 @@ static func kaydet() -> void:
 		"modeller_3b": modeller_3b,
 		"titresim": titresim,
 		"dil": dil,
+		"kayit_yuvasi": kayit_yuvasi,
 	}))
 	dosya.close()
 
@@ -67,6 +72,7 @@ static func yukle() -> void:
 	modeller_3b = true
 	titresim = true
 	dil = ""
+	kayit_yuvasi = 1
 	if not FileAccess.file_exists(ayar_dosyasi):
 		return
 	var ayristirici: JSON = JSON.new()
@@ -85,3 +91,4 @@ static func yukle() -> void:
 	modeller_3b = bool(sozluk.get("modeller_3b", true))
 	titresim = bool(sozluk.get("titresim", true))
 	dil = str(sozluk.get("dil", ""))
+	kayit_yuvasi = clampi(int(sozluk.get("kayit_yuvasi", 1)), 1, KayitYoneticisi.YUVA_SAYISI)

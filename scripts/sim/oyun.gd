@@ -240,6 +240,8 @@ var tarihce: Tarihce = Tarihce.new()
 var tekrar: Tekrar = Tekrar.new()
 ## Serbest mod ve kendi ülken (bkz. HaritaDuzeni, TASARIM 5f).
 var duzen: HaritaDuzeni = HaritaDuzeni.new()
+## Komutanlar (TASARIM 8k).
+var komutanlar: Komutanlar = Komutanlar.new()
 ## Son işlenen oyun saati; saati parametre almayan işlevlerin haberleri için.
 var simdiki_saat: int = 0
 ## Zorluk seviyesinin id'si (bkz. Zorluk); yalnızca oyuncunun ülkesini etkiler.
@@ -740,6 +742,7 @@ func _muharebeyi_coz(bolge: Bolge, katilanlar: Array[Birlik], su_anki_saat: int)
 	birlikler_degisti.emit()
 
 	if saldiranlar.is_empty():
+		_komutan_zaferi(savunanlar)
 		return  # Saldırgan tükendi; savunan (varsa) bölgede kalır.
 	if savunanlar.is_empty():
 		_zafer_tecrubesi(saldiranlar)
@@ -756,6 +759,7 @@ func _muharebeyi_coz(bolge: Bolge, katilanlar: Array[Birlik], su_anki_saat: int)
 		_bolgeyi_devret(bolge, saldiranlar[0].sahip, su_anki_saat)
 	elif yeni_saldiran_guc < _cekilme_esigi * yeni_savunan_guc:
 		_geri_cek(saldiranlar, bolge.id)
+		_komutan_zaferi(savunanlar)
 
 
 ## Tümene tecrübe ekler (TASARIM 8j); oyuncunun tümeni Usta ya da Seçkin olunca bildirim gelir.
@@ -772,6 +776,19 @@ func _tecrube_ekle(birlik: Birlik, miktar: float) -> void:
 func _zafer_tecrubesi(saldiranlar: Array[Birlik]) -> void:
 	for birlik: Birlik in saldiranlar:
 		_tecrube_ekle(birlik, Tecrube.zafer())
+	_komutan_zaferi(saldiranlar)
+
+
+## Muharebeyi kazanan taraftaki komutanlar zafer kazanır (TASARIM 8k); oyuncunun komutanı
+## yükselince bildirim gelir.
+func _komutan_zaferi(kazananlar: Array[Birlik]) -> void:
+	if kazananlar.is_empty():
+		return
+	for id: int in komutanlar.zafer_kazandi(kazananlar):
+		var k: Dictionary = komutanlar.komutan(id)
+		if str(k.get("ulke", "")) == oyuncu_ulkesi:
+			var konum: String = kazananlar[0].bolge_id
+			bildirim_gonder.emit(Dil.m("Komutanın %s yükseldi: %d. seviye.") % [Komutanlar.ad(k), int(k["seviye"])], konum)
 
 
 ## Bir tarafın karşı tarafa bir saatte verdiği hasar (kayıp oranı uygulanmadan önce).
@@ -806,6 +823,7 @@ func _verilen_hasar(verenler: Array[Birlik], alanlar: Array[Birlik], saldiriyor:
 		carpan *= hava.destek_carpani(self, birlik.sahip, bolge)
 		carpan *= Tecrube.carpan(birlik.tecrube)
 		toplam += birlik.guc * carpan
+	toplam *= komutanlar.hasar_carpani(self, verenler, saldiriyor, bolge.id)
 	if not saldiriyor:
 		toplam *= _savunan_avantaji * tahkimat_carpani(bolge) * arazi_savunma_carpani(bolge.id)
 		# Ülke bonusu: ev sahibi olduğu (kendi asıl toprağındaki) bölgeyi savunurken.
@@ -845,10 +863,12 @@ func _dost_mu(ulke_id: String, sahip: String) -> bool:
 func _ikmali_isle() -> void:
 	var oyuncununkiler: int = 0
 	var olen: bool = false
+	var lojistik: Dictionary = komutanlar.ikmal_carpanlari(self)
 	for birlik: Birlik in birlikler:
 		if birlik.yuruyor_mu() or ikmalli_mi(birlik):
 			continue
 		var kayip: float = _ikmal_kaybi * (_ikmal_col_carpani if dunya.arazi_turu(birlik.bolge_id) == "col" else 1.0)
+		kayip *= float(lojistik.get("%s|%s" % [birlik.sahip, birlik.bolge_id], 1.0))
 		birlik.guc -= birlik.guc * kayip
 		if birlik.guc < ASGARI_GUC:
 			olen = true
@@ -962,6 +982,7 @@ func _teslimi_kontrol_et(ulke_id: String, su_anki_saat: int) -> void:
 	diplomasi.ulke_yok_oldu(self, ulke_id)
 	donanma.ulke_yok_oldu(self, ulke_id)
 	hava.ulke_yok_oldu(self, ulke_id)
+	komutanlar.ulkeyi_sil(ulke_id)
 	# Teslim olanın artı hazinesi başkentini alana geçer (borcu silinir).
 	var kalan_hazine: float = float(hazineler.get(ulke_id, 0.0))
 	if kalan_hazine > 0.0:
@@ -1112,6 +1133,13 @@ func savas_ilan_et(ilan_eden: String, hedef: String, su_anki_saat: int) -> bool:
 		elif ilan_eden == oyuncu_ulkesi:
 			bildirim_gonder.emit(Dil.m("%s, müttefiki %s için sana savaş ilan etti.") % [dunya.ulkeler[muttefik].ad, hedef_ulke.ad],
 					dunya.ulkeler[muttefik].baskent_bolgesi)
+	# Kuklalar efendilerinin açtığı savaşa da girer (TASARIM 8l).
+	for kukla: String in diplomasi.kuklalari(ilan_eden):
+		if kukla == hedef or savasta_mi(kukla, hedef) or diplomasi.pakt_var_mi(kukla, hedef) or diplomasi.muttefik_mi(kukla, hedef):
+			continue
+		_savasa_gir(kukla, hedef, su_anki_saat)
+		haberler.ekle(self, Haberler.SAVAS, Dil.m("%s, efendisi %s ile birlikte %s ile savaşa girdi.") % [dunya.ulkeler[kukla].ad,
+				ilan_eden_ulke.ad, dunya.ulkeler[hedef].ad], dunya.ulkeler[kukla].baskent_bolgesi, [kukla, ilan_eden, hedef], su_anki_saat)
 	return true
 
 
@@ -1132,10 +1160,10 @@ func _savasa_gir(a: String, b: String, su_anki_saat: int) -> void:
 ## bölgesi sayısı. Hedef, teklif edenin savaş puanı şartın bedeline yetiyorsa kabul eder (bkz.
 ## Baris.sart_ozeti). Savaşta değillerse ya da teklif reddedilirse false döner.
 func baris_teklif_et(teklif_eden: String, hedef: String, su_anki_saat: int, tazminat: int = 0,
-		bolge_sayisi: int = 0) -> bool:
+		bolge_sayisi: int = 0, kukla: bool = false) -> bool:
 	if not _savaslar.has(_savas_anahtari(teklif_eden, hedef)):
 		return false
-	var sart: Dictionary = baris.sart_ozeti(self, teklif_eden, hedef, tazminat, bolge_sayisi, su_anki_saat)
+	var sart: Dictionary = baris.sart_ozeti(self, teklif_eden, hedef, tazminat, bolge_sayisi, su_anki_saat, kukla)
 	if not bool(sart["kabul"]):
 		return false
 	_barisi_uygula(teklif_eden, hedef, su_anki_saat, sart)
@@ -1186,6 +1214,19 @@ func _barisi_uygula(teklif_eden: String, hedef: String, su_anki_saat: int, sart:
 	haberler.ekle(self, Haberler.BARIS, Dil.m("%s ile %s barış yaptı.") % [dunya.ulkeler[teklif_eden].ad, dunya.ulkeler[hedef].ad],
 			dunya.ulkeler[hedef].baskent_bolgesi, [teklif_eden, hedef], su_anki_saat)
 	baris_yapildi.emit(teklif_eden, hedef)
+	# Kuklalar efendilerinin barışına uyar (TASARIM 8l).
+	for cift: Array in [[teklif_eden, hedef], [hedef, teklif_eden]]:
+		for kukla: String in diplomasi.kuklalari(cift[0]):
+			if savasta_mi(kukla, cift[1]):
+				_barisi_uygula(kukla, cift[1], su_anki_saat)
+	if bool(sart.get("kukla", false)) and diplomasi.kukla_yap(self, teklif_eden, hedef):
+		var e_ulke: Ulke = dunya.ulkeler[teklif_eden]
+		var k_ulke: Ulke = dunya.ulkeler[hedef]
+		haberler.ekle(self, Haberler.BARIS, Dil.m("%s, %s ülkesinin kuklası oldu.") % [k_ulke.ad, e_ulke.ad],
+				k_ulke.baskent_bolgesi, [hedef, teklif_eden], su_anki_saat)
+		if teklif_eden == oyuncu_ulkesi:
+			bildirim_gonder.emit(Dil.m("%s artık senin kuklan: gelirinin %%%d'ini sana öder, savaşlarına katılır.")
+					% [k_ulke.ad, roundi(diplomasi.kukla_gelir_payi * 100.0)], k_ulke.baskent_bolgesi)
 
 
 ## Yapay zekâ, birbirine ulaşamayan (kara ya da deniz komşusu olmayan; ör. ittifakla girilen
@@ -1220,6 +1261,12 @@ func _yz_baris_dusun(ulke_id: String, su_anki_saat: int) -> void:
 		var alinan: int = int(savas_kayiplari.get("%s>%s" % [diger, ulke_id], 0))
 		var gereken: int = maxi(1, ceili(dunya.ulkeler[diger].baslangic_bolgeleri.size() * baris.yz_doyma_orani))
 		if puan > 0.0 and alinan >= gereken:
+			# Bazen bölge yerine kukla devlet ister (TASARIM 8l).
+			if _rng.randf() < diplomasi.kukla_yz_olasilik:
+				var kukla_sarti: Dictionary = baris.sart_ozeti(self, ulke_id, diger, 0, 0, su_anki_saat, true)
+				if bool(kukla_sarti["kabul"]):
+					_barisi_uygula(ulke_id, diger, su_anki_saat, kukla_sarti)
+					continue
 			var sart: Dictionary = baris.yz_kazanan_teklifi(self, ulke_id, diger, su_anki_saat)
 			if bool(sart["kabul"]):
 				_barisi_uygula(ulke_id, diger, su_anki_saat, sart)
@@ -1258,6 +1305,30 @@ func _ulkenin_toplam_gucu(ulke_id: String) -> float:
 	return toplam
 
 
+## Birlik paneli için bölgedeki oyuncu tümenlerinin komutan durumu (TASARIM 8k): atanmış komutan
+## varsa {"komutan": …}; yoksa {"eylem": "ata" | "tut" | "", "bedel": tutma bedeli}.
+func komutan_durumu(secilenler: Array[Birlik]) -> Dictionary:
+	for birlik: Birlik in secilenler:
+		if birlik.komutan_id > 0 and komutanlar.liste.has(birlik.komutan_id):
+			return {"komutan": komutanlar.komutan(birlik.komutan_id)}
+	var eylem: String = ""
+	if not komutanlar.bostakiler(self, oyuncu_ulkesi).is_empty():
+		eylem = "ata"
+	elif komutanlar.ulkenin(oyuncu_ulkesi).size() < komutanlar.sinir(self, oyuncu_ulkesi):
+		eylem = "tut"
+	return {"eylem": eylem, "bedel": roundi(Komutanlar.tutma_bedeli())}
+
+
+## Komutanlarını yapay zekânın yönettiği ülkeler: seferdeki, oyuncu olmayan (ya da oyuncuyu yapay zekâ
+## yönetiyorsa o da) ülkeler.
+func _komutan_yonetilenleri() -> Dictionary:
+	var sonuc: Dictionary = {}
+	for ulke: Ulke in dunya.ulke_listesi:
+		if (ulke.id != oyuncu_ulkesi or yz_oyuncuyu_yonetsin) and seferde_mi(ulke.id):
+			sonuc[ulke.id] = true
+	return sonuc
+
+
 ## Hâlâ var olan (en az bir bölgesi kalan) her ülkeyi toplam askeri gücüne göre büyükten
 ## küçüğe sıralar. Her öge `{"ulke_id": String, "guc": float}`. Arayüzdeki güç sıralaması
 ## paneli için.
@@ -1282,8 +1353,11 @@ func gun_basladi(su_anki_saat: int) -> void:
 	simdiki_saat = su_anki_saat
 	diplomasi.gunu_isle(self, su_anki_saat)
 	_yabanci_topraktakileri_isle(su_anki_saat)
+	if not komutanlar.dagitildi:
+		komutanlar.baslangicta_dagit(self)
 	_ikmali_isle()
 	insan_gucu.gunu_isle(self)
+	komutanlar.yz_gunu_isle(self, _komutan_yonetilenleri())
 	gorevler.gunu_isle(self, _rng.randf)
 	if kararlar.gunu_isle(self, su_anki_saat, _rng.randf) != "":
 		karar_geldi.emit()
@@ -2301,7 +2375,7 @@ func kaydet_icin_veri() -> Dictionary:
 	for birlik: Birlik in birlikler:
 		birlik_verisi.append({
 			"sahip": birlik.sahip, "tur": birlik.tur, "bolge_id": birlik.bolge_id, "guc": birlik.guc,
-			"tecrube": birlik.tecrube,
+			"tecrube": birlik.tecrube, "komutan": birlik.komutan_id,
 			"hedef_bolge_id": birlik.hedef_bolge_id, "varis_saati": birlik.varis_saati,
 			"cikis_saati": birlik.cikis_saati,
 			"son_adim_deniz_mi": birlik.son_adim_deniz_mi,
@@ -2344,6 +2418,7 @@ func kaydet_icin_veri() -> Dictionary:
 		"insan_gucu": insan_gucu.kayit_verisi(),
 		"gorevler": gorevler.kayit_verisi(),
 		"kararlar": kararlar.kayit_verisi(),
+		"komutanlar": komutanlar.kayit_verisi(),
 		"mucadele": mucadele.kayit_verisi(),
 		"sayaclar": sayaclar,
 		"senaryo": senaryo,
@@ -2387,6 +2462,7 @@ func kayittan_yukle(veri: Dictionary) -> void:
 		birlik.bolge_id = str(b.get("bolge_id", ""))
 		birlik.guc = float(b.get("guc", 0.0))
 		birlik.tecrube = clampf(float(b.get("tecrube", 0.0)), 0.0, Tecrube.AZAMI)
+		birlik.komutan_id = int(b.get("komutan", 0))
 		birlik.hedef_bolge_id = str(b.get("hedef_bolge_id", ""))
 		birlik.varis_saati = int(b.get("varis_saati", -1))
 		birlik.cikis_saati = int(b.get("cikis_saati", birlik.varis_saati))
@@ -2452,6 +2528,8 @@ func kayittan_yukle(veri: Dictionary) -> void:
 	insan_gucu.kayittan_yukle(veri.get("insan_gucu", {}))
 	gorevler.kayittan_yukle(veri.get("gorevler", {}))
 	kararlar.kayittan_yukle(veri.get("kararlar", {}))
+	# Eski kayıtlarda komutan yok: ilk gün başında dağıtılır.
+	komutanlar.kayittan_yukle(veri.get("komutanlar", {}))
 	mucadele.kayittan_yukle(veri.get("mucadele", {}))
 	senaryo = str(veri.get("senaryo", "serbest"))
 	zorluk = str(veri.get("zorluk", Zorluk.VARSAYILAN))

@@ -1,0 +1,24 @@
+{
+	"not": "Komutanlar (bkz. TASARIM.md 8k). Adlar kurgusaldır: bir sıfat ve bir hayvan adı. etki: seviye başına hasar artışı (lojistikçide ikmalsiz kaybın azalması). zafer_esikleri: seviye 2 ve 3 için gereken zafer sayısı.",
+	"sifatlar": [
+		{"ad": "Demir"}, {"ad": "Sessiz"}, {"ad": "Kızıl"}, {"ad": "Gri"}, {"ad": "Yaşlı"},
+		{"ad": "Genç"}, {"ad": "Kara"}, {"ad": "Ak"}, {"ad": "Çevik"}, {"ad": "Sabırlı"},
+		{"ad": "Yalnız"}, {"ad": "Uyanık"}
+	],
+	"isimler": [
+		{"ad": "Kartal"}, {"ad": "Kurt"}, {"ad": "Ayı"}, {"ad": "Şahin"}, {"ad": "Tilki"},
+		{"ad": "Aslan"}, {"ad": "Boğa"}, {"ad": "Atmaca"}, {"ad": "Leopar"}, {"ad": "Baykuş"},
+		{"ad": "Kaplan"}, {"ad": "Geyik"}
+	],
+	"yetenekler": [
+		{"id": "saldirgan", "ad": "Saldırgan", "aciklama": "Saldırırken hasar +%5 / seviye", "etki": 0.05},
+		{"id": "savunmaci", "ad": "Savunmacı", "aciklama": "Savunurken hasar +%5 / seviye", "etki": 0.05},
+		{"id": "arazi", "ad": "Arazi ustası", "aciklama": "Dağ ve çölde hasar +%7 / seviye", "etki": 0.07},
+		{"id": "lojistik", "ad": "Lojistikçi", "aciklama": "İkmalsiz kayıp −%25 / seviye", "etki": 0.25}
+	],
+	"zafer_esikleri": [3, 8],
+	"tumen_basina": 4,
+	"baslangic_azami": 4,
+	"azami": 6,
+	"tutma_bedeli": 120
+}

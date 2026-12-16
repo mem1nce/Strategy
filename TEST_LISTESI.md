@@ -592,3 +592,32 @@ kaydırma, tekerlek = yakınlaştırma.
       biraz düşmeli (yeni askerler acemi).
     - Kaydet, çık, devam et → tecrübe aynı kalmalı.
     - İngilizcede "Experience", "Green / Trained / Veteran / Elite".
+98. **Komutanlar** — Yeni oyun, bir ülke seç, oyunu bir gün ilerlet, kendi tümenlerinin olduğu bölgeye
+    dokun: tümen panelinde "Komutan Yok" satırı ve "Komutan ata" düğmesi olmalı.
+    - "Komutan ata"ya bas: satırda "Demir Kartal · Saldırgan · 1. seviye" gibi bir ad, yetenek ve seviye
+      çıkmalı; düğme kaybolmalı. Tümeni yürüt, başka bölgeye dokun: komutan tümenle gitmiş olmalı.
+    - Boşta komutanın kalmayınca başka bir bölgede "Komutan tut (120)" çıkmalı; basınca hazine 120
+      azalmalı ve yeni komutan oraya atanmalı. Hazine yetmezse "Komutan tutmak için 120 hazine gerekir."
+    - Komutanlı tümenle savaşta 3 bölge al: "Komutanın … yükseldi: 2. seviye." bildirimi gelmeli.
+    - Kaydet, çık, devam et → komutanlar ve atamaları aynı kalmalı.
+    - İngilizcede "Commander", "Assign commander", "Hire commander (120)", adlar ("Iron Eagle").
+99. **Kukla devlet** — Yeni oyun, bir komşuna savaş aç, birkaç bölgesini al; bölge panelinden
+    "Barış teklif et": "Tazminat" sırasının sonunda "Kukla" seçeneği olmalı.
+    - "Kukla"yı seç: altta "… kuklan olur: gelirinin %20'ini sana öder, savaşlarına katılır." yazmalı;
+      puan 50'den azsa "Reddeder", çoksa "Kabul eder". "Teklif et" → "… artık senin kuklan" bildirimi.
+    - O ülkenin diplomasi panelinde "Kuklan · bağımsızlık %0" rozeti ve kırmızı "Bağımsızlık ver" düğmesi.
+    - Ertesi gün bütçede gelirlerde "Kukla devlet payı" artıda olmalı.
+    - Başka bir komşuna savaş aç: kuklan da o ülkeyle savaşa girmeli (haberlerde "… efendisi … ile
+      birlikte … savaşa girdi"). O savaşta barış yapınca kuklanın savaşı da bitmeli.
+    - Kuklanın rozetindeki bağımsızlık yüzdesi günler geçtikçe artmalı; "Bağımsızlık ver"e basınca
+      "… artık bağımsız." bildirimi gelmeli, rozet kalkmalı.
+    - Kaydet, çık, devam et → kukla ilişkisi ve yüzdesi aynı kalmalı.
+    - İngilizcede "Puppet", "Your puppet · independence 0%", "Grant independence", "Puppet tribute".
+100. **Kayıt yuvaları** — Ana menüde "Devam et"in yanında "Yuva 1" düğmesi, altında "Yuva 1 · <ülken> ·
+    <tarih>" (kaydın varsa) ya da "Boş yuva" yazmalı.
+    - "Yuva"ya dokun: 2 → 3 → 1 diye dönmeli. Boş yuvada "Devam et" soluk (kapalı) olmalı.
+    - 2. yuvada "Yeni oyun" başlat, bir ülke seç, birkaç gün oynat, ana menüye dön: 2. yuvada yeni
+      oyun görünmeli; 1. yuvaya geçince eski oyunun hâlâ orada olmalı ("Devam et" eski oyunu açmalı).
+    - Oyunu kapatıp aç: en son seçtiğin yuva seçili gelmeli.
+    - Ayarlar → "Kaydı sil" yalnızca seçili yuvayı silmeli.
+    - İngilizcede "Slot 2", "Empty slot".

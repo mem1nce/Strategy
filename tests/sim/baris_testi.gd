@@ -124,6 +124,7 @@ func sina_puan_yetmezse_reddedilir_odeyerek_kabul() -> String:
 
 func sina_yz_kazanan_yeterince_alinca_baris_ister() -> String:
 	var oyun: Oyun = _oyun()
+	oyun.diplomasi.kukla_yz_olasilik = 0.0  # Kukla isteği kukla_testi'nde.
 	_savas(oyun, "IRN", "IRQ")
 	_tumen(oyun, "IRN", "IRN_1", 100000.0)
 	var gereken: int = maxi(1, ceili(oyun.dunya.ulkeler["IRQ"].baslangic_bolgeleri.size() * oyun.baris.yz_doyma_orani))

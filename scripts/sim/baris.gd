@@ -96,12 +96,13 @@ func devredilecek_bolgeler(oyun: Oyun, veren: String, alan: String, sayi: int, s
 
 
 ## `teklif_eden`in `hedef`e önerdiği şartın özeti: {"tazminat": int (−30…+30), "bolge": int
-## (gerçekten devredilebilen, işaretli), "bolgeler": Array[String], "bedel": float, "puan": float,
+## (gerçekten devredilebilen, işaretli), "kukla": bool (hedef teklif edenin kuklası olur; TASARIM 8l;
+## tazminat sıfırlanır), "bolgeler": Array[String], "bedel": float, "puan": float,
 ## "gerekceler": Array, "engel": String (boş değilse şart ne olursa olsun reddedilir), "kabul": bool}.
 ## Bölge artıysa hedeften teklif edene, eksiyse teklif edenden hedefe geçer.
 func sart_ozeti(oyun: Oyun, teklif_eden: String, hedef: String, tazminat: int, bolge_sayisi: int,
-		su_anki_saat: int) -> Dictionary:
-	tazminat = clampi(tazminat, -azami_tazminat, azami_tazminat)
+		su_anki_saat: int, kukla: bool = false) -> Dictionary:
+	tazminat = 0 if kukla else clampi(tazminat, -azami_tazminat, azami_tazminat)
 	bolge_sayisi = clampi(bolge_sayisi, -azami_bolge, azami_bolge)
 	var bolgeler: Array[String] = []
 	if bolge_sayisi > 0:
@@ -111,14 +112,16 @@ func sart_ozeti(oyun: Oyun, teklif_eden: String, hedef: String, tazminat: int, b
 	var gercek: int = bolgeler.size() * signi(bolge_sayisi)
 	var ayrinti: Dictionary = puan_ayrintisi(oyun, teklif_eden, hedef, su_anki_saat)
 	var puan: float = float(ayrinti["puan"])
-	var tutar: float = bedel(tazminat, gercek)
+	var tutar: float = bedel(tazminat, gercek) + (oyun.diplomasi.kukla_bedeli if kukla else 0.0)
 	# "Barış: Yok" kuralında ve mücadelenin barışsız günlerinde hiçbir şart kabul edilmez (TASARIM 5c, 5d).
 	var engel: String = ""
 	if oyun.kural_degeri("baris") <= 0.0:
 		engel = Dil.m("Özel kural: barış yapılamaz.")
 	elif oyun.mucadele.baris_yasak_mi(oyun, teklif_eden, hedef, su_anki_saat):
 		engel = Dil.m("Mücadele: ilk %d gün barış yapılamaz.") % int(Mucadele.tanim(oyun.mucadele.id).get("barissiz_gun", 0))
-	return {"tazminat": tazminat, "bolge": gercek, "bolgeler": bolgeler, "bedel": tutar, "puan": puan,
+	elif kukla and not oyun.diplomasi.kukla_yapilabilir_mi(teklif_eden, hedef):
+		engel = Dil.m("Kukla devlet yapılamaz: taraflardan biri zaten kukla ya da kukla sahibi.")
+	return {"tazminat": tazminat, "kukla": kukla, "bolge": gercek, "bolgeler": bolgeler, "bedel": tutar, "puan": puan,
 			"gerekceler": ayrinti["gerekceler"], "engel": engel, "kabul": engel == "" and puan >= tutar - 0.001}
 
 

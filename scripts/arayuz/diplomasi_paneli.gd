@@ -109,7 +109,13 @@ func goster(ozet: Dictionary) -> void:
 	var pakt_gun: int = int(ozet.get("pakt_gun", 0))
 	if savasta:
 		_rozetler.add_child(Bilesenler.rozet("Savaşta", ArayuzTemasi.TEHLIKE))
-	if bool(ozet.get("muttefik", false)):
+	var kukla_bagimsizlik: int = int(ozet.get("kukla_bagimsizlik", -1))
+	if kukla_bagimsizlik >= 0:
+		_rozetler.add_child(Bilesenler.rozet(Dil.m("Kuklan · bağımsızlık %%%d") % kukla_bagimsizlik, HaritaPaleti.MUTTEFIK_RENGI,
+				ArayuzTemasi.VURGU_USTU))
+	elif str(ozet.get("efendi", "")) != "":
+		_rozetler.add_child(Bilesenler.rozet(Dil.m("%s kuklası") % str(ozet["efendi"])))
+	elif bool(ozet.get("muttefik", false)):
 		_rozetler.add_child(Bilesenler.rozet("Müttefik", HaritaPaleti.MUTTEFIK_RENGI, ArayuzTemasi.VURGU_USTU))
 	if pakt_gun > 0:
 		_rozetler.add_child(Bilesenler.rozet(Dil.m("Saldırmazlık paktı · %d gün") % pakt_gun, HaritaPaleti.PAKT_RENGI,
@@ -150,9 +156,9 @@ func goster(ozet: Dictionary) -> void:
 	_muttefikler.text = Dil.m("Müttefikleri: %s") % (", ".join(PackedStringArray(muttefikleri)) if not muttefikleri.is_empty() else Dil.m("yok"))
 
 	var muttefik: bool = bool(ozet.get("muttefik", false))
-	_ittifak.text = "İttifaktan çık" if muttefik else "İttifak teklif et"
+	_ittifak.text = ("Bağımsızlık ver" if kukla_bagimsizlik >= 0 else "İttifaktan çık") if muttefik else "İttifak teklif et"
 	_ittifak.theme_type_variation = ArayuzTemasi.TEHLIKE_DUGME if muttefik else &""
-	_ittifak.disabled = savasta or (not muttefik and bool(ozet.get("ittifak_dolu", false)))
+	_ittifak.disabled = savasta or (not muttefik and (bool(ozet.get("ittifak_dolu", false)) or str(ozet.get("efendi", "")) != ""))
 	_pakt.text = Dil.m("Pakt sürüyor (%d gün)") % pakt_gun if pakt_gun > 0 else "Saldırmazlık paktı teklif et"
 	_pakt.disabled = savasta or pakt_gun > 0
 	var ticaret: bool = bool(ozet.get("ticaret", false))

@@ -49,6 +49,8 @@ signal harita_modu_degisti(mod: HaritaPaleti.Mod)
 signal butce_istendi
 ## Birlik kartındaki "Terhis et" onaylandı.
 signal terhis_istendi
+## Birlik panelinde "Komutan ata" ("ata") ya da "Komutan tut" ("tut") istendi.
+signal komutan_istendi(eylem: String)
 ## Üst çubuktaki "Ticaret" açıldı: main.gd ticaret özetini hazırlayıp ticareti_goster() çağırır.
 signal ticaret_istendi
 ## Oyuncu bir ülkeye ticaret anlaşması teklif etmek (`teklif` true) ya da onunla anlaşmasını
@@ -214,6 +216,7 @@ func kur(dunya: Dunya) -> void:
 	dikey.add_child(_birlik_paneli)
 	_birlik_paneli.yarisini_ayir_basildi.connect(func() -> void: yarisini_ayir_istendi.emit())
 	_birlik_paneli.terhis_onaylandi.connect(func() -> void: terhis_istendi.emit())
+	_birlik_paneli.komutan_istendi.connect(func(eylem: String) -> void: komutan_istendi.emit(eylem))
 	_birlik_paneli.insa_istendi.connect(_insa_basildi)
 
 	_gecit_paneli = GecitPaneli.new()
@@ -499,12 +502,12 @@ func bolge_birliklerini_yaz(metin: String, gorunur: bool) -> void:
 
 
 ## Alt panelde, verilen bölgedeki oyuncu tümenlerini gösterir (bölge paneli yerine).
-func birligi_goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke) -> void:
+func birligi_goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke, komutan: Dictionary = {}) -> void:
 	_teknoloji_panelini_kapat()
 	_bolge_paneli.hide()
 	_gecit_paneli.hide()
 	_filo_paneli.hide()
-	_birlik_paneli.goster(bolge, birlikler, ulke)
+	_birlik_paneli.goster(bolge, birlikler, ulke, komutan)
 
 
 ## Alt panelde bir geçidi gösterir (bölge ve birlik paneli yerine; bkz. GecitPaneli.goster).

@@ -986,6 +986,33 @@ canlandırmaz.
   hazinesi elverirse sınırına kadar komutan tutar.
 - **Kayıt:** komutanlar ve atamaları (tümen sırasıyla) kayıtta saklanır.
 
+## 8l. Kukla devlet
+
+Kukla ilişkisi `Diplomasi.kuklalar`'da durur (kukla id → {efendi, bağımsızlık}); sayılar
+data/balance.json → "kukla".
+
+- **Barış şartı:** barış panelinde "Tazminat" sırasının son seçeneği "Kukla". Seçilirse karşı
+  taraf teklif edenin kuklası olur; tazminat istenmez (yerine sürekli gelir payı gelir), bölge
+  şartı yine seçilebilir. Bedeli `kukla_bedeli` (50) savaş puanıdır (bölge bedeli eklenir).
+  Kukla devlet ya da başkasının kuklası olan ülke kukla edinemez; zaten kukla olan ülke yeniden
+  kukla yapılamaz.
+- **Bağlılık:** kukla ile efendisi müttefik sayılır (ittifak sınırına girmez; kuklanın başka
+  ittifakları düşer). Kukla kendi başına savaş ilan edemez; efendisi birine savaş ilan edince ya
+  da efendisine savaş ilan edilince kukla da efendisinin yanında savaşa girer (karşı tarafla paktı
+  yoksa). Efendisi barış yapınca kukla da o ülkeyle beyaz barış yapar.
+- **Gelir payı:** kukla her gün gelirinin `gelir_payi`'nı (%20) efendisine öder. Bütçede kuklada
+  "Efendiye ödenen pay", efendide "Kukla devlet payı" kalemi olur.
+- **Bağımsızlık isteği** (0-100): her gün `gunluk_artis` (0,15) × (kuklanın gücü / efendinin gücü × 2,
+  en az 0,5, en çok 3) artar. 100 olunca kukla bağımsızlığını ilan eder: ilişki ve ittifak biter,
+  haber çıkar (efendi oyuncuysa bildirim). Efendi teslim olursa kuklaları serbest kalır; kukla
+  teslim olursa ilişki düşer.
+- **Diplomasi paneli:** kuklada "Kukla · bağımsızlık %N" rozeti, efendide "Efendi" rozeti.
+  Oyuncunun kuklasında "İttifaktan çık" yerine "Bağımsızlık ver" düğmesi (ilişkiyi barışla bitirir).
+- **Yapay zekâ:** kazanan YZ barış isterken (8d "kazanan da doyar") puanı kukla bedeline yetiyorsa
+  `yz_olasilik` (%40) zarla bölge yerine karşısını kukla yapar. Oyuncu hiçbir zaman kukla olmaz
+  (YZ oyuncuya barış teklif etmez).
+- **Kayıt:** kuklalar diplomasi kaydında saklanır.
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -1500,7 +1527,18 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
 
 ## 11. Kayıt
 
-Tek kayıt yuvası: `user://kayit.json`. Oyun verisi `data/` altındaki dosyalardan ayrıdır ve
+**Üç kayıt yuvası** (14b D4): 1. yuva `user://kayit.json` (eski tek kayıt olduğu gibi 1. yuvada
+açılır), 2. ve 3. yuva `user://kayit_2.json`, `user://kayit_3.json`. Seçili yuva ayarlarda
+(`Ayarlar.kayit_yuvasi`) durur; "Devam et", otomatik kayıt, "Yeni oyun" ve "Kaydı sil" yalnızca seçili
+yuvaya dokunur.
+
+- **Ana menü:** "Devam et"in yanında "Yuva N" düğmesi (dokundukça 1 → 2 → 3 → 1); altında seçili
+  yuvanın özeti: "Yuva 2 · Türkiye · 14 Mart 2027" ya da "Boş yuva" (eski sürüm kaydıysa "Eski sürüm").
+  Yuva değişince kayıt yeniden okunur, "Devam et" ona göre açılır ya da kapanır.
+  Oyun içinde yuva değiştirilemez (ana menüye dönünce değiştirilir).
+- **Özet** (`KayitYoneticisi.yuva_ozeti`): kayıttaki oyuncu ülkesi ve zaman; dosya yoksa boş.
+
+Oyun verisi `data/` altındaki dosyalardan ayrıdır ve
 yalnızca buraya yazılır (bkz. 2. Harita verisi'ndeki "Oyun yalnızca data/ altındaki dosyaları
 okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
 
@@ -1729,9 +1767,9 @@ her aşama ayrı sınanır ve gönderilir.
 | # | Durum | Aşama | İçerik |
 |---|---|---|---|
 | D1 | ✅ | **Birlik tecrübesi** | Savaşan tümen tecrübe kazanır (Acemi → Deneyimli → Usta → Seçkin) ve daha çok hasar verir; takviye tecrübeyi sulandırır (bkz. 8j) |
-| D2 | ⬜ | **Komutanlar** | Her ülkenin adlı komutanları; tümene atanır, yeteneği bölgedeki muharebeye etki eder, kazandıkça yükselir (bkz. 8k) |
-| D3 | ⬜ | **Kukla devlet** | Barışta bir ülkeyi yutmak yerine bağlı devlet yapmak: gelir payı, savaşlara katılım, bağımsızlık isteği |
-| D4 | ⬜ | **Kayıt yuvaları** | Üç ayrı kayıt; ana menüde yuva seçimi |
+| D2 | ✅ | **Komutanlar** | Her ülkenin adlı komutanları; tümene atanır, yeteneği bölgedeki muharebeye etki eder, kazandıkça yükselir (bkz. 8k) |
+| D3 | ✅ | **Kukla devlet** | Barışta bir ülkeyi yutmak yerine bağlı devlet yapmak: gelir payı, savaşlara katılım, bağımsızlık isteği (bkz. 8l) |
+| D4 | ✅ | **Kayıt yuvaları** | Üç ayrı kayıt; ana menüde yuva seçimi (bkz. 11) |
 | D5 | ⬜ | **Ülke politikaları** | Askerlik ve ekonomi politikası seçimi; değiştirmenin bedeli |
 | D6 | ⬜ | **Altyapı** | Bölgeye yol yapmak: daha hızlı yürüyüş, daha uzun ikmal |
 | D7 | ⬜ | **İstihbarat** | Bir ülkeye casus ağı kurup savaş sisinin içini görmek |

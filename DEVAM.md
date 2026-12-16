@@ -1349,6 +1349,36 @@ commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
   `_zafer_tecrubesi`; `_verilen_hasar`'da `Tecrube.carpan`. Takviyede `Tecrube.takviye_sonrasi`.
 - Tümen panelinde ortalama tecrübe satırı (yıldızlar + ad). Görüntü: `gorsel_premium.gd … tecrube`.
 
+### D2 Komutanlar
+
+- `sim/komutanlar.gd` (Komutanlar, `Oyun.komutanlar`), ayar data/commanders.json. Atama tümende durur
+  (`Birlik.komutan_id`, kayıtta "komutan"); tümen yok olunca komutan kendiliğinden boşta.
+- İlk gün başında `baslangicta_dagit` (`dagitildi` bayrağı; eski kayıtlar da ilk gün komutan alır).
+- `_verilen_hasar` sonunda `hasar_carpani` (taraftaki en iyi tek komutan); `_ikmali_isle`'de
+  `ikmal_carpanlari` (günde bir tek geçiş). Zafer: `_komutan_zaferi` (bölge alınınca saldıran,
+  saldıran tükenince/çekilince savunan).
+- Yapay zekâ `yz_gunu_isle(oyun, yonetilenler)` gün başında bütün ülkeler için tek geçiş (ülke başına
+  ayrı tarama uzun koşuyu yavaşlatırdı).
+- Panel: `Oyun.komutan_durumu` → BirlikPaneli "Komutan" satırı + "Komutan ata/tut" düğmesi →
+  `main._komutan_istendi`. Panel 16:9'a sığsın diye düğmeler daraltıldı (DUGME_BOYUTU 180).
+
+### D3 Kukla devlet
+
+- Durum `Diplomasi.kuklalar` (kukla → {efendi, bagimsizlik}); ilişki aynı zamanda ittifaktır
+  (`ittifaklar`'a yazılır, böylece savunma, ikmal, yakınlık hazır gelir) ama `ittifak_sayisi`
+  sınırı saymaz. `savas_ilan_edilebilir_mi` kuklada false. Ayarlar balance.json → "kukla".
+- Barış: `Baris.sart_ozeti(..., kukla)` (tazminat 0, bedel + kukla_bedeli, engel); panelde tazminat
+  sekmelerinin sonu "Kukla" = `BarisPaneli.KUKLA_TAZMINATI` (1000) sinyalle gider, main çevirir.
+- `Oyun.savas_ilan_et` sonunda efendinin kuklaları da girer; `_barisi_uygula` sonunda kuklalar
+  efendinin barışına uyar, sonra `kukla_yap`. YZ "kazanan da doyar"da `kukla_yz_olasilik` zarıyla.
+- Ekonomi `_kukla_paylarini_isle`: "kukla" / "kukla_odeme" kalemleri.
+
+### D4 Kayıt yuvaları
+
+- `KayitYoneticisi.yuva_dosyasi(n)` kökü o anki `kayit_dosyasi`'ndan türetir (sınama dosyası da
+  sinama_kayit_2.json… olur; gerçek kayda dokunulmaz). `yuvayi_sec`, `yuva_ozeti`. `Ayarlar.kayit_yuvasi`.
+- main `_ready`'de yuvayı seçer; ana menüdeki "Yuva N" düğmesi `yuva_degisti` → `main._yuva_degisti`.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

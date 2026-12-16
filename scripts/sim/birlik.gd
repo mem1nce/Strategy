@@ -12,6 +12,8 @@ var bolge_id: String = ""
 var guc: float = 0.0
 ## Tecrübe 0-100 (bkz. Tecrube, TASARIM 8j).
 var tecrube: float = 0.0
+## Atanmış komutanın id'si (bkz. Komutanlar, TASARIM 8k); 0 ya da eksi: komutan yok.
+var komutan_id: int = 0
 ## Yürüyorsa gideceği bölge; durağansa boştur.
 var hedef_bolge_id: String = ""
 ## Yürüyorsa vardığı an (Zaman.toplam_saat cinsinden); durağansa -1.
