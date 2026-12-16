@@ -539,3 +539,15 @@ kaydırma, tekerlek = yakınlaştırma.
       "Reddeder" olmalı.
     - Tam sürüm sahibinde paket "Sende zaten var" göstermeli.
     - İngilizcede "Challenge pack 2", "Oil storm", "Three fronts".
+93. **Bayrak atölyesi** — Yeni oyun → "Haritayı düzenle" → "Kendi ülken":
+    - Bayrak önizlemesi yatay dikdörtgen (4:3) olmalı. "Desen: Yatay şeritler"e bas → "Dikey şeritler",
+      yeniden bas → "Yatay şeritler" (kilitli desenler atlanır). Altta sarı "Daha çok desen ve renk:
+      Mağaza → Bayrak atölyesi" yazmalı. Renk düğmeleri yalnızca 8 renk arasında dönmeli.
+    - Ana menü → Mağaza → "Bayrak atölyesi"ni al (deneme modu). Yeni oyunda paneli aç: sarı yazı
+      kalkmalı; "Desen" sırayla Haç, Çapraz, Üçgen, Yıldız, Daire'ye geçmeli. Çapraz, Yıldız ve Daire'de
+      iki, ötekilerde üç renk düğmesi olmalı. Renk düğmeleri 16 renk arasında dönmeli (koyu kırmızı,
+      lacivert, pembe, kahverengi, gri…).
+    - Yıldızlı bir bayrakla "Tamam" → birkaç bölge ver → bitir → oyna: üst çubukta, tümen kutularında ve
+      bölge panelinde aynı bayrak görünmeli. Kaydet, çık, devam et → bayrak aynı kalmalı.
+    - P6'dan kalan eski bir kayıt (şeritli bayrak) sorunsuz açılmalı.
+    - İngilizcede "Pattern: Cross", "Flag workshop".

@@ -4,7 +4,7 @@
 		{
 			"id": "tam_surum",
 			"ad": "Tam sürüm",
-			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve Seyir ses paketi.",
+			"aciklama": "4 ek senaryo (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar dünyası), bütün harita temaları, bütün mücadele paketleri, özel kurallar, kıta seferleri, serbest mod, Bayrak atölyesi ve Seyir ses paketi.",
 			"simge": "baskent",
 			"acar": {
 				"senaryo": ["buyuk_kriz", "silahlanma", "ates_cemberi", "ittifaklar"],
@@ -13,7 +13,9 @@
 				"kural": ["savas_sikligi", "esit_baslangic", "baris"],
 				"sefer": ["avrupa", "asya", "afrika", "kuzey_amerika"],
 				"ozellik": ["serbest_mod"],
-				"ses": ["seyir"]
+				"ses": ["seyir"],
+				"desen": ["hac", "capraz", "ucgen", "yildiz", "daire"],
+				"renk": ["ek_renkler"]
 			}
 		},
 		{
@@ -50,6 +52,13 @@
 			"aciklama": "Oyuna başlamadan her ülkenin sınırlarını değiştir; kendi ülkene istediğin kadar bölge ver. Tam sürümde zaten var.",
 			"simge": "siyasi",
 			"acar": {"ozellik": ["serbest_mod"]}
+		},
+		{
+			"id": "bayrak_atolyesi",
+			"ad": "Bayrak atölyesi",
+			"aciklama": "Kendi ülkenin bayrağına 5 yeni desen (haç, çapraz, üçgen, yıldız, daire) ve 8 ek renk. Tam sürümde zaten var.",
+			"simge": "siyasi",
+			"acar": {"desen": ["hac", "capraz", "ucgen", "yildiz", "daire"], "renk": ["ek_renkler"]}
 		},
 		{
 			"id": "tema_paketi",

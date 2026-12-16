@@ -28,7 +28,7 @@ var ozgun_nufus: int = 0
 var ozgun_gsyh: int = 0
 var ozgun_baskent: String = ""
 ## Yalnızca oyuncunun kurduğu ülkede (bkz. HaritaDuzeni): harita rengi (saydamsa paletten) ve
-## bayrak ({"yon": "yatay" | "dikey", "renkler": [üç renk metni]}; boşsa atlastan).
+## bayrak ({"desen": HaritaDuzeni desen kimliği, "renkler": [renk metinleri]}; boşsa atlastan).
 var ozel_renk: Color = Color(0.0, 0.0, 0.0, 0.0)
 var ozel_bayrak: Dictionary = {}
 

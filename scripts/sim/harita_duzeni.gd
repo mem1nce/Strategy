@@ -10,7 +10,7 @@ const ID: String = "OZL"
 
 static var _ayarlar: Dictionary = {}
 
-## Kendi ülkenin tanımı: {"ad", "renk" (renk metni), "bayrak" ({"yon", "renkler"})}; boşsa yok.
+## Kendi ülkenin tanımı: {"ad", "renk" (renk metni), "bayrak" ({"desen", "renkler"})}; boşsa yok.
 var ozel: Dictionary = {}
 ## Düzenlenmiş bölgeler: bölge id'si -> yeni ev sahibi (yalnızca özgün ülkesinden farklı olanlar).
 var bolgeler: Dictionary[String, String] = {}
@@ -30,6 +30,39 @@ static func renkler() -> Array[Color]:
 	for metin: Variant in (ayarlar().get("renkler", []) as Array):
 		sonuc.append(Color(str(metin)))
 	return sonuc
+
+
+## Kendi ülkenin bayrağında seçilebilen renkler: temel renkler, Bayrak atölyesi açıksa ek renkler de.
+static func bayrak_renkleri() -> Array[Color]:
+	var sonuc: Array[Color] = renkler()
+	if Magaza.acik_mi("renk", "ek_renkler"):
+		for metin: Variant in (ayarlar().get("ek_renkler", []) as Array):
+			sonuc.append(Color(str(metin)))
+	return sonuc
+
+
+## Bayrak desenleri: {"id", "ad", "renk_sayisi"}.
+static func desenler() -> Array[Dictionary]:
+	var sonuc: Array[Dictionary] = []
+	for d: Variant in (ayarlar().get("desenler", []) as Array):
+		sonuc.append(d as Dictionary)
+	return sonuc
+
+
+static func desen(desen_id: String) -> Dictionary:
+	for d: Dictionary in desenler():
+		if str(d.get("id", "")) == desen_id:
+			return d
+	return {}
+
+
+static func desen_acik_mi(desen_id: String) -> bool:
+	return Magaza.acik_mi("desen", desen_id)
+
+
+## Bayrağın deseni; eski kayıtlarda desen yerine "yon" (yatay / dikey) yazar.
+static func bayrak_deseni(bayrak: Dictionary) -> String:
+	return str(bayrak.get("desen", bayrak.get("yon", "yatay")))
 
 
 static func ucretsiz_azami_bolge() -> int:

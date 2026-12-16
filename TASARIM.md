@@ -502,8 +502,20 @@ vardır (mücadelede yoktur). Basınca arayüz gizlenir, altta düzenleme çubu�
 (bayrak ve ad), "Kendi ülken", "Fırça seç", "Geri al" ve "Düzenlemeyi bitir". Haritada bir bölgeye dokunmak o
 bölgeyi fırçanın ülkesine verir.
 
-- **Kendi ülken:** ad (en çok 24 harf), harita rengi (8 renkten biri) ve basit bayrak (yatay ya da
-  dikey üç şerit, her şerit 8 renkten biri; önizlemeli). "Tamam" deyince fırça kendi ülken olur.
+- **Kendi ülken:** ad (en çok 24 harf), harita rengi (8 renkten biri) ve basit bayrak (önizlemeli).
+  "Tamam" deyince fırça kendi ülken olur.
+- **Bayrak:** bir desen ve desenin 2-3 rengi; her renk düğmesine dokundukça sonraki renge geçer.
+  Desenler data/custom_country.json'da (`desenler`: id, ad, renk sayısı):
+  - Ücretsiz: **Yatay şeritler** ve **Dikey şeritler** (üç eşit şerit), 8 renk.
+  - **Bayrak atölyesi** ürünüyle (`acar.desen`, `acar.renk: ["ek_renkler"]`; tam sürümde de var):
+    **Haç** (zemin, haç, haçın içindeki ince haç; haç direğe yakın), **Çapraz** (zemin, köşeden
+    köşeye iki şerit), **Üçgen** (üst ve alt yarı, direkten çıkan üçgen), **Yıldız** (zemin, ortada beş
+    köşeli yıldız), **Daire** (zemin, ortada daire) ve 8 ek bayrak rengi (`ek_renkler`; harita rengi
+    yine 8 renkten seçilir).
+  - "Desen" düğmesi yalnızca açık desenler arasında döner; atölye alınmamışsa altta "Daha çok desen
+    ve renk: Mağaza → Bayrak atölyesi" yazar. Alındıktan sonra kurulan bayrak, satın alma geri
+    alınsa da olduğu gibi kalır.
+  - Kayıtta bayrak `{"desen", "renkler"}`; eski kayıtlardaki `{"yon"}` aynı adlı desen sayılır.
   Kendi ülkenin kodu `OZL`dir; bölgesi kalmazsa düzenleme bitince silinir. Kıtası, bölgelerinin çoğunun
   kıtasıdır; başkenti en kalabalık bölgesidir.
 - **Fırça seç** (yalnızca serbest modda): sonraki dokunuşta o bölgenin sahibi fırça olur; böylece
@@ -1323,6 +1335,7 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
     (bkz. 5f).
   - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
+  - **Bayrak atölyesi** (`bayrak_atolyesi`): kendi ülkene 5 yeni bayrak deseni ve 8 ek renk (bkz. 5f).
   - **Görünüm paketi** (`gorunum_paketi`): Buzul ve Çöl temaları ile "Seyir" ses paketi (bkz. 10e-3).
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
@@ -1629,7 +1642,7 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | # | Durum | Aşama | İçerik |
 |---|---|---|---|
 | P8 | ✅ | **Mücadele paketi 2** | 6 yeni bölüm: yeni ülkeler, senaryolu bölümler ve iki cepheli savunma |
-| P9 | ⬜ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
+| P9 | ✅ | **Bayrak atölyesi** | Kendi ülkene yeni bayrak desenleri (şeritler, haç, çapraz, yıldız) ve daha çok renk |
 | P10 | ⬜ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
 | P11 | ⬜ | **Kıta seferleri 2** | Okyanusya seferi ve birden çok kıtaya yayılan bölgesel seferler |
 | P12 | ⬜ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |

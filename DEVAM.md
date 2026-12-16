@@ -1295,6 +1295,17 @@ Adımlar:
 - Görüntü: `tests/gorsel_mucadele.gd -- <klasör> <önek> tr <mücadele id>`; "paket açık" görüntüsü
   artık o mücadelenin paketini açar.
 
+## Paket: P9 Bayrak atölyesi (2026-12-16)
+
+- Desenler ve ek renkler data/custom_country.json'da (`desenler`, `ek_renkler`); `bayrak_atolyesi`
+  ürünü `acar.desen` ve `acar.renk: ["ek_renkler"]` ile açar. Sim tarafı: `HaritaDuzeni.desenler`,
+  `desen_acik_mi`, `bayrak_renkleri` (harita rengi hâlâ yalnız 8 temel renk), `bayrak_deseni` (eski
+  kayıtlardaki "yon" alanını desen sayar).
+- `Bayraklar.ozel(bayrak)` (eski `uc_serit`): 120 × 90, piksel başına 4 örnekle yumuşak kenar.
+- Panelin bayrak önizlemesi P6'dan beri satır yüksekliğine uzayıp kare görünüyordu; düzeltildi.
+- Görüntü: `tests/gorsel_premium.gd -- <klasör> <önek> tr bayrak`. Görüntülerde gerçek bir ülkenin
+  bayrağına benzeyen renk birleşimleri kullanma.
+
 ## Kararlar
 
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden

@@ -144,3 +144,39 @@ func sina_kayit_ve_yukleme() -> String:
 	if not is_equal_approx(float(yeni.hazineler[HaritaDuzeni.ID]), float(oyun.hazineler[HaritaDuzeni.ID])):
 		return "Kendi ülkenin hazinesi kayıttan gelmeli."
 	return ""
+
+
+func sina_bayrak_desenleri() -> String:
+	var desenler: Array[Dictionary] = HaritaDuzeni.desenler()
+	var gorulen: Dictionary = {}
+	for d: Dictionary in desenler:
+		var id: String = str(d.get("id", ""))
+		if id == "" or gorulen.has(id) or str(d.get("ad", "")) == "":
+			return "Desen kimliği ya da adı eksik ya da yinelenmiş: %s." % id
+		if int(d.get("renk_sayisi", 0)) < 2 or int(d.get("renk_sayisi", 0)) > 3:
+			return "%s: renk sayısı 2-3 olmalı." % id
+		gorulen[id] = true
+	if not gorulen.has("yatay") or not gorulen.has("dikey"):
+		return "Yatay ve dikey desen olmalı (eski kayıtlar)."
+	if HaritaDuzeni.bayrak_deseni(BAYRAK) != "dikey" or HaritaDuzeni.bayrak_deseni({"desen": "hac"}) != "hac":
+		return "Eski kayıttaki yön desen sayılmalı."
+	var hata: String = ""
+	Magaza.sahip_olunanlar = {}
+	if not HaritaDuzeni.desen_acik_mi("yatay") or not HaritaDuzeni.desen_acik_mi("dikey"):
+		hata = "Şerit desenleri ücretsiz olmalı."
+	elif HaritaDuzeni.desen_acik_mi("yildiz"):
+		hata = "Yıldız deseni atölyesiz kilitli olmalı."
+	elif HaritaDuzeni.bayrak_renkleri().size() != HaritaDuzeni.renkler().size():
+		hata = "Atölyesiz yalnızca temel renkler olmalı."
+	for urun: String in ["bayrak_atolyesi", "tam_surum"]:
+		if hata != "":
+			break
+		Magaza.sahip_olunanlar = {urun: true}
+		for d: Dictionary in desenler:
+			if not HaritaDuzeni.desen_acik_mi(str(d["id"])):
+				hata = "%s %s desenini açmalı." % [urun, d["id"]]
+		var ek: int = (HaritaDuzeni.ayarlar().get("ek_renkler", []) as Array).size()
+		if ek == 0 or HaritaDuzeni.bayrak_renkleri().size() != HaritaDuzeni.renkler().size() + ek:
+			hata = "%s ek renkleri açmalı." % urun
+	Magaza.sahip_olunanlar = {}
+	return hata

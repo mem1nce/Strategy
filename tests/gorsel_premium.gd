@@ -1,7 +1,7 @@
 extends SceneTree
 ## Premium aşamalarının görüntüleri (TASARIM.md 14a). gorsel_cek.gd gibi çalıştırılır (headless OLMADAN):
 ##   Godot --path . --resolution 1600x900 --script res://tests/gorsel_premium.gd -- <klasör> <önek> <tr|en> <aşama>
-## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
+## Aşamalar: kurallar, tekrar, sefer, duzen, gorunum, bayrak. Oyuncunun gerçek kaydına, ayarlarına ve satın alımlarına dokunmaz.
 
 var _klasor: String = ""
 var _onek: String = ""
@@ -57,6 +57,8 @@ func _calistir() -> void:
 			await _duzen(ana, menu)
 		"gorunum":
 			await _gorunum(ana, menu)
+		"bayrak":
+			await _bayrak(ana, menu)
 	Magaza.sahip_olunanlar = {}
 	quit(0)
 
@@ -122,8 +124,8 @@ func _duzen(ana: Node, menu: AnaMenu) -> void:
 	var panel: Node = cubuk.get("_panel")
 	(panel.get("_ad") as LineEdit).text = "Anadolu Birliği"
 	panel.set("_renk", 6)
-	panel.set("_dikey", true)
-	panel.call("_yenile")
+	panel.set("_desen", "dikey")
+	panel.call("yenile")
 	await _cek("d2_panel")
 	panel.emit_signal("tamam_basildi", "Anadolu Birliği", HaritaDuzeni.renkler()[6], panel.call("bayrak"))
 	var oyun: Oyun = ana.get("_oyun")
@@ -145,6 +147,41 @@ func _duzen(ana: Node, menu: AnaMenu) -> void:
 	await _cek("d5_ulke_secimi", 60)
 	oyun.oyuncuyu_sec(HaritaDuzeni.ID)
 	await _cek("d6_oyunda", 90)
+
+
+## Bayrak atölyesi (TASARIM 5f): atölyesiz panel (kilit ipucu), atölyeyle her desen, sonra oyunda.
+func _bayrak(ana: Node, menu: AnaMenu) -> void:
+	menu.set("_bekleyen_mucadele", "")
+	menu.call("_yeni_oyun_onaylandi")
+	await _bekle(60)
+	ana.call("_duzenlemeyi_ac")
+	var cubuk: Node = ana.get("_duzenleyici")
+	cubuk.call("_paneli_ac")
+	var panel: Node = cubuk.get("_panel")
+	await _cek("b1_kilitli")
+	panel.call("_sonraki_desen")
+	panel.call("_sonraki_desen")
+	await _cek("b2_kilitli_dongu")
+	cubuk.call("_paneli_kapat")
+	Magaza.sahip_olunanlar = {"bayrak_atolyesi": true}
+	cubuk.call("_paneli_ac")
+	panel = cubuk.get("_panel")
+	(panel.get("_ad") as LineEdit).text = "Yıldız Cumhuriyeti"
+	await _bekle(30)
+	var renkler: Dictionary = {"hac": [6, 7, 2], "capraz": [9, 2, 0], "ucgen": [7, 11, 1], "yildiz": [4, 7, 0], "daire": [14, 2, 0]}
+	for desen: String in renkler:
+		panel.set("_desen", desen)
+		panel.set("_seritler", Array(renkler[desen], TYPE_INT, "", null))
+		panel.call("yenile")
+		await _cek("b3_" + desen, 10)
+	panel.emit_signal("tamam_basildi", "Yıldız Cumhuriyeti", HaritaDuzeni.renkler()[0], panel.call("bayrak"))
+	var oyun: Oyun = ana.get("_oyun")
+	var tur: Ulke = oyun.dunya.ulkeler["TUR"]
+	for i: int in 6:
+		ana.call("_duzenlenen_bolgeye_dokunuldu", tur.baslangic_bolgeleri[i])
+	ana.call("_duzenlemeyi_kapat")
+	oyun.oyuncuyu_sec(HaritaDuzeni.ID)
+	await _cek("b4_oyunda", 90)
 
 
 ## Görünüm paketi (TASARIM 10e-3): mağaza kartı, ayarlarda ses paketi, Buzul ve Çöl temalarıyla harita.

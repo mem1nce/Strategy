@@ -114,10 +114,13 @@ func sina_muzik_ayari_kalici() -> String:
 
 
 func sina_muzik_parcalari_dongulu() -> String:
-	for ad: String in MuzikYoneticisi.PARCALAR:
-		var akis: AudioStreamWAV = load(MuzikYoneticisi.PARCALAR[ad]) as AudioStreamWAV
-		if akis == null or akis.loop_mode != AudioStreamWAV.LOOP_FORWARD:
-			return "%s parçası döngülü içe aktarılmalı." % ad
+	# Her ses paketinin her parçası (TASARIM 10e-3).
+	for paket: Dictionary in SesPaketleri.tanimlar():
+		var klasor: String = str(paket.get("muzik", "res://music"))
+		for ad: String in MuzikYoneticisi.PARCALAR:
+			var akis: AudioStreamWAV = load(klasor.path_join(MuzikYoneticisi.PARCALAR[ad])) as AudioStreamWAV
+			if akis == null or akis.loop_mode != AudioStreamWAV.LOOP_FORWARD:
+				return "%s paketinin %s parçası döngülü içe aktarılmalı." % [paket["id"], ad]
 	# Ses yöneticisi Zaman autoload'ına bağlı olduğu için burada yüklenmez; dosyalara bakılır.
 	for ad: String in ["peace", "naval", "unrest", "mission", "achievement", "surrender"]:
 		if load("res://sounds/%s.wav" % ad) == null:

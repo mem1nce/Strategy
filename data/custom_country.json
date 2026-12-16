@@ -1,9 +1,19 @@
 {
-	"not": "Kendi ülken ve serbest mod (bkz. TASARIM.md 5f). renkler: harita rengi ve bayrak şeritleri için seçenekler.",
+	"not": "Kendi ülken ve serbest mod (bkz. TASARIM.md 5f). renkler: harita rengi ve bayrak renkleri; ek_renkler yalnızca bayrakta ve Bayrak atölyesiyle. desenler: renk_sayisi desenin kaç renk kullandığı.",
 	"varsayilan_ad": "Yeni Devlet",
 	"ad_azami_harf": 24,
 	"ucretsiz_azami_bolge": 8,
 	"renkler": ["#C0392B", "#E67E22", "#F1C40F", "#27AE60", "#16A085", "#2E86C1", "#8E44AD", "#F4F1E8"],
 	"varsayilan_renk": 5,
-	"varsayilan_bayrak": {"yon": "yatay", "renkler": [5, 7, 0]}
+	"ek_renkler": ["#7B241C", "#1C2833", "#1F3A93", "#145A32", "#85C1E9", "#F5B7B1", "#6E4B2A", "#909497"],
+	"desenler": [
+		{"id": "yatay", "ad": "Yatay şeritler", "renk_sayisi": 3},
+		{"id": "dikey", "ad": "Dikey şeritler", "renk_sayisi": 3},
+		{"id": "hac", "ad": "Haç", "renk_sayisi": 3},
+		{"id": "capraz", "ad": "Çapraz", "renk_sayisi": 2},
+		{"id": "ucgen", "ad": "Üçgen", "renk_sayisi": 3},
+		{"id": "yildiz", "ad": "Yıldız", "renk_sayisi": 2},
+		{"id": "daire", "ad": "Daire", "renk_sayisi": 2}
+	],
+	"varsayilan_bayrak": {"desen": "yatay", "renkler": [5, 7, 0]}
 }

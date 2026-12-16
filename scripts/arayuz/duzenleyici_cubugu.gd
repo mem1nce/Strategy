@@ -157,6 +157,7 @@ func paneli_doldur(ozel: Dictionary) -> void:
 
 
 func _paneli_ac() -> void:
+	_panel.yenile()
 	_kart.hide()
 	Gecis.ac(_panel_ortalayici)
 

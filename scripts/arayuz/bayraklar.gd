@@ -9,6 +9,9 @@ const ATLAS: String = "res://assets/flags/flags.png"
 const DIZIN: String = "res://assets/flags/flags.json"
 ## Yedek bayrağın boyutu (atlastaki hücreyle aynı oran, 4:3).
 const YEDEK_BOYUT: Vector2i = Vector2i(96, 72)
+## Kendi ülkenin bayrağının boyutu ve piksel içindeki örnek noktaları (kenar yumuşatma).
+const OZEL_BOYUT: Vector2i = Vector2i(120, 90)
+const ORNEKLER: Array[Vector2] = [Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)]
 
 static var _atlas: Texture2D = null
 static var _hucre: Vector2i = Vector2i(96, 72)
@@ -37,7 +40,7 @@ static func doku(ulke: Ulke) -> Texture2D:
 	_yukle()
 	var sonuc: Texture2D = null
 	if not ulke.ozel_bayrak.is_empty():
-		sonuc = uc_serit(ulke.ozel_bayrak)
+		sonuc = ozel(ulke.ozel_bayrak)
 	elif _atlas != null and _sira.has(ulke.id):
 		var sira: int = int(_sira[ulke.id])
 		var parca: AtlasTexture = AtlasTexture.new()
@@ -51,19 +54,62 @@ static func doku(ulke: Ulke) -> Texture2D:
 	return sonuc
 
 
-## Oyuncunun kurduğu ülkenin bayrağı (TASARIM 5f): üç eşit şerit. `bayrak`: {"yon": "yatay" | "dikey",
-## "renkler": [üç renk metni]}.
-static func uc_serit(bayrak: Dictionary) -> Texture2D:
-	var resim: Image = Image.create_empty(YEDEK_BOYUT.x, YEDEK_BOYUT.y, false, Image.FORMAT_RGBA8)
-	var renkler: Array = bayrak.get("renkler", [])
-	var dikey: bool = str(bayrak.get("yon", "yatay")) == "dikey"
-	for i: int in 3:
-		var renk: Color = Color(str(renkler[i])) if i < renkler.size() else Color.WHITE
-		@warning_ignore("integer_division")
-		var serit: Rect2i = Rect2i(i * YEDEK_BOYUT.x / 3, 0, YEDEK_BOYUT.x / 3 + 1, YEDEK_BOYUT.y) if dikey \
-				else Rect2i(0, i * YEDEK_BOYUT.y / 3, YEDEK_BOYUT.x, YEDEK_BOYUT.y / 3 + 1)
-		resim.fill_rect(serit, renk)
+## Oyuncunun kurduğu ülkenin bayrağı (TASARIM 5f): `bayrak` {"desen", "renkler": [renk metinleri]}.
+## Her piksel 2 × 2 örnekle boyanır ki çapraz, yıldız ve daire kenarları pürüzsüz olsun.
+static func ozel(bayrak: Dictionary) -> Texture2D:
+	var desen: String = HaritaDuzeni.bayrak_deseni(bayrak)
+	var metinler: Array = bayrak.get("renkler", [])
+	var renkler: Array[Color] = []
+	for k: int in 3:
+		renkler.append(Color(str(metinler[k])) if k < metinler.size() else Color.WHITE)
+	var boyut: Vector2 = Vector2(OZEL_BOYUT)
+	var yildiz: PackedVector2Array = _yildiz_koseleri(boyut * 0.5, boyut.y * 0.34)
+	var resim: Image = Image.create_empty(OZEL_BOYUT.x, OZEL_BOYUT.y, false, Image.FORMAT_RGBA8)
+	for y: int in OZEL_BOYUT.y:
+		for x: int in OZEL_BOYUT.x:
+			var toplam: Color = Color(0.0, 0.0, 0.0, 0.0)
+			for ornek: Vector2 in ORNEKLER:
+				toplam += renkler[_desen_rengi(desen, Vector2(x, y) + ornek, boyut, yildiz)]
+			resim.set_pixel(x, y, toplam / float(ORNEKLER.size()))
 	return ImageTexture.create_from_image(resim)
+
+
+## Desende bu noktanın renginin sırası (0: zemin ya da ilk şerit).
+static func _desen_rengi(desen: String, n: Vector2, boyut: Vector2, yildiz: PackedVector2Array) -> int:
+	var orta: Vector2 = boyut * 0.5
+	match desen:
+		"dikey":
+			return clampi(int(n.x * 3.0 / boyut.x), 0, 2)
+		"hac":
+			var direk_x: float = boyut.x * 0.36
+			var uzaklik: float = minf(absf(n.x - direk_x), absf(n.y - orta.y))
+			if uzaklik < boyut.y * 0.07:
+				return 2
+			return 1 if uzaklik < boyut.y * 0.14 else 0
+		"capraz":
+			var kosegen: float = boyut.length()
+			var d1: float = absf(boyut.y * n.x - boyut.x * n.y) / kosegen
+			var d2: float = absf(boyut.y * n.x + boyut.x * n.y - boyut.x * boyut.y) / kosegen
+			return 1 if minf(d1, d2) < boyut.y * 0.09 else 0
+		"ucgen":
+			if n.x < boyut.x * 0.45 * (1.0 - absf(n.y - orta.y) / orta.y):
+				return 2
+			return 0 if n.y < orta.y else 1
+		"yildiz":
+			return 1 if Geometry2D.is_point_in_polygon(n, yildiz) else 0
+		"daire":
+			return 1 if n.distance_to(orta) < boyut.y * 0.3 else 0
+	return clampi(int(n.y * 3.0 / boyut.y), 0, 2)
+
+
+## Beş köşeli yıldızın on köşesi (üst köşe yukarıda).
+static func _yildiz_koseleri(merkez: Vector2, yaricap: float) -> PackedVector2Array:
+	var koseler: PackedVector2Array = PackedVector2Array()
+	for k: int in 10:
+		var r: float = yaricap if k % 2 == 0 else yaricap * 0.4
+		var aci: float = -PI / 2.0 + float(k) * PI / 5.0
+		koseler.append(merkez + Vector2(cos(aci), sin(aci)) * r)
+	return koseler
 
 
 ## Önbellekteki bayrağı unutur (kendi ülkenin bayrağı değişince).
