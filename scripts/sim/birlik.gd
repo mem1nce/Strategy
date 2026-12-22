@@ -8,6 +8,8 @@ extends RefCounted
 var sahip: String = ""
 ## "piyade", "zirhli" ya da "topcu" (bkz. BirlikTurleri).
 var tur: String = BirlikTurleri.VARSAYILAN
+## Ülkesinin özgün birimi mi (bkz. Ozgun, TASARIM 8p)? Türü yine `tur`dur.
+var ozgun: bool = false
 var bolge_id: String = ""
 var guc: float = 0.0
 ## Tecrübe 0-100 (bkz. Tecrube, TASARIM 8j).

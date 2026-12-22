@@ -661,6 +661,8 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, sanayiler: Dictionary, carpan: flo
 			var k: Dictionary = sonuc.get(taraf, {"ticaret": 0.0, "gecis": 0.0})
 			k["ticaret"] += deger - odenen * 0.5
 			sonuc[taraf] = k
+	for ulke_id: String in sonuc:
+		sonuc[ulke_id]["ticaret"] = float(sonuc[ulke_id]["ticaret"]) * (1.0 + oyun.ozgun.deger(ulke_id, "ticaret"))
 	for t: Dictionary in teklifler.duplicate():
 		if int(t["bitis_saati"]) <= su_anki_saat:
 			teklifler.erase(t)

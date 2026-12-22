@@ -160,6 +160,10 @@ func bitir(oyun: Oyun) -> void:
 		oyun.dunya.ulke_listesi.erase(ulke)
 		oyun.hazineler.erase(ID)
 		ozel = {}
+	# Başkentler değişmiş olabilir: özgün binalar ve birimler (eşit başlangıçta birim yok) yeniden dağıtılır.
+	oyun.ozgun.kur(oyun.dunya)
+	if oyun.kural_degeri("esit_baslangic") <= 0.0:
+		Ozgun.baslangicta_dagit(oyun.dunya, oyun.birlikler)
 
 
 ## Bölgenin sahibi ve ev sahibi `ulke_id` olur; içindeki tümenler de ona geçer.
@@ -233,8 +237,14 @@ func _ozel_ulke_olculeri(oyun: Oyun, ulke: Ulke, evler: Array[Bolge], kitalar: D
 	oyun.hazineler[ID] = oyun.ekonomi.baslangic_gun_geliri * oyun.ulkenin_geliri(ID, 0)
 
 
-func kayit_verisi() -> Dictionary:
-	return {"ozel": ozel, "bolgeler": bolgeler}
+## Başkentler boyama sırasına bağlı olabildiği için, özgün başkentinde olmayanlar da yazılır.
+func kayit_verisi(oyun: Oyun) -> Dictionary:
+	var baskentler: Dictionary = {}
+	if var_mi():
+		for ulke: Ulke in oyun.dunya.ulke_listesi:
+			if ulke.baskent_bolgesi != ulke.ozgun_baskent:
+				baskentler[ulke.id] = ulke.baskent_bolgesi
+	return {"ozel": ozel, "bolgeler": bolgeler, "baskentler": baskentler}
 
 
 ## Kayıttaki düzeni taze dünyaya uygular (Oyun.kayittan_yukle'nin başında). Bilinmeyen bölge ve
@@ -257,4 +267,11 @@ func kayittan_yukle(oyun: Oyun, veri: Dictionary) -> void:
 		etkilenen[bolge.ev_sahibi] = true
 		etkilenen[ulke_id] = true
 		_ata(oyun, bolge, ulke_id)
+	# _ulkeleri_yenile, hâlâ ülkenin olan başkenti korur.
+	var baskentler: Dictionary = veri.get("baskentler", {})
+	for ulke_id: Variant in baskentler:
+		if oyun.dunya.ulkeler.has(str(ulke_id)):
+			oyun.dunya.ulkeler[str(ulke_id)].baskent_bolgesi = str(baskentler[ulke_id])
+			etkilenen[str(ulke_id)] = true
 	_ulkeleri_yenile(oyun, etkilenen.keys())
+	oyun.ozgun.kur(oyun.dunya)

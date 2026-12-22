@@ -52,6 +52,10 @@ var liman: int = 0
 ## Altyapı (yol) seviyesi (0-2; TASARIM 8n): yürüyüşü hızlandırır, ikmali bir bölge öteye taşır.
 ## Bölge el değiştirince kalır.
 var altyapi: int = 0
+## Bölgede duran özgün binanın ülkesi (bkz. Ozgun, TASARIM 8p; boşsa bina yok) ve seviyesi (1-3).
+## Katkısını bölgenin o anki sahibi alır; bölge el değiştirince bir seviye düşer (1'in altına inmez).
+var ozgun_bina: String = ""
+var ozgun_seviye: int = 0
 ## Bölge, en az bir kıyı (deniz) sınırına değiyor mu?
 var kiyi: bool = false
 ## Bölgenin kurallardaki yeri (data/regions.json): yol süreleri, menziller ve ticaret uzaklıkları

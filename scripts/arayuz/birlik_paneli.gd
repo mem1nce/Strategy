@@ -5,9 +5,10 @@ extends AltPanel
 ##
 ## Yalnızca oyuncunun kendi tümenlerinin olduğu bir bölgeye dokununca açılır (bkz. main.gd). Açıkken
 ## başka bir bölgeye dokunmak yürüyüş emridir; "Bölge" sekmesine geçince bölgenin bilgileri ve inşa
-## düğmeleri görünür. Karolar: tür başına tümen sayısı, güç, ortalama tecrübe (TASARIM 8j), komutan
-## (TASARIM 8k). "Yarısını ayır" gösterilen tümenlerin yarısını ayırır; sonraki hedef seçimi yalnızca
-## ayrılan yarıyı yürütür. "Terhis et" (onaylı) gösterilen tümenleri dağıtır: bakımları biter.
+## düğmeleri görünür. Karolar: özgün birim (altta gücünün açıklaması; TASARIM 8p) ve tür başına tümen
+## sayısı, güç, ortalama tecrübe (TASARIM 8j), komutan (TASARIM 8k). "Yarısını ayır" gösterilen
+## tümenlerin yarısını ayırır; sonraki hedef seçimi yalnızca ayrılan yarıyı yürütür. "Terhis et" (onaylı)
+## gösterilen tümenleri dağıtır: bakımları biter.
 
 ## "Yarısını ayır" düğmesine basıldığında yayılır.
 signal yarisini_ayir_basildi
@@ -30,6 +31,9 @@ var _komutan_dugmesi: EylemDugmesi = null
 var _komutan_eylemi: String = ""
 var _terhis_onayi: OnayPenceresi = null
 var _gosterilen_sayi: int = 0
+## Özgün tümen varsa altta tek satır açıklaması.
+var _ozgun_satiri: HBoxContainer = null
+var _ozgun_yazisi: Label = null
 
 
 func _ready() -> void:
@@ -40,6 +44,11 @@ func _ready() -> void:
 	_tecrube_karosunu_kur(_karolar)
 	_komutan = IstatistikKarosu.new("komutan", "Komutan", 300.0)
 	_karolar.add_child(_komutan)
+	_ozgun_satiri = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	_ozgun_satiri.add_child(Simgeler.dugum("yildiz_dolu", 24.0, ArayuzTemasi.VURGU))
+	_ozgun_yazisi = Bilesenler.aciklama()
+	_ozgun_satiri.add_child(_ozgun_yazisi)
+	bilgi.add_child(_ozgun_satiri)
 
 	_komutan_dugmesi = EylemDugmesi.new("Komutan ata", "komutan")
 	_komutan_dugmesi.pressed.connect(func() -> void: komutan_istendi.emit(_komutan_eylemi))
@@ -89,18 +98,20 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke, komutan: Diction
 	for birlik: Birlik in birlikler:
 		toplam += birlik.guc
 		tecrube += birlik.tecrube / float(birlikler.size())
-		sayilar[birlik.tur] = sayilar.get(birlik.tur, 0) + 1
+		var karo_turu: String = Ozgun.SECIM if birlik.ozgun else birlik.tur
+		sayilar[karo_turu] = sayilar.get(karo_turu, 0) + 1
 	for karo: IstatistikKarosu in _tur_karolari:
 		_karolar.remove_child(karo)
 		karo.queue_free()
 	_tur_karolari = []
+	if sayilar.has(Ozgun.SECIM):
+		_tur_karosu_ekle("yildiz_dolu", Ozgun.birim_adi(ulke.id), sayilar[Ozgun.SECIM], ArayuzTemasi.VURGU)
+		_ozgun_yazisi.text = Dil.m("%s: gücü +%%%d, %s") % [Ozgun.birim_adi(ulke.id), roundi(Ozgun.guc_payi() * 100.0),
+				Ozgun.ozellik_metni(Ozgun.birim_ozelligi(ulke.id))]
+	_ozgun_satiri.visible = sayilar.has(Ozgun.SECIM)
 	for tur: String in BirlikTurleri.SIRA:
 		if sayilar.has(tur):
-			var karo: IstatistikKarosu = IstatistikKarosu.new(tur, BirlikTurleri.ad(tur))
-			karo.deger_ayarla(Dil.adet("%d tümen", sayilar[tur]))
-			_karolar.add_child(karo)
-			_karolar.move_child(karo, _tur_karolari.size())
-			_tur_karolari.append(karo)
+			_tur_karosu_ekle(tur, BirlikTurleri.ad(tur), sayilar[tur])
 	_guc.value = clampf(toplam / maxf(birlikler.size() * 100.0, 1.0), 0.0, 1.0)
 	_guc_yazisi.text = "%d" % roundi(toplam)
 	var seviye: int = Tecrube.seviye(tecrube)
@@ -112,6 +123,14 @@ func goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke, komutan: Diction
 	_tecrube_yazisi.text = Tecrube.ad(seviye)
 	_komutani_yaz(komutan)
 	Gecis.ac_gizliyse(self, Gecis.Hareket.ALTTAN)
+
+
+func _tur_karosu_ekle(simge: String, ad_metni: String, sayi: int, renk: Color = ArayuzTemasi.IKINCIL_YAZI) -> void:
+	var karo: IstatistikKarosu = IstatistikKarosu.new(simge, ad_metni, IstatistikKarosu.EN_DAR, renk)
+	karo.deger_ayarla(Dil.adet("%d tümen", sayi))
+	_karolar.add_child(karo)
+	_karolar.move_child(karo, _tur_karolari.size())
+	_tur_karolari.append(karo)
 
 
 func _komutani_yaz(komutan: Dictionary) -> void:

@@ -1,0 +1,713 @@
+{
+	"not": "Her ülkenin özgün birimi ve özgün binası (TASARIM 8p). birim: tur (piyade, zirhli, topcu), ozellik ve bina: etki adları scripts/sim/ozgun.gd'dedir, sayıları data/balance.json → ozgun. bolge yazmayan bina başkenttedir. OZL, oyuncunun kurduğu ülkedir (HaritaDuzeni.ID). gorunum: 3B modelin tarifi (scripts/gorsel/ozgun_birim_modeli.gd ve ozgun_*_modelleri.gd).",
+	"ulkeler": {
+		"AFG": {
+			"birim": {"ad": "Hindukuş Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "pakol", "silah": "nisanci", "renk": ["#8A7A5A", "#8B6B48", "#3E6B5A"], "ten": 1, "zemin": "tas", "ek": ["pelerin"], "esya": ["dag"], "pelerin_renk": "#5E6B52"}},
+			"bina": {"ad": "Lacivert Taşı Ocağı", "etki": "ticaret", "bolge": "AFG_6", "gorunum": {"kalip": "maden", "tip": "dag", "zemin": "tas", "renk": ["#2B4FA8", "#8E8A83"], "karli": true}}
+		},
+		"AGO": {
+			"birim": {"ad": "Kara Antilop Zırhlıları", "tur": "zirhli", "ozellik": "tutumlu", "gorunum": {"kalip": "tank", "renk": ["#5E5A45", "#2B2B2A", "#C0392B"], "zemin": "toprak", "kule": "yuvarlak"}},
+			"bina": {"ad": "Benguela Demiryolu", "etki": "hiz", "bolge": "AGO_8", "gorunum": {"kalip": "tren_hatti", "tip": "kopru"}}
+		},
+		"ALB": {
+			"birim": {"ad": "Kartal Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "fes", "silah": "tufek", "renk": ["#F2EEE4", "#F7F4EC", "#C0392B"], "ten": 0, "zemin": "tas", "ek": ["etek", "kusak"], "esya": ["dag"], "etek_renk": "#F2EEE4"}},
+			"bina": {"ad": "Beton Sığınaklar", "etki": "savunma", "gorunum": {"kalip": "siginak"}}
+		},
+		"ARE": {
+			"birim": {"ad": "Çöl Şahinleri", "tur": "zirhli", "ozellik": "col", "gorunum": {"kalip": "tank", "renk": ["#CDB07C", "#B08F5C", "#3E8A5C"], "zemin": "kum", "kule": "kama"}},
+			"bina": {"ad": "Rüzgâr Kuleleri", "etki": "ticaret", "bolge": "ARE_2", "gorunum": {"kalip": "ruzgar_kulesi", "zemin": "kum"}}
+		},
+		"ARG": {
+			"birim": {"ad": "Gauço Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "genis", "silah": "pala", "renk": ["#3A3A3A", "#B33A32", "#F0EDE4"], "binek_renk": "#5A3E2C", "ten": 0, "zemin": "cim", "ek": ["panco"]}},
+			"bina": {"ad": "Pampa Çiftliği", "etki": "gelir", "bolge": "ARG_21", "gorunum": {"kalip": "ciftlik", "tip": "sigir"}}
+		},
+		"ARM": {
+			"birim": {"ad": "Aragats Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#6B7350", "#3B4A6B", "#D9792F"], "ten": 0, "zemin": "tas", "ek": ["ip", "canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Dağ Manastırı", "etki": "istikrar", "gorunum": {"kalip": "manastir", "zemin": "tas"}}
+		},
+		"ATF": {
+			"birim": {"ad": "Penguen Adası Devriyesi", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "kukuleta", "silah": "flama", "renk": ["#E0762F", "#D0661F", "#F0EDE4"], "ten": 0, "zemin": "kar", "ek": ["canta"], "esya": ["buz", "penguen"]}},
+			"bina": {"ad": "Kutup Araştırma Üssü", "etki": "arastirma", "gorunum": {"kalip": "us", "zemin": "kar"}}
+		},
+		"AUS": {
+			"birim": {"ad": "Hafif Süvari", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "atli", "binek": "at", "bas": "kivrik", "silah": "tufek", "renk": ["#B39B6A", "#9A8250", "#F2EEE4"], "binek_renk": "#8A4A2C", "ten": 0, "zemin": "kum"}},
+			"bina": {"ad": "Koyun Çiftliği", "etki": "tumen_maliyeti", "bolge": "AUS_24", "gorunum": {"kalip": "ciftlik", "tip": "koyun", "zemin": "kizil", "renk": ["#E3D7BF", "#8A97A0"]}}
+		},
+		"AUT": {
+			"birim": {"ad": "Tirol Avcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "avci", "silah": "nisanci", "renk": ["#8A949A", "#4E6B52", "#C0392B"], "ten": 0, "zemin": "kar", "ek": ["kayak"], "esya": ["cam"]}},
+			"bina": {"ad": "Viyana Operası", "etki": "istikrar", "gorunum": {"kalip": "opera", "tip": "viyana", "zemin": "tas"}}
+		},
+		"AZE": {
+			"birim": {"ad": "Hazar Deniz Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "dalgic", "silah": "makineli", "renk": ["#2A3A4A", "#20303E", "#3FA0B8"], "ten": 0, "zemin": "su", "ek": ["yuzgec"]}},
+			"bina": {"ad": "Hazar Petrol Kuleleri", "etki": "petrol", "gorunum": {"kalip": "kuleler", "tip": "deniz"}}
+		},
+		"BDI": {
+			"birim": {"ad": "Davullu Muhafızlar", "tur": "piyade", "ozellik": "cabuk", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "davul", "renk": ["#C0392B", "#F2EEE4", "#3E8A4B"], "ten": 3, "zemin": "toprak", "ek": ["kusak"], "silah2": "mizrak"}},
+			"bina": {"ad": "Kutsal Davullar Mabedi", "etki": "tumen_suresi", "gorunum": {"kalip": "kubbe_ev", "tip": "davul"}}
+		},
+		"BEL": {
+			"birim": {"ad": "Ardenler Avcıları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#6B7350", "#2F7F4B", "#C0392B"], "ten": 0, "zemin": "orman", "ek": ["canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Brugge Çan Kulesi", "etki": "tumen_suresi", "bolge": "BEL_3", "gorunum": {"kalip": "can_kulesi"}}
+		},
+		"BEN": {
+			"birim": {"ad": "Dahomey Amazonları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "pala", "renk": ["#E9DFC8", "#F2EEE4", "#2F4FA0"], "ten": 3, "zemin": "toprak", "ek": ["etek", "kusak"], "esya": ["palmiye"], "etek_renk": "#8A4A34", "silah2": "tufek"}},
+			"bina": {"ad": "Ganvié Göl Köyü", "etki": "ticaret", "gorunum": {"kalip": "kazikli", "tip": "saz"}}
+		},
+		"BFA": {
+			"birim": {"ad": "Sahel Motosikletlileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "motosiklet", "renk": ["#A38A5C", "#C9A86A", "#C0392B"], "zemin": "kum", "esya": ["baobab"], "bas": "peceli", "ten": 3}},
+			"bina": {"ad": "Kerpiç Ulu Cami", "etki": "istikrar", "bolge": "BFA_2", "gorunum": {"kalip": "kerpic", "tip": "ulu", "zemin": "toprak", "renk": ["#E3D9C4"]}}
+		},
+		"BGD": {
+			"birim": {"ad": "Delta Nehir Taburu", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "bere", "silah": "tufek", "renk": ["#5A7A4A", "#2F7F4B", "#F0C24B"], "binek_renk": "#3E6B5A", "ten": 2, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Jüt Fabrikaları", "etki": "tumen_maliyeti", "bolge": "BGD_4", "gorunum": {"kalip": "fabrika", "tip": "dokuma"}}
+		},
+		"BGR": {
+			"birim": {"ad": "Rodop Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "kalpak", "silah": "tufek", "renk": ["#F2EEE4", "#2B2320", "#C0392B"], "ten": 0, "zemin": "cim", "ek": ["pelerin"], "esya": ["cam"], "pelerin_renk": "#B33A32"}},
+			"bina": {"ad": "Gül Vadisi", "etki": "ticaret", "bolge": "BGR_3", "gorunum": {"kalip": "tarla", "tip": "gul"}}
+		},
+		"BHS": {
+			"birim": {"ad": "Flamingo Deniz Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#4E6B7A", "#E87FA6", "#F0C24B"], "ten": 3, "zemin": "su", "ek": ["yuzgec"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Çizgili Fener", "etki": "ticaret", "gorunum": {"kalip": "fener", "tip": "seker"}}
+		},
+		"BIH": {
+			"birim": {"ad": "Bosna Avcıları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "fes", "silah": "tufek", "renk": ["#8FA0B5", "#8A2F2A", "#2B2B2F"], "ten": 0, "zemin": "tas", "ek": ["canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Mostar Köprüsü", "etki": "hiz", "gorunum": {"kalip": "kopru", "tip": "tek"}}
+		},
+		"BLR": {
+			"birim": {"ad": "Bizon Zırhlıları", "tur": "zirhli", "ozellik": "dayanikli", "gorunum": {"kalip": "tank", "renk": ["#5E5A42", "#7A6A48", "#C0392B"], "zemin": "orman", "kule": "yuvarlak"}},
+			"bina": {"ad": "Dev Traktör Fabrikası", "etki": "fabrika", "gorunum": {"kalip": "fabrika", "tip": "traktor", "renk": ["#D9D3C4", "#7F9A8C", "#C9402B"]}}
+		},
+		"BLZ": {
+			"birim": {"ad": "Orman Jaguarları", "tur": "piyade", "ozellik": "avci", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "nisanci", "renk": ["#4E6B3E", "#C98F3A", "#2B2B2F"], "ten": 2, "zemin": "orman", "ek": ["yaprak"], "esya": ["agac"]}},
+			"bina": {"ad": "Caracol Piramidi", "etki": "istikrar", "gorunum": {"kalip": "basamakli", "tip": "caracol", "zemin": "orman"}}
+		},
+		"BOL": {
+			"birim": {"ad": "Colorados Muhafızları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "kepi", "silah": "tufek", "renk": ["#C0342B", "#C0342B", "#F0C24B"], "ten": 1, "zemin": "tas", "ek": ["apolet"], "esya": ["dag"], "pantolon": "#F2EEE4"}},
+			"bina": {"ad": "Lityum Havuzları", "etki": "maden", "bolge": "BOL_8", "gorunum": {"kalip": "havuzlar", "tip": "lityum", "zemin": "kum"}}
+		},
+		"BRA": {
+			"birim": {"ad": "Orman Savaşçıları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#3F6B3C", "#35592F", "#F0C24B"], "ten": 2, "zemin": "orman", "ek": ["yaprak"], "esya": ["agac"], "silah2": "pala"}},
+			"bina": {"ad": "Amazon Tiyatrosu", "etki": "istikrar", "bolge": "BRA_5", "gorunum": {"kalip": "opera", "tip": "amazon"}}
+		},
+		"BRN": {
+			"birim": {"ad": "Sultan Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "fes", "silah": "mizrak", "renk": ["#2B2F36", "#1E2126", "#F0C24B"], "ten": 1, "zemin": "cim", "ek": ["kusak", "apolet"], "flamali": true}},
+			"bina": {"ad": "Kampong Ayer Su Köyü", "etki": "ticaret", "gorunum": {"kalip": "kazikli", "tip": "renkli"}}
+		},
+		"BTN": {
+			"birim": {"ad": "Kraliyet Okçuları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "yay", "renk": ["#C9622F", "#E3B34C", "#F2EEE4"], "ten": 1, "zemin": "cim", "ek": ["kusak"], "esya": ["cam"]}},
+			"bina": {"ad": "Dzong Kalesi", "etki": "savunma", "gorunum": {"kalip": "dzong"}}
+		},
+		"BWA": {
+			"birim": {"ad": "Kalahari İz Sürücüleri", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "nisanci", "renk": ["#B59A6A", "#9A7E50", "#5FB0D9"], "ten": 3, "zemin": "kum", "ek": ["canta"], "esya": ["baobab"]}},
+			"bina": {"ad": "Elmas Ocağı", "etki": "gelir", "gorunum": {"kalip": "maden", "tip": "acik", "zemin": "kum", "renk": ["#A8E0F0", "#B08A62"], "yaninda": "elmas"}}
+		},
+		"CAF": {
+			"birim": {"ad": "Dzanga Orman Korucuları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#4F6B3C", "#3E8A5C", "#F0C24B"], "ten": 3, "zemin": "orman", "ek": ["yaprak"], "esya": ["agac"]}},
+			"bina": {"ad": "Boali Şelale Santrali", "etki": "fabrika", "gorunum": {"kalip": "baraj", "tip": "selale", "renk": ["#C9C7BF", "#5F9A4A"]}}
+		},
+		"CAN": {
+			"birim": {"ad": "Kuzey Korucuları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "kukuleta", "silah": "nisanci", "renk": ["#C0342B", "#B82F28", "#F2EEE4"], "ten": 0, "zemin": "kar", "ek": ["canta"], "esya": ["cam"], "pantolon": "#4E5A48"}},
+			"bina": {"ad": "Akçaağaç Şurubu Evi", "etki": "gelir", "bolge": "CAN_11", "gorunum": {"kalip": "seker_evi"}}
+		},
+		"CHE": {
+			"birim": {"ad": "Bisikletli Alay", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "bisiklet", "renk": ["#6C7565", "#5A6353", "#3E4A3A"], "zemin": "tas", "esya": ["dag"], "bas": "kask", "ek": ["canta"]}},
+			"bina": {"ad": "Alp Sığınağı", "etki": "savunma", "gorunum": {"kalip": "dag_kalesi"}}
+		},
+		"CHL": {
+			"birim": {"ad": "And Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "atli", "binek": "katir", "bas": "kepi", "silah": "tufek", "renk": ["#7A8288", "#6E767C", "#C0392B"], "binek_renk": "#5E4632", "ten": 1, "zemin": "kar", "ek": ["canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Atakama Gözlemevi", "etki": "arastirma", "bolge": "CHL_6", "gorunum": {"kalip": "gozlemevi", "zemin": "kum"}}
+		},
+		"CHN": {
+			"birim": {"ad": "Ejder Roketçileri", "tur": "topcu", "ozellik": "vurucu", "gorunum": {"kalip": "roketatar", "renk": ["#5F7A4A", "#C0392B", "#F2C84B"], "zemin": "cim"}},
+			"bina": {"ad": "Büyük Sur", "etki": "savunma", "gorunum": {"kalip": "cin_suru"}}
+		},
+		"CIV": {
+			"birim": {"ad": "Turuncu Bereliler", "tur": "piyade", "ozellik": "duzen", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5E6B4A", "#E07A2A", "#3E9A5C"], "ten": 3, "zemin": "cim", "ek": ["kalkan"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Kakao Limanı", "etki": "ticaret", "bolge": "CIV_5", "gorunum": {"kalip": "liman", "zemin": "tas"}}
+		},
+		"CMR": {
+			"birim": {"ad": "Kamerun Dağı Avcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#4E5A3E", "#2F7F4B", "#C0392B"], "ten": 3, "zemin": "lav", "ek": ["ip"], "esya": ["volkan"]}},
+			"bina": {"ad": "Foumban Sarayı", "etki": "istikrar", "bolge": "CMR_5", "gorunum": {"kalip": "foumban"}}
+		},
+		"COD": {
+			"birim": {"ad": "Okapi Orman Taburu", "tur": "piyade", "ozellik": "avci", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5A5238", "#2F6DB0", "#F0C24B"], "ten": 3, "zemin": "orman", "ek": ["yaprak"], "esya": ["muz"]}},
+			"bina": {"ad": "Kobalt Ocağı", "etki": "maden", "bolge": "COD_13", "gorunum": {"kalip": "maden", "tip": "kule", "zemin": "toprak", "renk": ["#3A6FD0", "#A3835C", "#3E8A5C"]}}
+		},
+		"COG": {
+			"birim": {"ad": "Kongo Nehir Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "bere", "silah": "makineli", "renk": ["#4A6B52", "#C0392B", "#F0C24B"], "binek_renk": "#4E5A4A", "ten": 3, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Kereste Fabrikası", "etki": "gelir", "bolge": "COG_3", "gorunum": {"kalip": "kereste"}}
+		},
+		"COL": {
+			"birim": {"ad": "Lanceros Mızraklıları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "atli", "binek": "at", "bas": "genis", "silah": "mizrak", "renk": ["#F2EEE4", "#D9BE82", "#C0392B"], "binek_renk": "#C9A06A", "ten": 1, "zemin": "cim", "flamali": true, "pantolon": "#8A6A4A", "eyer": "#2F4FA0"}},
+			"bina": {"ad": "Kahve Çiftlikleri", "etki": "ticaret", "bolge": "COL_9", "gorunum": {"kalip": "tarla", "tip": "kahve"}}
+		},
+		"CRI": {
+			"birim": {"ad": "Sivil Muhafızlar", "tur": "piyade", "ozellik": "duzen", "gorunum": {"kalip": "asker", "bas": "sapka", "silah": "yok", "renk": ["#4E7AA8", "#2F4A7A", "#F0C24B"], "ten": 1, "zemin": "orman", "ek": ["kalkan"], "esya": ["agac"]}},
+			"bina": {"ad": "Bulut Ormanı İstasyonu", "etki": "arastirma", "gorunum": {"kalip": "orman_ust", "zemin": "orman"}}
+		},
+		"CUB": {
+			"birim": {"ad": "Sierra Maestra Taburu", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "kepi", "silah": "tufek", "renk": ["#6B7048", "#5A5F3C", "#C0392B"], "ten": 2, "zemin": "orman", "ek": ["canta"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Şeker Fabrikası", "etki": "ticaret", "bolge": "CUB_3", "gorunum": {"kalip": "tarla", "tip": "seker"}}
+		},
+		"CYN": {
+			"birim": {"ad": "Beşparmak Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#74765A", "#2F5C8A", "#C0392B"], "ten": 0, "zemin": "tas", "ek": ["ip"], "esya": ["dag"]}},
+			"bina": {"ad": "Othello Kalesi", "etki": "savunma", "gorunum": {"kalip": "kale", "tip": "venedik", "zemin": "kum"}}
+		},
+		"CYP": {
+			"birim": {"ad": "Trodos Dağcıları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "kask", "silah": "nisanci", "renk": ["#7A7A5C", "#6B6B50", "#D98A3F"], "ten": 0, "zemin": "tas", "ek": ["canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Bakır Ocağı", "etki": "gelir", "gorunum": {"kalip": "maden", "tip": "acik", "zemin": "kum", "renk": ["#C77B3F", "#B58A62"], "yaninda": "kulce"}}
+		},
+		"CZE": {
+			"birim": {"ad": "Zırhlı Tren Lejyonu", "tur": "zirhli", "ozellik": "kusatma", "gorunum": {"kalip": "tren", "renk": ["#55634F", "#2F3A33", "#C0392B"], "zemin": "cim"}},
+			"bina": {"ad": "Astronomik Saat Kulesi", "etki": "arastirma", "gorunum": {"kalip": "saat_kulesi"}}
+		},
+		"DEU": {
+			"birim": {"ad": "Kara Orman Zırhlıları", "tur": "zirhli", "ozellik": "vurucu", "gorunum": {"kalip": "tank", "renk": ["#4E5A42", "#2F3A2E", "#F0EDE4"], "zemin": "orman", "esya": ["cam"], "kule": "kama"}},
+			"bina": {"ad": "Masal Şatosu", "etki": "gelir", "bolge": "DEU_5", "gorunum": {"kalip": "masal_sato"}}
+		},
+		"DJI": {
+			"birim": {"ad": "Boğaz Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "turban", "silah": "roket", "renk": ["#8A7F5E", "#3FA0B8", "#F2EEE4"], "ten": 2, "zemin": "kum", "ek": ["etek"], "esya": ["kaya"], "etek_renk": "#F2EEE4"}},
+			"bina": {"ad": "Tuz Gölü Ocakları", "etki": "gelir", "gorunum": {"kalip": "havuzlar", "tip": "tuz", "zemin": "kum"}}
+		},
+		"DNK": {
+			"birim": {"ad": "Ayı Postlu Muhafızlar", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "ayi_postu", "silah": "tufek", "renk": ["#1F2F55", "#17181C", "#F2EEE4"], "ten": 0, "zemin": "cim", "ek": ["apolet"], "pantolon": "#5C86B8"}},
+			"bina": {"ad": "Rüzgâr Türbinleri", "etki": "gelir", "bolge": "DNK_2", "gorunum": {"kalip": "turbin"}}
+		},
+		"DOM": {
+			"birim": {"ad": "Cordillera Avcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5E6B45", "#2F6DB0", "#C0392B"], "ten": 2, "zemin": "orman", "ek": ["ip"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Alcázar Sarayı", "etki": "ticaret", "gorunum": {"kalip": "alcazar"}}
+		},
+		"DZA": {
+			"birim": {"ad": "Sahra Zırhlıları", "tur": "zirhli", "ozellik": "col", "gorunum": {"kalip": "tank", "renk": ["#C2A068", "#8E7446", "#3E8A5C"], "zemin": "kum", "esya": ["palmiye"], "kule": "yuvarlak"}},
+			"bina": {"ad": "Cezayir Kasbası", "etki": "savunma", "gorunum": {"kalip": "kasba"}}
+		},
+		"ECU": {
+			"birim": {"ad": "Iwia Orman Taburu", "tur": "piyade", "ozellik": "avci", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "mizrak", "renk": ["#4E6B3E", "#C0392B", "#F0C24B"], "ten": 1, "zemin": "orman", "ek": ["yaprak"], "esya": ["agac"], "silah2": "tufek"}},
+			"bina": {"ad": "Hasır Şapka Atölyesi", "etki": "ticaret", "bolge": "ECU_7", "gorunum": {"kalip": "sapka"}}
+		},
+		"EGY": {
+			"birim": {"ad": "Yıldırım Komandoları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#A3905E", "#5E3A24", "#F0C24B"], "ten": 1, "zemin": "kum", "ek": ["ip"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Piramitler", "etki": "insaat", "gorunum": {"kalip": "piramit", "zemin": "kum"}}
+		},
+		"ERI": {
+			"birim": {"ad": "Kızıldeniz Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "roket", "renk": ["#8A8A5E", "#2B2320", "#3FA0B8"], "ten": 2, "zemin": "su", "ek": ["yuzgec"], "esya": ["kaya"]}},
+			"bina": {"ad": "Asmara Dağ Treni", "etki": "hiz", "gorunum": {"kalip": "tren_hatti", "tip": "dag", "zemin": "toprak", "renk": ["#2B2F36", "#A8492F"]}}
+		},
+		"ESP": {
+			"birim": {"ad": "Tercio Mızraklıları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "migfer", "silah": "mizrak", "renk": ["#C0392B", "#AEB8C2", "#F0C24B"], "ten": 0, "zemin": "cim", "ek": ["kusak"], "silah2": "nisanci", "pantolon": "#F0C24B"}},
+			"bina": {"ad": "Elhamra Sarayı", "etki": "gelir", "bolge": "ESP_10", "gorunum": {"kalip": "elhamra"}}
+		},
+		"EST": {
+			"birim": {"ad": "Siber Muhafızlar", "tur": "piyade", "ozellik": "avci", "gorunum": {"kalip": "asker", "bas": "maske", "silah": "yok", "renk": ["#3A3F47", "#2B3038", "#4FB0E0"], "ten": 0, "zemin": "cim", "ek": ["anten", "tablet"], "esya": ["cam"]}},
+			"bina": {"ad": "Tallinn Kuleleri", "etki": "savunma", "gorunum": {"kalip": "kuleli_sur"}}
+		},
+		"ETH": {
+			"birim": {"ad": "Aslan Muhafızlar", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "yele", "silah": "mizrak", "renk": ["#4B6B42", "#C08A3A", "#D9A441"], "ten": 2, "zemin": "cim", "ek": ["pelerin", "kalkan"]}},
+			"bina": {"ad": "Lalibela Kaya Kilisesi", "etki": "istikrar", "bolge": "ETH_6", "gorunum": {"kalip": "lalibela", "zemin": "kizil"}}
+		},
+		"FIN": {
+			"birim": {"ad": "Sissi Kayakçıları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "kukuleta", "silah": "nisanci", "renk": ["#EEF2F5", "#E4EAEE", "#2F6DB0"], "ten": 0, "zemin": "kar", "ek": ["kayak", "canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Göl Saunaları", "etki": "takviye", "bolge": "FIN_7", "gorunum": {"kalip": "sauna"}}
+		},
+		"FJI": {
+			"birim": {"ad": "Sulu Etekli Muhafızlar", "tur": "piyade", "ozellik": "duzen", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "tufek", "renk": ["#C0342B", "#2B2320", "#F2EEE4"], "ten": 3, "zemin": "cim", "ek": ["etek", "kusak"], "esya": ["palmiye"], "etek_renk": "#F2EEE4", "pantolon": "#5E3B27"}},
+			"bina": {"ad": "Şeker Kamışı Treni", "etki": "ticaret", "gorunum": {"kalip": "tren_hatti", "tip": "seker", "renk": ["#C9402B"]}}
+		},
+		"FLK": {
+			"birim": {"ad": "Falkland Savunma Birliği", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5A6B52", "#2F4A6B", "#F2EEE4"], "ten": 0, "zemin": "cim", "ek": ["canta"], "esya": ["koyun"]}},
+			"bina": {"ad": "Pembroke Feneri", "etki": "filo", "gorunum": {"kalip": "fener", "tip": "kaya", "renk": ["#2B2B2F"]}}
+		},
+		"FRA": {
+			"birim": {"ad": "Yabancı Lejyon", "tur": "piyade", "ozellik": "kidemli", "gorunum": {"kalip": "asker", "bas": "kepi", "silah": "tufek", "renk": ["#6E7550", "#F5F2EA", "#C0392B"], "ten": 0, "zemin": "kum", "ek": ["apolet", "kusak"]}},
+			"bina": {"ad": "Demir Kule", "etki": "gelir", "gorunum": {"kalip": "demir_kule"}}
+		},
+		"GAB": {
+			"birim": {"ad": "Ekvator Orman Muhafızları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#3F6B4A", "#2F5A3E", "#F0C24B"], "ten": 3, "zemin": "orman", "ek": ["canta"], "esya": ["agac"]}},
+			"bina": {"ad": "Manganez Ocağı", "etki": "gelir", "bolge": "GAB_2", "gorunum": {"kalip": "maden", "tip": "acik", "zemin": "orman", "renk": ["#4A4048", "#9A6A48"], "yaninda": "orman"}}
+		},
+		"GBR": {
+			"birim": {"ad": "Kraliyet Deniz Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5A6B4E", "#2F7F4B", "#C0392B"], "ten": 0, "zemin": "su", "ek": ["canta"], "esya": ["kaya"]}},
+			"bina": {"ad": "Kraliyet Rasathanesi", "etki": "arastirma", "gorunum": {"kalip": "rasathane"}}
+		},
+		"GEO": {
+			"birim": {"ad": "Hevsur Muhafızları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "migfer", "silah": "kilic", "renk": ["#8A949E", "#9AA4AE", "#C0392B"], "ten": 0, "zemin": "tas", "ek": ["kalkan"], "esya": ["dag"], "pantolon": "#3A3A40"}},
+			"bina": {"ad": "Svan Kuleleri", "etki": "savunma", "bolge": "GEO_3", "gorunum": {"kalip": "kule_ev", "tip": "svan"}}
+		},
+		"GHA": {
+			"birim": {"ad": "Aşanti Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "mizrak", "renk": ["#D9A23A", "#3E7F4B", "#C0392B"], "ten": 3, "zemin": "cim", "ek": ["kalkan", "kusak"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Akosombo Barajı", "etki": "fabrika", "bolge": "GHA_7", "gorunum": {"kalip": "baraj", "tip": "dolgu", "renk": ["#C9C7BF", "#5F8A48", "#8E8A80"], "yaninda": "orman"}}
+		},
+		"GIN": {
+			"birim": {"ad": "Futa Calon Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#6B6A48", "#C0392B", "#3E9A5C"], "ten": 3, "zemin": "tas", "ek": ["canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Boksit Ocağı", "etki": "maden", "bolge": "GIN_6", "gorunum": {"kalip": "maden", "tip": "acik", "renk": ["#C2502F", "#B5683F"], "yaninda": "tren"}}
+		},
+		"GMB": {
+			"birim": {"ad": "Nehir Muhafızları", "tur": "piyade", "ozellik": "tutumlu", "gorunum": {"kalip": "bot", "bas": "bere", "silah": "tufek", "renk": ["#4E6B8A", "#2F4FA0", "#F2EEE4"], "binek_renk": "#B98A5C", "ten": 3, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Taş Çemberler", "etki": "istikrar", "bolge": "GMB_2", "gorunum": {"kalip": "tas_cember"}}
+		},
+		"GNB": {
+			"birim": {"ad": "Bijagos Ada Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "tufek", "renk": ["#5A7A5A", "#C0392B", "#F0C24B"], "ten": 3, "zemin": "su", "ek": ["yuzgec"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Kaju Ambarları", "etki": "ticaret", "gorunum": {"kalip": "depo"}}
+		},
+		"GNQ": {
+			"birim": {"ad": "Volkan Adası Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#4E5E4A", "#2F6DB0", "#C0392B"], "ten": 3, "zemin": "lav", "ek": ["apolet"], "esya": ["volkan"]}},
+			"bina": {"ad": "Petrol Platformu", "etki": "gelir", "gorunum": {"kalip": "platform"}}
+		},
+		"GRC": {
+			"birim": {"ad": "Evzonlar", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "puskul", "silah": "tufek", "renk": ["#2C3A5A", "#B33A32", "#1B1B1F"], "ten": 0, "zemin": "tas", "ek": ["etek"], "etek_renk": "#F4F1E8", "pantolon": "#F2EFE6"}},
+			"bina": {"ad": "Akropolis", "etki": "arastirma", "gorunum": {"kalip": "tapinak", "tip": "akropol"}}
+		},
+		"GRL": {
+			"birim": {"ad": "Kızaklı Devriye", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "kizak", "renk": ["#C9553F", "#B8482F", "#F0EDE4"], "zemin": "kar", "esya": ["buz"], "bas": "kukuleta", "silah": "yok", "ten": 1}},
+			"bina": {"ad": "Buz Fiyordu İstasyonu", "etki": "arastirma", "bolge": "GRL_6", "gorunum": {"kalip": "renkli_evler", "zemin": "kar"}}
+		},
+		"GTM": {
+			"birim": {"ad": "Ketzal Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "sorguc", "silah": "mizrak", "renk": ["#2F7F5C", "#C0392B", "#3FB06A"], "ten": 1, "zemin": "orman", "ek": ["kalkan"], "esya": ["agac"]}},
+			"bina": {"ad": "Tikal Piramidi", "etki": "gelir", "bolge": "GTM_2", "gorunum": {"kalip": "basamakli", "tip": "tikal", "zemin": "orman", "renk": ["#C2B79E"]}}
+		},
+		"GUY": {
+			"birim": {"ad": "Kaieteur Korucuları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#5A7A4A", "#3E6B3C", "#C0392B"], "ten": 2, "zemin": "orman", "ek": ["canta"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Derin Deniz Petrol Gemisi", "etki": "gelir", "gorunum": {"kalip": "petrol_gemisi"}}
+		},
+		"HND": {
+			"birim": {"ad": "Lempira Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "yay", "renk": ["#8A5A3C", "#2F6DB0", "#F2EEE4"], "ten": 1, "zemin": "orman", "ek": ["kusak"], "esya": ["muz"]}},
+			"bina": {"ad": "Muz Bahçeleri", "etki": "ticaret", "bolge": "HND_2", "gorunum": {"kalip": "tarla", "tip": "muz"}}
+		},
+		"HRV": {
+			"birim": {"ad": "Kravatlı Süvariler", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "kalpak", "silah": "kilic", "renk": ["#2F4A8A", "#2B2320", "#C0392B"], "binek_renk": "#8A5A34", "ten": 0, "zemin": "cim", "ek": ["pelerin"], "pelerin_renk": "#C0392B", "eyer": "#C0392B"}},
+			"bina": {"ad": "Dubrovnik Surları", "etki": "savunma", "bolge": "HRV_2", "gorunum": {"kalip": "sahil_sehri", "zemin": "tas"}}
+		},
+		"HTI": {
+			"birim": {"ad": "Kale Topçuları", "tur": "topcu", "ozellik": "yurt", "gorunum": {"kalip": "kale_topu", "renk": ["#27417A", "#1C2333", "#C0392B"], "zemin": "tas", "bas": "ikikose", "silah": "kilic", "ten": 3}},
+			"bina": {"ad": "Laferrière Kalesi", "etki": "savunma", "bolge": "HTI_2", "gorunum": {"kalip": "dag_burnu"}}
+		},
+		"HUN": {
+			"birim": {"ad": "Hussarlar", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "sorguc", "silah": "kilic", "renk": ["#2F6B4A", "#8A1F2B", "#F0C24B"], "binek_renk": "#C9C2B5", "ten": 0, "zemin": "cim", "ek": ["pelerin"]}},
+			"bina": {"ad": "Termal Hamamlar", "etki": "takviye", "gorunum": {"kalip": "hamam"}}
+		},
+		"IDN": {
+			"birim": {"ad": "Komodo Komandoları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#5C6B3E", "#5A2F7A", "#F0C24B"], "ten": 1, "zemin": "su", "ek": ["yuzgec"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Borobudur", "etki": "istikrar", "bolge": "IDN_23", "gorunum": {"kalip": "borobudur"}}
+		},
+		"IND": {
+			"birim": {"ad": "Himalaya Dağ Topçuları", "tur": "topcu", "ozellik": "dag", "gorunum": {"kalip": "top", "renk": ["#7C7A55", "#3E6B4A", "#D9A441"], "zemin": "tas", "esya": ["dag"], "bas": "turban", "binek": "katir", "binek_renk": "#5E4632", "ten": 2}},
+			"bina": {"ad": "Tac Mahal", "etki": "istikrar", "gorunum": {"kalip": "tac_mahal"}}
+		},
+		"IRL": {
+			"birim": {"ad": "Kurt Köpeği Taburu", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5E7A55", "#3E8A4B", "#E07A2A"], "ten": 0, "zemin": "cim", "esya": ["kopek"], "binek_renk": "#9A948A"}},
+			"bina": {"ad": "Yuvarlak Manastır Kulesi", "etki": "istikrar", "gorunum": {"kalip": "yuvarlak_kule"}}
+		},
+		"IRN": {
+			"birim": {"ad": "Ölümsüzler", "tur": "piyade", "ozellik": "cabuk", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "mizrak", "renk": ["#D9A23A", "#8A4A2C", "#2F6DB0"], "ten": 1, "zemin": "kum", "ek": ["kalkan"], "pantolon": "#2F6DB0"}},
+			"bina": {"ad": "Mavi Kubbeli Cami", "etki": "istikrar", "bolge": "IRN_8", "gorunum": {"kalip": "iran_camii", "zemin": "kum"}}
+		},
+		"IRQ": {
+			"birim": {"ad": "Bataklık Devriyesi", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "kefiye", "silah": "tufek", "renk": ["#7C7A5C", "#E9E2D2", "#2B2B2F"], "binek_renk": "#5A4632", "ten": 1, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Sarmal Minare", "etki": "istikrar", "gorunum": {"kalip": "sarmal", "zemin": "kum"}}
+		},
+		"ISL": {
+			"birim": {"ad": "Kuzey Sahil Güvenliği", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "kukuleta", "silah": "yok", "renk": ["#E0762F", "#E0762F", "#F2EEE4"], "binek_renk": "#2F4A6B", "ten": 0, "zemin": "su", "esya": ["buz"]}},
+			"bina": {"ad": "Jeotermal Santral", "etki": "fabrika", "gorunum": {"kalip": "jeotermal", "tip": "gayzer"}}
+		},
+		"ISR": {
+			"birim": {"ad": "Negev Zırhlıları", "tur": "zirhli", "ozellik": "dayanikli", "gorunum": {"kalip": "tank", "renk": ["#B8A27A", "#9A8560", "#2F6DB0"], "zemin": "kum", "kule": "kutu"}},
+			"bina": {"ad": "Damla Sulama Çiftlikleri", "etki": "insan_gucu", "bolge": "ISR_3", "gorunum": {"kalip": "sera", "zemin": "kum"}}
+		},
+		"ITA": {
+			"birim": {"ad": "Bersaglieri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "asker", "bas": "tuylu", "silah": "tufek", "renk": ["#3E5A4A", "#1E2126", "#2F7F5C"], "ten": 0, "zemin": "cim", "ek": ["canta"]}},
+			"bina": {"ad": "Kolezyum", "etki": "tecrube", "gorunum": {"kalip": "arena"}}
+		},
+		"JAM": {
+			"birim": {"ad": "Maroon Dağcıları", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "pala", "renk": ["#3E5A36", "#2B2B2F", "#F0C24B"], "ten": 3, "zemin": "orman", "ek": ["yaprak"], "esya": ["dag"]}},
+			"bina": {"ad": "Port Royal Kalesi", "etki": "filo", "gorunum": {"kalip": "kale", "tip": "tugla", "zemin": "kum"}}
+		},
+		"JOR": {
+			"birim": {"ad": "Bedevi Devriyesi", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "kefiye", "silah": "tufek", "renk": ["#B39B6A", "#C0392B", "#F2EEE4"], "binek_renk": "#D9B27A", "ten": 1, "zemin": "kum", "esya": ["kaya"]}},
+			"bina": {"ad": "Kaya Şehri Petra", "etki": "ticaret", "bolge": "JOR_4", "gorunum": {"kalip": "petra", "zemin": "kum"}}
+		},
+		"JPN": {
+			"birim": {"ad": "Ada Savunma Tugayı", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "kask", "silah": "roket", "renk": ["#5E6B4E", "#4E5A42", "#C0392B"], "ten": 0, "zemin": "su", "ek": ["canta"], "esya": ["cam"], "silah2": "tufek"}},
+			"bina": {"ad": "Beyaz Kale", "etki": "savunma", "bolge": "JPN_4", "gorunum": {"kalip": "beyaz_kale"}}
+		},
+		"KAZ": {
+			"birim": {"ad": "Altın Elbiseli Süvariler", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "sivri", "silah": "mizrak", "renk": ["#D9A23A", "#B8402F", "#F0C24B"], "binek_renk": "#8A5A34", "ten": 1, "zemin": "cim", "flamali": true}},
+			"bina": {"ad": "Baykonur Uzay Üssü", "etki": "arastirma", "bolge": "KAZ_5", "gorunum": {"kalip": "uzay", "tip": "bozkir", "zemin": "kum"}}
+		},
+		"KEN": {
+			"birim": {"ad": "Savan Koşucuları", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#A8915C", "#8A7446", "#C0392B"], "ten": 3, "zemin": "cim", "ek": ["canta"], "esya": ["agac"]}},
+			"bina": {"ad": "Rift Vadisi Jeotermal Santrali", "etki": "fabrika", "bolge": "KEN_5", "gorunum": {"kalip": "jeotermal", "tip": "rift", "renk": ["#3E8A5C"]}}
+		},
+		"KGZ": {
+			"birim": {"ad": "Kartal Süvarileri", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "atli", "binek": "at", "bas": "kalpak", "silah": "yok", "renk": ["#5A3E28", "#F2EFE6", "#2B2B2B"], "binek_renk": "#3A2A20", "ten": 1, "zemin": "cim", "ek": ["kartal"], "esya": ["dag"], "eyer": "#B8402F"}},
+			"bina": {"ad": "Taş Kervansaray", "etki": "hiz", "bolge": "KGZ_4", "gorunum": {"kalip": "kervansaray"}}
+		},
+		"KHM": {
+			"birim": {"ad": "Mayın Temizleyiciler", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "asker", "bas": "maske", "silah": "dedektor", "renk": ["#4C6B8A", "#DCE3E8", "#F2C84B"], "ten": 1, "zemin": "orman", "ek": ["canta"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Angkor Tapınağı", "etki": "gelir", "bolge": "KHM_2", "gorunum": {"kalip": "angkor"}}
+		},
+		"KOR": {
+			"birim": {"ad": "Kaplan Tümeni", "tur": "zirhli", "ozellik": "vurucu", "gorunum": {"kalip": "tank", "renk": ["#D98F3A", "#2B2420", "#F0EDE4"], "zemin": "cim", "kule": "kutu", "cizgi": true}},
+			"bina": {"ad": "Dev Tersane", "etki": "filo", "bolge": "KOR_2", "gorunum": {"kalip": "tersane"}}
+		},
+		"KOS": {
+			"birim": {"ad": "Şar Dağı Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "kask", "silah": "tufek", "renk": ["#5E6B55", "#4E5A48", "#F0C24B"], "ten": 0, "zemin": "tas", "esya": ["kopek"], "binek_renk": "#6E675C"}},
+			"bina": {"ad": "Taş Kule Evler", "etki": "tumen_suresi", "bolge": "KOS_2", "gorunum": {"kalip": "kule_ev", "tip": "kulla"}}
+		},
+		"KWT": {
+			"birim": {"ad": "İnci Dalgıçları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "dalgic", "silah": "makineli", "renk": ["#3A3F47", "#2B2F36", "#F2EEE4"], "ten": 1, "zemin": "su", "ek": ["yuzgec"], "esya": ["sandik"]}},
+			"bina": {"ad": "Dev Rafineri", "etki": "petrol", "gorunum": {"kalip": "rafineri", "zemin": "kum"}}
+		},
+		"LAO": {
+			"birim": {"ad": "Milyon Fil Alayı", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "fil", "renk": ["#8A1F2B", "#A8232F", "#F0C24B"], "zemin": "orman", "bas": "sorguc", "silah": "mizrak", "ten": 1}},
+			"bina": {"ad": "Altın Stupa", "etki": "istikrar", "gorunum": {"kalip": "stupa", "tip": "kare"}}
+		},
+		"LBN": {
+			"birim": {"ad": "Sedir Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "kukuleta", "silah": "tufek", "renk": ["#E9EDEF", "#DDE3E6", "#3E8A4B"], "ten": 0, "zemin": "kar", "ek": ["kayak"], "esya": ["sedir"]}},
+			"bina": {"ad": "Baalbek Tapınağı", "etki": "istikrar", "gorunum": {"kalip": "tapinak", "tip": "harabe"}}
+		},
+		"LBR": {
+			"birim": {"ad": "Karabiber Kıyısı Muhafızları", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "asker", "bas": "sapka", "silah": "tufek", "renk": ["#2F4A6B", "#F2EEE4", "#C0392B"], "ten": 3, "zemin": "cim", "ek": ["apolet"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Kauçuk Plantasyonu", "etki": "gelir", "gorunum": {"kalip": "kaucuk"}}
+		},
+		"LBY": {
+			"birim": {"ad": "Sirenayka Süvarileri", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "atli", "binek": "at", "bas": "fes", "silah": "tufek", "renk": ["#F2EEE4", "#A8232F", "#1E2126"], "binek_renk": "#4A3324", "ten": 1, "zemin": "kum"}},
+			"bina": {"ad": "Büyük Çöl Su Hattı", "etki": "insan_gucu", "bolge": "LBY_2", "gorunum": {"kalip": "su_hatti", "zemin": "kum"}}
+		},
+		"LKA": {
+			"birim": {"ad": "Motosikletli Akıncılar", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "motosiklet", "renk": ["#5E6B45", "#3E4A33", "#E3B34C"], "zemin": "orman", "esya": ["palmiye"], "bas": "kask", "ten": 2}},
+			"bina": {"ad": "Seylan Çay Bahçeleri", "etki": "ticaret", "gorunum": {"kalip": "tarla", "tip": "cay"}}
+		},
+		"LSO": {
+			"birim": {"ad": "Basotho Atlıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "atli", "binek": "at", "bas": "basotho", "silah": "tufek", "renk": ["#3A3A40", "#C9A04A", "#2F4FA0"], "binek_renk": "#6E4A30", "ten": 3, "zemin": "cim", "ek": ["panco"], "esya": ["dag"]}},
+			"bina": {"ad": "Thaba Bosiu Dağ Kalesi", "etki": "savunma", "gorunum": {"kalip": "plato"}}
+		},
+		"LTU": {
+			"birim": {"ad": "Demir Kurt Tugayı", "tur": "zirhli", "ozellik": "hizli", "gorunum": {"kalip": "tekerlekli", "renk": ["#5A6B50", "#3E4A3A", "#F0C24B"], "zemin": "orman", "esya": ["cam"]}},
+			"bina": {"ad": "Trakai Ada Kalesi", "etki": "savunma", "gorunum": {"kalip": "ada_kalesi"}}
+		},
+		"LUX": {
+			"birim": {"ad": "Grandük Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "sapka", "silah": "flama", "renk": ["#3A4250", "#3A4250", "#F0C24B"], "ten": 0, "zemin": "tas", "ek": ["apolet"], "silah2": "tufek"}},
+			"bina": {"ad": "Bock Kazamatları", "etki": "savunma", "gorunum": {"kalip": "kazamat"}}
+		},
+		"LVA": {
+			"birim": {"ad": "Letonya Nişancıları", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "asker", "bas": "papaha", "silah": "tufek", "renk": ["#7A7A5E", "#8A7A62", "#8A2F3A"], "ten": 0, "zemin": "kar", "ek": ["canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Riga Lonca Evi", "etki": "ticaret", "gorunum": {"kalip": "lonca"}}
+		},
+		"MAR": {
+			"birim": {"ad": "Fantazya Süvarileri", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "atli", "binek": "at", "bas": "turban", "silah": "nisanci", "renk": ["#F2EEE4", "#F2EEE4", "#C0392B"], "binek_renk": "#2A2523", "ten": 1, "zemin": "kum", "ek": ["pelerin"], "eyer": "#C0392B"}},
+			"bina": {"ad": "Marakeş Çarşısı", "etki": "ticaret", "bolge": "MAR_8", "gorunum": {"kalip": "carsi", "tip": "suk", "zemin": "kum"}}
+		},
+		"MDA": {
+			"birim": {"ad": "Yaban Öküzü Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "kalpak", "silah": "mizrak", "renk": ["#3E5A8A", "#3A2A20", "#F0C24B"], "ten": 0, "zemin": "cim", "ek": ["kalkan"]}},
+			"bina": {"ad": "Yer Altı Şarap Mahzenleri", "etki": "ticaret", "gorunum": {"kalip": "mahzen"}}
+		},
+		"MDG": {
+			"birim": {"ad": "Baobab Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "hasir", "silah": "mizrak", "renk": ["#E9DFC8", "#D9BE82", "#C0392B"], "ten": 2, "zemin": "kum", "ek": ["pelerin"], "esya": ["baobab"], "pelerin_renk": "#C0392B"}},
+			"bina": {"ad": "Vanilya Bahçeleri", "etki": "ticaret", "bolge": "MDG_7", "gorunum": {"kalip": "tarla", "tip": "vanilya"}}
+		},
+		"MEX": {
+			"birim": {"ad": "Atlı Kır Muhafızları", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "sombrero", "silah": "tufek", "renk": ["#4A4F57", "#C9A45A", "#C0392B"], "binek_renk": "#8A5A34", "ten": 1, "zemin": "kum", "esya": ["kaktus"], "eyer": "#6E4A30"}},
+			"bina": {"ad": "Güneş Piramidi", "etki": "gelir", "gorunum": {"kalip": "basamakli", "tip": "gunes", "zemin": "kum", "renk": ["#B79A72"]}}
+		},
+		"MKD": {
+			"birim": {"ad": "Vardar Kurtları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "maske", "silah": "makineli", "renk": ["#3A3F38", "#2B2B2F", "#F0C24B"], "ten": 0, "zemin": "tas", "ek": ["ip"]}},
+			"bina": {"ad": "Taş Köprü", "etki": "hiz", "gorunum": {"kalip": "kopru", "tip": "cok", "renk": ["#C9BB9C", "#5C93A8"]}}
+		},
+		"MLI": {
+			"birim": {"ad": "Timbuktu Deve Birliği", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "peceli", "silah": "tufek", "renk": ["#2F4FA0", "#24386E", "#F0C24B"], "binek_renk": "#E3C79A", "ten": 3, "zemin": "kum"}},
+			"bina": {"ad": "Timbuktu Kütüphanesi", "etki": "arastirma", "bolge": "MLI_6", "gorunum": {"kalip": "kerpic", "tip": "kutuphane", "zemin": "kum"}}
+		},
+		"MMR": {
+			"birim": {"ad": "İravadi Muhafızları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "hasir", "silah": "mizrak", "renk": ["#8A2F2A", "#D9A23A", "#F0C24B"], "binek_renk": "#B8402F", "ten": 1, "zemin": "su", "burun": true}},
+			"bina": {"ad": "Altın Pagoda", "etki": "istikrar", "bolge": "MMR_2", "gorunum": {"kalip": "stupa", "tip": "altin"}}
+		},
+		"MNE": {
+			"birim": {"ad": "Lovçen Topçuları", "tur": "topcu", "ozellik": "dag", "gorunum": {"kalip": "top", "renk": ["#6E7358", "#4E5240", "#C0392B"], "zemin": "tas", "esya": ["dag"], "bas": "kepi", "ten": 0}},
+			"bina": {"ad": "Kotor Surları", "etki": "filo", "gorunum": {"kalip": "kotor"}}
+		},
+		"MNG": {
+			"birim": {"ad": "Bozkır Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "migfer", "silah": "yay", "renk": ["#2F5C9A", "#7A6A5A", "#C0392B"], "binek_renk": "#C09468", "ten": 1, "zemin": "cim", "eyer": "#8A3A2A"}},
+			"bina": {"ad": "Keçe Yurtlar", "etki": "insan_gucu", "gorunum": {"kalip": "yurt"}}
+		},
+		"MOZ": {
+			"birim": {"ad": "Gorongosa Korucuları", "tur": "piyade", "ozellik": "cabuk", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#5A6B45", "#6E5A3C", "#F0C24B"], "ten": 3, "zemin": "cim", "ek": ["ip"], "esya": ["baobab"]}},
+			"bina": {"ad": "Cahora Bassa Barajı", "etki": "fabrika", "bolge": "MOZ_6", "gorunum": {"kalip": "baraj", "tip": "kemer", "renk": ["#D0CDC4", "#A08A62"]}}
+		},
+		"MRT": {
+			"birim": {"ad": "Mehari Devriyesi", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "turban", "silah": "tufek", "renk": ["#8FA8B8", "#3A3F47", "#C9A04A"], "binek_renk": "#F0E2C4", "ten": 2, "zemin": "kum", "ek": ["canta"]}},
+			"bina": {"ad": "Demir Cevheri Treni", "etki": "ticaret", "bolge": "MRT_3", "gorunum": {"kalip": "tren_hatti", "tip": "cevher", "zemin": "kum", "renk": ["#2F6DB0", "#5A3A34"]}}
+		},
+		"MWI": {
+			"birim": {"ad": "Göl Devriyesi", "tur": "piyade", "ozellik": "duzen", "gorunum": {"kalip": "bot", "bas": "bere", "silah": "tufek", "renk": ["#3E5A8A", "#C0392B", "#3E8A4B"], "binek_renk": "#E9EEF1", "ten": 3, "zemin": "su"}},
+			"bina": {"ad": "Göl Balıkçı Köyü", "etki": "insan_gucu", "bolge": "MWI_6", "gorunum": {"kalip": "balik", "zemin": "kum"}}
+		},
+		"MYS": {
+			"birim": {"ad": "Borneo İz Sürücüleri", "tur": "piyade", "ozellik": "avci", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "pala", "renk": ["#4F6B3C", "#3A2F28", "#E3B34C"], "ten": 1, "zemin": "orman", "ek": ["yaprak"], "esya": ["agac"]}},
+			"bina": {"ad": "George Town Dükkân Evleri", "etki": "ticaret", "bolge": "MYS_4", "gorunum": {"kalip": "sira_ev"}}
+		},
+		"NAM": {
+			"birim": {"ad": "Namib Atlı Devriyesi", "tur": "piyade", "ozellik": "col", "gorunum": {"kalip": "atli", "binek": "at", "bas": "genis", "silah": "tufek", "renk": ["#C2A878", "#7A5A3C", "#2F6DB0"], "binek_renk": "#9C5A34", "ten": 3, "zemin": "kum", "esya": ["kaya"]}},
+			"bina": {"ad": "Uranyum Ocağı", "etki": "gelir", "bolge": "NAM_6", "gorunum": {"kalip": "maden", "tip": "acik", "zemin": "kum", "renk": ["#E3D23A", "#C9A878"], "yaninda": "varil"}}
+		},
+		"NCL": {
+			"birim": {"ad": "Mercan Kıyısı Taburu", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "kepi", "silah": "tufek", "renk": ["#4E7A8A", "#F2EEE4", "#E0762F"], "ten": 2, "zemin": "su", "ek": ["yuzgec"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Nikel Ocağı", "etki": "gelir", "gorunum": {"kalip": "maden", "tip": "acik", "renk": ["#6FB58A", "#A8583A"], "yaninda": "gemi"}}
+		},
+		"NER": {
+			"birim": {"ad": "Tuareg Deve Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "peceli", "silah": "kilic", "renk": ["#3A3F8A", "#3A3F8A", "#F0A23A"], "binek_renk": "#EFE3CC", "ten": 3, "zemin": "kum", "ek": ["pelerin"], "eyer": "#B8402F"}},
+			"bina": {"ad": "Agadez Minaresi", "etki": "istikrar", "bolge": "NER_7", "gorunum": {"kalip": "kerpic", "tip": "minare", "zemin": "kum", "renk": ["#B3764A"]}}
+		},
+		"NGA": {
+			"birim": {"ad": "Durbar Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "turban", "silah": "mizrak", "renk": ["#F2EEE4", "#3E8A5C", "#F0C24B"], "binek_renk": "#3A2A20", "ten": 3, "zemin": "kum", "zirh": "#3E9A62", "eyer": "#C0392B", "flamali": true}},
+			"bina": {"ad": "Nijer Deltası Rafinerisi", "etki": "petrol", "bolge": "NGA_5", "gorunum": {"kalip": "rafineri", "tip": "delta", "renk": ["#3E8A5C", "#D9622F"]}}
+		},
+		"NIC": {
+			"birim": {"ad": "Volkan Gölü Taburu", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "kask", "silah": "makineli", "renk": ["#5A6B45", "#3E5A7A", "#F2EEE4"], "binek_renk": "#4E5A4A", "ten": 1, "zemin": "su", "esya": ["volkan"]}},
+			"bina": {"ad": "León Katedrali", "etki": "istikrar", "bolge": "NIC_4", "gorunum": {"kalip": "beyaz_katedral"}}
+		},
+		"NLD": {
+			"birim": {"ad": "Kraliyet Deniz Piyadeleri", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#3A4A6B", "#1F2F55", "#E07A2A"], "ten": 0, "zemin": "su", "ek": ["apolet"]}},
+			"bina": {"ad": "Yel Değirmenleri", "etki": "insan_gucu", "bolge": "NLD_4", "gorunum": {"kalip": "degirmen"}}
+		},
+		"NOR": {
+			"birim": {"ad": "Fiyort Topçuları", "tur": "topcu", "ozellik": "yurt", "gorunum": {"kalip": "top", "renk": ["#7A8A92", "#56656E", "#C0392B"], "zemin": "kar", "esya": ["dag"], "bas": "kask", "ten": 0}},
+			"bina": {"ad": "Direkli Kilise", "etki": "istikrar", "bolge": "NOR_3", "gorunum": {"kalip": "stavkirke", "zemin": "kar"}}
+		},
+		"NPL": {
+			"birim": {"ad": "Gurkalar", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "pala", "renk": ["#5D6B45", "#8A7A55", "#C04A3A"], "ten": 1, "zemin": "tas", "ek": ["canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Boudha Stupası", "etki": "istikrar", "gorunum": {"kalip": "stupa", "tip": "goz", "zemin": "tas"}}
+		},
+		"NZL": {
+			"birim": {"ad": "Maori Taburu", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "limon", "silah": "tufek", "renk": ["#7A7048", "#8A7A50", "#C0392B"], "ten": 2, "zemin": "cim", "ek": ["canta"], "esya": ["agac"]}},
+			"bina": {"ad": "Oyma Toplanma Evi", "etki": "istikrar", "bolge": "NZL_5", "gorunum": {"kalip": "toplanma_evi"}}
+		},
+		"OMN": {
+			"birim": {"ad": "Deve Süvarileri", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "turban", "silah": "mizrak", "renk": ["#F2EEE4", "#7A3E8C", "#C0392B"], "binek_renk": "#C99B62", "ten": 1, "zemin": "kum", "esya": ["palmiye"], "flamali": true}},
+			"bina": {"ad": "Nizve Kalesi", "etki": "savunma", "bolge": "OMN_6", "gorunum": {"kalip": "kale", "tip": "tambur", "zemin": "kum", "renk": ["#CDAA78"]}}
+		},
+		"OZL": {
+			"birim": {"ad": "Kurucu Muhafızlar", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "kepi", "silah": "tufek", "renk": ["#F2EEE4", "#7A2E3A", "#D9A441"], "ten": 0, "zemin": "tas", "ek": ["apolet", "kusak", "pelerin"], "esya": ["ates"], "pelerin_renk": "#7A2E3A", "pantolon": "#23272F", "silah2": "flama"}},
+			"bina": {"ad": "Kuruluş Anıtı", "etki": "istikrar", "gorunum": {"kalip": "kurulus"}}
+		},
+		"PAK": {
+			"birim": {"ad": "Hayber Tüfekçileri", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "sorguc", "silah": "tufek", "renk": ["#8A7F5A", "#3E5A3E", "#C0392B"], "ten": 1, "zemin": "tas", "ek": ["kusak"], "esya": ["dag"]}},
+			"bina": {"ad": "Padişah Camii", "etki": "istikrar", "bolge": "PAK_4", "gorunum": {"kalip": "cami"}}
+		},
+		"PAN": {
+			"birim": {"ad": "Kanal Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "kask", "silah": "makineli", "renk": ["#5E6B6B", "#4E5A5E", "#E0762F"], "ten": 2, "zemin": "su", "ek": ["canta"], "esya": ["kum_torbasi"]}},
+			"bina": {"ad": "Kanal Kapakları", "etki": "ticaret", "gorunum": {"kalip": "kanal"}}
+		},
+		"PER": {
+			"birim": {"ad": "Çaski Ulakları", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "asker", "bas": "culo", "silah": "mizrak", "renk": ["#8A5A3C", "#C0392B", "#F0C24B"], "ten": 1, "zemin": "tas", "ek": ["panco"], "esya": ["dag"]}},
+			"bina": {"ad": "Machu Picchu", "etki": "insaat", "bolge": "PER_7", "gorunum": {"kalip": "inka"}}
+		},
+		"PHL": {
+			"birim": {"ad": "Orman İzcileri", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#4F6B45", "#3F5A38", "#2B2B2F"], "ten": 1, "zemin": "orman", "ek": ["yaprak"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Pirinç Terasları", "etki": "insan_gucu", "bolge": "PHL_9", "gorunum": {"kalip": "teras"}}
+		},
+		"PNG": {
+			"birim": {"ad": "Kokoda İzcileri", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "kivrik", "silah": "tufek", "renk": ["#6B7A48", "#7A6A42", "#C0392B"], "ten": 3, "zemin": "orman", "ek": ["ip"], "esya": ["dag"]}},
+			"bina": {"ad": "Sepik Ruh Evi", "etki": "istikrar", "bolge": "PNG_3", "gorunum": {"kalip": "ruh_evi", "zemin": "orman"}}
+		},
+		"POL": {
+			"birim": {"ad": "Kanatlı Süvariler", "tur": "zirhli", "ozellik": "vurucu", "gorunum": {"kalip": "atli", "binek": "at", "bas": "migfer", "silah": "mizrak", "renk": ["#AEB8C2", "#AEB8C2", "#C0392B"], "binek_renk": "#6E4A30", "ten": 0, "zemin": "cim", "ek": ["kanat"], "flamali": true, "eyer": "#8A1F2B"}},
+			"bina": {"ad": "Tuz Madeni", "etki": "gelir", "bolge": "POL_3", "gorunum": {"kalip": "maden", "tip": "tuz", "renk": ["#EAF0F2", "#8E7A66"]}}
+		},
+		"PRI": {
+			"birim": {"ad": "Borinquen Piyadeleri", "tur": "piyade", "ozellik": "kidemli", "gorunum": {"kalip": "asker", "bas": "kask", "silah": "tufek", "renk": ["#6E7048", "#5A5C3C", "#C0392B"], "ten": 1, "zemin": "cim", "ek": ["canta"], "esya": ["palmiye"]}},
+			"bina": {"ad": "San Felipe Kalesi", "etki": "savunma", "gorunum": {"kalip": "kale", "tip": "yildiz", "renk": ["#C8AE84"]}}
+		},
+		"PRK": {
+			"birim": {"ad": "Tünel Topçuları", "tur": "topcu", "ozellik": "savunan", "gorunum": {"kalip": "kundakli", "renk": ["#6B7350", "#4A5238", "#C0392B"], "zemin": "tas", "esya": ["kaya"]}},
+			"bina": {"ad": "Derin Metro", "etki": "savunma", "gorunum": {"kalip": "metro"}}
+		},
+		"PRT": {
+			"birim": {"ad": "Fuzileiro Deniz Piyadeleri", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#4E5A48", "#1F2F55", "#C0392B"], "ten": 0, "zemin": "su", "ek": ["yuzgec"], "esya": ["sandik"]}},
+			"bina": {"ad": "Belém Kulesi", "etki": "filo", "gorunum": {"kalip": "belem"}}
+		},
+		"PRY": {
+			"birim": {"ad": "Çako Havancıları", "tur": "topcu", "ozellik": "kusatma", "gorunum": {"kalip": "havan", "renk": ["#8C8255", "#6E6640", "#C9A24A"], "zemin": "kum", "esya": ["kaktus"], "bas": "sapka", "ten": 1}},
+			"bina": {"ad": "Itaipu Barajı", "etki": "fabrika", "bolge": "PRY_2", "gorunum": {"kalip": "baraj", "tip": "payanda"}}
+		},
+		"PSX": {
+			"birim": {"ad": "Tepe Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "kefiye", "silah": "tufek", "renk": ["#6E7358", "#F2EEE4", "#2B2B2F"], "ten": 1, "zemin": "toprak", "ek": ["canta"], "esya": ["agac"]}},
+			"bina": {"ad": "Zeytin Değirmeni", "etki": "gelir", "gorunum": {"kalip": "zeytin"}}
+		},
+		"QAT": {
+			"birim": {"ad": "Emirlik Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "kefiye", "silah": "mizrak", "renk": ["#F2EEE4", "#F2EEE4", "#7A1F3D"], "binek_renk": "#EFEAE0", "ten": 1, "zemin": "kum", "flamali": true, "eyer": "#7A1F3D", "yele": "#CFC8BA"}},
+			"bina": {"ad": "Sıvı Gaz Terminali", "etki": "gelir", "gorunum": {"kalip": "gaz", "zemin": "kum"}}
+		},
+		"ROU": {
+			"birim": {"ad": "Karpat Avcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "nisanci", "renk": ["#5E6B52", "#3E7F4B", "#F0C24B"], "ten": 0, "zemin": "orman", "ek": ["ip", "canta"], "esya": ["cam"]}},
+			"bina": {"ad": "Karpat Şatosu", "etki": "savunma", "bolge": "ROU_8", "gorunum": {"kalip": "karpat_sato"}}
+		},
+		"RUS": {
+			"birim": {"ad": "Kutup Zırhlıları", "tur": "zirhli", "ozellik": "yurt", "gorunum": {"kalip": "tank", "renk": ["#E9EEF1", "#B9C3CA", "#C0392B"], "zemin": "kar", "esya": ["cam"], "kule": "yuvarlak"}},
+			"bina": {"ad": "Soğan Kubbeli Katedral", "etki": "istikrar", "gorunum": {"kalip": "soganli", "zemin": "tas"}}
+		},
+		"RWA": {
+			"birim": {"ad": "Bin Tepe Taburu", "tur": "piyade", "ozellik": "duzen", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5E7A55", "#3FA0D9", "#F0C24B"], "ten": 3, "zemin": "cim", "ek": ["anten"], "esya": ["volkan"]}},
+			"bina": {"ad": "Volkanlar Parkı", "etki": "gelir", "bolge": "RWA_2", "gorunum": {"kalip": "milli_park", "zemin": "orman"}}
+		},
+		"SAH": {
+			"birim": {"ad": "Göçebe Devriyesi", "tur": "piyade", "ozellik": "tutumlu", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "turban", "silah": "tufek", "renk": ["#7C7A5C", "#2B2B2F", "#3E8A5C"], "binek_renk": "#B98A5C", "ten": 1, "zemin": "kum", "esya": ["palmiye"]}},
+			"bina": {"ad": "Hurma Vahası", "etki": "takviye", "gorunum": {"kalip": "vaha", "zemin": "kum"}}
+		},
+		"SAU": {
+			"birim": {"ad": "Çöl Muhafız Zırhlıları", "tur": "zirhli", "ozellik": "col", "gorunum": {"kalip": "tekerlekli", "renk": ["#C8AC78", "#3E8A5C", "#F2EEE4"], "zemin": "kum", "esya": ["palmiye"]}},
+			"bina": {"ad": "Dev Petrol Sahası", "etki": "petrol", "bolge": "SAU_4", "gorunum": {"kalip": "at_basi", "zemin": "kum"}}
+		},
+		"SDN": {
+			"birim": {"ad": "Deve Kolordusu", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "turban", "silah": "kilic", "renk": ["#C2B08A", "#F2EEE4", "#3E8A5C"], "binek_renk": "#D9A86A", "ten": 3, "zemin": "kum", "eyer": "#8A2F2A"}},
+			"bina": {"ad": "Meroe Piramitleri", "etki": "istikrar", "bolge": "SDN_20", "gorunum": {"kalip": "piramit", "tip": "meroe", "zemin": "kum", "renk": ["#B98A5C"]}}
+		},
+		"SDS": {
+			"birim": {"ad": "Nil Bataklık Taburu", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "bant", "silah": "mizrak", "renk": ["#5A6B45", "#C0392B", "#F0C24B"], "binek_renk": "#6E4A30", "ten": 3, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Sığır Kampı", "etki": "bakim", "bolge": "SDS_8", "gorunum": {"kalip": "sigir_kampi", "zemin": "toprak"}}
+		},
+		"SEN": {
+			"birim": {"ad": "Senegal Nişancıları", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "fes", "silah": "tufek", "renk": ["#2F4A7A", "#C0392B", "#F0C24B"], "ten": 3, "zemin": "kum", "ek": ["kusak"], "esya": ["baobab"]}},
+			"bina": {"ad": "Pembe Göl Tuzlası", "etki": "gelir", "gorunum": {"kalip": "havuzlar", "tip": "pembe", "zemin": "kum"}}
+		},
+		"SLB": {
+			"birim": {"ad": "Sahil Gözcüleri", "tur": "piyade", "ozellik": "kendine_yeter", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#6B7048", "#8A7A4A", "#3FA0D9"], "ten": 3, "zemin": "kum", "ek": ["anten"], "esya": ["palmiye"]}},
+			"bina": {"ad": "Lagün Adaları", "etki": "insan_gucu", "gorunum": {"kalip": "kazikli", "tip": "tas_ada"}}
+		},
+		"SLE": {
+			"birim": {"ad": "Aslan Dağı Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#6B7350", "#3E8A5C", "#3FA0D9"], "ten": 3, "zemin": "cim", "ek": ["apolet"], "esya": ["dag"]}},
+			"bina": {"ad": "Fourah Bay Koleji", "etki": "arastirma", "gorunum": {"kalip": "kolej"}}
+		},
+		"SLV": {
+			"birim": {"ad": "Volkan Komandoları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "makineli", "renk": ["#4A4A42", "#2F4FA0", "#F0C24B"], "ten": 1, "zemin": "lav", "ek": ["ip"], "esya": ["volkan"]}},
+			"bina": {"ad": "Çivit Atölyesi", "etki": "ticaret", "bolge": "SLV_3", "gorunum": {"kalip": "havuzlar", "tip": "civit"}}
+		},
+		"SOL": {
+			"birim": {"ad": "Berbera Sahil Muhafızları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "sapka", "silah": "makineli", "renk": ["#4E6B8A", "#F2EEE4", "#C0392B"], "binek_renk": "#EDEFF1", "ten": 3, "zemin": "su"}},
+			"bina": {"ad": "Laas Geel Kaya Resimleri", "etki": "istikrar", "gorunum": {"kalip": "magara", "zemin": "kum"}}
+		},
+		"SOM": {
+			"birim": {"ad": "Somali Deve Birliği", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "atli", "binek": "deve", "bas": "bere", "silah": "mizrak", "renk": ["#8A7F5A", "#3FA0D9", "#F2EEE4"], "binek_renk": "#C99060", "ten": 3, "zemin": "kum", "flamali": true}},
+			"bina": {"ad": "Buhur Ağaçları", "etki": "ticaret", "bolge": "SOM_2", "gorunum": {"kalip": "buhur", "zemin": "kum"}}
+		},
+		"SRB": {
+			"birim": {"ad": "Şumadiya Topçuları", "tur": "topcu", "ozellik": "savunan", "gorunum": {"kalip": "top", "renk": ["#6E6A4A", "#8A7A52", "#C0392B"], "zemin": "cim", "esya": ["cam"], "bas": "kepi", "ten": 0}},
+			"bina": {"ad": "Belgrad Kalesi", "etki": "tumen_suresi", "gorunum": {"kalip": "kale", "tip": "surlu", "renk": ["#B7A68C"]}}
+		},
+		"SUR": {
+			"birim": {"ad": "Amazon Nehir Devriyesi", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "genis", "silah": "tufek", "renk": ["#4E6B3E", "#5E7A45", "#C0392B"], "binek_renk": "#8A5A34", "ten": 3, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Ahşap Katedral", "etki": "istikrar", "gorunum": {"kalip": "ahsap_katedral"}}
+		},
+		"SVK": {
+			"birim": {"ad": "Tatra Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "kukuleta", "silah": "tufek", "renk": ["#5A7A8A", "#4E6B7A", "#F0C24B"], "ten": 0, "zemin": "tas", "ek": ["ip", "canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Otomobil Fabrikaları", "etki": "tumen_maliyeti", "gorunum": {"kalip": "fabrika", "tip": "otomobil", "renk": ["#D6DCE0", "#6C7680"]}}
+		},
+		"SVN": {
+			"birim": {"ad": "Triglav Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#5E7A62", "#3E6B8A", "#F2EEE4"], "ten": 0, "zemin": "kar", "ek": ["kayak"], "esya": ["dag"]}},
+			"bina": {"ad": "Bled Ada Kilisesi", "etki": "istikrar", "gorunum": {"kalip": "ada_kilisesi"}}
+		},
+		"SWE": {
+			"birim": {"ad": "Arktik Avcılar", "tur": "piyade", "ozellik": "dayanikli", "gorunum": {"kalip": "kizak", "renk": ["#EDEFF1", "#DCE3E8", "#2F6DB0"], "zemin": "kar", "esya": ["cam"], "binek": "geyik", "bas": "kukuleta", "silah": "tufek", "ten": 0}},
+			"bina": {"ad": "Kiruna Demir Ocağı", "etki": "maden", "bolge": "SWE_10", "gorunum": {"kalip": "maden", "tip": "kule", "zemin": "kar", "renk": ["#5C4A48", "#A3835C", "#B8492F"], "karli": true}}
+		},
+		"SWZ": {
+			"birim": {"ad": "Kalkanlı Muhafızlar", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "mizrak", "renk": ["#2B2B2F", "#F2EEE4", "#C0392B"], "ten": 3, "zemin": "cim", "ek": ["kalkan"]}},
+			"bina": {"ad": "Ngwenya Ocağı", "etki": "gelir", "gorunum": {"kalip": "maden", "tip": "dag", "renk": ["#B8402F", "#7E9A5C"]}}
+		},
+		"SYR": {
+			"birim": {"ad": "Palmira Zırhlı Süvarileri", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "atli", "binek": "at", "bas": "migfer", "silah": "mizrak", "renk": ["#B59A5C", "#A8863F", "#8A2F2A"], "binek_renk": "#6E4A30", "ten": 1, "zemin": "kum", "zirh": "#A9925C", "eyer": "#8A2F2A"}},
+			"bina": {"ad": "Halep Kalesi", "etki": "tumen_suresi", "bolge": "SYR_2", "gorunum": {"kalip": "kale", "tip": "hoyuk", "zemin": "kum", "renk": ["#D3BC8E"]}}
+		},
+		"TCD": {
+			"birim": {"ad": "Çöl Kamyonetleri", "tur": "zirhli", "ozellik": "tutumlu", "gorunum": {"kalip": "kamyonet", "renk": ["#C9AE7A", "#2F4FA0", "#D9A441"], "zemin": "kum", "bas": "peceli", "ten": 3}},
+			"bina": {"ad": "Musgum Toprak Evleri", "etki": "insan_gucu", "bolge": "TCD_5", "gorunum": {"kalip": "musgum", "zemin": "toprak"}}
+		},
+		"TGO": {
+			"birim": {"ad": "Atakora Dağcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "yay", "renk": ["#7A5A3C", "#3E8A5C", "#F0C24B"], "ten": 3, "zemin": "tas", "ek": ["ip"], "esya": ["baobab"]}},
+			"bina": {"ad": "Takienta Kule Evleri", "etki": "savunma", "bolge": "TGO_2", "gorunum": {"kalip": "kule_ev", "tip": "takienta", "zemin": "toprak"}}
+		},
+		"THA": {
+			"birim": {"ad": "Siyam Kraliyet Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "ayi_postu", "silah": "tufek", "renk": ["#C0342B", "#17181C", "#F2EEE4"], "ten": 1, "zemin": "cim", "ek": ["apolet"], "pantolon": "#1E2126"}},
+			"bina": {"ad": "Şafak Tapınağı", "etki": "gelir", "gorunum": {"kalip": "prang"}}
+		},
+		"TJK": {
+			"birim": {"ad": "Pamir Yak Devriyesi", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "atli", "binek": "yak", "bas": "usanka", "silah": "tufek", "renk": ["#6E7B52", "#5A4632", "#D9A441"], "binek_renk": "#3A2E28", "ten": 0, "zemin": "kar", "esya": ["dag"]}},
+			"bina": {"ad": "Nurek Barajı", "etki": "fabrika", "gorunum": {"kalip": "baraj", "tip": "dolgu", "zemin": "tas", "renk": ["#C9C7BF", "#9A8A6E", "#A8957A"], "yaninda": "kar"}}
+		},
+		"TKM": {
+			"birim": {"ad": "Ahal-Teke Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "papaha", "silah": "kilic", "renk": ["#8A2E2E", "#F2EFE6", "#D9A441"], "binek_renk": "#DDB56C", "ten": 1, "zemin": "kum", "eyer": "#8A2E2E"}},
+			"bina": {"ad": "Merv Türbesi", "etki": "istikrar", "bolge": "TKM_5", "gorunum": {"kalip": "turbe", "zemin": "kum"}}
+		},
+		"TLS": {
+			"birim": {"ad": "Ramelau Dağcıları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bant", "silah": "tufek", "renk": ["#5A6B45", "#C0392B", "#F0C24B"], "ten": 2, "zemin": "orman", "ek": ["ip"], "esya": ["dag"]}},
+			"bina": {"ad": "Kutsal Evler", "etki": "istikrar", "gorunum": {"kalip": "kazikli", "tip": "yuksek"}}
+		},
+		"TTO": {
+			"birim": {"ad": "Çelik Davul Taburu", "tur": "piyade", "ozellik": "cabuk", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "davul", "renk": ["#C0392B", "#1E2126", "#AEB8C2"], "ten": 3, "zemin": "cim", "ek": ["apolet"], "esya": ["palmiye"], "silah2": "tufek"}},
+			"bina": {"ad": "Zift Gölü", "etki": "insaat", "gorunum": {"kalip": "havuzlar", "tip": "zift"}}
+		},
+		"TUN": {
+			"birim": {"ad": "Kartaca Muhafızları", "tur": "piyade", "ozellik": "kidemli", "gorunum": {"kalip": "asker", "bas": "migfer", "silah": "mizrak", "renk": ["#D9C9A3", "#C9A04A", "#7A2F6B"], "ten": 1, "zemin": "kum", "ek": ["kalkan", "pelerin"], "pelerin_renk": "#7A2F6B"}},
+			"bina": {"ad": "El Cem Arenası", "etki": "tecrube", "bolge": "TUN_5", "gorunum": {"kalip": "arena", "tip": "col", "zemin": "kum", "renk": ["#D4A560"]}}
+		},
+		"TUR": {
+			"birim": {"ad": "Bordo Bereliler", "tur": "piyade", "ozellik": "vurucu", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#6B6A48", "#7A1F2B", "#D9A441"], "ten": 0, "zemin": "tas", "ek": ["ip"], "esya": ["cam"], "silah2": "nisanci"}},
+			"bina": {"ad": "Kapalıçarşı", "etki": "gelir", "bolge": "TUR_2", "gorunum": {"kalip": "carsi", "tip": "kubbeli", "zemin": "tas"}}
+		},
+		"TWN": {
+			"birim": {"ad": "Kurbağa Adamlar", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "dalgic", "silah": "tufek", "renk": ["#22272E", "#22272E", "#3FB06A"], "ten": 0, "zemin": "su", "ek": ["yuzgec"], "esya": ["kaya"]}},
+			"bina": {"ad": "Çip Fabrikası", "etki": "arastirma", "gorunum": {"kalip": "cip"}}
+		},
+		"TZA": {
+			"birim": {"ad": "Kilimanjaro Avcıları", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "genis", "silah": "tufek", "renk": ["#4E6B45", "#8A6A3C", "#3FA0D9"], "ten": 3, "zemin": "cim", "ek": ["canta"], "esya": ["dag"]}},
+			"bina": {"ad": "Baharat Çarşısı", "etki": "ticaret", "gorunum": {"kalip": "carsi", "tip": "tente", "zemin": "kum"}}
+		},
+		"UGA": {
+			"birim": {"ad": "Taçlı Turna Muhafızları", "tur": "piyade", "ozellik": "cabuk", "gorunum": {"kalip": "asker", "bas": "sorguc", "silah": "tufek", "renk": ["#3A3F47", "#2B2B2F", "#F0C24B"], "ten": 3, "zemin": "cim", "ek": ["kusak"], "esya": ["muz"]}},
+			"bina": {"ad": "Kasubi Kraliyet Kubbesi", "etki": "istikrar", "gorunum": {"kalip": "kubbe_ev", "tip": "buyuk"}}
+		},
+		"UKR": {
+			"birim": {"ad": "Dron Taburu", "tur": "topcu", "ozellik": "avci", "gorunum": {"kalip": "dron", "renk": ["#5C6B4A", "#4C5A3E", "#F2C84B"], "zemin": "cim", "bas": "kask", "ten": 0}},
+			"bina": {"ad": "Tahıl Siloları", "etki": "bakim", "bolge": "UKR_4", "gorunum": {"kalip": "silo"}}
+		},
+		"URY": {
+			"birim": {"ad": "Blandengues Süvarileri", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "atli", "binek": "at", "bas": "kepi", "silah": "mizrak", "renk": ["#2F4A8A", "#2B2F4A", "#F0C24B"], "binek_renk": "#8A5A34", "ten": 0, "zemin": "cim", "ek": ["apolet"], "flamali": true, "pantolon": "#F2EEE4"}},
+			"bina": {"ad": "Et Konserve Fabrikası", "etki": "bakim", "bolge": "URY_3", "gorunum": {"kalip": "fabrika", "tip": "konserve", "renk": ["#C98A6A", "#8A97A0"]}}
+		},
+		"USA": {
+			"birim": {"ad": "Deniz Piyadeleri", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "asker", "bas": "sapka", "silah": "tufek", "renk": ["#1F2A44", "#F5F2EA", "#C0392B"], "ten": 0, "zemin": "su", "ek": ["kusak"], "pantolon": "#5C7FB0"}},
+			"bina": {"ad": "Uzay Üssü", "etki": "arastirma", "bolge": "USA_41", "gorunum": {"kalip": "uzay", "tip": "kiyi"}}
+		},
+		"UZB": {
+			"birim": {"ad": "İpek Yolu Muhafızları", "tur": "piyade", "ozellik": "tutumlu", "gorunum": {"kalip": "asker", "bas": "takke", "silah": "tufek", "renk": ["#2F7F9A", "#1E2126", "#E3B34C"], "ten": 1, "zemin": "kum", "ek": ["kusak"], "esya": ["sandik"]}},
+			"bina": {"ad": "Registan Medreseleri", "etki": "arastirma", "bolge": "UZB_6", "gorunum": {"kalip": "medrese", "zemin": "kum"}}
+		},
+		"VEN": {
+			"birim": {"ad": "Llanero Süvarileri", "tur": "piyade", "ozellik": "hizli", "gorunum": {"kalip": "atli", "binek": "at", "bas": "genis", "silah": "mizrak", "renk": ["#F2EEE4", "#8A6A3C", "#F0C24B"], "binek_renk": "#A8683C", "ten": 1, "zemin": "cim", "esya": ["palmiye"], "pantolon": "#4A3A2C"}},
+			"bina": {"ad": "Orinoko Petrol Kuşağı", "etki": "petrol", "bolge": "VEN_12", "gorunum": {"kalip": "kuleler", "tip": "irmak", "renk": ["#8E4B36"]}}
+		},
+		"VNM": {
+			"birim": {"ad": "Tünel Savaşçıları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "mantar", "silah": "tufek", "renk": ["#5E7A4A", "#5A7046", "#F0C24B"], "ten": 1, "zemin": "orman", "ek": ["canta"], "esya": ["agac"]}},
+			"bina": {"ad": "İmparatorluk Kalesi", "etki": "savunma", "bolge": "VNM_12", "gorunum": {"kalip": "imparator_kapisi"}}
+		},
+		"VUT": {
+			"birim": {"ad": "Yanardağ Muhafızları", "tur": "piyade", "ozellik": "yurt", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "tufek", "renk": ["#3E5A4A", "#C0392B", "#F0C24B"], "ten": 3, "zemin": "lav", "ek": ["kusak"], "esya": ["volkan"]}},
+			"bina": {"ad": "Kara Dalışı Kulesi", "etki": "tecrube", "gorunum": {"kalip": "dalis_kulesi", "zemin": "orman"}}
+		},
+		"YEM": {
+			"birim": {"ad": "Cenbiyeli Dağcılar", "tur": "piyade", "ozellik": "dag", "gorunum": {"kalip": "asker", "bas": "turban", "silah": "kilic", "renk": ["#5C5A4A", "#E9E2D2", "#C0392B"], "ten": 1, "zemin": "tas", "ek": ["etek", "kusak"], "esya": ["kaya"], "etek_renk": "#8A5A3C"}},
+			"bina": {"ad": "Kule Evler", "etki": "insan_gucu", "gorunum": {"kalip": "kule_ev", "tip": "yemen", "zemin": "toprak"}}
+		},
+		"ZAF": {
+			"birim": {"ad": "Savan Zırhlıları", "tur": "zirhli", "ozellik": "hizli", "gorunum": {"kalip": "tekerlekli", "renk": ["#A8955E", "#6E6440", "#F0C24B"], "zemin": "kum", "esya": ["agac"]}},
+			"bina": {"ad": "Altın Madeni", "etki": "gelir", "bolge": "ZAF_13", "gorunum": {"kalip": "maden", "tip": "kule", "zemin": "kum", "renk": ["#F0C24B", "#A3835C", "#6C7680"], "yaninda": "kulce"}}
+		},
+		"ZMB": {
+			"birim": {"ad": "Zambezi Muhafızları", "tur": "piyade", "ozellik": "kiyi", "gorunum": {"kalip": "bot", "bas": "bere", "silah": "tufek", "renk": ["#4E6B45", "#3E8A5C", "#E0762F"], "binek_renk": "#4E5A4A", "ten": 3, "zemin": "su", "esya": ["sazlik"]}},
+			"bina": {"ad": "Bakır Kuşağı Ocağı", "etki": "maden", "bolge": "ZMB_3", "gorunum": {"kalip": "maden", "tip": "kule", "zemin": "toprak", "renk": ["#C96F3A", "#A3835C", "#3E7F5C"], "yaninda": "rulo"}}
+		},
+		"ZWE": {
+			"birim": {"ad": "Taş Kuş Muhafızları", "tur": "piyade", "ozellik": "savunan", "gorunum": {"kalip": "asker", "bas": "bere", "silah": "mizrak", "renk": ["#5E6B4A", "#3E8A5C", "#F0C24B"], "ten": 3, "zemin": "tas", "ek": ["kalkan"], "esya": ["kaya"], "flamali": true}},
+			"bina": {"ad": "Büyük Zimbabve", "etki": "savunma", "bolge": "ZWE_5", "gorunum": {"kalip": "zimbabve"}}
+		}
+	}
+}

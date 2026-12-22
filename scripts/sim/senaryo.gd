@@ -54,14 +54,15 @@ static func uygula(oyun: Oyun, id: String) -> void:
 
 
 ## Her ülkeye, başlangıç tümen sayısının (carpan − 1) katı kadar ek tümen (başkentinde, en
-## yaygın türünden). `yalniz` boş değilse yalnızca oradaki ülkelere.
+## yaygın türünden; özgün tümen piyade sayılır). `yalniz` boş değilse yalnızca oradaki ülkelere.
 static func _ordulari_buyut(oyun: Oyun, carpan: float, yalniz: Dictionary = {}) -> void:
 	var sayilar: Dictionary[String, Dictionary] = {}
 	for birlik: Birlik in oyun.birlikler:
 		if not yalniz.is_empty() and not yalniz.has(birlik.sahip):
 			continue
 		var turler: Dictionary = sayilar.get_or_add(birlik.sahip, {})
-		turler[birlik.tur] = int(turler.get(birlik.tur, 0)) + 1
+		var sayilan: String = BirlikTurleri.VARSAYILAN if birlik.ozgun else birlik.tur
+		turler[sayilan] = int(turler.get(sayilan, 0)) + 1
 	for ulke_id: String in sayilar:
 		var turler: Dictionary = sayilar[ulke_id]
 		var toplam: int = 0

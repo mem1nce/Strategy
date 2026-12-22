@@ -367,7 +367,7 @@ func yz_dusun(oyun: Oyun, ulke_id: String, su_anki_saat: int, zar: float) -> voi
 		kendi = kendi.slice(0, 1)
 	var sinir: int = yz_azami_filo if savasta else 1
 	var olasilik: float = yz_savas_filo_olasiligi if savasta else yz_baris_filo_olasiligi
-	if kendi.size() < sinir and zar < olasilik and oyun.hazineler.get(ulke_id, 0.0) >= maliyet:
+	if kendi.size() < sinir and zar < olasilik and oyun.hazineler.get(ulke_id, 0.0) >= oyun.filo_maliyeti(ulke_id):
 		var gelir: float = oyun.ekonomi.gunluk_gelir(oyun, ulke_id)
 		if oyun.ekonomi.net(oyun, ulke_id) - bakim >= oyun._yz_uretim_net_payi * gelir:
 			oyun.filo_sirala(ulke_id, us)

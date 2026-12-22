@@ -68,9 +68,10 @@ func baslangic_hazinelerini_kur(oyun: Oyun) -> void:
 		oyun.hazineler[ulke.id] = baslangic_gun_geliri * oyun.ulkenin_geliri(ulke.id, 0)
 
 
-## Bir tümenin bugünkü bakımı: türünün bakımı × bulunduğu yere göre çarpan (bonus hariç).
+## Bir tümenin bugünkü bakımı: türünün bakımı × bulunduğu yere ve özgün özelliğine göre çarpan (ülke
+## bonusu ve özgün bina hariç).
 func birlik_bakimi(oyun: Oyun, birlik: Birlik, ulke_barista: bool = false) -> float:
-	return BirlikTurleri.bakim(birlik.tur) * bakim_carpani(oyun, birlik, ulke_barista)
+	return BirlikTurleri.bakim(birlik.tur) * bakim_carpani(oyun, birlik, ulke_barista) * Ozgun.bakim_carpani(birlik)
 
 
 ## Yabancı toprakta ×1,3; barıştaki ülkenin kendi toprağında ×0,6; savaştaki ülkenin kendi
@@ -82,26 +83,34 @@ func bakim_carpani(oyun: Oyun, birlik: Birlik, ulke_barista: bool) -> float:
 	return bakim_baris_kendi if ulke_barista else 1.0
 
 
-## Ülkenin bütün tümenlerinin bugünkü toplam bakımı (bakım bonusu dahil).
+## Ülkenin bakım çarpanı: bakım bonusu ve özgün binası.
+func ulke_bakim_carpani(oyun: Oyun, ulke_id: String) -> float:
+	return (1.0 - UlkeBonuslari.deger(ulke_id, "bakim_indirimi")) * (1.0 - oyun.ozgun.deger(ulke_id, "bakim"))
+
+
+## Ülkenin bütün tümenlerinin bugünkü toplam bakımı (bakım bonusu ve özgün bina dahil).
 func ulke_bakimi(oyun: Oyun, ulke_id: String) -> float:
 	var barista: bool = not oyun._ulkenin_savasta_mi(ulke_id)
 	var toplam: float = 0.0
 	for birlik: Birlik in oyun.birlikler:
 		if birlik.sahip == ulke_id:
-			toplam += BirlikTurleri.bakim(birlik.tur) * bakim_carpani(oyun, birlik, barista)
+			toplam += birlik_bakimi(oyun, birlik, barista)
 	for filo: Filo in oyun.donanma.filolar:
 		if filo.sahip == ulke_id:
 			toplam += oyun.donanma.bakim * (bakim_baris_kendi if barista else 1.0)
 	for kanat: Kanat in oyun.hava.kanatlar:
 		if kanat.sahip == ulke_id:
 			toplam += oyun.hava.bakim * (bakim_baris_kendi if barista else 1.0)
-	return toplam * (1.0 - UlkeBonuslari.deger(ulke_id, "bakim_indirimi"))
+	return toplam * ulke_bakim_carpani(oyun, ulke_id)
 
 
-## Bir tümen kurulursa (kendi toprağında) bakımın ne kadar artacağı.
+## Bir tümen kurulursa (kendi toprağında) bakımın ne kadar artacağı; tür Ozgun.SECIM olabilir.
 func yeni_tumen_bakimi(oyun: Oyun, ulke_id: String, tur: String) -> float:
-	var carpan: float = 1.0 if oyun._ulkenin_savasta_mi(ulke_id) else bakim_baris_kendi
-	return BirlikTurleri.bakim(tur) * carpan * (1.0 - UlkeBonuslari.deger(ulke_id, "bakim_indirimi"))
+	var yeni: Birlik = Birlik.new()
+	yeni.sahip = ulke_id
+	yeni.ozgun = tur == Ozgun.SECIM
+	yeni.tur = Ozgun.birim_turu(ulke_id) if yeni.ozgun else tur
+	return birlik_bakimi(oyun, yeni, not oyun._ulkenin_savasta_mi(ulke_id)) * ulke_bakim_carpani(oyun, ulke_id)
 
 
 ## Son günün toplam geliri; henüz gün işlenmediyse sanayi geliri.
@@ -204,6 +213,8 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 			carpan = bakim_yabanci
 		elif barista[sahip]:
 			carpan = bakim_baris_kendi
+		if birlik.ozgun:
+			carpan *= Ozgun.bakim_carpani(birlik)
 		bakimlar[sahip] = bakimlar.get(sahip, 0.0) + tur_bakimi[birlik.tur] * carpan
 	# Filolar: barışta `bakim_baris_kendi` kadarı, savaşta tamı.
 	for filo: Filo in oyun.donanma.filolar:
@@ -231,7 +242,7 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int) -> void:
 			"gecis": float(anlasma_geliri.get("gecis", 0.0)),
 			"ihracat": float(ticaret.get("ihracat", 0.0)),
 			"ithalat": float(ticaret.get("ithalat", 0.0)),
-			"bakim": bakimlar.get(ulke_id, 0.0) * (1.0 - UlkeBonuslari.deger(ulke_id, "bakim_indirimi")),
+			"bakim": bakimlar.get(ulke_id, 0.0) * ulke_bakim_carpani(oyun, ulke_id),
 			"faiz": maxf(0.0, -hazine) * aylik_faiz / 30.0,
 			"tazminat": 0.0,
 			"tazminat_odeme": 0.0,

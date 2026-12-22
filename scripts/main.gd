@@ -468,6 +468,7 @@ func _politika_secildi(grup_id: String, secenek_id: String) -> void:
 		_ses.cal("onay")
 		_arayuz.ileti_goster(Dil.m("Yeni politika: %s.") % str(Politikalar.secenek(grup_id, secenek_id).get("ad", "")))
 		_kaynaklari_guncelle()
+		_fiyatlari_guncelle()
 	_arayuz.politikalari_goster(_politika_ozeti())
 
 
@@ -697,7 +698,7 @@ func _bolgeyi_sec(bolge_id: String, bolge_sekmesi: bool = false) -> void:
 
 
 ## Ülke seçim kartı için ülkenin nüfusu, günlük sanayisi ve tümen sayısı ile bunların dünyadaki
-## en büyüğe oranları (karekök ölçekli: küçük ülkelerin çubuğu da görünsün).
+## en büyüğe oranları (karekök ölçekli: küçük ülkelerin çubuğu da görünsün) ve özgün binasının yeri.
 func _ulke_ozeti(ulke_id: String) -> Dictionary:
 	var saat: int = Zaman.toplam_saat
 	var tumenler: Dictionary[String, int] = {}
@@ -713,8 +714,14 @@ func _ulke_ozeti(ulke_id: String) -> Dictionary:
 	var ulke: Ulke = _oyun.dunya.ulkeler[ulke_id]
 	var sanayi: float = _oyun.ulkenin_geliri(ulke_id, saat)
 	var tumen: int = tumenler.get(ulke_id, 0)
-	return {"sanayi": sanayi, "tumen": tumen, "nufus_orani": sqrt(float(ulke.nufus) / en_nufus),
+	var ozet: Dictionary = {"sanayi": sanayi, "tumen": tumen, "nufus_orani": sqrt(float(ulke.nufus) / en_nufus),
 		"sanayi_orani": sqrt(sanayi / en_sanayi), "ordu_orani": sqrt(float(tumen) / en_tumen)}
+	# Elindeki özgün bina: varsa kendisininki (düzenlenmiş haritada başkasınınki de olabilir).
+	for yer: Bolge in _oyun.ozgun.elindekiler(ulke_id):
+		if not ozet.has("bina") or yer.ozgun_bina == ulke_id:
+			ozet["bina"] = yer.ozgun_bina
+			ozet["bina_yeri"] = yer.ad
+	return ozet
 
 
 ## Bölge panelindeki birlik satırı. Savaş sisi altında görünmeyen bölge için "bilinmiyor".
@@ -762,6 +769,12 @@ func _insa_istendi(tur: String) -> void:
 		_siralama_sonucunu_bildir(_oyun.tahkimat_sirala(ulke_id, _secili_bolge_id), "Tahkimat",
 				_oyun.tahkimat_maliyeti(seviye))
 		_tahkimat_dugmesini_guncelle()
+	elif tur == "ozgun_bina":
+		var bina: int = _oyun.sonraki_ozgun_bina_seviyesi(ulke_id, _secili_bolge_id)
+		_siralama_sonucunu_bildir(_oyun.ozgun_bina_sirala(ulke_id, _secili_bolge_id),
+				Ozgun.bina_adi(_oyun.dunya.bolgeler[_secili_bolge_id].ozgun_bina),
+				Ozgun.gelistirme_bedeli(_oyun, ulke_id, bina))
+		_tahkimat_dugmesini_guncelle()
 	else:
 		_siralama_sonucunu_bildir(_oyun.fabrika_sirala(ulke_id, _secili_bolge_id), "Fabrika",
 				_oyun.fabrika_maliyeti(ulke_id))
@@ -776,7 +789,8 @@ func _tumen_istendi(birlik_turu: String) -> void:
 				_oyun.hava.maliyet)
 		return
 	if birlik_turu == TumenSecimPaneli.FILO:
-		_siralama_sonucunu_bildir(_oyun.filo_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Filo", _oyun.donanma.maliyet)
+		_siralama_sonucunu_bildir(_oyun.filo_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id), "Filo",
+				_oyun.filo_maliyeti(_oyun.oyuncu_ulkesi))
 		return
 	var ig: InsanGucu = _oyun.insan_gucu
 	if not ig.tumen_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi):
@@ -784,9 +798,17 @@ func _tumen_istendi(birlik_turu: String) -> void:
 		_arayuz.ileti_goster(Dil.m("İnsan gücü yetmiyor (tümen başına %s asker, elinde %s).") % [
 				Bicim.kisa(ig.tumen_insan), Bicim.kisa(ig.havuz(_oyun, _oyun.oyuncu_ulkesi))])
 		return
+	if birlik_turu == Ozgun.SECIM and not Ozgun.kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi):
+		_ses.cal("hata")
+		_arayuz.ileti_goster(Dil.m("Özgün tümen sınırı dolu (%d). Toprağın büyüdükçe artar.")
+				% Ozgun.sinir(_oyun, _oyun.oyuncu_ulkesi))
+		return
 	_siralama_sonucunu_bildir(_oyun.tumen_sirala(_oyun.oyuncu_ulkesi, _secili_bolge_id, birlik_turu),
-			Dil.m("%s tümen") % BirlikTurleri.ad(birlik_turu), _oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
+			Ozgun.birim_adi(_oyun.oyuncu_ulkesi) if birlik_turu == Ozgun.SECIM
+			else Dil.m("%s tümen") % BirlikTurleri.ad(birlik_turu),
+			_oyun.tumen_maliyeti(birlik_turu, _oyun.oyuncu_ulkesi))
 	_kaynaklari_guncelle()
+	_fiyatlari_guncelle()
 
 
 func _siralama_sonucunu_bildir(kabul: bool, ad: String, maliyet: float) -> void:
@@ -800,7 +822,7 @@ func _siralama_sonucunu_bildir(kabul: bool, ad: String, maliyet: float) -> void:
 		_arayuz.ileti_goster(Dil.m("Hazine yetmiyor (%s: %d).") % [ad, roundi(maliyet)])
 
 
-## "Tahkimat" düğmesine seçili bölgenin seviyesini ve bir sonraki seviyenin fiyatını yazar.
+## İnşa düğmelerine seçili bölgenin seviyelerini ve bir sonraki seviyelerin fiyatını yazar.
 func _tahkimat_dugmesini_guncelle() -> void:
 	if _secili_bolge_id == "" or not _oyun.oyuncu_secildi_mi():
 		return
@@ -813,11 +835,16 @@ func _tahkimat_dugmesini_guncelle() -> void:
 	var yol: int = _oyun.sonraki_altyapi_seviyesi(_oyun.oyuncu_ulkesi, _secili_bolge_id)
 	InsaDugmeleri.yol_durumunu_ayarla(bolge.altyapi, _oyun.altyapi_maliyeti(yol) if yol > 0 else 0.0,
 			_oyun.altyapi_azami_seviye())
+	var bina: int = _oyun.sonraki_ozgun_bina_seviyesi(_oyun.oyuncu_ulkesi, _secili_bolge_id)
+	InsaDugmeleri.ozgun_bina_durumunu_ayarla(bolge.ozgun_seviye,
+			Ozgun.gelistirme_bedeli(_oyun, _oyun.oyuncu_ulkesi, bina) if bina > 0 else 0.0)
+	_fiyatlari_guncelle()
 	_arayuz.filo_secenegini_ayarla(_oyun.donanma.filo_kurulabilir_mi(_oyun, _oyun.oyuncu_ulkesi, _secili_bolge_id),
-			_oyun.donanma.maliyet, _oyun.donanma.sure_saat)
+			_oyun.filo_maliyeti(_oyun.oyuncu_ulkesi), _oyun.donanma.sure_saat)
 
 
-## Bir bölgenin tahkimatı yükseldi: harita işaretini ve (o bölge gösteriliyorsa) paneli yeniler.
+## Bir bölgenin tahkimatı, yolu ya da özgün binası yükseldi: harita işaretini ve (o bölge gösteriliyorsa)
+## paneli yeniler.
 func _tahkimat_degisti(bolge_id: String) -> void:
 	_harita.birlikleri_yenile()
 	if bolge_id != _secili_bolge_id:
@@ -835,6 +862,7 @@ func _teknolojiyi_goster() -> void:
 	if not _oyun.oyuncu_secildi_mi():
 		return
 	var ulke_id: String = _oyun.oyuncu_ulkesi
+	_fiyatlari_guncelle()
 	_arayuz.teknolojiyi_goster(_oyun.teknolojiler.get(ulke_id, {}), _oyun.suren_arastirma(ulke_id))
 
 
@@ -1666,12 +1694,7 @@ func _yarisini_ayir_istendi() -> void:
 
 ## Oyuncu ülkesini seçti: ülke işaretlenir, kamera oraya kayar, zaman düğmeleri açılır.
 func _oyuncu_secildi(ulke_id: String) -> void:
-	# Ülke bonusu fiyatları değiştirebilir (fabrika, piyade, araştırma süresi).
-	InsaDugmeleri.maliyetleri_ayarla(_oyun.fabrika_maliyeti(ulke_id), _oyun.tahkimat_azami_seviye())
-	var fiyatlar: Dictionary = {}
-	for tur: String in BirlikTurleri.SIRA:
-		fiyatlar[tur] = _oyun.tumen_maliyeti(tur, ulke_id)
-	_arayuz.oyuncu_fiyatlarini_ayarla(fiyatlar, _oyun.arastirma_sure_carpani(ulke_id))
+	_fiyatlari_guncelle()
 	var ulke: Ulke = _oyun.dunya.ulkeler[ulke_id]
 	_bolgeyi_sec("")
 	_harita.oyuncuyu_ayarla(ulke_id)
@@ -1691,6 +1714,21 @@ func _oyuncu_secildi(ulke_id: String) -> void:
 	_harita.isgalleri_yenile(Zaman.toplam_saat)
 	_kamera.odaklan(ulke.anakara_kutusu)
 	Zaman.kilidi_ac()
+
+
+## Fabrika, tümen ve araştırma fiyat ve sürelerini yeniden yazar: ülke bonusu, politika ve özgün binalar
+## değiştirebilir. Bölge seçilince, tümen sıralanınca, politika değişince ve teknoloji paneli açılınca çağrılır.
+func _fiyatlari_guncelle() -> void:
+	if not _oyun.oyuncu_secildi_mi():
+		return
+	var ulke_id: String = _oyun.oyuncu_ulkesi
+	InsaDugmeleri.maliyetleri_ayarla(_oyun.fabrika_maliyeti(ulke_id), _oyun.tahkimat_azami_seviye())
+	var tumenler: Dictionary = {}
+	for tur: String in BirlikTurleri.SIRA + [Ozgun.SECIM]:
+		tumenler[tur] = {"fiyat": _oyun.tumen_maliyeti(tur, ulke_id), "sure": _oyun.tumen_suresi(tur, ulke_id)}
+	tumenler[Ozgun.SECIM]["sayi"] = Ozgun.sayi(_oyun, ulke_id)
+	tumenler[Ozgun.SECIM]["sinir"] = Ozgun.sinir(_oyun, ulke_id)
+	_arayuz.oyuncu_fiyatlarini_ayarla(tumenler, _oyun.arastirma_sure_carpani(ulke_id))
 
 
 ## Üst çubuktaki üretim göstergesini oyuncunun inşa kuyruğunun önündeki işle günceller

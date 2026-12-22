@@ -60,10 +60,12 @@ func _init() -> void:
 	# Üretim olaydan sayılır: kuyruk değiştiğinde, önceki öndeki iş süresini doldurduysa
 	# tamamlanmıştır (her saat bütün kuyrukları gezmek koşuyu belirgin yavaşlatıyordu).
 	var ondeki: Dictionary[String, InsaIsi] = {}
+	var ozgun_uretim: Array[int] = [0]
 	oyun.insa_kuyrugu_degisti.connect(func(ulke_id: String) -> void:
 		var onceki: InsaIsi = ondeki.get(ulke_id)
 		if onceki != null and onceki.kalan_saat <= 0 and onceki.tur == InsaIsi.Tur.TUMEN:
 			uretim[onceki.birlik_turu] += 1
+			ozgun_uretim[0] += int(onceki.ozgun)
 		var kuyruk: Array = oyun.insa_kuyruklari.get(ulke_id, [])
 		ondeki[ulke_id] = kuyruk[0] if not kuyruk.is_empty() else null)
 	var en_buyuk_pay: float = 0.0
@@ -132,6 +134,17 @@ func _init() -> void:
 			if ulke.baslangic_bolgeleri.size() == 1:
 				tek_bolgeli += 1
 	print("  Bilgi: bölgesiz kalan ülke %d (tek bölgeyle başlayan %d)" % [bolgesiz, tek_bolgeli])
+	var ozgun_tumen: int = 0
+	for birlik: Birlik in oyun.birlikler:
+		ozgun_tumen += int(birlik.ozgun)
+	var gelismis: int = 0
+	var el_degistiren: int = 0
+	for bolge: Bolge in oyun.ozgun.bina_bolgeleri():
+		gelismis += int(bolge.ozgun_seviye > 1)
+		el_degistiren += int(bolge.sahip != bolge.ozgun_bina)
+	print("  Bilgi: özgün tümen üretimi %d, son durumda %d özgün tümen (bütün tümenler %d)"
+			% [ozgun_uretim[0], ozgun_tumen, oyun.birlikler.size()])
+	print("  Bilgi: gelişmiş özgün bina %d, el değiştiren %d" % [gelismis, el_degistiren])
 	print("  Bilgi: son durumda ittifak %d, saldırmazlık paktı %d" % [oyun.diplomasi.ittifaklar.size(),
 			oyun.diplomasi.paktlar.size()])
 	print("  Bilgi: son durumda filo %d, deniz muharebesi %d, ablukadaki ülke %d" % [oyun.donanma.filolar.size(),

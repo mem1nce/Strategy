@@ -19,13 +19,14 @@ const KAYNAK_ADLARI: Dictionary[String, String] = {"petrol": "Petrol", "maden": 
 const IS_ADLARI: Dictionary[int, String] = {
 	InsaIsi.Tur.TUMEN: "tumen", InsaIsi.Tur.FABRIKA: "fabrika", InsaIsi.Tur.TAHKIMAT: "tahkimat",
 	InsaIsi.Tur.LIMAN: "liman", InsaIsi.Tur.FILO: "filo", InsaIsi.Tur.KANAT: "hava kanadı",
-	InsaIsi.Tur.ALTYAPI: "altyapi",
+	InsaIsi.Tur.ALTYAPI: "altyapi", InsaIsi.Tur.OZGUN_BINA: "ozgun_bina",
 }
 
 var taban_fiyat: Dictionary[String, float] = {"petrol": 1.0, "maden": 1.0}
 var sanayi_basina_petrol: float = 0.09
 var zirhli_basina_petrol: float = 0.05
-var insaat_basina_maden: Dictionary = {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0, "filo": 3.0, "altyapi": 2.0}
+var insaat_basina_maden: Dictionary = {"tumen": 1.0, "fabrika": 3.0, "tahkimat": 2.0, "liman": 2.0, "filo": 3.0,
+		"altyapi": 2.0, "ozgun_bina": 2.0}
 var baslangic_arz_orani: float = 1.05
 var maden_beklenen_insaat_orani: float = 0.8
 var fiyat_esnekligi: float = 4.0
@@ -89,8 +90,8 @@ func _init() -> void:
 	yz_petrol_acigi_zirhli_carpani = float(ayar.get("yz_petrol_acigi_zirhli_carpani", yz_petrol_acigi_zirhli_carpani))
 
 
-## Bölge üretimlerini okur ve dünya üretimini başlangıç talebinin `baslangic_arz_orani`
-## (×1,05) katına ölçekler. Maden talebi oyun başında henüz yoktur (kuyruklar boş); her
+## Bölge üretimlerini okur ve dünya üretimini (özgün binaların katkısı dahil) başlangıç talebinin
+## `baslangic_arz_orani` (×1,05) katına ölçekler. Maden talebi oyun başında henüz yoktur (kuyruklar boş); her
 ## ülkenin `maden_beklenen_insaat_orani` olasılıkla bir tümen kurduğu varsayılır.
 func kur(oyun: Oyun) -> void:
 	var veri: Dictionary = VeriOkuyucu.sozluk_oku(KAYNAK_DOSYASI)
@@ -100,7 +101,8 @@ func kur(oyun: Oyun) -> void:
 		var ham_toplam: float = 0.0
 		for bolge_id: String in ham:
 			if oyun.dunya.bolgeler.has(bolge_id):
-				ham_toplam += float(ham[bolge_id])
+				var sahip: String = oyun.dunya.bolgeler[bolge_id].sahip
+				ham_toplam += float(ham[bolge_id]) * (1.0 + oyun.ozgun.deger(sahip, kaynak))
 		var talep: float = 0.0
 		if kaynak == "petrol":
 			for ulke_id: String in sanayiler:
@@ -129,12 +131,13 @@ static func _ham_sanayiler(oyun: Oyun, su_anki_saat: int) -> Dictionary[String, 
 	return sonuc
 
 
-## Bir bölgenin bugünkü üretimi: muharebe süren bölgede ×0,2, yeni işgal edilmişte ×0,4.
+## Bir bölgenin bugünkü üretimi: muharebe süren bölgede ×0,2, yeni işgal edilmişte ×0,4; sahibinin
+## özgün binası artırabilir.
 func bolgenin_uretimi(oyun: Oyun, bolge: Bolge, kaynak: String, su_anki_saat: int) -> float:
 	var miktar: float = float((bolge_uretimi.get(kaynak, {}) as Dictionary).get(bolge.id, 0.0))
 	if miktar <= 0.0:
 		return 0.0
-	miktar *= olay_carpanlari.get(kaynak, 1.0)
+	miktar *= olay_carpanlari.get(kaynak, 1.0) * (1.0 + oyun.ozgun.deger(bolge.sahip, kaynak))
 	if oyun._onceki_cekismeliler.has(bolge.id):
 		miktar *= muharebe_uretim_carpani
 	elif oyun.bolge_isgal_altinda_mi(bolge, su_anki_saat):

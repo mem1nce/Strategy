@@ -14,7 +14,8 @@ var deger: Label = null
 var _en_dar: float = EN_DAR
 
 
-func _init(simge: String, etiket_metni: String, en_dar: float = EN_DAR) -> void:
+func _init(simge: String, etiket_metni: String, en_dar: float = EN_DAR,
+		simge_rengi: Color = ArayuzTemasi.IKINCIL_YAZI) -> void:
 	_en_dar = en_dar
 	add_theme_stylebox_override("panel", _kutu())
 	custom_minimum_size.x = en_dar
@@ -22,7 +23,7 @@ func _init(simge: String, etiket_metni: String, en_dar: float = EN_DAR) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1 + 4)
 	add_child(sira)
-	sira.add_child(Simgeler.dugum(simge, SIMGE_BOYUTU, ArayuzTemasi.IKINCIL_YAZI))
+	sira.add_child(Simgeler.dugum(simge, SIMGE_BOYUTU, simge_rengi))
 	var yazilar: VBoxContainer = Bilesenler.yigin(-2)
 	yazilar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yazilar.alignment = BoxContainer.ALIGNMENT_CENTER

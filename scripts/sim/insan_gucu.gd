@@ -34,7 +34,8 @@ func sinirlar(oyun: Oyun) -> Dictionary[String, float]:
 		var oran: float = asker_orani if bolge.sahip == bolge.ev_sahibi else asker_orani * yabanci_orani
 		sonuc[bolge.sahip] = sonuc.get(bolge.sahip, 0.0) + float(bolge.nufus) * oran
 	for ulke_id: String in sonuc:
-		sonuc[ulke_id] = maxf(sonuc[ulke_id] * oyun.politikalar.deger(ulke_id, "asker"), asgari_tumen * tumen_insan)
+		sonuc[ulke_id] = maxf(sonuc[ulke_id] * oyun.politikalar.deger(ulke_id, "asker")
+				* (1.0 + oyun.ozgun.deger(ulke_id, "insan_gucu")), asgari_tumen * tumen_insan)
 	return sonuc
 
 
@@ -94,7 +95,9 @@ func gunu_isle(oyun: Oyun) -> void:
 		var bolge: Bolge = oyun.dunya.bolgeler.get(birlik.bolge_id)
 		if bolge == null or bolge.sahip != birlik.sahip:
 			continue
-		var artis: float = minf(minf(takviye_gucu, 100.0 - birlik.guc), mevcut / asker_basi_guc)
+		var gunluk: float = (takviye_gucu + oyun.ozgun.deger(birlik.sahip, "takviye")) \
+				* Ozgun.ozellik_degeri(birlik, "cabuk", 1.0)
+		var artis: float = minf(minf(gunluk, 100.0 - birlik.guc), mevcut / asker_basi_guc)
 		birlik.tecrube = Tecrube.takviye_sonrasi(birlik.tecrube, birlik.guc, birlik.guc + artis)
 		birlik.guc += artis
 		havuzlar[birlik.sahip] = mevcut - artis * asker_basi_guc

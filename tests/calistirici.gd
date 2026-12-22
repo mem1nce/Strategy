@@ -64,6 +64,7 @@ const SINAMA_SINIFLARI: Array[Script] = [
 	preload("res://tests/sim/politika_testi.gd"),
 	preload("res://tests/sim/altyapi_testi.gd"),
 	preload("res://tests/sim/istihbarat_testi.gd"),
+	preload("res://tests/sim/ozgun_testi.gd"),
 	preload("res://tests/sim/gunluk_mucadele_testi.gd"),
 	preload("res://tests/sim/geometri_testi.gd"),
 	preload("res://tests/sim/menu_testi.gd"),

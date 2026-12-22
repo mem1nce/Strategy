@@ -45,6 +45,7 @@ SIMGELER = {
     "tahkimat": ['<path d="M4 20V8h3v3h3V8h4v3h3V8h3v12z"/>', '<path d="M10 20v-4a2 2 0 0 1 4 0v4"/>'],
     "fabrika": ['<path d="M3 20V10l5 3V10l5 3V6h4v14z"/>', '<path d="M7 17h2M12 17h2"/>'],
     "baskent": ['<circle cx="12" cy="12" r="9"/>', 'd:<path d="M12 6.5l1.6 3.4 3.7.4-2.8 2.5.8 3.7L12 14.6l-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z"/>'],
+    "anit": ['<path d="M4 9l8-5 8 5z"/>', '<path d="M6.5 12.5v4.5M12 12.5v4.5M17.5 12.5v4.5"/>', '<path d="M4 20.5h16"/>'],
     # --- Paneller ve kipler ---
     "teknoloji": ['<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3"/>', '<path d="M7.5 15h9"/>'],
     "siralama": ['<path d="M5 20V12M12 20V6M19 20v-5"/>', '<path d="M3 20h18"/>'],

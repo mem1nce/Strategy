@@ -789,6 +789,7 @@ static func _bildirim_turu(metin: String) -> Array:
 	# Her kural: Türkçe anahtar, İngilizce anahtar (bkz. data/translation_en.json), simge, renk.
 	for kural: Array in [
 			["başarım açıldı", "achievement unlocked", "basarim", ArayuzTemasi.VURGU],  # metin-degil
+			["artık senin:", "is now yours:", "anit", ArayuzTemasi.BASARI],  # metin-degil
 			["görev tamamlandı", "mission complete", "gorev", ArayuzTemasi.VURGU],  # metin-degil
 			["petrol krizi", "oil crisis", "petrol", ArayuzTemasi.TEHLIKE],  # metin-degil
 			["durgunluk", "recession", "ticaret", ArayuzTemasi.TEHLIKE],  # metin-degil
@@ -829,9 +830,10 @@ func teknolojiyi_goster(seviyeler: Dictionary, suren: Dictionary) -> void:
 	_teknoloji_paneli.goster(seviyeler, suren)
 
 
-## Oyuncunun ülke bonusuna göre tümen fiyatlarını ve araştırma sürelerini panellere yazar.
-func oyuncu_fiyatlarini_ayarla(tumen_fiyatlari: Dictionary, arastirma_sure_carpani: float) -> void:
-	_tumen_secim_paneli.fiyatlari_ayarla(tumen_fiyatlari)
+## Oyuncunun ülkesine göre tümen fiyatlarını, sürelerini (bkz. TumenSecimPaneli.tumenleri_ayarla) ve
+## araştırma sürelerini panellere yazar.
+func oyuncu_fiyatlarini_ayarla(tumenler: Dictionary, arastirma_sure_carpani: float) -> void:
+	_tumen_secim_paneli.tumenleri_ayarla(tumenler)
 	_teknoloji_paneli.sure_carpani = arastirma_sure_carpani
 
 

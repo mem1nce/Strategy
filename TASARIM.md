@@ -328,13 +328,15 @@ Menü kapanınca (Yeni oyun ya da Devam et) aşağıdaki ülke seçimi akışı 
 
 - Başlıkta bayrak, ad ve rozetler ("Başkent", "Senin", "Savaşta"…), sağda ×.
 - Solda karolar: nüfus, ülkenin GSYH'si, birlikler, arazi, komşu ülkeler (kara ve deniz komşusu
-  **ülke** sayıları; `Dunya.komsu_ulkeler()`), altta ülkenin bonusu. Sağda eylem düğmeleri.
+  **ülke** sayıları; `Dunya.komsu_ulkeler()`), bölgede özgün bina varsa kartı (8p), altta ülkenin
+  bonusu. Sağda eylem düğmeleri.
 - **Komşu ülkeler karosuna** dokununca seçili bölgenin ülkesine kara komşusu olan ülkeler bütün
   topraklarıyla yeşil-turkuaz, yalnızca deniz yoluyla komşu olanlar turuncu boyanır; tekrar basınca
   kapanır. Açıkken başka bölge seçilirse vurgu yeni bölgeye geçer.
 - Kendi tümenlerinin olduğu bölgede sayfa **"Ordu"** sekmesiyle açılır (tümenler seçilidir, haritada
   hedefe dokunmak yürütür); **"Bölge"** sekmesi bölgenin bilgisini ve inşa düğmelerini gösterir.
-- Ülke seçilmeden önce sayfa ülkenin kendisini gösterir: nüfus, sanayi ve ordu çubukları.
+- Ülke seçilmeden önce sayfa ülkenin kendisini gösterir: nüfus, sanayi ve ordu çubukları, özgün birimi
+  ve özgün binası (8p).
 
 **Kenarlar**
 
@@ -518,7 +520,7 @@ oynanır.
 |---|---|---|
 | Ekonomi hızı (`ekonomi_hizi`) | Yavaş ×0,5 · **Normal** · Hızlı ×2 | Herkesin sanayi geliri çarpılır |
 | Savaş sıklığı (`savas_sikligi`) | Az ×0,4 · **Normal** · Çok ×2,5 | Yapay zekânın savaş ilanı olasılığı çarpılır |
-| Eşit başlangıç (`esit_baslangic`) | **Kapalı** · Etkin | Her ülke 3 piyade tümeniyle (başkentinde) ve dünyanın ortanca hazinesiyle başlar; senaryodan sonra uygulanır |
+| Eşit başlangıç (`esit_baslangic`) | **Kapalı** · Etkin | Her ülke 3 piyade tümeniyle (başkentinde) ve dünyanın ortanca hazinesiyle başlar; başlangıçta özgün tümen olmaz (8p); senaryodan sonra uygulanır |
 | Barış (`baris`) | **Olağan** · Yok | Kimse barış yapamaz; savaşlar yalnızca teslimle biter (barış panelinde "Reddeder" ve nedeni) |
 
 - **Başarımlar:** varsayılandan farklı en az bir kural varsa o oyunda başarım açılmaz. Kurallar
@@ -595,9 +597,10 @@ bölgeyi fırçanın ülkesine verir.
   isyan ve zafer buna göre). Bölgenin sanayisi değişmez: taban sanayi, bölgenin özgün ülkesinin
   (`Bolge.koken`, id öneki) verisinden hesaplanır. Ülkelerin nüfus ve GSYH'si ev sahipliğine göre
   yeniden toplanır; başkentini kaybeden ülkenin başkenti en kalabalık bölgesine geçer. Bölgedeki
-  tümenler yeni sahibe geçer. Kendi ülkenin hazinesi, gelirinin başlangıç günü kadarıdır.
-- **Kayıt:** kendi ülkenin tanımı ve düzenlenmiş bölgeler (bölge → ev sahibi) kayıtta saklanır;
-  yüklemede her şey bundan yeniden hesaplanır.
+  tümenler yeni sahibe geçer. Kendi ülkenin hazinesi, gelirinin başlangıç günü kadarıdır. Düzenleme
+  bitince özgün birim ve binalar yeniden dağıtılır; kendi ülkenin de ikisi vardır (8p).
+- **Kayıt:** kendi ülkenin tanımı, düzenlenmiş bölgeler (bölge → ev sahibi) ve özgün başkentinde
+  olmayan ülkelerin başkenti kayıtta saklanır; yüklemede her şey bundan yeniden hesaplanır.
 - **Başarımlar:** düzenlenmiş haritada başarım açılmaz (özel kurallardaki gibi).
 
 ## 6. Zaman
@@ -645,7 +648,8 @@ vardır (`sim/birlik_turleri.gd`, sayılar data/balance.json → "birlik_turleri
 - **Başlangıçta tür dağılımı:** kişi başı GSYH `ordu.kisi_basi_gsyh_alt` (2 000 $) ile
   `kisi_basi_gsyh_ust` (50 000 $) arasında `agir_pay_asgari` (%10) ile `agir_pay_azami`
   (%50) arasında bir "ağır tümen" (zırhlı + topçu) payı verir; zengin ülkenin zırhlı ve
-  topçusu daha çoktur. Ağır tümenler zırhlı ve topçu arasında dönüşümlü dağıtılır.
+  topçusu daha çoktur. Ağır tümenler zırhlı ve topçu arasında dönüşümlü dağıtılır. Başkentteki
+  tümenlerden biri ülkenin özgün birimidir (8p).
 - **Yerleşim:** tümenler başkent bölgesine ve kara sınırı olan (başka ülkeye komşu) bölgelere
   sırayla dağıtılır; sınır bölgesi yoksa (ör. ada ülkesi) hepsi başkente yerleşir.
 - **Gösterim:** aynı bölgedeki bütün tümenler haritada tek bir kutu olarak görünür; kutu
@@ -1125,6 +1129,84 @@ Her ülkenin iki politikası vardır; başlangıçta ikisi de ortadaki (olağan)
   da sahibi teslim olunca ağ silinir. Sis kapalıyken de kurulabilir ama etkisi görünmez.
 - **Kayıt:** ağlar ve dolulukları kayıtta saklanır.
 
+## 8p. Özgün birimler ve binalar
+
+`sim/ozgun.gd` (Ozgun, `Oyun.ozgun`). Her ülkenin (176 ülke ve oyuncunun kurduğu ülke, 5f) kendine özgü
+bir **birimi** ve bir **binası** vardır: adı, görünüşü ve üstünlüğü yalnızca onundur. Kimin nesi olduğu
+data/national.json'da, bütün sayılar data/balance.json → "ozgun"dadır. İçerik coğrafyadan, tarihten ve
+gündelik kültürden gelir. Tek tek kişiler, siyasi semboller ve başka oyunların içeriği kullanılmaz; tarihî
+tapınak, cami ve kiliseler yalnızca ülkenin bilinen yapıları olarak yer alır.
+
+**Özgün birim** bir tümendir (`Birlik.ozgun`). Türü piyade, zırhlı ya da topçudur; bakımı, hızı ve
+üstünlük üçgeni türününkidir. Ayrıca:
+
+- Bütün özgün tümenler `guc_payi` (+%10) fazla hasar verir ve ülkenin **özelliğini** taşır:
+
+| Özellik | Etkisi |
+|---|---|
+| dag, col | dağda / çölde hasar +%30 |
+| kiyi | denizden ve nehirden saldırıda ceza almaz |
+| hizli | %40 daha hızlı yürür (karışık yığın yine en yavaşının hızıyla gider) |
+| vurucu, savunan | saldırırken / savunurken hasar +%20 |
+| dayanikli | muharebede %20 az kayıp |
+| tutumlu | bakımı %50 ucuz |
+| kidemli | 60 tecrübeyle (Usta) kurulur |
+| cabuk | takviyeyi iki kat hızlı alır |
+| kendine_yeter | ikmalsizken güç kaybetmez |
+| duzen | isyanı üç kat hızlı bastırır |
+| yurt | ev sahibi olduğu bölgeyi savunurken hasar +%25 |
+| kusatma | saldırırken bölgenin tahkimat seviyesi başına hasar +%15 |
+| avci | üstün olduğu türe karşı üstünlük payı +%30 |
+
+- **Başlangıç:** her ülke başkentinde bir özgün tümenle başlar; ordunun büyüklüğü ve tür dağılımı
+  değişmez (o türden bir tümen onun yerine geçer).
+- **Kurmak:** "Tümen kur" penceresinde ilk kart; fiyatı türününkinin `maliyet_carpani` (×1,5), süresi
+  `sure_carpani` (×1,25) katıdır. Aynı anda en çok `taban_sinir` + bölge sayısı / `bolge_basina`
+  (2 + bölge / 8), `azami_sinir`i (8) geçmeyecek kadar olabilir; kuyruktakiler de sayılır. Toprak
+  kaybedip sınırın altına düşen ülkenin tümenleri kalır, yenisi kurulamaz.
+- **Bölmek:** tek özgün tümen bölününce yeni yarısı, sınır dolmadıysa özgün olur.
+
+**Özgün bina** bir bölgede durur (`Bolge.ozgun_bina`: binanın ülkesi, `Bolge.ozgun_seviye`: 1-3).
+Seviyesi × değer kadar katkıyı **bölgenin o anki sahibi** alır: şehri alan binanın katkısını da alır.
+
+| Etki | Seviye başına | Etki | Seviye başına |
+|---|---|---|---|
+| gelir | sanayi geliri +%3 | bakim | ordu bakımı −%3 |
+| ticaret | anlaşma geliri +%5 | fabrika | fabrika maliyeti −%5 |
+| istikrar | istikrar hedefi +3 | hiz | yürüyüş +%5 |
+| arastirma | araştırma süresi −%4 | petrol, maden | üretim +%10 |
+| insan_gucu | asker sınırı +%5 | filo | filo maliyeti −%7 |
+| savunma | kendi toprağında savunma +%4 | takviye | günlük takviye +1 |
+| tumen_maliyeti | tümen maliyeti −%3 | insaat | yapıların süresi −%8 |
+| tumen_suresi | tümen süresi −%7 | tecrube | yeni tümenler +9 tecrübeyle |
+
+- Aynı etkiden birden çok bina toplanır; toplam, en yüksek seviyeli `azami_kat` (2) binanınkini geçmez.
+- **Geliştirmek:** inşa kuyruğunda bir iştir (`InsaIsi.Tur.OZGUN_BINA`; maden tüketir). n. seviyenin
+  bedeli (`taban_maliyet` 60 + `gelir_gun` 8 × günlük gelir) × (n − 1), süresi `sure_saat` (480) ×
+  (n − 1). Bedel gelirle büyüdüğü için küçük ülke de geliştirebilir.
+- **El değiştirme:** bina bir seviye düşer (1'in altına inmez, yıkılmaz). Oyuncu böyle bir şehri alınca
+  bildirim gelir.
+- **Yapay zekâ:** kuracağı tümen özgün biriminin türündense `birim.yz_olasilik` ile onu kurar (sınır
+  dolduysa sıradanını); barıştayken `bina.yz_olasilik` zarıyla, hazinesi bedelin `yz_hazine_kati` katıysa
+  elindeki en düşük seviyeli binayı geliştirir. Tümen terhis ederken özgünleri sona bırakır. Saldırmadan
+  önce savunan özgün tümenleri gerçek güçleriyle sayar.
+- **Kendi ülken (5f):** birimi "Kurucu Muhafızlar", binası "Kuruluş Anıtı"dır. Anıt başkentine dikilir;
+  orada zaten bir ülkenin binası varsa o kalır, anıt binası olmayan en kalabalık bölgesine gider.
+- **Arayüz:** ülke seçiminde iki kart (3B resim, ad, etkisi); bölge sayfasında bina kartı, seninse
+  "Geliştir" düğmesi; ordu sayfasında özgün tümenin karosu ve açıklaması; tümen kartında altın yıldız;
+  üretim göstergesinde adı. Ortak bileşen `OzgunKarti` (STIL.md).
+- **Harita:** ikisinin de kendi 3B modeli vardır (10d-1). Modeller görünmüyorken (harita uzaktayken ya da
+  3B modeller kapalıyken) adı yazılan bölgenin yanında, yer varsa, altın anıt simgesi çıkar.
+- **Kayıt:** tümenin ve kuyruktaki işin özgün olduğu, binanın 1'den büyük seviyesi. Bu bölümden önceki
+  kayıtlar açılır: tümenleri sıradandır, binalar 1. seviyededir.
+
+**Yeni içerik eklemek:** data/national.json'daki kaydın `birim` (`ad`, `tur`, `ozellik`, `gorunum`) ve
+`bina` (`ad`, `etki`, `bolge`; yoksa başkent, `gorunum`) alanları değiştirilir; adın İngilizcesi
+data/translation_en.json'a yazılır. `gorunum`un seçenekleri `gorsel/ozgun_birim_modeli.gd` başında,
+binaların kalıpları `gorsel/ozgun_anit_modelleri.gd`, `ozgun_yapi_modelleri.gd` ve
+`ozgun_tesis_modelleri.gd`'deki işlev adlarıdır. `tests/sim/ozgun_testi.gd` ad ve görünüşlerin
+birbirinden farklı ve geçerli olduğunu denetler.
+
 ## 9. Ekonomi
 
 Tek para birimi **hazine**dir (`Oyun.hazineler`). Günlük bütçe `sim/ekonomi.gd`'dedir; sayılar
@@ -1323,7 +1405,8 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
 - **Tümen türü:** taban ağırlıklarla (`yapay_zeka.tur_agirliklari`: piyade 0,45, zırhlı 0,3,
   topçu 0,25) rastgele seçilir; komşu ülkelerin toplamda en çok kullandığı türe üstün gelen
   türün ağırlığı `karsi_tur_bonusu` (+%60) artar. Seçilen türün parası yetmiyorsa ucuz bir
-  türe geçmez, para birikene kadar bekler (yoksa piyade hep önce alınıyordu).
+  türe geçmez, para birikene kadar bekler (yoksa piyade hep önce alınıyordu). Seçilen tür özgün
+  biriminin türüyse bazen onu kurar; özgün binasını da geliştirir (8p).
 - **Araştırma:** araştırması yoksa günde `arastirma_olasiligi` (×0,3) olasılıkla en geride
   kalan dalda bir sonraki seviyeye başlar.
 - **Tahkimat:** günde `tahkimat_olasiligi` (×0,08) olasılıkla başkentini ya da savaştığı bir
@@ -1332,7 +1415,8 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   düşman tümeni olmayan kendi bölgelerinden yürütür; başkentteki tümenler hiç saldırmaz):
   - **Hedef sırası:** savaştığı ülkelerin kendi bölgelerine komşu bölgeleri şu sırayla ele
     alınır: düşman başkenti, savunmasız bölgeler, sonra sanayisi yüksek olanlar.
-  - **Savunma gücü:** hedefteki yabancı tümenlerin gücü × arazi (dağ) × tahkimat çarpanı.
+  - **Savunma gücü:** hedefteki yabancı tümenlerin gücü (özgünler kendi çarpanlarıyla; 8p) × arazi (dağ)
+    × tahkimat çarpanı.
   - **Birleşik saldırı:** hedefe komşu kendi bölgelerindeki yığınlar, güçlüden zayıfa, toplamı
     savunmanın `yapay_zeka.saldiri_esigi` (×2,0) katına ulaşana kadar eklenir (nehir ardından
     gelen yığın ×0,8 sayılır); ulaşırsa hepsi birlikte yürür, ulaşamazsa hiçbiri yürümez. Her
@@ -1473,6 +1557,14 @@ sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
   seviyesi kadar kuleli (1-3) kale. Duvarlar taş, çatı ve bayraklar bölge sahibinin rengindedir.
   Fabrika ve kale, 2B işaretleri gibi savaş sisine uyar ve binalar görünürken o 2B işaretlerin
   yerini alır. Sayısal bilgi bölge panelindedir.
+- **Özgün birim ve binalar** (8p): her ülkenin kendi modeli vardır (177 birim, 177 bina). Modeller
+  data/national.json'daki tariften kurulur (`gorsel/ozgun_birim_modeli.gd`: gövde kalıbı, başlık, silah,
+  ek, eşya, renkler; `gorsel/ozgun_*_modelleri.gd`: binaların kalıpları). Renkler köşelere yazılır, model
+  tek yüzeydir (`gorsel/model_tezgahi.gd`). Birimler altın kenarlı, ülke renginde yuvarlak kaidede,
+  binalar altın kenarlı dört köşe kaidede durur; bina 2. ve 3. seviyede kaidesinin köşesine altın sancak
+  alır. Bölgede özgün tümen varsa modeli hep görünür (muharebede ve yürürken de). Model ilk görünmesinde
+  kurulur (`gorsel/ozgun_modeller.gd` saklar); kare takılmasın diye karede en çok `KURMA_SURESI_US`
+  kadar kurulur, o ana dek birim türünün sıradan modeliyle durur.
 - Ayarlar → **"3B modeller: Açık / Kapalı"** (haritadakiler). "Animasyonlar: Azaltılmış" modelleri durdurur.
 
 ## 10e. Android
@@ -1673,7 +1765,8 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
 
 - **Ne kaydedilir** (`Oyun.kaydet_icin_veri()`): oyuncunun ülkesi; değişmiş bölgeler
   (sahip, işgal saati, fabrika sanayisi — hiç değişmemiş bölgeler yer kaplamasın diye
-  atlanır; tahkimat da burada); bütün tümenler (türleriyle); savaşlar (ilan saatleriyle);
+  atlanır; tahkimat ve özgün binanın seviyesi de burada); bütün tümenler (türleriyle, özgün
+  olanlar işaretli); savaşlar (ilan saatleriyle);
   hazineler; inşa kuyrukları; teknoloji seviyeleri ve süren araştırmalar.
   Zaman durumu (`Zaman.durumu_al()`) ayrıca eklenir; `KayitYoneticisi` Zaman autoload'ına
   bağlı olmasın diye bu, çağıran taraftan (main.gd) parametre olarak verilir.
@@ -1787,7 +1880,8 @@ tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 | `sim/birlik_turleri.gd` | Tümen türlerinin sayıları ve üstünlük üçgeni |
 | `sim/teknoloji.gd` | Teknoloji dalları, seviyelerin maliyeti, süresi ve etkisi |
 | `sim/ordu_kurucu.gd` | Ülkelerin başlangıç ordusunu üretir |
-| `sim/insa_isi.gd` | İnşa kuyruğundaki tek bir iş: tümen (türüyle), fabrika ya da tahkimat |
+| `sim/insa_isi.gd` | İnşa kuyruğundaki tek bir iş: tümen (türüyle), fabrika, tahkimat, yol, özgün bina… |
+| `sim/ozgun.gd` | Özgün birimler ve binalar: veri, özellikler, sınır, bina katkıları |
 | `sim/kayit_yoneticisi.gd` | Oyun durumunu user:// altına JSON olarak kaydeder/yükler |
 | `sim/takvim.gd` | Saat sayısını tarihe çevirir |
 | `sim/zaman.gd` | Zaman yöneticisi (autoload `Zaman`) |
@@ -1795,6 +1889,9 @@ tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 | `gorsel/kara`, `sinir`, `cerceve`, `nehir.gdshader` | Dolgu; sabit kalınlıkta sınır, çerçeve ve nehir çizgileri |
 | `gorsel/harita_gorunumu.gd` | Zemini yönetir; adları, tümen kartlarını ve işaretleri çizer |
 | `gorsel/harita_kamerasi.gd` | Kaydırma, yakınlaştırma, dokunuşu ayırma, ülkeye odaklanma |
+| `gorsel/model_katmani.gd`, `model_atolyesi.gd`, `model_resmi.gd` | Haritadaki 3B modeller, sıradan modellerin kuruluşu, arayüzdeki resimleri |
+| `gorsel/model_tezgahi.gd`, `doga_modelleri.gd` | Renkli parçalardan tek yüzeyli model kurar; ağaç, dağ, hayvan gibi parçalar |
+| `gorsel/ozgun_birim_modeli.gd`, `ozgun_bina_modeli.gd`, `ozgun_anit/yapi/tesis_modelleri.gd`, `ozgun_modeller.gd` | Özgün birim ve bina modelleri ve deposu |
 | `arayuz/arayuz.gd` | Oyun içi arayüzün kökü: yerleşim, ortadaki paneller, iletiler |
 | `arayuz/ust_cubuk.gd`, `arac_sutunu.gd` | Üst çubuk, sağ kenardaki düğmeler |
 | `arayuz/alt_panel.gd` | Alt sayfanın temeli; `bolge_paneli`, `birlik_paneli`, `filo_paneli`, `gecit_paneli` |
@@ -1857,6 +1954,7 @@ istenen aşama yapılır.
 | 7r | ✅ | **İlk 10 dakika** | Rehberde ilk hedef önerisi, parlayan bölge, "İlk zafer" (bkz. 10e-1) |
 | 7s | ✅ | **İngilizce** | Türkçe / English seçimi, çeviri dosyası, İngilizce ülke ve şehir adları (bkz. 10g) |
 | 7u | ✅ | **Modernizasyon** | Ayrıntılı harita (1:50 milyon), göller; el değiştirmede yalnızca birkaç pikseli yazan çizim; yeni tasarım dili, menüler, el kitabı, onay pencereleri, uygulama simgesi, kare hızı ayarı; kurallar değişmedi (bkz. 2, 3, 5, STIL.md) |
+| 7v | ✅ | **Özgün birimler ve binalar** | Her ülkenin kendine özgü seçkin tümeni ve şehrindeki yapısı: ad, 3B model, üstünlük, geliştirme, YZ'nin kullanması (bkz. 8p) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

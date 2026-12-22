@@ -8,6 +8,10 @@ extends Sprite2D
 ## Bir yer: {"tur": model adı, "konum": harita noktası, "kayma": ekran pikseli, "renk": Color,
 ## "yan": yana kayma (model birimi; yoksa 0), "aci": baktığı yön (radyan), "yuruyor": bool, "ates": bool,
 ## "olcek": ek büyüklük (yoksa 1)}.
+##
+## Özgün birim ve binalar (TASARIM 8p) ülkeye özeldir: "birim:TUR" ve "bina:TUR:2" (seviye). Modeli ilk
+## görünmesinde kurulur; kare takılmasın diye karede yalnızca KURMA_SURESI_US kadarı kurulur, o ana dek
+## yerdeki "yedek" model (birimin türü) durur, yedeği yoksa hiçbir şey çizilmez.
 
 const TURLER: Array[String] = ["piyade", "zirhli", "topcu", "gemi", "ucak", "alev",
 	"baskent", "fabrika", "liman", "kale_1", "kale_2", "kale_3"]
@@ -34,12 +38,17 @@ const UCAK_HIZI: float = 0.9
 const UCAK_YATISI: float = 0.4
 ## Uçaklar kameraya bu kadar yakın durur ki yerdeki modellerin içinden geçmesin.
 const UCAK_ONE_PAYI: float = 400.0
+const KURMA_SURESI_US: int = 4000
+const OZGUN_BIRIM: String = "birim:"
+const OZGUN_BINA: String = "bina:"
 
 var _dunya: Dunya = null
 var _oyun: Oyun = null
 var _tuval: SubViewport = null
 var _kamera: Camera3D = null
 var _aglar: Dictionary[String, MultiMesh] = {}
+## Modeli kurulmayı bekleyen özgün adlar -> ülke rengi.
+var _kurulacaklar: Dictionary[String, Color] = {}
 var _merkez: Vector2 = Vector2.ZERO
 var _yakinlik: float = 1.0
 var _ekran: Vector2 = Vector2.ONE
@@ -57,23 +66,27 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	add_child(_tuval)
 	_kamera = ModelAtolyesi.kamera_ve_isik_ekle(_tuval)
 	for tur: String in TURLER:
-		var ag: MultiMesh = MultiMesh.new()
-		ag.transform_format = MultiMesh.TRANSFORM_3D
-		ag.use_colors = true
-		ag.mesh = ModelAtolyesi.model(tur)
-		var dugum: MultiMeshInstance3D = MultiMeshInstance3D.new()
-		dugum.multimesh = ag
-		# Örnekler bütün ekrana dağılır; kırpma kutusu elle hesaplanmaz.
-		dugum.custom_aabb = AABB(Vector3.ONE * -ModelAtolyesi.KAMERA_UZAKLIGI,
-				Vector3.ONE * ModelAtolyesi.KAMERA_UZAKLIGI * 2.0)
-		_tuval.add_child(dugum)
-		_aglar[tur] = ag
+		_ag_ekle(tur, ModelAtolyesi.model(tur))
 	texture = _tuval.get_texture()
 	# Saydam SubViewport'un renkleri alfa ile önceden çarpılmıştır.
 	var karisim: CanvasItemMaterial = CanvasItemMaterial.new()
 	karisim.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	material = karisim
 	hide()
+
+
+func _ag_ekle(tur: String, model: ArrayMesh) -> void:
+	var ag: MultiMesh = MultiMesh.new()
+	ag.transform_format = MultiMesh.TRANSFORM_3D
+	ag.use_colors = true
+	ag.mesh = model
+	var dugum: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	dugum.multimesh = ag
+	# Örnekler bütün ekrana dağılır; kırpma kutusu elle hesaplanmaz.
+	dugum.custom_aabb = AABB(Vector3.ONE * -ModelAtolyesi.KAMERA_UZAKLIGI,
+			Vector3.ONE * ModelAtolyesi.KAMERA_UZAKLIGI * 2.0)
+	_tuval.add_child(dugum)
+	_aglar[tur] = ag
 
 
 func acik_mi() -> bool:
@@ -106,6 +119,15 @@ func denizi_ayarla(yerler: Array[Dictionary]) -> void:
 
 
 func _process(_delta: float) -> void:
+	if not _kurulacaklar.is_empty() and acik_mi():
+		var son: int = Time.get_ticks_usec() + KURMA_SURESI_US
+		for tur: String in _kurulacaklar.keys():
+			_ozgun_modeli(tur, _kurulacaklar[tur])
+			_kurulacaklar.erase(tur)
+			if Time.get_ticks_usec() >= son:
+				break
+		guncelle()
+		return
 	# Uçaklar oyun akarken daire çizer.
 	if _oyun != null and acik_mi() and not Zaman.durdu and not Ayarlar.animasyonlar_azaltilmis \
 			and not _oyun.hava.kanatlar.is_empty():
@@ -121,11 +143,11 @@ func guncelle() -> void:
 		for yer: Dictionary in _binalar + _kara + _deniz:
 			_yeri_ekle(yer, ornekler)
 		_ucaklari_ekle(ornekler)
-	for tur: String in TURLER:
+	for tur: String in _aglar:
 		var liste: Array = ornekler.get(tur, [])
 		var ag: MultiMesh = _aglar[tur]
 		if ag.instance_count < liste.size():
-			ag.instance_count = maxi(16, liste.size() * 2)
+			ag.instance_count = maxi(16 if TURLER.has(tur) else 2, liste.size() * 2)
 		ag.visible_instance_count = liste.size()
 		for i: int in liste.size():
 			ag.set_instance_transform(i, liste[i][0])
@@ -145,23 +167,63 @@ func _yer(konum: Vector2, kayma: Vector2) -> Vector3:
 	return _kamera.basis.x * ekranda.x - _kamera.basis.y * ekranda.y
 
 
+## Özgün adın ("birim:TUR", "bina:TUR:2") modeli; yoksa kurulur (birkaç milisaniye).
+static func _ozgun_modeli(tur: String, renk: Color) -> ArrayMesh:
+	var parcalar: PackedStringArray = tur.split(":")
+	if tur.begins_with(OZGUN_BIRIM):
+		return OzgunModeller.birim(parcalar[1], renk)
+	return OzgunModeller.bina(parcalar[1], int(parcalar[2]))
+
+
+## Özgün model çizilebilir mi? Değilse kurulma sırasına girer.
+func _ozgun_hazir_mi(tur: String, renk: Color) -> bool:
+	var parcalar: PackedStringArray = tur.split(":")
+	var hazir: bool = OzgunModeller.birim_hazir_mi(parcalar[1], renk) if tur.begins_with(OZGUN_BIRIM) \
+			else OzgunModeller.bina_hazir_mi(parcalar[1], int(parcalar[2]))
+	if not hazir:
+		_kurulacaklar[tur] = renk
+		return false
+	var model: ArrayMesh = _ozgun_modeli(tur, renk)
+	if not _aglar.has(tur):
+		_ag_ekle(tur, model)
+	elif _aglar[tur].mesh != model:
+		_aglar[tur].mesh = model  # Ülke rengi (harita teması) değişti.
+	return true
+
+
 func _yeri_ekle(yer: Dictionary, ornekler: Dictionary[String, Array]) -> void:
 	var tur: String = yer["tur"]
+	var renk: Color = yer["renk"]
+	var adimli: bool = tur == "piyade"
+	var namlu: Vector3 = NAMLU_UCU.get(tur, Vector3.ZERO)
+	if tur.begins_with(OZGUN_BIRIM) or tur.begins_with(OZGUN_BINA):
+		if _ozgun_hazir_mi(tur, renk):
+			var gorunum: Dictionary = {}
+			if tur.begins_with(OZGUN_BIRIM):
+				gorunum = Ozgun.birim_gorunumu(tur.get_slice(":", 1))
+			adimli = not gorunum.is_empty() and OzgunBirimModeli.adimli_mi(gorunum)
+			namlu = OzgunBirimModeli.namlu_ucu(gorunum) if not gorunum.is_empty() else Vector3.ZERO
+			renk = Color.WHITE  # Renkleri modelin içindedir.
+		else:
+			tur = str(yer.get("yedek", ""))
+			if tur == "":
+				return
 	var olcek: float = _olcek() * float(yer.get("olcek", 1.0))
 	var yon: Basis = Basis(Vector3.UP, float(yer["aci"]))
 	var konum: Vector3 = _yer(yer["konum"], yer["kayma"] + Vector2(float(yer.get("yan", 0.0)) * olcek, 0.0))
 	var sn: float = Time.get_ticks_msec() / 1000.0
 	var canli: bool = not Ayarlar.animasyonlar_azaltilmis and not Zaman.durdu
-	if bool(yer.get("yuruyor", false)) and canli and tur == "piyade":
+	if bool(yer.get("yuruyor", false)) and canli and adimli:
 		konum += Vector3.UP * absf(sin(sn * ADIM_HIZI)) * ADIM_YUKSEKLIGI * olcek
 	if bool(yer.get("ates", false)) and canli:
 		# İki taraf sırayla ateş etsin diye an, baktığı yöne göre kayar.
 		var an: float = fmod(sn + (0.0 if cos(float(yer["aci"])) > 0.0 else ATES_ARALIGI_SN * 0.5), ATES_ARALIGI_SN)
 		if an < ATES_SURESI_SN:
 			konum -= yon.x * GERI_TEPME * olcek
-			var uc: Vector3 = konum + yon * (NAMLU_UCU.get(tur, Vector3.ZERO) as Vector3) * olcek
-			_ornek(ornekler, "alev", Transform3D(yon.scaled(Vector3.ONE * olcek), uc), Color.WHITE)
-	_ornek(ornekler, tur, Transform3D(yon.scaled(Vector3.ONE * olcek), konum), yer["renk"])
+			if namlu != Vector3.ZERO:
+				_ornek(ornekler, "alev", Transform3D(yon.scaled(Vector3.ONE * olcek), konum + yon * namlu * olcek),
+						Color.WHITE)
+	_ornek(ornekler, tur, Transform3D(yon.scaled(Vector3.ONE * olcek), konum), renk)
 
 
 ## Görevdeki kanatlar: bölgenin üstünde, ülke başına bir uçak daire çizer.

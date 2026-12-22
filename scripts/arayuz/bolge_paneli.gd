@@ -4,10 +4,11 @@ extends AltPanel
 ##
 ## İki görünümü vardır (STIL.md):
 ## - Bölge görünümü: bayraklı başlık (bölge adı, başkent / ilişki rozetleri, ülke ve kıta),
-##   istatistik karoları, ülke bonusu ve sağda eylemler. "Komşular" karosu bir düğmedir: ülkenin
-##   komşularını haritada vurgular; sayıları haritadaki vurgu renkleriyle yazar.
+##   istatistik karoları, bölgede özgün bina varsa kartı (seninse "Geliştir" düğmesiyle), ülke bonusu ve
+##   sağda eylemler. "Komşular" karosu bir düğmedir: ülkenin komşularını haritada vurgular; sayıları
+##   haritadaki vurgu renkleriyle yazar.
 ## - Ülke seçimi (oyuncu henüz ülkesini seçmediyse): bayrak, ülke adı, nüfus / sanayi / ordu
-##   çubukları (dünyadaki en büyüğe göre) ve tek ana düğme "Bu ülkeyle oyna".
+##   çubukları (dünyadaki en büyüğe göre), özgün birim ve bina kartları ve tek ana düğme "Bu ülkeyle oyna".
 ## Her görünümde en çok bir düğme birincildir (vurgu renginde).
 
 ## "Bu ülkeyle oyna" düğmesine basıldığında, gösterilen bölgenin ülkesinin id'siyle yayılır.
@@ -20,8 +21,8 @@ signal savas_istendi(ulke_id: String)
 signal baris_istendi(ulke_id: String)
 ## "Hava görevi" (geri: false) ya da "Kanatları geri çağır" (geri: true) basıldı.
 signal hava_istendi(geri: bool)
-## "Tümen kur" ("tumen"), "Fabrika" ("fabrika"), "Tahkimat" ("tahkimat"), "Yol" ("yol") ya da
-## "Liman" ("liman") düğmesine basıldığında yayılır.
+## "Tümen kur" ("tumen"), "Fabrika" ("fabrika"), "Tahkimat" ("tahkimat"), "Yol" ("yol"), "Liman"
+## ("liman") ya da özgün binanın "Geliştir" ("ozgun_bina") düğmesine basıldığında yayılır.
 signal insa_istendi(tur: String)
 ## Yabancı ülkenin "Diplomasi" düğmesi basıldı (ittifak, pakt, ticaret, ambargo orada).
 signal diplomasi_istendi(ulke_id: String)
@@ -31,6 +32,7 @@ const OYNA_DUGMESI_BOYUTU: Vector2 = Vector2(330.0, 104.0)
 const BUYUK_BAYRAK_YUKSEKLIGI: float = 60.0
 const CUBUK_KAROSU_GENISLIGI: float = 270.0
 const KOMSU_KAROSU_BOYUTU: Vector2 = Vector2(300.0, 72.0)
+const GELISTIR_BOYUTU: Vector2 = Vector2(150.0, 96.0)
 
 var _ulke_id: String = ""
 var _ulke_adi: String = ""
@@ -52,6 +54,10 @@ var _cubuk_sirasi: HBoxContainer = null
 ## Seçim görünümündeki çubuklar: ad -> [ProgressBar, değer Label].
 var _cubuklar: Dictionary[String, Array] = {}
 var _bonus: Label = null
+## Ülke seçiminde birim ve bina, bölge görünümünde yalnızca bina kartı görünür.
+var _ozgun_sirasi: HBoxContainer = null
+var _ozgun_birim: OzgunKarti = null
+var _ozgun_bina: OzgunKarti = null
 
 var _oyna: Button = null
 ## Gösterilen bölge kıta seferinin dışında mı (TASARIM 5e): "Sefer dışı" rozeti, diplomasi yok.
@@ -70,6 +76,7 @@ func _ready() -> void:
 	sekmeleri_kur([["Ordu", "ordu"], ["Bölge", "alan"]], 1)
 	_karolari_kur()
 	_cubuklari_kur()
+	_ozgun_kartlarini_kur()
 	_bonus = _bonus_satiri()
 	_eylemleri_kur()
 
@@ -149,6 +156,24 @@ func _cubuklari_kur() -> void:
 		_cubuklar[tanim[0]] = [cubuk, deger]
 
 
+func _ozgun_kartlarini_kur() -> void:
+	_ozgun_sirasi = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	bilgi.add_child(_ozgun_sirasi)
+	_ozgun_birim = OzgunKarti.new()
+	_ozgun_sirasi.add_child(_ozgun_birim)
+	_ozgun_bina = OzgunKarti.new()
+	_ozgun_sirasi.add_child(_ozgun_bina)
+	_insa["ozgun_bina"] = InsaDugmeleri.dugme_olustur("ozgun_bina", insa_istendi, false, GELISTIR_BOYUTU)
+	_ozgun_bina.sira.add_child(_insa["ozgun_bina"])
+
+
+## Özgün binanın kartı; `ust` boşsa "Özgün bina · 1/3" yazar.
+func _binayi_goster(ulke_id: String, seviye: int, ust: String = "") -> void:
+	_ozgun_bina.goster(OzgunModeller.bina(ulke_id, seviye),
+			ust if ust != "" else Dil.m("Özgün bina · %d/%d") % [seviye, Ozgun.bina_azami_seviye()],
+			Ozgun.bina_adi(ulke_id), Ozgun.etki_metni(Ozgun.bina_etkisi(ulke_id), seviye))
+
+
 func _bonus_satiri() -> Label:
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
 	sira.add_child(Simgeler.dugum("yildiz_dolu", 24.0, ArayuzTemasi.VURGU))
@@ -217,6 +242,11 @@ func goster(bolge: Bolge, dunya: Dunya, oyna_dugmesi_gorunur: bool,
 		_arazi.deger_ayarla(_arazi_metni(dunya.arazi_turu(bolge.id)))
 		_isyan.deger_ayarla(Dil.m("%%%d") % ceili(bolge.isyan), ArayuzTemasi.TEHLIKE)
 		_isyan.visible = bolge.isyan > 0.0
+		_ozgun_birim.hide()
+		_ozgun_bina.visible = bolge.ozgun_bina != ""
+		if bolge.ozgun_bina != "":
+			_binayi_goster(bolge.ozgun_bina, bolge.ozgun_seviye)
+	_ozgun_sirasi.visible = _ozgun_birim.visible or _ozgun_bina.visible
 	_bonus.text = UlkeBonuslari.metin(ulke.id)
 	(_bonus.get_parent() as Control).visible = _bonus.text != ""
 	_oyna.visible = oyna_dugmesi_gorunur
@@ -255,6 +285,15 @@ func _secimi_doldur(ulke: Ulke, bolge: Bolge, ozet: Dictionary) -> void:
 	_cubugu_ayarla("nufus", float(ozet.get("nufus_orani", 0.0)), Bicim.nufus(ulke.nufus))
 	_cubugu_ayarla("sanayi", float(ozet.get("sanayi_orani", 0.0)), Dil.m("+%s/gün") % Bicim.kisa(float(ozet.get("sanayi", 0.0))))
 	_cubugu_ayarla("ordu", float(ozet.get("ordu_orani", 0.0)), Dil.adet("%d tümen", int(ozet.get("tumen", 0))))
+	_ozgun_birim.visible = Ozgun.birim_var_mi(ulke.id)
+	if _ozgun_birim.visible:
+		_ozgun_birim.goster(OzgunModeller.birim(ulke.id, HaritaPaleti.ulke_rengi(ulke)),
+				Dil.m("Özgün birim · %s") % BirlikTurleri.ad(Ozgun.birim_turu(ulke.id)),
+				Ozgun.birim_adi(ulke.id), Ozgun.ozellik_metni(Ozgun.birim_ozelligi(ulke.id)))
+	var bina: String = str(ozet.get("bina", ""))
+	_ozgun_bina.visible = bina != ""
+	if bina != "":
+		_binayi_goster(bina, 1, Dil.m("Özgün bina · %s") % str(ozet.get("bina_yeri", "")))
 
 
 func _cubugu_ayarla(cubuk: String, oran: float, metin: String) -> void:

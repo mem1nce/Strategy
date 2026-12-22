@@ -12,7 +12,7 @@
 				},
 				{
 					"baslik": "Ülkeni seç",
-					"metin": "Haritada bir bölgeye dokun, sonra \"Bu ülkeyle oyna\"ya bas. Her ülkenin küçük bir bonusu vardır; bölge panelinde yazar."
+					"metin": "Haritada bir bölgeye dokun, sonra \"Bu ülkeyle oyna\"ya bas. Her ülkenin küçük bir bonusu, özgün bir birimi ve özgün bir binası vardır; ülke kartında yazar."
 				},
 				{
 					"baslik": "Zaman",
@@ -83,6 +83,10 @@
 				{
 					"baslik": "Tümen türleri",
 					"metin": "Zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%50 fazla hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaştır."
+				},
+				{
+					"baslik": "Özgün birim",
+					"metin": "Her ülkenin kendine özgü seçkin bir tümeni vardır; biri başkentinde hazır bekler. \"Tümen kur\"da altın çerçevelidir: %50 pahalı, %10 güçlüdür ve kendi üstünlüğü vardır. Toprağın büyüdükçe daha çok kurabilirsin."
 				},
 				{
 					"baslik": "İnsan gücü",
@@ -218,6 +222,10 @@
 				{
 					"baslik": "İsyan",
 					"metin": "Ele geçirdiğin bölgede tümenin yoksa isyan çıkabilir. Tümen gönderip bastırmazsan bölge eski ülkesine döner."
+				},
+				{
+					"baslik": "Özgün bina",
+					"metin": "Her ülkenin bir şehrinde kendine özgü bir yapı durur ve ülkeye katkı verir. Bölgesine dokunup iki kez geliştirebilirsin. Şehri alan katkısını da alır; bina el değiştirince bir seviye düşer."
 				},
 				{
 					"baslik": "Politikalar",

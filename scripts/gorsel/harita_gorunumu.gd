@@ -140,6 +140,9 @@ const TAM_GUC: float = 100.0
 const TAHKIMAT_ISARETI_BOYUTU: float = 28.0
 const TAHKIMAT_ISARETI_RENGI: Color = Color("#C9D1DE")
 const FABRIKA_ISARETI_RENGI: Color = Color("#E6AE48")
+const OZGUN_ISARETI_RENGI: Color = Color("#F2CE7A")
+## Tümen kartındaki özgün birim yıldızı.
+const OZGUN_YILDIZ_BOYUTU: float = 22.0
 ## İsyandaki bölgenin adının sağındaki işaret (bkz. Istikrar).
 const ISYAN_ISARETI_RENGI: Color = Color("#E25B5B")
 ## Hava görevi olan bölgenin adının yanındaki uçak: oyuncununki altın, başkasınınki kırmızı.
@@ -164,6 +167,9 @@ const BINA_PAYI: float = 62.0
 const BINA_FILO_PAYI: float = 105.0
 const BINA_ARALIGI: float = 2.5
 const BINA_OLCEGI: float = 0.8
+## Özgün bina ötekilerden büyüktür ve sıranın ortasında durur.
+const OZGUN_BINA_OLCEGI: float = 1.05
+const OZGUN_BINA_GENISLIGI: float = 2.75
 const BINA_ACISI: float = -0.4
 ## Kutu için denenen yedek kat sayısı (her katta üst, sol ve sağ).
 const BIRLIK_YEDEK_KAT_SAYISI: int = 4
@@ -434,6 +440,7 @@ func _process(delta: float) -> void:
 ## Seçili harita temasını uygular: ülke ve deniz renkleri, kâğıt dokusu (bkz. HaritaPaleti).
 func temayi_uygula() -> void:
 	HaritaPaleti.temayi_uygula()
+	OzgunModeller.renkleri_unut()
 	_tema_renklerini_ver()
 	yenile()
 
@@ -937,7 +944,7 @@ func _modelleri_yerlestir(gorunen: Rect2, ozetler: Dictionary[String, Dictionary
 	_model_katmani.karayi_ayarla(yerler, _binalar)
 
 
-## Görünen bölgelerin binaları: kale, başkent, fabrika, liman sırasıyla yan yana (TASARIM 10d-1).
+## Görünen bölgelerin binaları: kale, başkent, özgün bina, fabrika, liman sırasıyla yan yana (TASARIM 10d-1).
 func _bina_yerleri(gorunen: Rect2) -> Array[Dictionary]:
 	var sonuc: Array[Dictionary] = []
 	if not _model_katmani.acik_mi():
@@ -955,6 +962,8 @@ func _bina_yerleri(gorunen: Rect2) -> Array[Dictionary]:
 			turler.append("kale_%d" % clampi(bolge.tahkimat, 1, 3))
 		if bolge.baskent:
 			turler.append("baskent")
+		if bolge.ozgun_bina != "":
+			turler.append("%s%s:%d" % [ModelKatmani.OZGUN_BINA, bolge.ozgun_bina, bolge.ozgun_seviye])
 		if bolge.fabrika_sanayisi > 0.0 and gorunur:
 			turler.append("fabrika")
 		if bolge.liman > 0:
@@ -964,25 +973,36 @@ func _bina_yerleri(gorunen: Rect2) -> Array[Dictionary]:
 		var renk: Color = ulke_rengi(_dunya.ulkeler[bolge.sahip])
 		var pay: float = BINA_PAYI + (YILDIZ_YARICAPI if bolge.baskent else 0.0) \
 				+ (BINA_FILO_PAYI if filolu.has(bolge.id) else 0.0)
-		for i: int in turler.size():
-			sonuc.append({"tur": turler[i], "konum": bolge.etiket, "renk": renk, "aci": BINA_ACISI,
-				"olcek": BINA_OLCEGI, "kayma": Vector2(0.0, pay),
-				"yan": (i - (turler.size() - 1) * 0.5) * BINA_ARALIGI})
+		var en: float = 0.0
+		for tur: String in turler:
+			en += OZGUN_BINA_GENISLIGI if tur.begins_with(ModelKatmani.OZGUN_BINA) else BINA_ARALIGI * BINA_OLCEGI
+		var x: float = -en * 0.5
+		for tur: String in turler:
+			var ozgun: bool = tur.begins_with(ModelKatmani.OZGUN_BINA)
+			var genislik: float = OZGUN_BINA_GENISLIGI if ozgun else BINA_ARALIGI * BINA_OLCEGI
+			var olcek: float = OZGUN_BINA_OLCEGI if ozgun else BINA_OLCEGI
+			sonuc.append({"tur": tur, "konum": bolge.etiket, "renk": renk, "aci": BINA_ACISI,
+				"olcek": olcek, "kayma": Vector2(0.0, pay), "yan": (x + genislik * 0.5) / olcek})
+			x += genislik
 	return sonuc
 
 
-## Bir ülkenin özetteki türlerinden en kalabalık `azami` tanesini yan yana dizer.
+## Bir ülkenin özetteki türlerinden `azami` tanesini yan yana dizer: önce özgün birimi, sonra en
+## kalabalık türler.
 func _modelleri_diz(yerler: Array[Dictionary], ozet: Dictionary, sahip: String, konum: Vector2, kayma: Vector2,
 		aci: float, azami: int, yuruyor: bool, ates: bool, yan: float = 0.0) -> void:
 	var sayilar: Dictionary = (ozet["turler"] as Dictionary).get(sahip, {})
 	var turler: Array = sayilar.keys()
-	turler.sort_custom(func(a: String, b: String) -> bool: return int(sayilar[a]) > int(sayilar[b]))
+	turler.sort_custom(func(a: String, b: String) -> bool:
+		var a_ozgun: bool = a.begins_with(ModelKatmani.OZGUN_BIRIM)
+		return a_ozgun if a_ozgun != b.begins_with(ModelKatmani.OZGUN_BIRIM) else int(sayilar[a]) > int(sayilar[b]))
 	turler = turler.slice(0, azami)
 	var ulke: Ulke = _dunya.ulkeler.get(sahip)
 	var renk: Color = ulke_rengi(ulke) if ulke != null else Color.GRAY
 	for i: int in turler.size():
-		yerler.append({"tur": turler[i], "konum": konum, "renk": renk, "aci": aci, "yuruyor": yuruyor, "ates": ates,
-			"kayma": kayma, "yan": yan + (i - (turler.size() - 1) * 0.5) * MODEL_ARALIGI})
+		yerler.append({"tur": turler[i], "yedek": Ozgun.birim_turu(sahip), "konum": konum, "renk": renk, "aci": aci,
+				"yuruyor": yuruyor, "ates": ates, "kayma": kayma,
+				"yan": yan + (i - (turler.size() - 1) * 0.5) * MODEL_ARALIGI})
 
 
 ## Her ülkenin adının yerini, açısını ve boyunu bulur (sahiplik her değiştiğinde).
@@ -1311,8 +1331,12 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 	var opaklik: float = _bolge_gorunurlugu()
 	if opaklik <= 0.0:
 		return
-	# 3B binalar görünürken kale ve fabrikanın 2B işaretleri çizilmez.
+	# 3B binalar görünürken kale, fabrika ve özgün binanın 2B işaretleri çizilmez.
 	var binalar: bool = _model_katmani.acik_mi()
+	# Yazılan adların ekrandaki yerleri; adlar bitince konacak özgün bina simgeleri: [bölge, adın yanındaki
+	# olası yerleri, opaklık].
+	var ad_alanlari: Array[Rect2] = []
+	var anitlar: Array[Array] = []
 	for i: int in _dunya.bolge_listesi.size():
 		var bolge: Bolge = _dunya.bolge_listesi[i]
 		var secili: bool = bolge.id == _secili_bolge
@@ -1320,15 +1344,16 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 			continue
 		var ad_gorunur: bool = secili or _yakinlik >= _bolge_adi_esigi[i]
 		var taban_y: float = YILDIZ_YARICAPI * 0.6 + BOLGE_ADI_BOYUTU if bolge.baskent else BOLGE_ADI_BOYUTU * 0.35
-		if ad_gorunur and not secili:
+		if ad_gorunur:
 			var genislik: float = _bolge_adi_genisligi[i]
 			var ad_alani: Rect2 = Rect2(bolge.etiket * _yakinlik + Vector2(-genislik * 0.5, taban_y - BOLGE_ADI_BOYUTU * 0.8),
 					Vector2(genislik, BOLGE_ADI_BOYUTU))
-			for kutu: Rect2 in kutu_alanlari:
-				if kutu.intersects(ad_alani):
-					ad_gorunur = false
-					break
+			ad_gorunur = secili or not _carpiyor_mu(ad_alani, kutu_alanlari)
+			if ad_gorunur:
+				ad_alanlari.append(ad_alani)
 		var fabrikali: bool = not binalar and bolge.fabrika_sanayisi > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
+		# Özgün bina simgesi yalnızca adı yazan bölgede: harita kalabalıklaşmasın.
+		var ozgun_binali: bool = not binalar and bolge.ozgun_bina != "" and ad_gorunur
 		var isyanda: bool = bolge.isyan > 0.0 and _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id)
 		var hava: Dictionary = _oyun.hava.bolgedeki_guc(bolge.id) if _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id) else {}
 		if not ad_gorunur and not bolge.baskent and bolge.tahkimat == 0 and not fabrikali and not isyanda \
@@ -1353,11 +1378,21 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 				fabrika_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * 0.85,
 						taban_y - BOLGE_ADI_BOYUTU * 0.35)
 			_harita_simgesi_ciz("fabrika", fabrika_yeri, Color(FABRIKA_ISARETI_RENGI, oge_opakligi), oge_opakligi)
+		# Adın sağındaki simgeler: fabrika, özgün bina (sağda yer yoksa ve boşsa solda), isyan.
+		var sagdaki: float = 0.85 + (1.3 if fabrikali else 0.0)
+		if ozgun_binali:
+			var yer: Vector2 = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * sagdaki,
+					taban_y - BOLGE_ADI_BOYUTU * 0.35)
+			var olasi: Array[Vector2] = [yer]
+			if bolge.tahkimat == 0 and hava.is_empty():
+				olasi.append(Vector2(-_bolge_adi_genisligi[i] * 0.5 - TAHKIMAT_ISARETI_BOYUTU * 0.85, yer.y))
+			anitlar.append([bolge, olasi, oge_opakligi])
+			sagdaki += 1.3
 		if isyanda:
-			# Adın (ve varsa fabrikanın) sağında; ad yoksa etiket noktasının solunda.
+			# Adın (ve sağındaki simgelerin) sağında; ad yoksa etiket noktasının solunda.
 			var isyan_yeri: Vector2 = Vector2(-TAHKIMAT_ISARETI_BOYUTU * 1.3, TAHKIMAT_ISARETI_BOYUTU)
 			if ad_gorunur:
-				isyan_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * (2.15 if fabrikali else 0.85),
+				isyan_yeri = Vector2(_bolge_adi_genisligi[i] * 0.5 + TAHKIMAT_ISARETI_BOYUTU * sagdaki,
 						taban_y - BOLGE_ADI_BOYUTU * 0.35)
 			_harita_simgesi_ciz("savas", isyan_yeri, Color(ISYAN_ISARETI_RENGI, oge_opakligi), oge_opakligi)
 		if not hava.is_empty():
@@ -1372,6 +1407,31 @@ func _bolge_adlarini_ciz(gorunen: Rect2, olcek: float, kutu_alanlari: Array[Rect
 			_yildiz_ciz(Vector2(0.0, -YILDIZ_YARICAPI * 0.6), oge_opakligi)
 		if ad_gorunur:
 			_yazi_ciz(bolge.ad, Vector2(-_bolge_adi_genisligi[i] * 0.5, taban_y), BOLGE_ADI_BOYUTU, oge_opakligi)
+	ad_alanlari.append_array(kutu_alanlari)
+	_ozgun_simgelerini_ciz(anitlar, ad_alanlari, olcek)
+
+
+## Özgün bina simgelerini bir ada ya da tümen kutusuna çarpmadıkları ilk olası yere çizer; yer yoksa
+## simge çizilmez (yakınlaşınca çıkar). `anitlar`: bkz. _bolge_adlarini_ciz.
+func _ozgun_simgelerini_ciz(anitlar: Array[Array], dolu_alanlar: Array[Rect2], olcek: float) -> void:
+	var boy: float = TAHKIMAT_ISARETI_BOYUTU + 4.0
+	for anit: Array in anitlar:
+		var bolge: Bolge = anit[0]
+		var opaklik: float = anit[2]
+		for yer: Vector2 in (anit[1] as Array[Vector2]):
+			var merkez: Vector2 = bolge.etiket * _yakinlik + yer
+			if _carpiyor_mu(Rect2(merkez - Vector2.ONE * boy * 0.5, Vector2.ONE * boy), dolu_alanlar):
+				continue
+			_cizim.draw_set_transform(bolge.etiket, 0.0, Vector2(olcek, olcek))
+			_harita_simgesi_ciz("anit", yer, Color(OZGUN_ISARETI_RENGI, opaklik), opaklik)
+			break
+
+
+static func _carpiyor_mu(alan: Rect2, dolu_alanlar: Array[Rect2]) -> bool:
+	for dolu: Rect2 in dolu_alanlar:
+		if dolu.intersects(alan):
+			return true
+	return false
 
 
 ## Yürüyen tümenlerin kaynak-hedef çizgisini çizer. Aynı yolu paylaşan tümenler tek
@@ -1491,10 +1551,13 @@ func _yuruyene_ekle(birlik: Birlik) -> void:
 	_ture_ekle(ozet, birlik)
 
 
-## Özetin "turler"i: ülke id'si -> {tür: tümen sayısı} (3B modeller için).
+## Özetin "turler"i: ülke id'si -> {model adı: tümen sayısı} (3B modeller için; özgün tümenin kendi
+## modeli vardır). "ozgun": özetteki özgün tümen sayısı (karttaki yıldız için).
 func _ture_ekle(ozet: Dictionary, birlik: Birlik) -> void:
 	var sayilar: Dictionary = (ozet["turler"] as Dictionary).get_or_add(birlik.sahip, {})
-	sayilar[birlik.tur] = int(sayilar.get(birlik.tur, 0)) + 1
+	var model: String = ModelKatmani.OZGUN_BIRIM + birlik.sahip if birlik.ozgun else birlik.tur
+	sayilar[model] = int(sayilar.get(model, 0)) + 1
+	ozet["ozgun"] = int(ozet.get("ozgun", 0)) + int(birlik.ozgun)
 
 
 ## Yürüyen tümen kutularını kaynakla hedef arasındaki yolda, geçen zamana göre kaydırarak
@@ -1524,12 +1587,15 @@ func _yuruyenleri_ciz(gorunen: Rect2, olcek: float) -> void:
 			_animasyon_suruyor = true
 
 
-## Kartın genişliği: iç boşluk + bayrak + bulunan her tür için simge + tümen sayısı + iç boşluk.
+## Kartın genişliği: iç boşluk + bayrak + (özgün tümen varsa) yıldız + bulunan her tür için simge +
+## tümen sayısı + iç boşluk.
 func _birlik_kutusu_genisligi(ozet: Dictionary) -> float:
 	var genislik: float = BIRLIK_KUTU_IC_BOSLUGU * 3.0 + BIRLIK_BAYRAK_BOYUTU.x + 2.0
 	for tur: String in BirlikTurleri.SIRA:
 		if int(ozet["sayilar"].get(tur, 0)) > 0:
 			genislik += TUR_ISARETI_BOYUTU + TUR_ISARETI_ARALIGI
+	if int(ozet.get("ozgun", 0)) > 0:
+		genislik += OZGUN_YILDIZ_BOYUTU + TUR_ISARETI_ARALIGI
 	genislik += _yazi_genisligi(str(_tumen_sayisi(ozet)))
 	return maxf(genislik, BIRLIK_KUTU_BOYUTU.x)
 
@@ -1620,6 +1686,11 @@ func _birlik_kutusu_ciz(ozet: Dictionary, merkez: Vector2 = BIRLIK_KONUM_PAYI, s
 		_cizim.draw_texture_rect(Bayraklar.doku(sahip), bayrak, false)
 		_cizim.draw_rect(bayrak, Color(0.0, 0.0, 0.0, 0.5), false, 1.0)
 	x += BIRLIK_BAYRAK_BOYUTU.x + BIRLIK_KUTU_IC_BOSLUGU
+	if int(ozet.get("ozgun", 0)) > 0:
+		_cizim.draw_texture_rect(Simgeler.doku("yildiz_dolu"),
+				Rect2(Vector2(x, orta_y - OZGUN_YILDIZ_BOYUTU * 0.5), Vector2.ONE * OZGUN_YILDIZ_BOYUTU), false,
+				ArayuzTemasi.VURGU)
+		x += OZGUN_YILDIZ_BOYUTU + TUR_ISARETI_ARALIGI
 	for tur: String in BirlikTurleri.SIRA:
 		if int(ozet["sayilar"].get(tur, 0)) == 0:
 			continue

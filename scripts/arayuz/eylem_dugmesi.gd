@@ -1,7 +1,7 @@
 class_name EylemDugmesi
 extends Button
-## Alt sayfadaki eylem düğmesi (STIL.md): üstte simge, altında ad ve isteğe bağlı küçük alt satır
-## (seviye, fiyat). Fiyat verilince önünde para simgesi çıkar.
+## Alt sayfadaki eylem düğmesi (STIL.md): üstte simge (boş bırakılırsa yok), altında ad ve isteğe bağlı
+## küçük alt satır (seviye, fiyat). Fiyat verilince önünde para simgesi çıkar.
 
 const BOYUT: Vector2 = Vector2(144.0, 132.0)
 const YAZI_BOYUTU: int = 23
@@ -31,9 +31,10 @@ func _init(ad: String, simge: String, tur: StringName = &"", boyut: Vector2 = BO
 	yigin.alignment = BoxContainer.ALIGNMENT_CENTER
 	yigin.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(yigin)
-	_simge = Simgeler.dugum(simge, 38.0)
-	_simge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	yigin.add_child(_simge)
+	if simge != "":
+		_simge = Simgeler.dugum(simge, 38.0)
+		_simge.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		yigin.add_child(_simge)
 	_ad = Label.new()
 	_ad.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -99,7 +100,8 @@ func _renkleri_yenile() -> void:
 	elif _tehlikeli:
 		yazi = ArayuzTemasi.TEHLIKE_YAZISI if theme_type_variation == ArayuzTemasi.TEHLIKE_DUGME else Color.WHITE
 		alt = Color(yazi, 0.8)
-	_simge.modulate = yazi if _birincil or _tehlikeli or disabled else ArayuzTemasi.IKINCIL_YAZI
+	if _simge != null:
+		_simge.modulate = yazi if _birincil or _tehlikeli or disabled else ArayuzTemasi.IKINCIL_YAZI
 	_ad.add_theme_color_override("font_color", yazi)
 	_alt_on.add_theme_color_override("font_color", alt)
 	_alt.add_theme_color_override("font_color", fiyat)

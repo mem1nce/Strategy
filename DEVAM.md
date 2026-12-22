@@ -1424,8 +1424,7 @@ commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
 
 Kullanıcı oyunun baştan sona modernleştirilmesini istedi ve kararları bıraktı. **Oyun kuralları, denge
 sayıları ve kayıt biçimi değişmedi**; eski sürümün kaydı aynı durumla açılıyor (denendi). Değişen:
-harita verisi ve çizimi, bütün arayüz, uygulama simgesi. Commit edilmedi; kullanıcı VS Code'un Kaynak
-Denetimi'nden bakacak. Önce/sonra görüntüleri: docs/gorsel/modernizasyon/.
+harita verisi ve çizimi, bütün arayüz, uygulama simgesi. Önce/sonra görüntüleri: docs/gorsel/modernizasyon/.
 
 ### Harita verisi
 
@@ -1479,6 +1478,63 @@ Denetimi'nden bakacak. Önce/sonra görüntüleri: docs/gorsel/modernizasyon/.
 - Godot'nun dil sunucusunun gösterdiği bütün betik uyarıları giderildi (25 → 0).
 - `tests/bilesen_vitrini.gd` bütün ortak bileşenleri tek görüntüde gösterir. `gorsel_cek`, `gorsel_premium`
   ve `gorsel_mucadele` yeni menüye uyarlandı.
+
+## Paket: özgün birimler ve binalar (2026-12-22)
+
+Kullanıcı "her ülkede kendine özgü birim ve bina olsun" dedi. Kurallar TASARIM 8p'de. Görüntüler:
+docs/gorsel/ozgun/.
+
+### Veri
+
+- `data/national.json`: 176 ülke + `OZL` (oyuncunun kendi ülkesi). Ülke başına `birim` (ad, tür, özellik,
+  görünüm) ve `bina` (ad, etki, görünüm, başkentte değilse bölge). Elle düzenlenir; sınama ad ve
+  görünüşlerin birbirinden farklı, kalıp ve renk adlarının geçerli olduğunu denetler.
+- `data/balance.json` → "ozgun": sayılar. Petrol / maden etkisi yalnızca üreten bölgesi olan ülkelerdedir.
+
+### Simülasyon
+
+- `sim/ozgun.gd` (Ozgun): başındaki iki tablo her özelliğin ve etkinin nerede uygulandığını yazar. Durağan
+  işlevler birimi, `Oyun.ozgun` örneği binaları yönetir. `deger(ulke, etki)` çok sık sorulur; tablo yalnızca
+  `Bolge.sahiplik_surumu` ya da bina seviyesi değişince yeniden kurulur.
+- `Birlik.ozgun`, `InsaIsi.ozgun`, `InsaIsi.Tur.OZGUN_BINA` (listenin sonuna eklendi: kayıtta sayı olarak
+  durur), `Bolge.ozgun_bina`, `Bolge.ozgun_seviye`. "Tür" yerine `Ozgun.SECIM` verilince özgün birim kurulur
+  (`tumen_sirala`, `tumen_maliyeti`, `tumen_suresi`).
+- Fiyat ve süreler artık ülkeye göre `Oyun`dan sorulur (`filo_maliyeti`, `insaat_suresi` yeni); arayüz de
+  onları gösterir (`main._fiyatlari_guncelle`). Önceden politika süreyi kısaltınca pencere eskisini yazıyordu.
+- Düzelen eski hata: düzenlenmiş haritada başkentler boyama sırasına bağlı olduğu için kayıttan sonra
+  değişebiliyordu; artık kayıtta `duzen.baskentler` var.
+
+### Modeller
+
+- `gorsel/model_tezgahi.gd` (ModelTezgahi): kutu, silindir, koni, küre… parçalarını köşe renkli tek yüzeye
+  ekler. Özgün model bu yüzden tek çizim çağrısıdır.
+- Birim: gövde kalıbı + başlık + silah + ek + eşya + renkler (`gorsel/ozgun_birim_modeli.gd`). Bina: kalıp
+  işlevi + parametreler (`ozgun_anit / yapi / tesis_modelleri.gd`); kaide, sancak ve boy
+  `ozgun_bina_modeli.gd`'de. Yeni kalıp, bu dosyalardan birine `_ad` adlı işlev eklemektir.
+- `gorsel/ozgun_modeller.gd` kurulan modelleri saklar. `ModelKatmani` ilk kez görünen modeli karede en çok
+  4 ms harcayarak kurar; o sırada birim türünün sıradan modeliyle görünür.
+
+### Arayüz
+
+- `arayuz/ozgun_karti.gd` (OzgunKarti): ülke seçiminde iki, bölge sayfasında bir tane. "Tümen kur"da özgün
+  kart ilk sıradadır. `EylemDugmesi` simgesiz de kurulabilir ("Geliştir"). Yeni simge: `anit`.
+
+### Denge
+
+- 5 yıllık YZ koşusu, 1-8. tohumlar: teslim olan ülke öncesinde 22-31 (ortalama 25), sonrasında 12-30
+  (ortalama 22); öteki hedefler de tuttu (süre hedefi bu yavaş makinede iki sürümde de tutmuyor).
+- İlk hâlinde özgün birimler saldıranları güçlendirip teslimleri artırıyordu (ortalama 27,5; bir koşuda 37).
+  Şimdi YZ saldırmadan önce savunan özgün tümenleri gerçek güçleriyle sayıyor
+  (`Oyun._savastaki_ulke_dusun`); özgün birimi seçme olasılığı da 0,35'ten 0,25'e indi.
+- Simülasyon hızı değişmedi (200 gün, aynı makinede iki sürümde de en iyi 16 sn).
+
+### Sınama
+
+- Yeni: `tests/sim/ozgun_testi.gd` (27 sınama; hepsiyle birlikte 421). Gelir ve petrol sınamaları bina
+  katkısını hesaba katar; uzun koşu raporunda özgün tümen ve bina satırları var. `bilesen_vitrini.gd`'ye
+  OzgunKarti eklendi.
+- Önceki sürümün kaydı açılıp oynatıldı: bölge, tümen ve hazineler aynı; o kayıtta özgün birim kurulup bina
+  geliştirilebiliyor.
 
 ## Kararlar
 

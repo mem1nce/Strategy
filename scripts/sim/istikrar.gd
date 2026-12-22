@@ -70,6 +70,9 @@ func hedef_ayrintisi(oyun: Oyun, ulke_id: String, paylar: Dictionary = {}) -> Di
 	var politika: float = oyun.politikalar.deger(ulke_id, "istikrar")
 	if politika != 0.0:
 		gerekceler.append(["Politikalar", politika])
+	var bina: float = oyun.ozgun.deger(ulke_id, "istikrar")
+	if bina != 0.0:
+		gerekceler.append(["Özgün bina", bina])
 	var hedef: float = taban
 	for g: Array in gerekceler:
 		hedef += float(g[1])
@@ -104,21 +107,22 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, zar: Callable) -> void:
 		var hedef: float = float(hedef_ayrintisi(oyun, ulke_id, paylar)["hedef"])
 		degerler[ulke_id] = move_toward(deger(ulke_id), hedef, gunluk_degisim)
 
-	# Bölge id'si -> o bölgede duran tümeni olan ülkeler.
+	# Bölge id'si -> o bölgede duran tümeni olan ülkeler ve isyanı bastırma çarpanları.
 	var duranlar: Dictionary[String, Dictionary] = {}
 	for birlik: Birlik in oyun.birlikler:
 		if not birlik.yuruyor_mu():
 			var ulkeler: Dictionary = duranlar.get(birlik.bolge_id, {})
-			ulkeler[birlik.sahip] = true
+			ulkeler[birlik.sahip] = maxf(float(ulkeler.get(birlik.sahip, 0.0)),
+					Ozgun.ozellik_degeri(birlik, "duzen", 1.0))
 			duranlar[birlik.bolge_id] = ulkeler
 	for bolge: Bolge in oyun.dunya.bolge_listesi:
 		if bolge.sahip == bolge.ev_sahibi:
 			bolge.isyan = 0.0
 			continue
-		var asker_var: bool = (duranlar.get(bolge.id, {}) as Dictionary).has(bolge.sahip)
+		var asker: float = float((duranlar.get(bolge.id, {}) as Dictionary).get(bolge.sahip, 0.0))
 		if bolge.isyan > 0.0:
-			_isyani_ilerlet(oyun, bolge, asker_var, su_anki_saat)
-		elif not asker_var and float(zar.call()) < isyan_olasiligi * (1.0 - deger(bolge.sahip) / 100.0) * 2.0:
+			_isyani_ilerlet(oyun, bolge, asker, su_anki_saat)
+		elif asker <= 0.0 and float(zar.call()) < isyan_olasiligi * (1.0 - deger(bolge.sahip) / 100.0) * 2.0:
 			bolge.isyan = isyan_artisi
 			oyun.isyan_basladi.emit(bolge.id)
 			if bolge.sahip == oyun.oyuncu_ulkesi:
@@ -126,9 +130,10 @@ func gunu_isle(oyun: Oyun, su_anki_saat: int, zar: Callable) -> void:
 			oyun.isyan_degisti.emit()
 
 
-func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker_var: bool, su_anki_saat: int) -> void:
-	if asker_var:
-		bolge.isyan = maxf(0.0, bolge.isyan - bastirma)
+## `asker`: bölgede duran tümenin bastırma çarpanı (tümen yoksa 0).
+func _isyani_ilerlet(oyun: Oyun, bolge: Bolge, asker: float, su_anki_saat: int) -> void:
+	if asker > 0.0:
+		bolge.isyan = maxf(0.0, bolge.isyan - bastirma * asker)
 		if bolge.isyan == 0.0:
 			if bolge.sahip == oyun.oyuncu_ulkesi:
 				oyun.sayac_artir("isyan_bastirilan")

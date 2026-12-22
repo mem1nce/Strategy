@@ -65,9 +65,11 @@ func sina_ulkenin_geliri_bolgelerin_toplamidir() -> String:
 	var toplam: float = 0.0
 	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri("TUR"):
 		toplam += oyun.bolge_sanayisi(bolge, 500)
+	toplam *= 1.0 + oyun.ozgun.deger("TUR", "gelir")  # Özgün binanın katkısı (TASARIM 8p).
 	var gelir: float = oyun.ulkenin_geliri("TUR", 500)
 	if not is_equal_approx(gelir, toplam):
-		return "Ülke geliri bölgelerin sanayileri toplamına eşit olmalı: %.3f != %.3f" % [gelir, toplam]
+		return "Ülke geliri bölgelerin sanayileri toplamına (özgün binanın katkısıyla) eşit olmalı: %.3f != %.3f" \
+				% [gelir, toplam]
 	return ""
 
 

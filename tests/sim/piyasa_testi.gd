@@ -24,7 +24,7 @@ func sina_baslangicta_petrol_arzi_talebin_yuzde_105i() -> String:
 	var oyun: Oyun = _oyun()
 	var arz: float = 0.0
 	for bolge_id: String in oyun.ekonomi.piyasa.bolge_uretimi["petrol"]:
-		arz += float(oyun.ekonomi.piyasa.bolge_uretimi["petrol"][bolge_id])
+		arz += oyun.ekonomi.piyasa.bolgenin_uretimi(oyun, oyun.dunya.bolgeler[bolge_id], "petrol", 0)
 	var oran: float = arz / _petrol_talebi(oyun)
 	if absf(oran - 1.05) > 0.01:
 		return "Başlangıçta dünya petrol üretimi talebin ~%%105'i olmalı (%%%.1f)." % (oran * 100.0)

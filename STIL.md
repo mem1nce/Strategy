@@ -92,6 +92,7 @@ Bileşenlerin hepsi tek görüntüde: `docs/gorsel/stil_vitrini.jpg` (`tests/bil
 | Ayar satırı | `AyarSatiri` | Simge, ad, açıklama ve sağda denetim; denetimsizse başka sayfaya geçiş |
 | Kart | `Bilesenler.kart`, `renkli_kart` | Panel içinde ikinci katman; uyarı ya da öne çıkan satır |
 | Karo | `IstatistikKarosu` | Etiket ve değer; değere göre genişler |
+| Özgün kart | `OzgunKarti` | Ülkenin özgün birimi ya da binası: altın kenar, 3B resim, ad, ne kattığı; yanına düğme eklenebilir |
 | İstatistik satırı | `IstatistikSatiri` | Simge, etiket, sağda değer |
 | Simge karosu | `Bilesenler.simge_karosu` | Panel başlığı ve liste satırının başı |
 | Rozet, çubuk | `Bilesenler.rozet`, `ilerleme_cubugu` | Kısa durum; oran |
@@ -132,12 +133,15 @@ düğmeye basılı tutup sürüklemek de kaydırır.
   uzun adlar iki satıra bölünebilir. Ekranda 12 pikselden küçük kalan ad yazılmaz.
 - **Bölge adları** Inter 500, 20 px, koyu kenarlı beyaz. Başkent: koyu daire, altın halka, yıldız.
 - **Tümen kartı** (bölge başına bir tane, sabit ekran boyu): koyu yüzey, köşe 8, kenarı en güçlü
-  tarafın ülke renginde; içinde bayrak, türlerin simgeleri, tümen sayısı ve altta ortalama güç çubuğu
-  (yeşil > %66, altın > %33, kırmızı). Seçili kartta parlak altın halka.
+  tarafın ülke renginde; içinde bayrak, özgün tümen varsa altın yıldız, türlerin simgeleri, tümen sayısı
+  ve altta ortalama güç çubuğu (yeşil > %66, altın > %33, kırmızı). Seçili kartta parlak altın halka.
 - **Yürüyüş yolu:** koyu alt çizgili açık altın kesik çizgi, hedefte ok ucu; oyun akarken akar.
 - **Muharebe:** kırmızı daire içinde çapraz kılıçlar (hafifçe atar), altında üstünlük çubuğu.
 - **Bölge simgeleri** koyu yuvarlak zemin üstünde: tahkimat (gri, yanında seviye), fabrika (altın),
-  başkent (altın halkalı yıldız).
+  başkent (altın halkalı yıldız), özgün bina (açık altın anıt). 3B modeller görünürken fabrika, tahkimat ve
+  anıt simgelerinin yerini modeller alır.
+- **Altın, özgün içeriğin rengidir:** özgün birim ve binaların kaidesi, kartı, yıldızı ve sancağı. Birimin
+  kaidesinin iç halkası ülke rengindedir.
 - **Filo kartı** tümen kartının eşidir ama bölge adının altında durur; yürüyen filo deniz yolunda
   kayar. Oyuncunun ablukadaki kıyısı kırmızı halkalı abluka simgesi taşır.
 - **Harita modları:** Siyasi, Diplomasi (sen yeşil / müttefik mavi / pakt açık mavi / savaştığın

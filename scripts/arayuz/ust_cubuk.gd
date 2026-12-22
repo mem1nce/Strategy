@@ -163,8 +163,8 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 	var simge: String = "fabrika"
 	match is_.tur:
 		InsaIsi.Tur.TUMEN:
-			tur_adi = BirlikTurleri.ad(is_.birlik_turu)
-			simge = is_.birlik_turu
+			tur_adi = Ozgun.birim_adi(is_.sahip) if is_.ozgun else BirlikTurleri.ad(is_.birlik_turu)
+			simge = "yildiz_dolu" if is_.ozgun else is_.birlik_turu
 		InsaIsi.Tur.TAHKIMAT:
 			tur_adi = "Tahkimat"
 			simge = "tahkimat"
@@ -180,6 +180,9 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 		InsaIsi.Tur.ALTYAPI:
 			tur_adi = "Yol"
 			simge = "kamyon"
+		InsaIsi.Tur.OZGUN_BINA:
+			tur_adi = "Özgün bina"
+			simge = "anit"
 	_uretim_simgesi.texture = Simgeler.doku(simge)
 	_uretim_yazisi.text = Dil.m("%s · %s") % [Dil.m(tur_adi), _kalan_sure(is_.kalan_saat)]
 	_uretim_sirasi.text = Dil.m("+%d sırada") % (kuyrukta_baska - 1)

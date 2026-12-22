@@ -667,3 +667,28 @@ kaydırma, tekerlek = yakınlaştırma.
 108. **Kaydırma** — Ayarlar, Nasıl oynanır, Mağaza, Mücadeleler ve oyun içi listelerde (Haberler,
     Sıralama) parmağını bir düğmenin üstünden başlatıp sürükle → liste kaymalı, düğmeye basılmış
     sayılmamalı.
+109. **Özgün birim ve bina: ülke seçimi** — Yeni oyunda bir ülkeye dokun → alttaki ülke kartında, çubukların
+    altında altın kenarlı iki kart olmalı: özgün birim (3B resim, ad, "Özgün birim · Piyade", ne kattığı) ve özgün
+    bina (3B resim, ad, durduğu şehir, ne kattığı). Birkaç ülkeye dokun: her birinin adı, resmi ve etkisi farklı
+    olmalı (ör. Türkiye: Bordo Bereliler ve Kapalıçarşı; Hollanda: Yel Değirmenleri).
+    - Kendi ülkeni kurunca (Haritayı düzenle → Kendi ülken) kartında "Kurucu Muhafızlar" ve "Kuruluş Anıtı" olmalı;
+      anıt haritada başkentinde (orada başka bir özgün bina varsa başka bir şehrinde) durmalı.
+110. **Özgün birim** — Ülkeni seç, başkentine yakınlaş: tümen kartında altın yıldız, üstünde altın kenarlı yuvarlak
+    kaidede ülkene özgü birim görünmeli. Bölgeye dokun: "Ordu" sayfasında yıldızlı karoda adı, altta ne kattığı
+    yazmalı.
+    - "Tümen kur": ilk kart özgün birimin olmalı; sağ üstünde "1/3" (elindeki / sınır), altında fiyat ve süre.
+      Bas: hazine azalmalı, ülke kartının altında adı ve kalan gün yazmalı; süre dolunca başkentte ikinci bir
+      özgün tümen olmalı.
+    - Sınır dolunca kart soluklaşmalı, sayının yanında kilit çıkmalı ve basılamamalı. Yeni bölgeler alınca sınır
+      artar (8 bölgede bir, en çok 8).
+111. **Özgün bina** — Binanın şehrine yakınlaş: bölge adının altında kendi 3B modeli durmalı. Bölgeye dokun (tümen
+    varsa "Bölge" sekmesi): altın kenarlı kartta "Özgün bina · 1/3", adı, ne kattığı ve "Geliştir" düğmesi olmalı.
+    - "Geliştir"e bas: hazine azalmalı, düğmede bir sonraki seviyenin bedeli yazmalı, ülke kartının altında
+      binanın adı ve kalan gün çıkmalı. Bitince "2/3" olmalı, etkisi artmalı, modelin köşesinde altın sancak
+      dalgalanmalı. 3. seviyede düğmede "Tam" yazmalı.
+    - Özgün binası olan bir düşman şehrini al: "… artık senin: …" bildirimi gelmeli, etkisi sana geçmeli.
+    - Haritadan biraz uzaklaşınca (ya da Ayarlar → Görüntü → 3B modeller kapalıyken) modelin yerine şehrin
+      adının yanında altın anıt simgesi çıkmalı; simge hiçbir adın üstüne binmemeli.
+112. **Özgün içerik ve kayıt** — Özgün tümen kur, binanı geliştir, kaydet, çık, devam et → ikisi de aynı kalmalı.
+    Bu güncellemeden önceki kaydın da açılmalı: tümenlerin sıradan olur, binalar 1. seviyede durur, "Tümen
+    kur"dan özgün birim kurabilirsin. İngilizcede "Unique unit", "Unique building", "Upgrade".

@@ -3,7 +3,8 @@ extends RefCounted
 ## Ülkelerin başlangıç ordusunu (tümen sayısı ve yerleşimi) üretir.
 ##
 ## Tümen sayısı nüfus ve GSYH'den basit bir formülle çıkar (data/balance.json → "ordu").
-## Kişi başına GSYH'si yüksek (zengin) ülkelerde zırhlı ve topçu payı daha yüksektir.
+## Kişi başına GSYH'si yüksek (zengin) ülkelerde zırhlı ve topçu payı daha yüksektir. Başkentteki
+## tümenlerden biri ülkenin özgün birimidir (bkz. Ozgun).
 ## Dengesi ileride uzun koşu sınamasıyla ayarlanacak (bkz. TASARIM.md 10. Yol haritası, H).
 
 const DENGE_DOSYASI: String = "res://data/balance.json"
@@ -29,6 +30,7 @@ static func baslangic_birliklerini_olustur(dunya: Dunya) -> Array[Birlik]:
 			birlik.bolge_id = yerlesim[i % yerlesim.size()]
 			birlik.guc = baslangic_gucu
 			birlikler.append(birlik)
+	Ozgun.baslangicta_dagit(dunya, birlikler)
 	return birlikler
 
 
