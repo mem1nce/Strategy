@@ -54,8 +54,7 @@ func _calistir() -> void:
 	await _cek("m1_ana_menu", 60)
 	# Listede biri iki yıldızlı görünsün (yalnızca bellekte).
 	Mucadele.en_iyiler = {"kucuk_ulke": 2}
-	menu.get("_mucadele_listesi").yenile()
-	menu.call("_alt_paneli_ac", menu.get("_mucadele_paneli"))
+	menu.sayfa_ac(menu.mucadeleler)
 	await _cek("m2_mucadeleler")
 	Mucadele.en_iyiler = {}
 	# Önceki çekimden kalan sınama kaydı onay penceresi açtırmasın: onay doğrudan verilir.
@@ -100,9 +99,8 @@ func _calistir() -> void:
 func _paket(ana: Node, menu: AnaMenu) -> void:
 	Magaza.sahip_olunanlar = {}
 	Mucadele.en_iyiler = {"kucuk_ulke": 2, "dayan": 1}
-	var liste: Control = menu.get("_mucadele_listesi")
-	liste.call("yenile")
-	menu.call("_alt_paneli_ac", menu.get("_mucadele_paneli"))
+	var liste: MucadelePaneli = menu.mucadeleler
+	menu.sayfa_ac(liste)
 	await _bekle(20)
 	var kaydirici: ScrollContainer = liste.find_children("*", "ScrollContainer", true, false)[0]
 	var kartlar: Control = liste.get("_kartlar")
@@ -112,9 +110,9 @@ func _paket(ana: Node, menu: AnaMenu) -> void:
 			baslik_y = int((cocuk as Control).position.y)
 	kaydirici.scroll_vertical = baslik_y
 	await _cek("p1_paket_listesi")
-	menu.call("_magazayi_ac", menu.get("_mucadele_paneli"))
+	menu.sayfa_ac(menu.magaza)
 	await _cek("p2_magaza")
-	menu.call("_magazayi_kapat")
+	menu.sayfa_kapat()
 	Magaza.sahip_olunanlar = {str(Magaza.paketi("mucadele", _paket_mucadelesi).get("id", "mucadele_paketi_1")): true}
 	liste.call("yenile")
 	await _bekle(10)

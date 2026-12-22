@@ -51,7 +51,6 @@ func sina_zayif_sinir_bolgesi_saldirmaz() -> String:
 	var oyun: Oyun = _kurulu_oyun()
 	var cift: Array = _sinir_cifti(oyun.dunya)
 	var kendi_id: String = cift[0]
-	var dusman_id: String = cift[1]
 	var dusman_sahibi: String = cift[2]
 	if kendi_id == "":
 		return "TUR'un yabancı bir sınır komşusu yok, sınama kurulamadı."

@@ -1420,8 +1420,73 @@ commit + push; TEST_LISTESI'ne madde, TASARIM'da ✅.
 - MucadelePaneli en üstte günlük grup ve kart; gösterge ve hedef metinlerine "kazanilan" eklendi.
 - D6 dengesi: altyapı `yz_olasilik` 0.03 → 0.01 (uzun koşuda teslim 34'e çıkmıştı; şimdi 25 / 22).
 
+## Paket: modernizasyon (2026-12-22)
+
+Kullanıcı oyunun baştan sona modernleştirilmesini istedi ve kararları bıraktı. **Oyun kuralları, denge
+sayıları ve kayıt biçimi değişmedi**; eski sürümün kaydı aynı durumla açılıyor (denendi). Değişen:
+harita verisi ve çizimi, bütün arayüz, uygulama simgesi. Commit edilmedi; kullanıcı VS Code'un Kaynak
+Denetimi'nden bakacak. Önce/sonra görüntüleri: docs/gorsel/modernizasyon/.
+
+### Harita verisi
+
+- `tools/ayrinti_uret.py` → `data/geometry.json`: aynı bölgeler 1:50 milyonluk kaynaktan yeniden kesilir
+  (kıyılar, doğal görünen iç sınırlar, göller, nehirler), üçgenlenmiş ve iki ayrıntı düzeyinde yazılır.
+  Kurallar buna bağlı değildir. Yeni kaynaklar: `ne_50m_admin_0_countries`, `ne_50m_lakes`.
+- `data/regions.json` artık yalnızca bölge bilgisi taşır; kaba çokgenler `tools/ara/kaba_geometri.json`'da.
+- Dünya değişirse sıra: `dunya_donustur.py` → `ayrinti_uret.py` → arazi / kabartma / kaynak / ticaret.
+- `sim/geometri.gd` (Geometri) dosyayı okur; `Dunya` çokgen ve sınır sorguları için onu kullanır.
+
+### Harita çizimi
+
+- `gorsel/harita_zemini.gd` (HaritaZemini): ağlar hiç değişmez; bölge başına renk, sahip, sis ve vurgu
+  küçük bir durum dokusundadır. `rengi_yaz / sahibi_yaz / sisi_yaz / vurguyu_yaz` + `uygula()`.
+  Sınırın türünü (ülke / bölge) `sinir.gdshader` iki yandaki sahibe bakarak bulur.
+- `sinir_bandi` ve `sinir_cizgisi` gölgelendiricileri kalktı; yerlerine `sinir`, `cerceve`, `nehir`.
+- Ölçüm (yazılımla çizen, ekran kartsız makine): bir bölge el değiştirince 89,5 → 5,1 ms; savaş sisi
+  32,9 → 1,3 ms; oyunun açılışı 2370 → 838 ms. Telefonda ayrıca ölçülmeli.
+- Ülke adlarının mürekkebi altındaki renge göre koyu ya da açık seçilir; bölge adlarının görüneceği
+  yakınlık açılışta bir kez hesaplanır.
+
+### Arayüz
+
+- Tasarım dili ve ortak bileşenler: STIL.md (baştan yazıldı). Yeni sınıflar: `Anahtar`, `Surgu`, `ModalYeri`,
+  `GenisDugme`, `IstatistikKarosu`, `EylemDugmesi`, `SecenekKarti`, `AyarSatiri`, `YanMenu`, `RenkSeridi`,
+  `AltCubuk`, `AltPanel`, `MenuSayfasi`, `OnayPenceresi`, `GuvenliAlan`.
+- Oyun içi: ülke kartı solda, tarih ve hız sağda, araçlar sağ kenarda, seçilen şey altta sayfa olarak
+  açılır. Ortadaki panel açılınca alt sayfa gizlenir, bildirimler simgeye daralır.
+- Menü: `AnaMenu` tam ekran sayfaları üst üste açar (`sayfa_ac` / `sayfa_kapat`). Sayfalar ilk açılışta
+  kurulur (`yeni_oyun`, `ayarlar`, `magaza`… birer özellik). Dokundukça dönen düğmelerin yerini yan yana
+  seçenekler aldı.
+- El kitabı metinleri data/handbook.json'da; denge sayısı değişirse orası da güncellenmeli.
+- `OnayPenceresi` Godot'nun onay penceresinin yerine geçti; geri tuşu `aciktakini_kapat()` ile kapatır.
+- `--script` ile açılan betikler `Zaman` autoload'ına bağlı sınıfları derleyemez; menü bu yüzden `Arayuz`'a
+  değil `GuvenliAlan`'a bağlıdır.
+- Ayarlara kare hızı eklendi (`Ayarlar.kare_hizi`, `Engine.max_fps`; varsayılan 60).
+- İngilizcede sayılı metinler `Dil.adet` ile yazılır (1 tekildir).
+- Uygulama simgesi yeniden çizildi (`tools/simge_uret.py`, Pillow); Android 13+ için tek renkli katman var.
+
+### Düzelen hatalar
+
+- Barış panelinin kapat düğmesini bildirimler örtüyordu; "HÂKİMİ" yazısında â harfi kutu çıkıyordu.
+- Bildirimler rehber kartının "Anladım" düğmesini ve mücadele göstergesini örtüyordu; artık onların
+  altından başlar (`Arayuz._bildirim_yerini_uygula`).
+- Kesilen yazılar: teknoloji kutuları, eylem düğmeleri, teklif kartları, İngilizcede birçok yer.
+- Sonuç penceresi zafer şeridinin üstüne açılıyordu; artık şerit geçince açılır.
+
+### Sınama
+
+- Yeni: `tests/sim/geometri_testi.gd`, `tests/sim/menu_testi.gd`; ayar, dil ve kayıt sınamalarına ekler.
+- Godot'nun dil sunucusunun gösterdiği bütün betik uyarıları giderildi (25 → 0).
+- `tests/bilesen_vitrini.gd` bütün ortak bileşenleri tek görüntüde gösterir. `gorsel_cek`, `gorsel_premium`
+  ve `gorsel_mucadele` yeni menüye uyarlandı.
+
 ## Kararlar
 
+- 2026-12-22: Bölgeler 1:50 milyonluk haritadan yeniden **üretilmedi**; kurallar kaba haritadan gelmeye
+  devam ediyor, yalnızca görünüş ayrıntılandı. Yeniden üretilseydi kimlikler, komşuluklar ve denge
+  değişir, eski kayıtlar açılmazdı.
+- 2026-12-22: Hedef Android sürümü elle yazılmadı: Godot 4.7.2'nin varsayılanı (API 36) Google Play'in
+  istediğiyle aynı.
 - 2026-10-07: Yapay zekânın "yalnızca kendi komşuluğunu bilmesi" savaş sisi seçeneğinden
   bağımsız uygulandı: seçenek oyuncunun ne gördüğünü belirler; yapay zekânın kararlarını
   oyuncunun ayarına bağlamak iki farklı oyun dengesi demek olurdu.

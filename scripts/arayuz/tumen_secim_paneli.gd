@@ -1,76 +1,94 @@
 class_name TumenSecimPaneli
-extends PanelContainer
-## "Tümen kur"a basınca ortada açılan tür seçimi: piyade, zırhlı ve topçu için birer büyük
-## düğme (fiyat, süre, neye karşı güçlü olduğu), bölgenin limanı varsa "Filo" (bkz. Donanma) ve
-## "Vazgeç". Sayılar data/balance.json'dan
-## (BirlikTurleri) okunur; oyuncunun ülke bonusuyla değişen fiyatlar fiyatlari_ayarla() ile yazılır.
+extends BaslikliPanel
+## "Tümen kur"a basınca ortada, arkası karartılmış açılan tür seçimi (ModalYeri): piyade, zırhlı ve
+## topçu, bölgenin limanı varsa "Filo" (bkz. Donanma) ve hava kanadı için birer büyük kart (3B resim,
+## ad, fiyat, süre, neye karşı güçlü olduğu). Sayılar data/balance.json'dan (BirlikTurleri) okunur;
+## oyuncunun ülke bonusuyla değişen fiyatlar fiyatlari_ayarla() ile yazılır.
 
-## Oyuncu bir türe dokunduğunda yayılır ("filo" dahil); panel kendini kapatır.
+## Oyuncu bir türe dokunduğunda yayılır ("filo" ve "kanat" dahil); panel kendini kapatır.
 signal tur_secildi(tur: String)
 
 ## Seçim panelindeki filo ve hava kanadı seçeneklerinin anahtarları.
 const FILO: String = "filo"
 const KANAT: String = "kanat"
-## Beş seçenek (üç tür, filo, kanat) orta alana sığsın diye dar.
-const SECENEK_BOYUTU: Vector2 = Vector2(190.0, 290.0)
-const RESIM_GENISLIGI: int = 150
-const SECENEK_YAZI_BOYUTU: int = ArayuzTemasi.YAZI_KUCUK
-const VAZGEC_BOYUTU: Vector2 = Vector2(300.0, 104.0)
+const SECENEK_BOYUTU: Vector2 = Vector2(232.0, 322.0)
+const RESIM_BOYUTU: float = 168.0
 
-var _dugmeler: Dictionary[String, Button] = {}
-var _filo: Button = null
-var _kanat: Button = null
+## Seçenek -> {"dugme", "fiyat", "sure", "aciklama"}.
+var _secenekler: Dictionary[String, Dictionary] = {}
 var _insan_gucu: Label = null
 var _resimler: Array[ModelResmi] = []
 
 
+func _init() -> void:
+	super("Hangi tümeni kuralım?")
+	simge_ayarla("ordu")
+	kapat_dugmesi_ekle()
+	kapat_istendi.connect(func() -> void: Gecis.kapat(self))
+
+
 func _ready() -> void:
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var panel: BaslikliPanel = BaslikliPanel.new("Hangi tümeni kuralım?")
-	panel.isaret_ayarla(Simgeler.dugum("ordu", 40.0, ArayuzTemasi.VURGU))
-	add_child(panel)
-	var dikey: VBoxContainer = panel.govde
-	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_3)
-
+	govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
 	_insan_gucu = Bilesenler.ikincil_yazi()
-	dikey.add_child(_insan_gucu)
+	govde.add_child(_insan_gucu)
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
-	dikey.add_child(sira)
+	govde.add_child(sira)
 	for tur: String in BirlikTurleri.SIRA:
-		_dugmeler[tur] = _secenek_ekle(sira, tur, tur)
-	_filo = _secenek_ekle(sira, FILO, "gemi")
-	_filo.hide()
-	_kanat = _secenek_ekle(sira, KANAT, "ucak")
-	kanat_secenegini_ayarla(0.0, 0)
-	fiyatlari_ayarla({})
-
-	var vazgec: Button = Bilesenler.ikincil_dugme("Vazgeç", "kapat", VAZGEC_BOYUTU)
-	vazgec.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	vazgec.pressed.connect(func() -> void: Gecis.kapat(self))
-	dikey.add_child(vazgec)
+		_secenek_ekle(sira, tur, tur, BirlikTurleri.ad(tur), BirlikTurleri.guclu_oldugu_metin(tur))
+		_secenegi_yaz(tur, BirlikTurleri.maliyet(tur), BirlikTurleri.sure_saat(tur))
+	_secenek_ekle(sira, FILO, "gemi", "Filo", "Denizde savaşır")
+	_secenek_ekle(sira, KANAT, "ucak", "Hava kanadı", "Hava desteği")
+	(_secenekler[FILO]["dugme"] as Button).hide()
 	hide()
 
 
-## Üstte 3B modelin resmi, altta yazı olan seçenek düğmesi; basılınca `anahtar` yayılır.
-func _secenek_ekle(sira: HBoxContainer, anahtar: String, model: String) -> Button:
+## Üstte 3B modelin resmi, altında adı, fiyatı, süresi ve ne işe yaradığı; basılınca `anahtar` yayılır.
+func _secenek_ekle(sira: HBoxContainer, anahtar: String, model: String, ad: String, aciklama: String) -> void:
 	var resim: ModelResmi = ModelResmi.new(model)
 	add_child(resim)
 	_resimler.append(resim)
 	var dugme: Button = Bilesenler.ikincil_dugme("", "", SECENEK_BOYUTU)
-	# Yazısı kısa olan seçenek ötekilerle aynı boyda dursun.
-	dugme.size_flags_vertical = Control.SIZE_FILL
-	dugme.icon = resim.get_texture()
-	dugme.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	dugme.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
-	dugme.add_theme_constant_override("icon_max_width", RESIM_GENISLIGI)
-	# Resim kendi renklerinde görünür (tema simgeleri boyar).
-	for durum: String in ["icon_normal_color", "icon_hover_color", "icon_pressed_color", "icon_hover_pressed_color"]:
-		dugme.add_theme_color_override(durum, Color.WHITE)
-	ArayuzTemasi.yazi_ayarla(dugme, SECENEK_YAZI_BOYUTU)
-	dugme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	dugme.pressed.connect(_secildi.bind(anahtar))
 	sira.add_child(dugme)
-	return dugme
+	var yigin: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
+	yigin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, ArayuzTemasi.BOSLUK_1 + 4)
+	yigin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dugme.add_child(yigin)
+	var goruntu: TextureRect = TextureRect.new()
+	goruntu.texture = resim.get_texture()
+	goruntu.custom_minimum_size = Vector2(0.0, RESIM_BOYUTU)
+	goruntu.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	goruntu.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	goruntu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yigin.add_child(goruntu)
+	var baslik_yazisi: Label = Bilesenler.baslik(ad, 27)
+	baslik_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	yigin.add_child(baslik_yazisi)
+	var sayilar: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	sayilar.alignment = BoxContainer.ALIGNMENT_CENTER
+	sayilar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yigin.add_child(sayilar)
+	var fiyat: Label = _simgeli(sayilar, "para", ArayuzTemasi.VURGU)
+	var sure: Label = _simgeli(sayilar, "tarih", ArayuzTemasi.IKINCIL_YAZI)
+	var alt: Label = Bilesenler.aciklama(aciklama, ArayuzTemasi.YAZI_MINIK)
+	alt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	yigin.add_child(alt)
+	_secenekler[anahtar] = {"dugme": dugme, "fiyat": fiyat, "sure": sure}
+
+
+static func _simgeli(yer: Container, simge: String, renk: Color) -> Label:
+	var sira: HBoxContainer = Bilesenler.sira(6)
+	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yer.add_child(sira)
+	sira.add_child(Simgeler.dugum(simge, 24.0, renk))
+	var yazi: Label = Bilesenler.deger_yazisi("", 24, renk if simge == "para" else ArayuzTemasi.YAZI)
+	sira.add_child(yazi)
+	return yazi
+
+
+func _secenegi_yaz(anahtar: String, fiyat: float, sure_saat: int) -> void:
+	(_secenekler[anahtar]["fiyat"] as Label).text = str(roundi(fiyat))
+	(_secenekler[anahtar]["sure"] as Label).text = _sure_metni(sure_saat)
 
 
 ## Model resimlerini oyuncunun ülkesinin renginde çizer.
@@ -82,10 +100,8 @@ func ulkeyi_ayarla(ulke: Ulke) -> void:
 ## `fiyatlar`: tür -> oyuncunun ödeyeceği fiyat (ör. piyade indirimi olan ülkede ucuz);
 ## verilmeyen türde data/balance.json'daki fiyat yazar.
 func fiyatlari_ayarla(fiyatlar: Dictionary) -> void:
-	for tur: String in _dugmeler:
-		var fiyat: float = float(fiyatlar.get(tur, BirlikTurleri.maliyet(tur)))
-		_dugmeler[tur].text = Dil.m("%s\nFiyat: %d\nSüre: %s\n%s") % [BirlikTurleri.ad(tur), roundi(fiyat),
-				_sure_metni(BirlikTurleri.sure_saat(tur)), BirlikTurleri.guclu_oldugu_metin(tur)]
+	for tur: String in BirlikTurleri.SIRA:
+		_secenegi_yaz(tur, float(fiyatlar.get(tur, BirlikTurleri.maliyet(tur))), BirlikTurleri.sure_saat(tur))
 
 
 ## Kullanılabilir asker ve tümen başına gereken asker; yetmiyorsa yazı kırmızıdır.
@@ -97,14 +113,13 @@ func insan_gucunu_ayarla(havuz: float, tumen_insan: float) -> void:
 
 ## Hava kanadı seçeneğinin fiyat ve süresi (bkz. HavaKuvvetleri).
 func kanat_secenegini_ayarla(maliyet: float, sure_saat: int) -> void:
-	_kanat.text = Dil.m("Hava kanadı\nFiyat: %d\nSüre: %s\nHava desteği") % [roundi(maliyet),
-			_sure_metni(sure_saat)]
+	_secenegi_yaz(KANAT, maliyet, sure_saat)
 
 
 ## Filo seçeneğini gösterir (seçili bölge limanlı kıyıysa) ya da gizler.
 func filo_secenegini_ayarla(gorunur: bool, maliyet: float, sure_saat: int) -> void:
-	_filo.visible = gorunur
-	_filo.text = Dil.m("Filo\nFiyat: %d\nSüre: %s\nDenizde savaşır") % [roundi(maliyet), _sure_metni(sure_saat)]
+	(_secenekler[FILO]["dugme"] as Button).visible = gorunur
+	_secenegi_yaz(FILO, maliyet, sure_saat)
 
 
 func _secildi(tur: String) -> void:
@@ -114,10 +129,11 @@ func _secildi(tur: String) -> void:
 
 ## 96 saat -> "4 gün", 30 saat -> "1 gün 6 saat".
 static func _sure_metni(saat: int) -> String:
+	@warning_ignore("integer_division")
 	var gun: int = saat / 24
 	var kalan: int = saat % 24
 	if gun == 0:
-		return Dil.m("%d saat") % kalan
+		return Dil.adet("%d saat", kalan)
 	if kalan == 0:
-		return Dil.m("%d gün") % gun
+		return Dil.adet("%d gün", gun)
 	return Dil.m("%d gün %d saat") % [gun, kalan]

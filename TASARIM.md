@@ -10,17 +10,23 @@ Android, yatay ekran. Godot 4.7, GDScript, 2D, Mobile renderer.
 Oyuncu haritadan bir ülke seçer ve onu yönetir. Zaman 1 Ocak 2026'da başlar,
 durdurulabilir ve üç hızda akar; bitiş tarihi yoktur.
 
-Dünya haritası, bölgeler, birlikler, savaş, ekonomi, yapay zekâ, kayıt/yükleme ve zafer/
-kaybetme koşulları vardır; ana menü ve Android dışa aktarma henüz yoktur
-(bkz. 14. Yol haritası).
+Dünya haritası, bölgeler, birlikler, savaş, ekonomi, ticaret, diplomasi, yapay zekâ, kayıt/yükleme,
+zafer/kaybetme koşulları, senaryolar, mücadeleler ve Android ön ayarı vardır; gerçek telefonda deneme
+ve mağaza ödemesi beklemektedir (bkz. 14. Yol haritası).
 
 "Yerküre" geçici bir çalışma adıdır; kalıcı ad sonra seçilecek.
 
 ## 2. Harita verisi
 
+Harita iki katmandır: **kurallar** kaba haritadan (1:110 milyon), **görünüş** ayrıntılı haritadan
+(1:50 milyon) gelir. Bölgeler, adları, kimlikleri, komşulukları ve nüfusları kaba haritada hesaplanır
+(aşağıda); ekranda aynı bölgeler gerçeğe yakın kıyılarla çizilir ("Ayrıntılı geometri" bölümü).
+
 - **Kaynaklar** (Natural Earth, kamu malı), `tools/kaynak/` altında:
   - `ne_110m_admin_0_countries.geojson`: ülkeler (1:110 milyon ölçek, 177 kayıt)
   - `ne_10m_populated_places.geojson`: şehirler ve kasabalar (7342 kayıt)
+  - `ne_50m_admin_0_countries.geojson`, `ne_50m_lakes.geojson`: ayrıntılı kıyılar ve göller
+  - `ne_10m_rivers_lake_centerlines.geojson`: nehirler (git'e girmez; indirme adresi betiktedir)
 - **Ayarlar:** `tools/bolge_ayarlari.json` bölge sayısı formülünün katsayılarını ve tohum
   seçiminin sayılarını tutar; değiştirip dönüştürücüyü yeniden çalıştırmak yeterlidir.
 - **Dönüştürücü:** `tools/dunya_donustur.py` kaynakları `data/world.json` ve
@@ -29,6 +35,7 @@ kaybetme koşulları vardır; ana menü ve Android dışa aktarma henüz yoktur
   ```
   python -m pip install -r tools/requirements.txt     (yalnızca ilk seferde; shapely kurar)
   python tools/dunya_donustur.py
+  python tools/ayrinti_uret.py      (data/geometry.json; dünya değişince yeniden çalıştırılır)
   ```
 
 - **Oyun yalnızca `data/` altındaki dosyaları okur.** Kaynak dosyalar daha ayrıntılılarıyla
@@ -93,8 +100,7 @@ Her bölge bir şehrin çevresidir ve o şehrin adını taşır.
   bölgeden ulaşılabilir. 220 birim içinde deniz yolu bulamayan bir ada kalırsa (ör. uzak
   Pasifik adaları), o adanın en yakın kıyı bölgesi, erişilebilir ana kümenin en yakın kıyı
   bölgesine ek bir deniz yoluyla bağlanır.
-- **Sınır çizgileri:** İki bölge arasındaki ya da bölge ile deniz arasındaki her kesintisiz
-  çizgi ayrıca yazılır. Harita sınırları bunlardan çizer.
+- Kaba çokgenler `tools/ara/kaba_geometri.json`'da kalır (öteki betikler kullanır; oyuna girmez).
 
 Şu anki sonuç: **1671 bölge**, 16 tek bölgeli ülke, 4111 kara komşuluğu, 727 kıyı bölgesi,
 1255 deniz yolu.
@@ -158,15 +164,8 @@ olarak listelenir (hiç yerleşimi olmayan çöller).
 			"kiyi": false,
 			"etiket": [2422.26, 834.39],
 			"kara_komsulari": ["TUR_2", "TUR_4", "TUR_5", "TUR_6"],
-			"deniz_gecisleri": [],
-			"cokgenler": [
-				[[2432.86, 811.47], [2429.31, 811.52], [2416.05, 815.38]]
-			]
+			"deniz_gecisleri": []
 		}
-	],
-	"sinirlar": [
-		{"a": "TUR_1", "b": "TUR_2", "noktalar": [[2402.57, 824.06], [2394.2, 849.3]]},
-		{"a": "TUR_2", "b": "", "noktalar": [[2344.47, 827.76], [2344.32, 830.54]]}
 	]
 }
 ```
@@ -176,10 +175,25 @@ olarak listelenir (hiç yerleşimi olmayan çöller).
   nüfus `POP_MAX`, başkentlik `FEATURECLA` alanından okunur.
 - `sahip`: oyun başındaki sahip ülke. Oyun içinde değişebilir.
 - `kiyi`: en az bir kıyı sınırı olan bölgede `true`.
-- `cokgenler`: büyükten küçüğe; her biri `[x, y]` noktalarından oluşur.
-- `sinirlar` içinde `b` boşsa çizgi kıyıdır.
+- Uzaklık hesaplarında (deniz yolu, menzil) buradaki `etiket` kullanılır; ekranda ad, ayrıntılı
+  geometrideki etikete yazılır.
 
-Formüllerde kullanılan sabitler `data/balance.json` dosyasındadır (şimdilik yalnızca zaman).
+### Ayrıntılı geometri (`data/geometry.json`)
+
+`tools/ayrinti_uret.py` aynı bölgeleri 1:50 milyonluk kaynaktan yeniden keser; oyunun kuralları
+buna bağlı değildir.
+
+- Ülkelerin kıyısı ve sınırı kaynaktaki gibidir. Ülke içindeki bölge sınırları aynı şehirlerin
+  çevresine göre kesilir, sonra hafifçe kıvrılır ki cetvelle çizilmiş gibi durmasın. Komşu bölgeler
+  sınırlarını birebir paylaşır.
+- Oyunda olmayan çok küçük ülkelerin karadaki parçaları (Andorra, Lihtenştayn…) kaba haritada hangi
+  ülkeye düşüyorsa ona katılır.
+- Büyük **göller** ve **nehirler** karaya kırpılır.
+- Her şey üçgenlere ve çizgi ağlarına çevrilmiş, iki ayrıntı düzeyinde (yakın, uzak) saklanır; oyun
+  açılırken hiçbir şey üçgenlenmez. Diziler ikilidir: deflate + base64 (`sim/geometri.gd` okur).
+- Betik sonucu denetler: bütün bölgeler var, çokgenler geçerli, örtüşme yok; hata varsa yazmaz.
+
+Formüllerde kullanılan sabitler `data/balance.json` dosyasındadır.
 
 ### Veriyle ilgili bilinmesi gerekenler
 
@@ -204,12 +218,12 @@ Formüllerde kullanılan sabitler `data/balance.json` dosyasındadır (şimdilik
 - **Kara:** ülkeler renk indeksine göre dokuz renkten birini alır (komşular farklı renktedir);
   üstüne Natural Earth gölgeli kabartması ve hafif bir kâğıt dokusu biner.
 - **Harita modları** (sol kenardaki düğmeler; yalnızca görünüm, kural değil): **Siyasi**
-  (ülke renkleri), **Diplomasi** (sen / savaştığın / tarafsız; ittifak olmadığı için müttefik
-  rengi yok), **Ekonomi** (bölgelerin günlük sanayisi, logaritmik renk merdiveni).
+  (ülke renkleri), **Diplomasi** (sen / müttefik / pakt / savaştığın / tarafsız), **Ekonomi**
+  (bölgelerin günlük sanayisi, logaritmik renk merdiveni), **Ticaret** (bkz. 9d).
 - Çokgenler büyükten küçüğe çizilir; iç içe ülkelerde küçük olan üstte kalır (Lesotho).
-- **Sınırlar:** kıyı ince ve koyu mavi, ülke sınırı koyu ve net (iki yanında o yandaki ülke
-  renginin koyusuyla içe doğru solan bir bant), bölge sınırı ince ve soluktur. Hepsi
-  yakınlıktan bağımsız olarak ekranda aynı kalınlıkta görünür.
+- **Sınırlar:** kıyı ince ve açık mavi, ülke sınırı koyu ve net (iki yanında o yandaki ülke
+  renginin koyusuyla), bölge sınırı ince ve soluktur. Hepsi yakınlıktan bağımsız olarak ekranda
+  aynı kalınlıkta görünür. Göller deniz rengindedir; nehirler yakınlaşınca ince mavi çizgidir.
 - **Uzaktan** harita sadedir: yalnızca ülkeler, ülke sınırları ve büyük ülkelerin adları.
 - **Yakınlaşınca** (yakınlık 2,4 ile 3,4 arasında yavaşça; bölgeler sıklaştığı için eskiden
   1,7-2,6 idi) bölge sınırları, bölge adları ve başkent bölgelerindeki yıldızlar belirir; ülke
@@ -219,8 +233,8 @@ Formüllerde kullanılan sabitler `data/balance.json` dosyasındadır (şimdilik
   sığacak boyda yazılır (uzun adlar iki satır); ekranda okunacak boya gelmeyen ad yazılmaz.
   Bölge adı, bölge ekranda adına yetecek kadar büyükse yazılır. Adlar üst üste binmez;
   çakışmada büyük ülkenin, bölgelerde başkentin ve kalabalık bölgenin adı kalır.
-- Seçili bölge parlak kenar ve içe doğru solan açık bir parıltıyla, ülkesi hafif beyaz bir
-  çerçeveyle; oyuncunun ülkesi her zaman ince altın çerçeveyle işaretlenir.
+- Seçili bölgenin dolgusu parlar ve kenarı beyazdır, ülkesi hafif beyaz bir çerçeve taşır;
+  oyuncunun ülkesi her zaman ince altın çerçeveyle işaretlenir.
 - **Savaştaki ülkeler** (yalnızca oyuncuyla savaşta olanlar) kırmızı bir dış çerçeveyle
   işaretlenir (`HaritaGorunumu.savaslari_yenile()`, savaş ilan edilince/barış yapılınca
   çağrılır).
@@ -229,13 +243,19 @@ Formüllerde kullanılan sabitler `data/balance.json` dosyasındadır (şimdilik
   işaretlenir (`HaritaGorunumu.isgalleri_yenile()`, her oyun günü başında çağrılır).
   Çerçeveler öncelik sırasıyla üst üste çizilir: savaş/işgal en altta, oyuncu çerçevesi
   üstte — aynı kenar birden fazla çerçeveye girerse üsttekinin rengi görünür.
-- Açılışta her çokgen üçgenlere bölünür. Bölünemeyen çokgen oyunu durdurmaz: konsola bölge
-  ve ülke adıyla uyarı yazılır, dolgusu atlanır, sınırı yine çizilir.
 
-**Performans:** Bölgeler tek tek düğüm değildir. Bütün dolgular tek bir ağda (mesh), sınırlar
-türlerine göre üç ağda çizilir. Sınır kalınlığını gölgelendirici (`sinir_cizgisi.gdshader`)
-verdiği için yakınlık değişince ağlar baştan kurulmaz. Adlardan yalnızca ekrandakiler çizilir;
-bölge adlarının hangi yakınlıkta görüneceği açılışta bir kez hesaplanır.
+**Çizim tekniği** (`gorsel/harita_zemini.gd`): Bölgeler tek tek düğüm değildir. Dolgular, sınırlar,
+kıyılar, göller ve nehirler `data/geometry.json`'daki hazır ağlardır ve oyun boyunca hiç değişmez.
+Değişen her şey küçük bir **durum dokusundadır**: bölge başına bir piksel sütunu; dolgu rengi, sahibi,
+savaş sisi ve vurgusu. Bir bölge el değiştirince ağ yeniden kurulmaz, yalnızca o pikseller yazılır;
+sınırın ülke sınırı mı bölge sınırı mı olduğunu da ekran kartı iki yandaki bölgenin sahibine bakarak
+bulur (`kara`, `sinir`, `cerceve`, `nehir` gölgelendiricileri).
+
+- Yakında ayrıntılı, uzakta sade ağ çizilir. Yakın ağ karelere bölünmüştür; ekranda olmayan kare
+  çizilmez.
+- Çizgi kalınlığını gölgelendirici verir; yakınlık değişince hiçbir şey yeniden kurulmaz.
+- Adlardan yalnızca ekrandakiler çizilir; bölge adlarının hangi yakınlıkta görüneceği açılışta bir
+  kez hesaplanır.
 
 ## 4. Kamera ve dokunma
 
@@ -264,20 +284,34 @@ açıktır: fareyle sürükleme tek parmak gibi çalışır, fare tekerleği yak
 
 Temel çözünürlük 1920 × 1080, yatay. Ölçekleme `canvas_items`, en-boy `expand`.
 
-**Ana menü** (`AnaMenu`): oyun açılır açılmaz haritanın üstünde görünen, dokunuşu yutan bir
-menü. Dört düğme:
+**Ana menü** (`AnaMenu`): oyun açılır açılmaz haritanın üstünde görünen, dokunuşu yutan menü.
+Arkasında harita yavaşça kayar (animasyonlar kapalıysa durur).
 
-- **Yeni oyun:** varsa kayıt dosyası onay penceresinden sonra silinir (`KayitYoneticisi.sil()`);
-  `Oyun`/`Dunya` zaten hiç kayıt uygulanmadan taze kurulmuş olduğundan başka bir şey
-  yapmaya gerek yoktur, menü kapanır ve oyuncu normal "Ülkeni seç" akışına düşer.
-- **Devam et:** yalnızca bir kayıt varken etkindir; basılınca açılışta okunan kayıt
-  `Oyun.kayittan_yukle()` ve `Zaman.durumu_uygula()` ile uygulanır (bkz. 11. Kayıt).
-- **Nasıl oynanır:** oyunun amacını ve temel eylemlerini özetleyen, kapatılabilir bir
-  bilgi paneli açar.
-- **Ayarlar:** animasyonlar, ses, sessiz, müzik, **Harita teması** (bkz. 10e-2), **Grafik: Yüksek / Düşük** (bkz. 10d), **Yazı boyutu** (bkz. 10h), **"Kaydı
-  sil"** (onaylı, kayıt yoksa pasif) ve **Lisanslar** (dış kaynakların lisans metinleri,
-  `lisanslar/`).
-- Menünün arkasında harita yavaşça kayar (animasyonlar azaltılmışsa durur).
+- **Kayıt kartı** (herhangi bir kayıt varsa): üç kayıt sekmesi, seçili kaydın ülkesi, bayrağı ve
+  tarihi, **"Devam et"**. Basılınca açılışta okunan kayıt `Oyun.kayittan_yukle()` ve
+  `Zaman.durumu_uygula()` ile uygulanır (bkz. 11. Kayıt).
+- **Yeni oyun**, **Mücadeleler**, **Nasıl oynanır**, **Ayarlar**; sağ altta **günün mücadelesi**
+  (5c-1), **Başarımlar** ve **Mağaza**.
+- Bunların her biri **tam ekran sayfadır** (`MenuSayfasi`). Sayfalar üst üste açılır (ör. Yeni oyun →
+  Özel kurallar → Mağaza); geri düğmesi ve telefonun geri tuşu bir öncekine döner. Sayfa ilk
+  açıldığında kurulur ki oyun hızlı açılsın.
+
+**Yeni oyun** (`YeniOyunPaneli`): solda **Harita** (5e), **Senaryo** (5a), **Zorluk** (5b), **Savaş
+sisi** (10c) ve **Özel kurallar** (5d); sağda seçilenlerin açıklaması ve **"Başla"**. Kilitli bir
+seçenek seçilebilir: hangi ürünle açılacağı yazar, "Başla" yerine "Mağazada gör" çıkar. Seçili kayıt
+doluysa silineceği sorulur (`KayitYoneticisi.sil()`). `Oyun`/`Dunya` zaten hiç kayıt uygulanmadan
+taze kurulmuş olduğundan başka bir şey gerekmez; oyuncu "Ülkeni seç" akışına düşer.
+
+**Nasıl oynanır** (`ElKitabiPaneli`): solda konular, sağda kısa maddeler. Metinler
+data/handbook.json'dadır; bir kuralın sayısı değişince oradaki sayı da güncellenir.
+
+**Ayarlar** (`AyarlarPaneli`), dört bölüm:
+
+- **Görüntü:** harita teması (10e-2), Grafik: Düşük / Yüksek (10d), **kare hızı** (30 / 60 / en yüksek;
+  düşük hız pili korur), 3B modeller (10d-1), animasyonlar, yazı boyutu (10h).
+- **Ses:** ses düzeyi, ses paketi (10e-3), müzik, sessiz, titreşim.
+- **Oyun:** dil (10g), rehber (10e-1), kaydı sil (onaylı; seçili kayıt).
+- **Hakkında:** dış kaynakların lisans metinleri (`lisanslar/`).
 
 Menü kapanınca (Yeni oyun ya da Devam et) aşağıdaki ülke seçimi akışı başlar:
 
@@ -290,29 +324,33 @@ Menü kapanınca (Yeni oyun ya da Devam et) aşağıdaki ülke seçimi akışı 
 4. Sonrasında başka bölgelere dokununca bilgi paneli yine açılır ama "Bu ülkeyle oyna"
    düğmesi görünmez. Ülke bir kez seçilir, değiştirilemez.
 
-**Alt panel**
+**Alt sayfa** (`AltPanel`): seçilen bölge, ordu, filo ya da geçit.
 
-- Üst satır: bölgenin adı, başkentse "Başkent" yazısı, bölgenin nüfusu.
-- Orta satır: ülkenin adı, kıtası, toplam nüfusu ("83,4 milyon") ve GSYH'si ("761 milyar $").
-- Alt satır: bölgenin ülkesinin kara komşusu ve deniz komşusu (yalnızca deniz yoluyla komşu)
-  **ülke** sayıları (`Dunya.komsu_ulkeler()`); sayıların renkleri haritadaki vurgu renkleridir.
-- **"Komşuları göster"** düğmesi: basınca seçili bölgenin ülkesine kara komşusu olan ülkeler
-  bütün topraklarıyla yeşil-turkuaz, yalnızca deniz yoluyla komşu olanlar turuncu boyanır; tekrar basınca kapanır. Açıkken başka bölge seçilirse
-  vurgu yeni bölgeye geçer.
+- Başlıkta bayrak, ad ve rozetler ("Başkent", "Senin", "Savaşta"…), sağda ×.
+- Solda karolar: nüfus, ülkenin GSYH'si, birlikler, arazi, komşu ülkeler (kara ve deniz komşusu
+  **ülke** sayıları; `Dunya.komsu_ulkeler()`), altta ülkenin bonusu. Sağda eylem düğmeleri.
+- **Komşu ülkeler karosuna** dokununca seçili bölgenin ülkesine kara komşusu olan ülkeler bütün
+  topraklarıyla yeşil-turkuaz, yalnızca deniz yoluyla komşu olanlar turuncu boyanır; tekrar basınca
+  kapanır. Açıkken başka bölge seçilirse vurgu yeni bölgeye geçer.
+- Kendi tümenlerinin olduğu bölgede sayfa **"Ordu"** sekmesiyle açılır (tümenler seçilidir, haritada
+  hedefe dokunmak yürütür); **"Bölge"** sekmesi bölgenin bilgisini ve inşa düğmelerini gösterir.
+- Ülke seçilmeden önce sayfa ülkenin kendisini gösterir: nüfus, sanayi ve ordu çubukları.
 
-**Üst çubuk:** solda oyuncunun ülkesi, tarih-saat, hazine ve (varsa) **üretim göstergesi**
-("İnşa: Tümen (45 sa)", birden fazla iş kuyrukta beklerse "+N" eklenir — bkz.
-`Oyun.onde_ki_is()`/`kuyruktaki_is_sayisi()`, her saat ve kuyruk değiştiğinde güncellenir);
-sağda durdur/devam düğmesi, üç hız düğmesi, "Ordu: YZ" ve "Sıralama". Etkin hız ve
-durdurulmuş hâl sarı renkle vurgulanır. "Ordu: YZ" ve "Sıralama" ülke seçilene kadar gizlidir
-(o anda işlevleri yok; gizli olmaları "Ülkeni seç" yazısıyla birlikte üst çubuğun 16:9
-ekrana sığmasını sağlar).
+**Kenarlar**
 
-- Dokunulabilir her öğe en az **96 × 96 px**. Düğmeler şu an 132 × 104 px ve daha büyüktür.
-- Arayüz yazıları en az 36 px, harita yazıları en az 24 px.
+- **Üstte solda** ülke kartı: bayrak, bölge ve tümen sayısı, hazine ve günlük net, petrol, maden,
+  istikrar, asker; dokununca Bütçe açılır. Altında **inşa göstergesi** ("Fabrika · 30 gün", kuyrukta
+  iş varsa "+1 sırada"; bkz. `Oyun.onde_ki_is()`).
+- **Üstte sağda** tarih, durdur/devam ve üç hız düğmesi.
+- **Sol kenar:** harita modları ve haberler. **Sağ kenar:** Görevler, Sıralama, Teknoloji, Ticaret ve
+  "Ordu YZ". İkisi de ülke seçilince çıkar.
+
+- Dokunulabilir her öğe en az **96 × 96 px**; daha ince görünen düğmenin dokunma alanı da 96'dır
+  (`GenisDugme`).
+- Arayüz yazıları en az 21 px (`YAZI_MINIK`); "Yazı boyutu: Büyük" hepsini %12 büyütür.
 - Arayüz, çentik ve yuvarlak köşelerin dışında, güvenli alanın (safe area) içinde kalır.
-- Onay pencereleri (Yeni oyun, Kaydı sil, Savaş ilan et) Türkçedir ("Onay", "Evet",
-  "Vazgeç") ve düğmeleri de bu sınırlara uyar (`ArayuzTemasi.onay_penceresi_olustur()`).
+- Geri alınamayan işlerden (savaş ilanı, terhis, kaydı silme, politika değişikliği) önce onay
+  penceresi çıkar (`OnayPenceresi`).
 
 ## 5a. Senaryolar
 
@@ -470,8 +508,8 @@ Her gün herkese aynı, tarihten türeyen bir mücadele; sunucu yoktur.
 ## 5d. Özel kurallar
 
 `sim/ozel_kurallar.gd` (OzelKurallar); tanımlar data/custom_rules.json. Yeni oyun panelindeki
-**"Özel kurallar"** düğmesi kurallar panelini açar; her kural bir satırdır (ad, seçili seçeneğin
-açıklaması ve dokundukça seçenekler arasında dönen düğme). Altta "Varsayılana dön" ve "Tamam".
+**"Özel kurallar"** satırı kurallar sayfasını açar; her kural bir satırdır (ad, seçili seçeneğin
+açıklaması ve yan yana seçenekler). Altta "Varsayılana dön".
 Kurallar oyun başında bir kez seçilir, oyunda değişmez; kayıtta saklanır (`Oyun.kurallar`, kural id'si
 → seçenek id'si; yalnızca varsayılandan farklı olanlar). Mücadeleler her zaman varsayılan kurallarla
 oynanır.
@@ -486,17 +524,16 @@ oynanır.
 - **Başarımlar:** varsayılandan farklı en az bir kural varsa o oyunda başarım açılmaz. Kurallar
   panelinde "Özel kurallarla başarım açılmaz." yazar.
 - **Kilit:** "Ekonomi hızı" ücretsizdir; öteki üç kural `ozel_kurallar` ürünüyle (ya da tam sürümle)
-  açılır (`acar.kural`). Kilitli kuralın düğmesi "Mağazada gör" olur; mağaza kapanınca kurallar
-  paneline dönülür.
-- Yeni oyun panelinde savaş sisinin yanındaki düğme "Özel kurallar: Yok" ya da "Özel kurallar: 2
-  değişik" yazar; değişen kuralın düğmesi vurgu renginde olur.
+  açılır (`acar.kural`). Kilitli kuralda seçenekler yerine "Mağazada gör" çıkar; mağaza kapanınca
+  kurallar sayfasına dönülür.
+- Yeni oyun sayfasındaki satır "Hepsi olağan" ya da "2 kural değişik" yazar.
 
 ## 5e. Kıta seferleri
 
 `sim/sefer.gd` (Sefer); tanımlar data/campaigns.json. Kıta seferi, yalnızca bir kıtada geçen daha
-kısa bir oyundur. Yeni oyun panelinde senaryonun altındaki **"Harita"** düğmesi dokundukça "Bütün
-dünya", beş kıta (Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika) ve üç bölgesel sefer arasında
-döner; altında seferin açıklaması ve ülke sayısı yazar. Okyanusya tek başına seçenek değildir (7 ülkeyle
+kısa bir oyundur. Yeni oyun sayfasındaki **"Harita"** bölümünde "Bütün dünya", beş kıta (Avrupa,
+Asya, Afrika, Kuzey Amerika, Güney Amerika) ve üç bölgesel sefer yan yana durur; sağda seçilenin
+açıklaması ve ülke sayısı yazar. Okyanusya tek başına seçenek değildir (7 ülkeyle
 tek bir ülke ağır basar); Güneydoğu Asya'yla birlikte bölgesel seferdir.
 
 - **Seferin ülkeleri:** tanımda `kita` varsa o kıtanın ülkeleri; `ulkeler` (ülke id listesi) varsa
@@ -529,12 +566,13 @@ tek bir ülke ağır basar); Güneydoğu Asya'yla birlikte bölgesel seferdir.
 `sim/harita_duzeni.gd` (HaritaDuzeni, `Oyun.duzen`); ayarlar data/custom_country.json. Yeni oyunda,
 ülke seçilmeden önce üst çubuktaki "Ülkeni seç" yazısının yanında **"Haritayı düzenle"** düğmesi
 vardır (mücadelede yoktur). Basınca arayüz gizlenir, altta düzenleme çubuğu çıkar: seçili **fırça**
-(bayrak ve ad), "Kendi ülken", "Fırça seç", "Geri al" ve "Düzenlemeyi bitir". Haritada bir bölgeye dokunmak o
+(bayrak ve ad), "Kendi ülken", "Fırça seç", geri al (simge) ve "Bitir". Haritada bir bölgeye dokunmak o
 bölgeyi fırçanın ülkesine verir.
 
 - **Kendi ülken:** ad (en çok 24 harf), harita rengi (8 renkten biri) ve basit bayrak (önizlemeli).
   "Tamam" deyince fırça kendi ülken olur.
-- **Bayrak:** bir desen ve desenin 2-3 rengi; her renk düğmesine dokundukça sonraki renge geçer.
+- **Bayrak:** bir desen ve desenin 2-3 rengi. Desenler küçük bayrak olarak yan yana durur; renkte önce
+  şerit, sonra paletten renk seçilir. Solda bayrağın ve adın haritadaki renkle önizlemesi vardır.
   Desenler data/custom_country.json'da (`desenler`: id, ad, renk sayısı):
   - Ücretsiz: **Yatay şeritler** ve **Dikey şeritler** (üç eşit şerit), 8 renk.
   - **Bayrak atölyesi** ürünüyle (`acar.desen`, `acar.renk: ["ek_renkler"]`; tam sürümde de var):
@@ -542,8 +580,8 @@ bölgeyi fırçanın ülkesine verir.
     köşeye iki şerit), **Üçgen** (üst ve alt yarı, direkten çıkan üçgen), **Yıldız** (zemin, ortada beş
     köşeli yıldız), **Daire** (zemin, ortada daire) ve 8 ek bayrak rengi (`ek_renkler`; harita rengi
     yine 8 renkten seçilir).
-  - "Desen" düğmesi yalnızca açık desenler arasında döner; atölye alınmamışsa altta "Daha çok desen
-    ve renk: Mağaza → Bayrak atölyesi" yazar. Alındıktan sonra kurulan bayrak, satın alma geri
+  - Kilitli desenlerin üstünde kilit durur; atölye alınmamışsa altta "Daha çok desen ve renk: Ana
+    menü → Mağaza → Bayrak atölyesi" yazar. Alındıktan sonra kurulan bayrak, satın alma geri
     alınsa da olduğu gibi kalır.
   - Kayıtta bayrak `{"desen", "renkler"}`; eski kayıtlardaki `{"yon"}` aynı adlı desen sayılır.
   Kendi ülkenin kodu `OZL`dir; bölgesi kalmazsa düzenleme bitince silinir. Kıtası, bölgelerinin çoğunun
@@ -918,7 +956,7 @@ data/balance.json → "insan_gucu". Bir tümen tam güçte (100) `tumen_insan` (
   `insan_gucu` tümenlik asker ya da `istikrar` puanı) verilir, bildirim gelir ve yerine oyunun
   tohumlu üreteciyle başka bir şablondan (az önce biten şablon hariç) yeni görev konur. Tamamlanan
   görevler sayılır.
-- **Arayüz:** üst çubukta "Görevler" düğmesi (sıralama ve teknolojiyle aynı yerde açılan
+- **Arayüz:** sağ kenarda "Görevler" düğmesi (sıralama ve teknolojiyle aynı yerde açılan
   panel): her görev bir kart (ad, açıklama, ilerleme çubuğu "7 / 12", ödül).
 - **Kayıt:** görevler ve tamamlanan sayısı oyun kaydında.
 
@@ -1204,14 +1242,13 @@ data/trade.json (← `tools/ticaret_uret.py`, Natural Earth `ne_10m_ports`).
 - **Yapay zekâ:** her düşünmede %5 olasılıkla en değerli (ve kabul etmesi olası) adaya teklif
   eder; kapasitesi doluysa yalnızca en zayıfından %20 değerliyse. Doluysa ara sıra limanını
   geliştirir.
-- **Arayüz:** üst çubukta "Ticaret" düğmesi Ticaret panelini açar: başlıkta kapasite (ör.
+- **Arayüz:** sağ kenarda "Ticaret" düğmesi Ticaret panelini açar: başlıkta kapasite (ör.
   2/5), dört sekme — Anlaşmalar (ortağın bayrağı, günlük değer, rota uzunluğu ≈ km, geçtiği
   geçitler, "Bitir"), Adaylar (kabul etmesi olası en iyi 6 ülke, tahmini değer, "Teklif et"),
   Teklifler (Kabul / Reddet, kalan gün) ve Ambargolar (kaldırılabilir). Yabancı ülkenin
   panelinde "Ticaret teklif et" / "Anlaşmayı bitir" ve "Ambargo uygula / kaldır"; kendi kıyı
-  bölgende "Liman kur / geliştir". Üst çubuktaki düğmeler 1920 genişliğe sığdığı için "Daha
-  fazla" menüsü gerekmedi. Bütçe ve Ticaret panelleri soldaki mod düğmeleri ile sağdaki
-  bildirimler arasında durur.
+  bölgende "Liman kur / geliştir". Gelen teklif sağda, ülkenin bayrağı ve günlük değeriyle bir
+  kart olur; çarpı reddeder, onay işareti kabul eder.
 
 ## 9c. Ticaret yolları ve geçitler
 
@@ -1316,7 +1353,7 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   (`Oyun._savas_ilanini_degerlendir`). Ekonomi: günlük neti eksiyse ya da hazinesinde
   `yapay_zeka.savas_sandigi_gun` (45) günlük gelir yoksa savaş açmaz; ticaret ortağına savaş
   için güç eşiği `yapay_zeka.ticaret_ortagi_savas_carpani` (×2) kat artar.
-- **"Ordumu yapay zekâ yönetsin":** üst çubuktaki "Ordu: YZ" düğmesi (`Oyun.yz_oyuncuyu_yonetsin`)
+- **"Ordumu yapay zekâ yönetsin":** sağ kenardaki "Ordu YZ" düğmesi (`Oyun.yz_oyuncuyu_yonetsin`)
   açılınca, oyuncunun ülkesi de `_yapay_zekayi_isle()`'nin atladığı istisnadan çıkar ve aynı
   barış/savaş davranışıyla yönetilir. Tercih kayıtta saklanır.
 
@@ -1334,7 +1371,7 @@ Dört dal, her biri 3 seviye (`sim/teknoloji.gd`, sayılar data/balance.json →
 - Her ülke aynı anda **tek** araştırma yürütür. Seviye n'nin maliyeti `taban_maliyet` × n
   (150, 300, 450), süresi `taban_sure_gun` × n gün (30, 60, 90); maliyet hazineden peşin ödenir.
 - Bitince seviye artar; oyuncuya "Araştırma tamamlandı: Silah 2 (Saldırı +%20)." bildirimi gelir.
-- **Arayüz:** üst çubuktaki "Teknoloji" düğmesi paneli açar: 4 satır × 3 kutu, her kutuda
+- **Arayüz:** sağ kenardaki "Teknoloji" düğmesi paneli açar: 4 satır × 3 kutu, her kutuda
   seviyenin ne verdiği, fiyatı ve süresi. Biten seviyeler sarı, sıradaki seviye dokunulabilir,
   sonrakiler kapalı; başlığın yanında süren araştırmanın kalan günü ve ilerleme çubuğu.
   Panel açılınca bölge seçimi kalkar, bir bölge seçilince panel kapanır (aynı yeri kaplarlar).
@@ -1352,16 +1389,16 @@ Dört dal, her biri 3 seviye (`sim/teknoloji.gd`, sayılar data/balance.json →
 
 ## 10c. Savaş sisi
 
-- Yeni oyun ekranında "Savaş sisi: Açık / Kapalı" seçilir (`Oyun.savas_sisi`, kayıtta saklanır).
+- Yeni oyun sayfasındaki "Savaş sisi" anahtarıyla seçilir (`Oyun.savas_sisi`, kayıtta saklanır).
 - **Görünen bölgeler** (`sim/gorunurluk.gd`): ülkenin kendi bölgeleri, kendi tümenlerinin
   bulunduğu bölgeler ve bunlara kara ya da deniz yoluyla komşu bölgeler. İttifak yok.
 - Oyuncunun görmediği bölgelerde yabancı tümenler, muharebe işaretleri, yürüyüş çizgileri ve
   tahkimat işaretleri çizilmez; bölgelerin sahibi (rengi) her zaman görünür. Görünmeyen
-  bölgelerin dolgusu %32 koyulaşır. Bölge panelinde "Birlikler: bilinmiyor" yazar (görülen
-  bölgede "Birlikler: 3 (güç 280)" ya da "Birlikler: yok").
+  bölgelerin dolgusu %22 koyulaşır ve biraz griye çekilir (`HaritaZemini.SIS_ISIGI`). Bölge
+  panelinde "Birlikler: bilinmiyor" yazar (görülen bölgede "3 · güç 280" ya da "yok").
 - Görünürlük her karede değil, yalnızca tümenler ya da sahiplikler değişince
   (`birlikler_degisti`, `bolge_sahipligi_degisti`) yeniden hesaplanır; sonuç değişirse
-  `Oyun.gorunurluk_degisti` yayılır ve harita dolgu ağını bir kez yeniden kurar.
+  `Oyun.gorunurluk_degisti` yayılır ve haritanın durum dokusu bir kez yazılır.
 - Sis kapalıyken ya da oyuncu henüz ülke seçmemişken her yer görünür.
 - **Yapay zekâ da aynı kuralla görür** (sis seçeneğinden bağımsız): savaş ilanında komşusunun
   gücünü yalnızca gördüğü bölgelerdeki tümenlerinden bilir; tümen türü seçerken yalnızca
@@ -1372,17 +1409,17 @@ Dört dal, her biri 3 seviye (`sim/teknoloji.gd`, sayılar data/balance.json →
 
 Animasyonlar ve sesler yalnızca sunumdur; simülasyonu değiştirmez ve yavaşlatmaz.
 
-- **Ayarlar** (ana menü → Ayarlar, `user://ayarlar.json`, `sim/ayarlar.gd`): "Animasyonlar: Açık /
-  Azaltılmış", ses düzeyi ("−" / "+", %10 adımla), "Sessiz: Açık / Kapalı" ve "Grafik: Yüksek /
-  Düşük" (Düşük: denizde dalga, karada kâğıt dokusu ve kabartma yok; zayıf telefonlar için).
-  Kayıttan ayrıdır.
+- **Ayarlar** (ana menü → Ayarlar, `user://ayarlar.json`, `sim/ayarlar.gd`): animasyonlar, ses düzeyi,
+  sessiz, **grafik** (Düşük: denizde dalga, karada kâğıt dokusu ve kabartma yok; zayıf telefonlar
+  için) ve **kare hızı** (30, 60 ya da ekranın en yükseği; varsayılan 60). Oyun kaydından ayrıdır.
 - **Harita:** yürüyen tümen kutuları kaynakla hedef arasında, geçen zamana göre kayar
   (`Birlik.cikis_saati`, `Zaman.saat_kesri`). Muharebe işareti hafifçe atar; altındaki küçük
   çubuk savunanın (solda) ve saldıranın güç oranını gösterir. El değiştiren bölge 0,7 saniyelik
   beyaz bir parlamayla yeni sahibinin rengine döner (`Oyun.bolge_el_degistirdi`).
-- **Arayüz:** paneller solarak açılıp kapanır, düğmeler basılınca hafifçe küçülür, bildirim
+- **Arayüz:** paneller yumuşakça açılıp kapanır, düğmeler basılınca hafifçe küçülür, bildirim
   kartları sağdan kayarak gelir (`arayuz/gecis.gd`). Zafer, kaybetme ve oyuncunun savaştığı bir
-  ülkenin teslimi ekranın ortasında kısa, tam genişlikte bir şeritle duyurulur (`SeritPaneli`).
+  ülkenin teslimi ekranın ortasında kısa, tam genişlikte bir şeritle duyurulur (`SeritPaneli`);
+  sonuç penceresi şerit geçince açılır.
 - **His ve geri bildirim** (yalnızca oyuncuyu ilgilendiren olaylarda):
   - **Yükselen yazı:** oyuncu bir bölge alınca bölgenin üstünde yeşil "+ Bölge adı", kaybedince
     kırmızı "− Bölge adı"; inşaatı bitince "✓ Piyade tümen" gibi kısa bir yazı 1,6 saniyede
@@ -1442,12 +1479,15 @@ sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
 
 - Dışa aktarma ön ayarı `export_presets.cfg` → "Android": hiçbir izin yok (internet de),
   yatay ekran (`display/window/handheld/orientation` = sensör yatay), tam ekran (immersive),
-  yalnızca arm64-v8a. Paket adı geçici: `com.ornek.yerkure`. Simgeler `icons/`
-  (`tools/simge_uret.py`). Derlemeler `builds/` altına çıkar ve depoya girmez.
+  yalnızca arm64-v8a. Paket adı geçici: `com.ornek.yerkure`. Hedef Android sürümü Godot 4.7.2'nin
+  varsayılanıdır (API 36; Google Play yeni uygulamalardan bunu ister). Derlemeler `builds/` altına
+  çıkar ve depoya girmez.
+- **Uygulama simgesi** (`icons/`, `tools/simge_uret.py`): oyunun harita renkleriyle yerküre ve altın
+  halka; klasik, uyarlanabilir ve tek renkli (Android 13+ temalı simgeler) biçimleriyle.
 - **Geri tuşu** (`application/config/quit_on_go_back=false`): önce açık onay penceresini ya
-  da paneli (tür seçimi, teknoloji, sıralama, sonuç) kapatır, sonra bölge seçimini kaldırır;
+  da paneli (tür seçimi, ortadaki panel, sonuç) kapatır, sonra bölge seçimini kaldırır;
   bunlar yoksa "Ana menüye dönülsün mü? Oyun kaydedilecek." diye sorar (onaylanınca kaydedip
-  ana menüye döner). Ana menüde açık alt panel yoksa uygulamadan çıkar.
+  ana menüye döner). Ana menüde bir önceki sayfaya döner; ilk ekrandaysa uygulamadan çıkar.
 - Uygulama arka plana geçince zaman durur ve oyun kaydedilir. Zaman durmuşken düşük işlemci
   kipi açılır (ekran yalnızca bir şey değişince çizilir); zaman akarken ekran kapanmaz.
 - Arayüz güvenli alanın (çentik, yuvarlak köşe) içinde kalır (bkz. 4. Kamera ve dokunma).
@@ -1459,14 +1499,14 @@ sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
 data/tutorial.json'da (başlık, metin, simge, bitiren olay).
 
 - Oyuncu ülkesini seçince ekranın üstünde, ortada küçük bir kart çıkar: simge, başlık, iki üç
-  satır açıklama, "Adım 2/8", "Atla" ve "Anladım". Kart orta panellerin (bütçe, ticaret,
+  satır açıklama, "Adım 2/9", "Rehberi kapat" ve "Anladım". Kart orta panellerin (bütçe, ticaret,
   diplomasi…) altında kalır; panel kapanınca yine görünür.
 - Her adım ya "Anladım"la ya da anlattığı iş yapılınca (olay) biter: oyunu başlatmak, bütçeyi
   açmak, bir şey inşa etmek, tümen yürütmek, diplomasi panelini açmak, Ticaret panelini açmak,
   harita modunu değiştirmek.
-- "Atla" rehberi kapatır. İlerleme ve kapalılık ayar dosyasında (Ayarlar) saklanır: rehber bir
+- "Rehberi kapat" bir daha göstermez. İlerleme ve kapalılık ayar dosyasında (Ayarlar) saklanır: rehber bir
   kez bitince ya da atlanınca bir daha çıkmaz; kayıttan devam edilince kaldığı adımdan sürer.
-  Ayarlar'daki "Rehber" düğmesi rehberi baştan açar.
+  Ayarlar → Oyun → "Rehber" onu baştan açar.
 - Simülasyona dokunmaz; yalnızca arayüz olaylarını dinler.
 - **İlk 10 dakika:** rehber önce oyunun özünü öğretir: zamanı başlat → tümen kur → tümen yürüt →
   **ilk hedef** → bütçe, diplomasi, ticaret, harita modları. "İlk hedef" adımında haritada önerilen
@@ -1509,14 +1549,16 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
     sürümü bu dosyayı hiç okumaz.
   - Yayın sürümünde sağlayıcı yoksa mağaza "şu an kullanılamıyor" der ve hiçbir şey satmaz.
     Google Play sağlayıcısı, geliştirici hesabı açılınca yazılacak (bkz. ANDROID_KURULUM.md).
-- **Mağaza ekranı** (ana menüde sağ altta "Mağaza"): her ürün bir kart (simge, ad, açıklama,
-  temalar için renk örnekleri, fiyat düğmesi ya da "Alındı"; içeriği başka ürünle zaten açıksa
-  "Sende zaten var" yazar ve satılmaz), altta "Satın alımları geri yükle".
-- Yeni oyun panelinde kilitli senaryonun açıklamasına "Kilitli: tam sürümle açılır." eklenir ve
-  "Başla" yerine "Mağazada gör" çıkar; mağaza kapanınca yeni oyun paneline dönülür.
+- **Mağaza sayfası** (ana menüde sağ altta "Mağaza"): en üstte tam sürüm, altında iki sütunda öteki
+  ürünler (simge, ad, açıklama, temalar için renk örnekleri, fiyat düğmesi ya da "Alındı"; içeriği
+  başka ürünle zaten açıksa "Sende zaten var" yazar ve satılmaz), başlıkta "Satın alımları geri
+  yükle".
+- Yeni oyun sayfasında kilitli bir seçenek seçilince "Kilitli: … ile açılır." yazar ve
+  "Başla" yerine "Mağazada gör" çıkar; mağaza kapanınca yeni oyun sayfasına dönülür.
   Başlamış bir oyun, senaryosu kilitli olsa da sürdürülebilir.
 - **Harita temaları** data/map_themes.json'da: 9 ülke rengi, deniz renkleri, kâğıt dokusunun
-  gücü. Ayarlar'daki "Harita teması" düğmesi açık temalar arasında döner. Ücretsiz: Standart ve
+  gücü. Ayarlar → Görüntü'de bütün temalar renk örnekleriyle durur; kilitliye dokunmak mağazayı açar.
+  Ücretsiz: Standart ve
   **Kolay ayırt edilen** (renkleri ayırt etmekte zorlananlar için).
 
 ## 10e-3. Görünüm paketi
@@ -1529,8 +1571,8 @@ Premium P7. Oyunun gücünü değiştirmez; yalnızca görünüm ve ses.
   **Standart** (music/, sounds/) ücretsizdir. **Seyir** (music/seyir/, sounds/seyir/): üç yeni müzik
   parçası (`tools/muzik_uret.py` farklı akorlar, tempo ve telli çalgıya benzer ezgiyle sentezler) ve
   daha yumuşak, tok efektler (`tools/ses_uret.py` standart efektleri pesleştirip yumuşatır ve hafif
-  yankı ekler). Ayarlar'daki **"Ses paketi"** düğmesi açık paketler arasında döner; çalan müzik
-  hemen yeni paketten sürer. Kilitli paket atlanır, mağazada görünür (`acar.ses`).
+  yankı ekler). Paket Ayarlar → Ses'te seçilir; çalan müzik hemen yeni paketten sürer. Kilitli
+  pakete dokunmak mağazayı açar (`acar.ses`).
 - Ürün `gorunum_paketi` (`acar.tema: [buzul, col]`, `acar.ses: [seyir]`); tam sürüm de açar.
 - **Görünüm paketi 2** (Premium P12; `gorunum_paketi_2`, `acar.tema: [gun_batimi, orman]`,
   `acar.ses: [bozkir]`; tam sürüm de açar):
@@ -1591,7 +1633,8 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
   `ad_en` okunur (`Dil.veri_adi`). Diğer veri dosyalarındaki `ad`, `aciklama`, `baslik`, `metin`
   alanları okunurken (`VeriOkuyucu`) çevrilir; bellekte tutulan tanımlar dil değişince yeniden okunur.
 - Sayılarda ondalık ayırıcı Türkçede virgül, İngilizcede noktadır; büyük harf Türkçede "i → İ" kuralıyla
-  yapılır. Dar düğmelerde İngilizce kısa karşılık kullanılır ("Recruit", "Fort", "Jan").
+  yapılır. Dar düğmelerde İngilizce kısa karşılık kullanılır ("Recruit", "Fort", "Jan"). Sayılı
+  metinler `Dil.adet("%d tümen", n)` ile yazılır: İngilizcede 1 tekildir ("1 division").
 - `python tools/metinleri_topla.py` kod ve veri metinlerini tarar, çeviri dosyasına eksikleri ekler ve
   karşılığı boş kalan metinleri sayar. Sınama: çeviri dosyasındaki her biçimli metnin İngilizcesi
   aynı `%` yer tutucularını aynı sırada taşır.
@@ -1616,11 +1659,13 @@ açılır), 2. ve 3. yuva `user://kayit_2.json`, `user://kayit_3.json`. Seçili 
 (`Ayarlar.kayit_yuvasi`) durur; "Devam et", otomatik kayıt, "Yeni oyun" ve "Kaydı sil" yalnızca seçili
 yuvaya dokunur.
 
-- **Ana menü:** "Devam et"in yanında "Yuva N" düğmesi (dokundukça 1 → 2 → 3 → 1); altında seçili
-  yuvanın özeti: "Yuva 2 · Türkiye · 14 Mart 2027" ya da "Boş yuva" (eski sürüm kaydıysa "Eski sürüm").
-  Yuva değişince kayıt yeniden okunur, "Devam et" ona göre açılır ya da kapanır.
+- **Ana menü:** kayıt kartında üç sekme ("Kayıt 1", "Kayıt 2", "Kayıt 3"); altında seçili kaydın
+  bayrağı, ülkesi ve tarihi (kendi ülkense onun bayrağı ve adı), "Boş kayıt" ya da "Eski sürüm; bu
+  kayıt açılamaz." Sekme değişince kayıt yeniden okunur, "Devam et" ona göre açılır ya da kapanır.
+  Hiç kayıt yoksa kart görünmez.
   Oyun içinde yuva değiştirilemez (ana menüye dönünce değiştirilir).
-- **Özet** (`KayitYoneticisi.yuva_ozeti`): kayıttaki oyuncu ülkesi ve zaman; dosya yoksa boş.
+- **Özet** (`KayitYoneticisi.yuva_ozeti`): kayıttaki oyuncu ülkesi, zaman ve varsa kendi ülkenin
+  tanımı; dosya yoksa boş.
 
 Oyun verisi `data/` altındaki dosyalardan ayrıdır ve
 yalnızca buraya yazılır (bkz. 2. Harita verisi'ndeki "Oyun yalnızca data/ altındaki dosyaları
@@ -1634,8 +1679,8 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
   bağlı olmasın diye bu, çağıran taraftan (main.gd) parametre olarak verilir.
 - **Sürüm:** dosyada bir `surum` sayısı durur (`KayitYoneticisi.SURUM`, şu an 6). 6. sürümde
   şehir sayısı artırıldı ve bölge kimlikleri değişti; bu yüzden daha eski sürümler açılmaz.
-  Eski bir kayıt bulunursa ana menüde "Bu kayıt eski bir sürüme ait. Yeni oyun başlat."
-  yazar, "Devam et" kapalı kalır, "Yeni oyun" onay sormadan eski kaydı silip başlar. Oyun
+  Eski bir kayıt bulunursa kayıt kartında "Eski sürüm; bu kayıt açılamaz." yazar, "Devam et"
+  kapalı kalır, "Yeni oyun" onay sormadan eski kaydı silip başlar. Oyun
   çökmez; eski bir kayıt sessizce bozuk davranışa yol açmaz.
 - **Otomatik kayıt:** her oyun günü başında (`Zaman.gun_basladi`) ve uygulama arka plana
   geçince ya da kapatılmak istenince (`NOTIFICATION_APPLICATION_PAUSED`,
@@ -1657,7 +1702,7 @@ okur" kuralı); kayıt, oyunun DURUMUNU tutar, coğrafyayı değil.
 - Her ikisinde de ekranın ortasında kapatılabilir bir bildirim gösterilir
   (`Arayuz.zaferi_goster()`/`kaybi_goster()`, `SonucPaneli`) ve zaman durur (önemli bir
   olay olduğu için); oyuncu "Kapat"tan sonra "Devam"a basarak sürdürebilir.
-- **Güç sıralaması:** üst çubuktaki "Sıralama" düğmesi, hâlâ var olan (en az bir bölgesi
+- **Güç sıralaması:** sağ kenardaki "Sıralama" düğmesi, hâlâ var olan (en az bir bölgesi
   kalan) her ülkeyi toplam askeri güce göre büyükten küçüğe sıralayan paneli açar
   (`Oyun.guc_siralamasi()`, `SiralamaPaneli`). İlk 10 ülke ve altında, oyuncu ilk 10'da
   değilse ayraçla ayrılmış kendi sırası gösterilir; oyuncunun satırı vurgu rengiyle
@@ -1709,7 +1754,7 @@ yazar. Kayıtta saklanır; tekrarı olmayan eski kayıtta "Tekrarı izle" görü
 - **Oynatma:** `gorsel/tekrar_oynatici.gd`. Bütün oyun 1× hızda yaklaşık 30 saniyede oynar (kısa
   oyunda saniyede en az 20 gün); hız 1× / 2× / 4×. Sonda durur; "Oynat" baştan başlatır.
 - **Alt çubuk** (`arayuz/tekrar_cubugu.gd`, güvenli alanın içinde): "Türkiye · Tekrar" ve tarih,
-  ilerleme çubuğu, "Baştan", "Oynat/Duraklat", "Hız 2×", "Görüntüyü kaydet", "Kapat". Geri tuşu da
+  ilerleme çubuğu, baştan, oynat/duraklat, hız ("2×"), "Görüntüyü kaydet" ve kapat. Geri tuşu da
   kapatır; oyun durmuş kalır.
 - **Görüntüyü kaydet:** düğmeler gizlenip (başlık, tarih ve çubuk kalır) ekran PNG olarak Resimler
   klasörüne, yazılamazsa oyunun klasörüne (`user://goruntuler`) kaydedilir; yolu çubukta yazar.
@@ -1719,12 +1764,12 @@ yazar. Kayıtta saklanır; tekrarı olmayan eski kayıtta "Tekrarı izle" görü
 ## 13. Kod mimarisi
 
 ```
-data/              Oyun verisi (JSON): world.json, regions.json, balance.json
+data/              Oyun verisi (JSON): world.json, regions.json, geometry.json, balance.json…
 scenes/main.tscn   Yalnızca kök düğüm; ağaç script'ten kurulur
 scripts/main.gd    Veriyi yükler, harita, kamera ve arayüzü kurup birbirine bağlar
 scripts/sim/       Saf simülasyon (hiçbir şey çizmez, girdi okumaz)
 scripts/gorsel/    Harita çizimi ve kamera
-scripts/arayuz/    Üst çubuk, alt panel, tema
+scripts/arayuz/    Ana menü, paneller, ortak bileşenler, tema
 tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 ```
 
@@ -1735,7 +1780,8 @@ tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 | `sim/bolge.gd` | Bir bölgenin verisi: ad, sahip, nüfus, komşular, çokgenler |
 | `sim/cokgen.gd` | Bir toprak parçası: noktalar ve ait olduğu bölge |
 | `sim/sinir.gd` | İki bölge (ya da bölge ile deniz) arasındaki sınır çizgisi |
-| `sim/dunya.gd` | Ülkeleri, bölgeleri ve sınırları yükler, doğrular, sorguları yanıtlar |
+| `sim/geometri.gd` | Haritanın ayrıntılı geometrisini (`data/geometry.json`) okur |
+| `sim/dunya.gd` | Ülkeleri ve bölgeleri yükler, doğrular, sorguları yanıtlar |
 | `sim/oyun.gd` | Oyunun durumu: dünya, oyuncunun ülkesi, tümenler, savaş, hazineler, yapay zekâ |
 | `sim/birlik.gd` | Bir tümenin verisi: sahip, tür, bulunduğu bölge, güç |
 | `sim/birlik_turleri.gd` | Tümen türlerinin sayıları ve üstünlük üçgeni |
@@ -1745,12 +1791,17 @@ tools/             Dönüştürücü ve kaynak veri (oyunun parçası değildir)
 | `sim/kayit_yoneticisi.gd` | Oyun durumunu user:// altına JSON olarak kaydeder/yükler |
 | `sim/takvim.gd` | Saat sayısını tarihe çevirir |
 | `sim/zaman.gd` | Zaman yöneticisi (autoload `Zaman`) |
-| `gorsel/harita_gorunumu.gd` | Dolguları, sınırları, çerçeveleri, vurguları, adları ve tümen kutularını çizer |
-| `gorsel/sinir_cizgisi.gdshader` | Sınır çizgilerini ekranda sabit kalınlıkta çizer |
+| `gorsel/harita_zemini.gd` | Değişmeyen harita ağları ve bölge başına renk, sahip, sis, vurgu taşıyan durum dokusu |
+| `gorsel/kara`, `sinir`, `cerceve`, `nehir.gdshader` | Dolgu; sabit kalınlıkta sınır, çerçeve ve nehir çizgileri |
+| `gorsel/harita_gorunumu.gd` | Zemini yönetir; adları, tümen kartlarını ve işaretleri çizer |
 | `gorsel/harita_kamerasi.gd` | Kaydırma, yakınlaştırma, dokunuşu ayırma, ülkeye odaklanma |
-| `arayuz/arayuz.gd` | Arayüzün kökü ve güvenli alan |
-| `arayuz/ust_cubuk.gd`, `bolge_paneli.gd` | Üst çubuk, alt panel |
-| `arayuz/arayuz_temasi.gd`, `bicim.gd` | Ortak görünüm, sayı biçimleme |
+| `arayuz/arayuz.gd` | Oyun içi arayüzün kökü: yerleşim, ortadaki paneller, iletiler |
+| `arayuz/ust_cubuk.gd`, `arac_sutunu.gd` | Üst çubuk, sağ kenardaki düğmeler |
+| `arayuz/alt_panel.gd` | Alt sayfanın temeli; `bolge_paneli`, `birlik_paneli`, `filo_paneli`, `gecit_paneli` |
+| `arayuz/ana_menu.gd`, `menu_sayfasi.gd` | Ana menü ve tam ekran sayfaların temeli |
+| `arayuz/yeni_oyun_paneli.gd`, `ayarlar_paneli.gd`, `el_kitabi_paneli.gd`… | Menü sayfaları |
+| `arayuz/bilesenler.gd` ve ortak bileşen sınıfları | Düğme, kart, anahtar, sekme… (bkz. STIL.md) |
+| `arayuz/arayuz_temasi.gd`, `gecis.gd`, `bicim.gd` | Ortak görünüm, geçiş animasyonları, sayı biçimleme |
 | `arayuz/tumen_secim_paneli.gd` | "Tümen kur"un tür seçimi (3B model resimli seçenekler) |
 | `arayuz/teknoloji_paneli.gd` | Teknoloji paneli (4 dal × 3 seviye, ilerleme çubuğu) |
 | `tests/uzun_kosu.gd` | 5 yıllık tam YZ koşusu ve denge hedefleri raporu |
@@ -1805,6 +1856,7 @@ istenen aşama yapılır.
 | 7p | ✅ | **His ve geri bildirim** | Yükselen yazılar, halka, kamera sarsıntısı, telefonda titreşim, sayarak değişen hazine (bkz. 10d) |
 | 7r | ✅ | **İlk 10 dakika** | Rehberde ilk hedef önerisi, parlayan bölge, "İlk zafer" (bkz. 10e-1) |
 | 7s | ✅ | **İngilizce** | Türkçe / English seçimi, çeviri dosyası, İngilizce ülke ve şehir adları (bkz. 10g) |
+| 7u | ✅ | **Modernizasyon** | Ayrıntılı harita (1:50 milyon), göller; el değiştirmede yalnızca birkaç pikseli yazan çizim; yeni tasarım dili, menüler, el kitabı, onay pencereleri, uygulama simgesi, kare hızı ayarı; kurallar değişmedi (bkz. 2, 3, 5, STIL.md) |
 | 8 | ◐ | **Android** | Dışa aktarma, gerçek telefonda dokunma ve güvenli alan denemesi, performans |
 
 Kapsam dışı (istenmedikçe eklenmez): odak ağacı,

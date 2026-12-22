@@ -290,13 +290,13 @@ func _muharebe(oyun: Oyun, bolge_id: String, buradakiler: Array, su_anki_saat: i
 
 
 func _en_yakin_us(oyun: Oyun, ulke_id: String, bolge_id: String) -> String:
-	var konum: Vector2 = oyun.dunya.bolgeler[bolge_id].etiket
+	var konum: Vector2 = oyun.dunya.bolgeler[bolge_id].konum
 	var secilen: String = ""
 	var en_yakin: float = INF
 	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri(ulke_id):
 		if bolge.id == bolge_id or bolge.liman < 1 or not oyun.ticaret.kiyi_bolgeleri.has(bolge.id):
 			continue
-		var uzaklik: float = konum.distance_squared_to(bolge.etiket)
+		var uzaklik: float = konum.distance_squared_to(bolge.konum)
 		if uzaklik < en_yakin:
 			en_yakin = uzaklik
 			secilen = bolge.id

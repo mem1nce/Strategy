@@ -1,8 +1,13 @@
 class_name Arayuz
 extends CanvasLayer
-## Haritanın üstündeki arayüz: üst çubuk ve alt bölge paneli.
+## Haritanın üstündeki arayüz (STIL.md → Ekranlar). Yerleşim:
+##   üstte üst çubuk; solda harita modları ve haberler, sağda araç sütunu; sağ üstte bildirim kartları;
+##   altta ortada alt sayfa (bölge, birlik, filo, geçit); ortada açılan paneller (bütçe, ticaret,
+##   sıralama…); en üstte arkası karartılmış pencereler (seçim, karar, sonuç) ve kısa ileti.
 ##
-## Paneller ve düğmeler dokunuşu yutar, aralarındaki boşluklar haritaya geçirir.
+## Paneller ve düğmeler dokunuşu yutar, aralarındaki boşluklar haritaya geçirir. Ortadaki panellerden
+## aynı anda yalnızca biri açıktır (bkz. _orta_paneli_hazirla); açıkken alt sayfa gizlenir, bildirim
+## kartları daralır.
 
 ## Oyuncu "Bu ülkeyle oyna" düğmesine bastığında yayılır.
 signal oyna_istendi(ulke_id: String)
@@ -55,7 +60,7 @@ signal politika_secildi(grup_id: String, secenek_id: String)
 signal terhis_istendi
 ## Birlik panelinde "Komutan ata" ("ata") ya da "Komutan tut" ("tut") istendi.
 signal komutan_istendi(eylem: String)
-## Üst çubuktaki "Ticaret" açıldı: main.gd ticaret özetini hazırlayıp ticareti_goster() çağırır.
+## Araç sütunundaki "Ticaret" açıldı: main.gd ticaret özetini hazırlayıp ticareti_goster() çağırır.
 signal ticaret_istendi
 ## Oyuncu bir ülkeye ticaret anlaşması teklif etmek (`teklif` true) ya da onunla anlaşmasını
 ## bitirmek (false) istedi.
@@ -81,27 +86,33 @@ signal baris_teklifi_istendi(ulke_id: String, tazminat: int, bolge: int)
 signal diplomasi_teklifi_yanitlandi(ulke_id: String, tur: String, kabul: bool)
 ## Oyuncu bir ülkeye ambargo uygulamak (`uygula` true) ya da kaldırmak (false) istedi.
 signal ambargo_istendi(ulke_id: String, uygula: bool)
+## Alt sayfadaki "Ordu | Bölge" sekmesi değişti (`ordu`: Ordu seçildi).
+signal alt_sekme_istendi(ordu: bool)
+## Alt sayfanın kapat düğmesine basıldı: seçim kalkar.
+signal secim_kapatildi
 
 ## Kaybetme başlığının rengi (üzüntü/tehlike).
-const KAYBETME_RENGI: Color = Color("#e05b5b")
+const KAYBETME_RENGI: Color = ArayuzTemasi.TEHLIKE
 
 ## Ekran kenarıyla arayüz arasındaki boşluk (piksel).
 const KENAR_BOSLUGU: int = 20
-## Bildirim kartlarının üst çubuğun altında kalması için üstten boşluk (piksel).
-const BILDIRIM_UST_BOSLUGU: float = 140.0
-## Teknoloji paneli büyüktür: sol üstteki hazine yazısının altından ekranın altına kadar olan
-## alanda ortalanır. Açıkken alt panel kapalıdır (bkz. main.gd, _teknolojiyi_ac).
-const TEKNOLOJI_UST_BOSLUGU: float = 250.0
-## Bütçe ve Ticaret panelleri sol kenardaki harita modu düğmelerine ve sağdaki bildirimlere binmez.
-const ORTA_PANEL_SOL_BOSLUGU: float = 140.0
-## Rehber kartı sol üstteki ülke kartının altında başlar (orta paneller gibi).
-const REHBER_UST_BOSLUGU: float = 200.0
-## Üst çubuktaki ülke kartının (iki satır kaynakla) altından başlarlar.
-const ORTA_PANEL_UST_BOSLUGU: float = 200.0
+## Kenardaki sütunların (solda modlar, sağda araçlar) arayüz kenarından itibaren kapladığı genişlik;
+## alt sayfa ve ortadaki paneller bunların arasında durur.
+const YAN_SUTUN: float = 120.0
+const SAG_SUTUN: float = 140.0
+## Üst çubuğun altından başlayan her şeyin üst kenarı.
+const UST_BOSLUK: float = UstCubuk.YUKSEKLIK + 14.0
 
 var _dunya: Dunya = null
 var _kenar: MarginContainer = null
+## Güvenli alanın içindeki bütün arayüz; öğeler buna çapalanır.
+var _alan: Control = null
 var _ust_cubuk: UstCubuk = null
+var _arac_sutunu: AracSutunu = null
+var _alt_yer: VBoxContainer = null
+var _orta_yer: CenterContainer = null
+var _modal: ModalYeri = null
+var _ileti: KisaIleti = null
 var _bolge_paneli: BolgePaneli = null
 var _birlik_paneli: BirlikPaneli = null
 var _gecit_paneli: GecitPaneli = null
@@ -122,93 +133,123 @@ var _diplomasi_paneli: DiplomasiPaneli = null
 var _baris_paneli: BarisPaneli = null
 var _rehber_karti: RehberKarti = null
 var _mucadele_gostergesi: MucadeleGostergesi = null
+## Üst ortadaki yığın: mücadele göstergesi ve rehber kartı.
+var _ust_orta: VBoxContainer = null
 var _serit: SeritPaneli = null
 var _mod_secici: HaritaModuSecici = null
 ## Android geri tuşuyla oyundan ana menüye dönmeden önce sorulan onay.
-var _menu_onayi: ConfirmationDialog = null
+var _menu_onayi: OnayPenceresi = null
 
 
 func kur(dunya: Dunya) -> void:
 	_dunya = dunya
-
 	var kok: Control = Control.new()
 	kok.name = "Kok"
 	kok.theme = ArayuzTemasi.olustur()
 	kok.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	kok.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(kok)
-
 	_kenar = MarginContainer.new()
 	_kenar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_kenar.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	kok.add_child(_kenar)
+	_alan = Control.new()
+	_alan.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_kenar.add_child(_alan)
 
-	var dikey: VBoxContainer = VBoxContainer.new()
-	dikey.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_kenar.add_child(dikey)
+	# Çizim sırası: sonra eklenen üsttedir.
+	_rehberi_kur()
+	_ust_cubugu_kur()
+	_yan_sutunlari_kur()
+	_alt_sayfayi_kur()
+	_bildirimleri_kur()
+	_orta_panelleri_kur()
+	_pencereleri_kur(kok)
+	_serit = SeritPaneli.new()
+	kok.add_child(_serit)
+	_iletiyi_kur()
 
-	# Rehber kartı üst çubuğun altında, ortada; sonra eklenen orta paneller onun üstünde çizilir.
-	var rehber_yeri: CenterContainer = CenterContainer.new()
-	rehber_yeri.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rehber_yeri.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	rehber_yeri.offset_top = REHBER_UST_BOSLUGU
-	rehber_yeri.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	rehber_yeri.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(rehber_yeri)
-	# Mücadelenin hedef göstergesi rehber kartının üstünde durur (ikisi aynı anda görünebilir).
-	var rehber_yigini: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
-	rehber_yigini.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rehber_yeri.add_child(rehber_yigini)
+	_menu_onayi = OnayPenceresi.new("Ana menü", "Menüye dön")
+	_menu_onayi.onaylandi.connect(func() -> void: menuye_donus_istendi.emit())
+	kok.add_child(_menu_onayi)
+
+	get_viewport().size_changed.connect(_guvenli_alani_uygula)
+	_alan.resized.connect(_alt_genisligi_uygula)
+	_guvenli_alani_uygula()
+	_alt_genisligi_uygula()
+
+
+## Rehber kartı ve mücadelenin hedef göstergesi: üst çubuğun altında, ortada (ikisi aynı anda
+## görünebilir). Ortadaki paneller onların üstünde açılır.
+func _rehberi_kur() -> void:
+	var yer: CenterContainer = CenterContainer.new()
+	yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yer.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	yer.offset_top = UST_BOSLUK
+	yer.offset_left = YAN_SUTUN
+	yer.offset_right = -SAG_SUTUN
+	_alan.add_child(yer)
+	_ust_orta = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1 + 4)
+	_ust_orta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yer.add_child(_ust_orta)
 	_mucadele_gostergesi = MucadeleGostergesi.new()
 	_mucadele_gostergesi.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rehber_yigini.add_child(_mucadele_gostergesi)
+	_ust_orta.add_child(_mucadele_gostergesi)
 	_rehber_karti = RehberKarti.new()
-	rehber_yigini.add_child(_rehber_karti)
+	_ust_orta.add_child(_rehber_karti)
 	_rehber_karti.anladim_basildi.connect(func() -> void: rehber_anladim.emit())
 	_rehber_karti.atla_basildi.connect(func() -> void: rehber_kapat.emit())
 
+
+func _ust_cubugu_kur() -> void:
 	_ust_cubuk = UstCubuk.new()
-	dikey.add_child(_ust_cubuk)
-	_ust_cubuk.yz_yonetimi_degisti.connect(func(acik: bool) -> void: yz_yonetimi_degisti.emit(acik))
-	_ust_cubuk.siralama_degisti.connect(_siralama_degisti)
+	_ust_cubuk.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	_alan.add_child(_ust_cubuk)
 	_ust_cubuk.duzenle_istendi.connect(func() -> void: duzenle_istendi.emit())
-	_ust_cubuk.gorevler_degisti.connect(_gorevler_degisti)
 	_ust_cubuk.butce_istendi.connect(func() -> void:
-		if _butce_paneli.visible or _politika_paneli.visible:
+		if Gecis.acik_mi(_butce_paneli) or Gecis.acik_mi(_politika_paneli):
 			_butceyi_kapat()
 		else:
 			butce_istendi.emit())
-	_ust_cubuk.teknoloji_degisti.connect(_teknoloji_degisti)
-	_ust_cubuk.ticaret_degisti.connect(func(acik: bool) -> void:
+
+
+## Solda harita modları ve haberler, sağda araçlar (oyuncu ülkesini seçince belirirler).
+func _yan_sutunlari_kur() -> void:
+	_mod_secici = HaritaModuSecici.new()
+	_mod_secici.position.y = UST_BOSLUK
+	_mod_secici.hide()
+	_alan.add_child(_mod_secici)
+	_mod_secici.mod_secildi.connect(func(mod: HaritaPaleti.Mod) -> void: harita_modu_degisti.emit(mod))
+	_haber_dugmesi = HaberDugmesi.new()
+	_mod_secici.alta_ekle(_haber_dugmesi)
+	_haber_dugmesi.basildi.connect(_haber_dugmesine_basildi)
+
+	_arac_sutunu = AracSutunu.new()
+	_arac_sutunu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_arac_sutunu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_arac_sutunu.offset_top = UST_BOSLUK
+	_arac_sutunu.offset_bottom = UST_BOSLUK
+	_alan.add_child(_arac_sutunu)
+	_arac_sutunu.yz_yonetimi_degisti.connect(func(acik: bool) -> void: yz_yonetimi_degisti.emit(acik))
+	_arac_sutunu.siralama_degisti.connect(_siralama_degisti)
+	_arac_sutunu.gorevler_degisti.connect(_gorevler_degisti)
+	_arac_sutunu.teknoloji_degisti.connect(_teknoloji_degisti)
+	_arac_sutunu.ticaret_degisti.connect(func(acik: bool) -> void:
 		if acik:
 			ticaret_istendi.emit()
 		else:
-			Gecis.kapat(_ticaret_paneli))
+			_ticaret_panelini_kapat())
 
-	# Üst çubukla alt panel arasındaki boşluk; sol kenarında harita modu düğmeleri durur
-	# (oyuncu ülkesini seçince belirir).
-	var orta: MarginContainer = MarginContainer.new()
-	orta.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	orta.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	orta.add_theme_constant_override("margin_top", ArayuzTemasi.BOSLUK_2)
-	dikey.add_child(orta)
-	_mod_secici = HaritaModuSecici.new()
-	_mod_secici.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	_mod_secici.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_mod_secici.hide()
-	# Mod düğmeleri ve açıklama kartı düzeni aşağı itmesin (alt panel ekrandan taşmasın) diye
-	# en küçük boyutu olmayan bir kabın içinde durur; alt panel açıklamanın üstüne binebilir.
-	var mod_yeri: Control = Control.new()
-	mod_yeri.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	orta.add_child(mod_yeri)
-	mod_yeri.add_child(_mod_secici)
-	_mod_secici.mod_secildi.connect(func(mod: HaritaPaleti.Mod) -> void: harita_modu_degisti.emit(mod))
-	_haber_dugmesi = HaberDugmesi.new()
-	_mod_secici.araya_ekle(_haber_dugmesi)
-	_haber_dugmesi.basildi.connect(_haber_dugmesine_basildi)
+
+## Alt sayfa: bölge, birlik, filo ve geçit panelleri aynı yerdedir; biri açılınca ötekiler gizlenir.
+func _alt_sayfayi_kur() -> void:
+	_alt_yer = Bilesenler.yigin(0)
+	_alt_yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_alt_yer.alignment = BoxContainer.ALIGNMENT_END
+	_alt_yer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_alan.add_child(_alt_yer)
 
 	_bolge_paneli = BolgePaneli.new()
-	dikey.add_child(_bolge_paneli)
 	_bolge_paneli.oyna_basildi.connect(func(ulke_id: String) -> void: oyna_istendi.emit(ulke_id))
 	_bolge_paneli.komsular_degisti.connect(func(acik: bool) -> void: komsular_degisti.emit(acik))
 	_bolge_paneli.savas_istendi.connect(func(ulke_id: String) -> void: savas_istendi.emit(ulke_id))
@@ -218,206 +259,199 @@ func kur(dunya: Dunya) -> void:
 	_bolge_paneli.diplomasi_istendi.connect(func(ulke_id: String) -> void: diplomasi_istendi.emit(ulke_id))
 
 	_birlik_paneli = BirlikPaneli.new()
-	dikey.add_child(_birlik_paneli)
 	_birlik_paneli.yarisini_ayir_basildi.connect(func() -> void: yarisini_ayir_istendi.emit())
 	_birlik_paneli.terhis_onaylandi.connect(func() -> void: terhis_istendi.emit())
 	_birlik_paneli.komutan_istendi.connect(func(eylem: String) -> void: komutan_istendi.emit(eylem))
 	_birlik_paneli.insa_istendi.connect(_insa_basildi)
 
 	_gecit_paneli = GecitPaneli.new()
-	dikey.add_child(_gecit_paneli)
-
 	_filo_paneli = FiloPaneli.new()
-	dikey.add_child(_filo_paneli)
 	_filo_paneli.yarisini_ayir_basildi.connect(func() -> void: filo_ayir_istendi.emit())
 	_filo_paneli.terhis_onaylandi.connect(func() -> void: filo_terhis_istendi.emit())
+	for panel: AltPanel in _alt_paneller():
+		_alt_yer.add_child(panel)
+		panel.kapat_istendi.connect(func() -> void: secim_kapatildi.emit())
+		panel.sekme_istendi.connect(func(sira: int) -> void: alt_sekme_istendi.emit(sira == 0))
 
-	var sonuc_ortalayici: CenterContainer = CenterContainer.new()
-	sonuc_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	sonuc_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	kok.add_child(sonuc_ortalayici)
-	_sonuc_paneli = SonucPaneli.new()
-	sonuc_ortalayici.add_child(_sonuc_paneli)
-	_sonuc_paneli.kapat_basildi.connect(func() -> void: sonuc_kapatildi.emit())
-	_sonuc_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
-	_karar_paneli = KararPaneli.new()
-	sonuc_ortalayici.add_child(_karar_paneli)
-	_karar_paneli.secildi.connect(func(sira: int) -> void: karar_secildi.emit(sira))
 
-	# Sıralama paneli (Güç / Ekonomi sekmeleriyle uzun): bütçe ve ticaret panelleri gibi ülke
-	# kartının altından ekranın altına kadar, soldaki mod düğmeleri ile sağdaki bildirimler
-	# arasında durur.
-	var siralama_ortalayici: CenterContainer = CenterContainer.new()
-	siralama_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	siralama_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	siralama_ortalayici.offset_top = ORTA_PANEL_UST_BOSLUGU
-	siralama_ortalayici.offset_bottom = -KENAR_BOSLUGU
-	siralama_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	siralama_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(siralama_ortalayici)
-	_siralama_paneli = SiralamaPaneli.new()
-	siralama_ortalayici.add_child(_siralama_paneli)
-	_siralama_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
-	_gorev_paneli = GorevPaneli.new()
-	siralama_ortalayici.add_child(_gorev_paneli)
-	_gorev_paneli.kapat_basildi.connect(_gorev_panelini_kapat)
-	_haber_paneli = HaberPaneli.new()
-	siralama_ortalayici.add_child(_haber_paneli)
-	_haber_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_haber_paneli))
-	_haber_paneli.habere_dokunuldu.connect(func(bolge_id: String) -> void:
-		Gecis.kapat(_haber_paneli)
-		bildirime_dokunuldu.emit(bolge_id))
+func _alt_paneller() -> Array[AltPanel]:
+	return [_bolge_paneli, _birlik_paneli, _gecit_paneli, _filo_paneli]
 
-	var teknoloji_ortalayici: CenterContainer = CenterContainer.new()
-	teknoloji_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	teknoloji_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	teknoloji_ortalayici.offset_top = TEKNOLOJI_UST_BOSLUGU
-	teknoloji_ortalayici.offset_bottom = -KENAR_BOSLUGU
-	kok.add_child(teknoloji_ortalayici)
-	_teknoloji_paneli = TeknolojiPaneli.new()
-	teknoloji_ortalayici.add_child(_teknoloji_paneli)
 
-	var butce_ortalayici: CenterContainer = CenterContainer.new()
-	butce_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	butce_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	butce_ortalayici.offset_top = ORTA_PANEL_UST_BOSLUGU
-	butce_ortalayici.offset_bottom = -KENAR_BOSLUGU
-	butce_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	butce_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(butce_ortalayici)
-	_butce_paneli = ButcePaneli.new()
-	butce_ortalayici.add_child(_butce_paneli)
-	_butce_paneli.kapat_basildi.connect(func() -> void: _butceyi_kapat())
-	_politika_paneli = PolitikaPaneli.new()
-	butce_ortalayici.add_child(_politika_paneli)
-	_politika_paneli.kapat_basildi.connect(func() -> void: _butceyi_kapat())
-	_butce_paneli.politikalar_basildi.connect(func() -> void: politikalar_istendi.emit())
-	_politika_paneli.politika_secildi.connect(func(grup_id: String, secenek_id: String) -> void:
-		politika_secildi.emit(grup_id, secenek_id))
-	_teknoloji_paneli.arastirma_istendi.connect(func(dal: String) -> void: arastirma_istendi.emit(dal))
+## Alt sayfa yan sütunların arasına sığar; geniş ekranda AltPanel.AZAMI_GENISLIK'ten geniş olmaz.
+func _alt_genisligi_uygula() -> void:
+	var genislik: float = minf(_alan.size.x - 2.0 * SAG_SUTUN, AltPanel.AZAMI_GENISLIK)
+	for panel: AltPanel in _alt_paneller():
+		panel.custom_minimum_size.x = genislik
 
-	var ticaret_ortalayici: CenterContainer = CenterContainer.new()
-	ticaret_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ticaret_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	ticaret_ortalayici.offset_top = ORTA_PANEL_UST_BOSLUGU
-	ticaret_ortalayici.offset_bottom = -KENAR_BOSLUGU
-	ticaret_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	ticaret_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(ticaret_ortalayici)
-	_ticaret_paneli = TicaretPaneli.new()
-	ticaret_ortalayici.add_child(_ticaret_paneli)
-	_ticaret_paneli.kapat_basildi.connect(_ticaret_panelini_kapat)
-	_ticaret_paneli.teklif_istendi.connect(func(ulke_id: String) -> void: ticaret_anlasmasi_istendi.emit(ulke_id, true))
-	_ticaret_paneli.bitir_istendi.connect(func(ulke_id: String) -> void: ticaret_anlasmasi_istendi.emit(ulke_id, false))
-	_ticaret_paneli.teklif_yanitlandi.connect(func(ulke_id: String, kabul: bool) -> void:
-		ticaret_teklifi_yanitlandi.emit(ulke_id, kabul))
-	_ticaret_paneli.ambargo_kaldir_istendi.connect(func(ulke_id: String) -> void: ambargo_istendi.emit(ulke_id, false))
 
-	var diplomasi_ortalayici: CenterContainer = CenterContainer.new()
-	diplomasi_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	diplomasi_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	diplomasi_ortalayici.offset_top = ORTA_PANEL_UST_BOSLUGU
-	diplomasi_ortalayici.offset_bottom = -KENAR_BOSLUGU
-	diplomasi_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	diplomasi_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(diplomasi_ortalayici)
-	_diplomasi_paneli = DiplomasiPaneli.new()
-	diplomasi_ortalayici.add_child(_diplomasi_paneli)
-	_diplomasi_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_diplomasi_paneli))
-	_diplomasi_paneli.eylem_istendi.connect(func(ulke_id: String, eylem: String) -> void:
-		diplomasi_eylemi.emit(ulke_id, eylem))
-	# Barış paneli diplomasi paneliyle aynı yerde durur.
-	_baris_paneli = BarisPaneli.new()
-	diplomasi_ortalayici.add_child(_baris_paneli)
-	_baris_paneli.kapat_basildi.connect(func() -> void: Gecis.kapat(_baris_paneli))
-	_baris_paneli.sart_degisti.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
-		baris_sarti_degisti.emit(ulke_id, tazminat, bolge))
-	_baris_paneli.teklif_istendi.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
-		baris_teklifi_istendi.emit(ulke_id, tazminat, bolge))
-
-	var tumen_ortalayici: CenterContainer = CenterContainer.new()
-	tumen_ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tumen_ortalayici.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	# Dört seçenekle (filo dahil) geniştir: bildirim sütununa binmesin diye orta alanda durur.
-	tumen_ortalayici.offset_left = ORTA_PANEL_SOL_BOSLUGU
-	tumen_ortalayici.offset_right = -(BildirimKutusu.KART_BOYUTU.x + 2 * KENAR_BOSLUGU)
-	kok.add_child(tumen_ortalayici)
-	_tumen_secim_paneli = TumenSecimPaneli.new()
-	tumen_ortalayici.add_child(_tumen_secim_paneli)
-	_tumen_secim_paneli.tur_secildi.connect(func(tur: String) -> void: tumen_istendi.emit(tur))
-
-	# Sabit boyut: tek seferlik PRESET_TOP_RIGHT, kutu henüz boşken (sıfır içerik
-	# genişliğinde) hesaplanıp donardı; sonradan eklenen kartlar büyümezdi.
-	var bildirim_konumu: MarginContainer = MarginContainer.new()
-	bildirim_konumu.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	bildirim_konumu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	bildirim_konumu.offset_top = BILDIRIM_UST_BOSLUGU
-	bildirim_konumu.offset_right = -KENAR_BOSLUGU
-	bildirim_konumu.offset_left = -KENAR_BOSLUGU - BildirimKutusu.KART_BOYUTU.x
-	bildirim_konumu.offset_bottom = BILDIRIM_UST_BOSLUGU + \
-			(BildirimKutusu.KART_BOYUTU.y + 10.0) * BildirimKutusu.AZAMI_KART
-	kok.add_child(bildirim_konumu)
+## Bildirim kartları: sağda, araç sütununun solunda.
+func _bildirimleri_kur() -> void:
 	_bildirim_kutusu = BildirimKutusu.new()
-	bildirim_konumu.add_child(_bildirim_kutusu)
+	_bildirim_kutusu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_bildirim_kutusu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_bildirim_kutusu.offset_top = UST_BOSLUK
+	_bildirim_kutusu.offset_right = -SAG_SUTUN
+	_bildirim_kutusu.offset_left = -SAG_SUTUN - BildirimKutusu.GENISLIK
+	_alan.add_child(_bildirim_kutusu)
 	_bildirim_kutusu.bildirime_dokunuldu.connect(func(bolge_id: String) -> void: bildirime_dokunuldu.emit(bolge_id))
 	_bildirim_kutusu.teklif_yanitlandi.connect(func(ulke_id: String, kabul: bool, tur: String) -> void:
 		if tur == "ticaret":
 			ticaret_teklifi_yanitlandi.emit(ulke_id, kabul)
 		else:
 			diplomasi_teklifi_yanitlandi.emit(ulke_id, tur, kabul))
+	_ust_orta.item_rect_changed.connect(_bildirim_yerini_uygula)
 
-	# Oyun sonu paneli bildirimlerin ve öteki panellerin üstünde çizilir.
-	kok.move_child(sonuc_ortalayici, -1)
-	_serit = SeritPaneli.new()
-	kok.add_child(_serit)
 
-	_menu_onayi = ArayuzTemasi.onay_penceresi_olustur()
-	_menu_onayi.dialog_text = "Ana menüye dönülsün mü? Oyun kaydedilecek."
-	_menu_onayi.confirmed.connect(func() -> void: menuye_donus_istendi.emit())
-	kok.add_child(_menu_onayi)
+## Bildirimler üst çubuğun altından başlar; mücadele göstergesine ya da rehber kartına (düğmelerine)
+## bineceklerse onun altından.
+func _bildirim_yerini_uygula() -> void:
+	var orta: Rect2 = Rect2((_ust_orta.get_parent() as Control).position + _ust_orta.position, _ust_orta.size)
+	var bildirim_solu: float = _alan.size.x - SAG_SUTUN - _bildirim_kutusu.genislik()
+	var binerler: bool = orta.has_area() and orta.end.x + ArayuzTemasi.BOSLUK_1 > bildirim_solu
+	_bildirim_kutusu.offset_top = orta.end.y + ArayuzTemasi.BOSLUK_1 + 4.0 if binerler else UST_BOSLUK
 
-	get_viewport().size_changed.connect(_guvenli_alani_uygula)
-	_guvenli_alani_uygula()
+
+## Ortadaki paneller: üst çubuğun altında, yan sütunların arasında. Aynı anda yalnızca biri açıktır.
+func _orta_panelleri_kur() -> void:
+	_orta_yer = CenterContainer.new()
+	_orta_yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_orta_yer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_orta_yer.offset_top = UST_BOSLUK
+	_orta_yer.offset_left = SAG_SUTUN
+	_orta_yer.offset_right = -SAG_SUTUN
+	_alan.add_child(_orta_yer)
+
+	_siralama_paneli = SiralamaPaneli.new()
+	_siralama_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
+	_siralama_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_gorev_paneli = GorevPaneli.new()
+	_gorev_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_haber_paneli = HaberPaneli.new()
+	_haber_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_haber_paneli.habere_dokunuldu.connect(func(bolge_id: String) -> void:
+		_orta_panelleri_kapat()
+		bildirime_dokunuldu.emit(bolge_id))
+	_teknoloji_paneli = TeknolojiPaneli.new()
+	_teknoloji_paneli.arastirma_istendi.connect(func(dal: String) -> void: arastirma_istendi.emit(dal))
+	_teknoloji_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_butce_paneli = ButcePaneli.new()
+	_butce_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_butce_paneli.politikalar_basildi.connect(func() -> void: politikalar_istendi.emit())
+	_politika_paneli = PolitikaPaneli.new()
+	_politika_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_politika_paneli.politika_secildi.connect(func(grup_id: String, secenek_id: String) -> void:
+		politika_secildi.emit(grup_id, secenek_id))
+	_ticaret_paneli = TicaretPaneli.new()
+	_ticaret_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_ticaret_paneli.teklif_istendi.connect(func(ulke_id: String) -> void: ticaret_anlasmasi_istendi.emit(ulke_id, true))
+	_ticaret_paneli.bitir_istendi.connect(func(ulke_id: String) -> void: ticaret_anlasmasi_istendi.emit(ulke_id, false))
+	_ticaret_paneli.teklif_yanitlandi.connect(func(ulke_id: String, kabul: bool) -> void:
+		ticaret_teklifi_yanitlandi.emit(ulke_id, kabul))
+	_ticaret_paneli.ambargo_kaldir_istendi.connect(func(ulke_id: String) -> void: ambargo_istendi.emit(ulke_id, false))
+	_diplomasi_paneli = DiplomasiPaneli.new()
+	_diplomasi_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_diplomasi_paneli.eylem_istendi.connect(func(ulke_id: String, eylem: String) -> void:
+		diplomasi_eylemi.emit(ulke_id, eylem))
+	_baris_paneli = BarisPaneli.new()
+	_baris_paneli.kapat_basildi.connect(_orta_panelleri_kapat)
+	_baris_paneli.sart_degisti.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
+		baris_sarti_degisti.emit(ulke_id, tazminat, bolge))
+	_baris_paneli.teklif_istendi.connect(func(ulke_id: String, tazminat: int, bolge: int) -> void:
+		baris_teklifi_istendi.emit(ulke_id, tazminat, bolge))
+	for panel: Control in _orta_paneller():
+		_orta_yer.add_child(panel)
+		panel.visibility_changed.connect(_orta_durumu_uygula)
+
+
+func _orta_paneller() -> Array[Control]:
+	return [_siralama_paneli, _gorev_paneli, _haber_paneli, _teknoloji_paneli, _butce_paneli, _politika_paneli,
+			_ticaret_paneli, _diplomasi_paneli, _baris_paneli]
+
+
+## Arkası karartılmış pencereler: tümen türü seçimi, ülke olayı kartı, oyun sonu.
+func _pencereleri_kur(kok: Control) -> void:
+	_modal = ModalYeri.new()
+	kok.add_child(_modal)
+	_tumen_secim_paneli = TumenSecimPaneli.new()
+	_modal.ekle(_tumen_secim_paneli)
+	_tumen_secim_paneli.tur_secildi.connect(func(tur: String) -> void: tumen_istendi.emit(tur))
+	_sonuc_paneli = SonucPaneli.new()
+	_modal.ekle(_sonuc_paneli)
+	_sonuc_paneli.kapat_basildi.connect(func() -> void: sonuc_kapatildi.emit())
+	_sonuc_paneli.tekrar_istendi.connect(func() -> void: tekrar_istendi.emit())
+	_karar_paneli = KararPaneli.new()
+	_modal.ekle(_karar_paneli)
+	_karar_paneli.secildi.connect(func(sira: int) -> void: karar_secildi.emit(sira))
+	# Yalnızca tür seçimi dışına dokununca kapanır: karar ve sonuç yanıt bekler.
+	_modal.disina_dokunuldu.connect(func() -> void: Gecis.kapat(_tumen_secim_paneli))
+
+
+func _iletiyi_kur() -> void:
+	var yer: CenterContainer = CenterContainer.new()
+	yer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	yer.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	yer.offset_top = UST_BOSLUK
+	# Seçim penceresi açıkken de görünsün diye pencerelerin üstündedir.
+	_kenar.get_parent().add_child(yer)
+	_ileti = KisaIleti.new()
+	yer.add_child(_ileti)
+
+
+# --- Ortadaki panellerin ortak davranışı --------------------------------------------
+
+## Bir orta panel açılmadan önce çağrılır: ötekiler kapanır, araç düğmeleri söner; `dugme` verilirse
+## yalnızca o yanar.
+func _orta_paneli_hazirla(acilacak: Control, dugme: Button = null) -> void:
+	for panel: Control in _orta_paneller():
+		if panel != acilacak:
+			panel.hide()
+	_arac_sutunu.panel_dugmelerini_kapat()
+	if dugme != null:
+		dugme.set_pressed_no_signal(true)
+
+
+func _orta_panelleri_kapat() -> void:
+	for panel: Control in _orta_paneller():
+		Gecis.kapat(panel)
+	_arac_sutunu.panel_dugmelerini_kapat()
+
+
+## Haritaya dokunuldu: açık orta panel varsa kapanır (alt sayfa yeniden görünür).
+func orta_panelleri_kapat() -> void:
+	_orta_panelleri_kapat()
+
+
+func orta_panel_acik_mi() -> bool:
+	return _orta_paneller().any(func(p: Control) -> bool: return Gecis.acik_mi(p))
+
+
+## Orta panel açıkken alt sayfa gizlenir ve bildirim kartları daralır; kapanınca geri gelirler.
+func _orta_durumu_uygula() -> void:
+	var acik: bool = _orta_paneller().any(func(p: Control) -> bool: return p.visible)
+	_alt_yer.visible = not acik
+	_bildirim_kutusu.daralt(acik)
+	_bildirim_yerini_uygula()
+	if acik:
+		_haber_dugmesi.seridi_gizle()
 
 
 ## Android geri tuşu: üstte açık bir pencere/panel varsa onu kapatır ve true döner.
-## Sıra: onay pencereleri, tür seçimi, teknoloji, sıralama, sonuç. Alt panel (bölge/birlik)
-## main.gd'de seçim kaldırılarak kapanır.
+## Sıra: onay pencereleri, tür seçimi, ortadaki panel, sonuç. Alt sayfa main.gd'de seçim kaldırılarak
+## kapanır.
 func acik_paneli_kapat() -> bool:
 	# Ülke olayı kartı seçim yapılmadan kapanmaz; geri tuşu yutulur.
 	if _karar_paneli.bekliyor:
 		return true
-	for pencere: Window in _acik_pencereler():
-		pencere.hide()
+	if OnayPenceresi.aciktakini_kapat():
 		return true
-	if _tumen_secim_paneli.visible:
+	if Gecis.acik_mi(_tumen_secim_paneli):
 		Gecis.kapat(_tumen_secim_paneli)
 		return true
-	if _butce_paneli.visible or _politika_paneli.visible:
-		_butceyi_kapat()
+	if orta_panel_acik_mi():
+		_orta_panelleri_kapat()
 		return true
-	if _ticaret_paneli.visible:
-		_ticaret_panelini_kapat()
-		return true
-	if _diplomasi_paneli.visible or _baris_paneli.visible:
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
-		return true
-	if _teknoloji_paneli.visible:
-		_teknoloji_panelini_kapat()
-		return true
-	if _haber_paneli.visible:
-		Gecis.kapat(_haber_paneli)
-		return true
-	if _gorev_paneli.visible:
-		_gorev_panelini_kapat()
-		return true
-	if _siralama_paneli.visible:
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_gorev_panelini_kapat()
-		return true
-	if _sonuc_paneli.visible:
+	if Gecis.acik_mi(_sonuc_paneli):
 		Gecis.kapat(_sonuc_paneli)
 		sonuc_kapatildi.emit()
 		return true
@@ -426,22 +460,13 @@ func acik_paneli_kapat() -> bool:
 
 ## Sıralama paneli açıksa kapatır (ör. "Tekrarı izle"den önce).
 func siralamayi_kapat() -> void:
-	if _siralama_paneli.visible:
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
+	if Gecis.acik_mi(_siralama_paneli):
+		_orta_panelleri_kapat()
 
 
 ## "Ana menüye dönülsün mü?" onayını gösterir.
 func menuye_donus_sor() -> void:
-	_menu_onayi.popup_centered()
-
-
-func _acik_pencereler() -> Array[Window]:
-	var sonuc: Array[Window] = []
-	for dugum: Node in find_children("*", "ConfirmationDialog", true, false):
-		if (dugum as Window).visible:
-			sonuc.append(dugum)
-	return sonuc
+	_menu_onayi.sor("Ana menüye dönülsün mü? Oyun kaydedilecek.")
 
 
 ## Ekranın ortasından geçen kısa, tam genişlikte bir şerit gösterir (bkz. SeritPaneli).
@@ -454,11 +479,23 @@ func serit_goster(metin: String, renk: Color) -> void:
 ## `oran`: zafer için gereken bölge payı (bkz. Oyun.zafer_orani).
 ## `seferde`: kıta seferinde mi (yazı "Seferdeki bölgelerin…" olur).
 func zaferi_goster(ozet: Dictionary, oran: float = Oyun.ZAFER_ORANI, seferde: bool = false) -> void:
-	serit_goster("ZAFER", ArayuzTemasi.ETKIN_RENK)
 	var metin: String = Dil.m("Seferdeki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.") if seferde \
 			else Dil.m("Kıtandaki bölgelerin %%%d ya da fazlası artık senin. Oynamaya devam edebilirsin.")
-	_sonuc_paneli.goster("Zafer!", metin % roundi(oran * 100),
-			ArayuzTemasi.ETKIN_RENK, ozet)
+	_sonucu_goster("ZAFER", "Zafer!", metin % roundi(oran * 100), ArayuzTemasi.ETKIN_RENK, ozet)
+
+
+## Önce ekranın ortasından şerit geçer, sonra sonuç penceresi açılır (animasyonlar azaltılmışsa ikisi
+## birlikte). `yildiz`: mücadelede kazanılan yıldız, değilse -1.
+func _sonucu_goster(serit_metni: String, baslik: String, metin: String, renk: Color, ozet: Dictionary,
+		yildiz: int = -1) -> void:
+	_orta_panelleri_kapat()
+	serit_goster(serit_metni, renk)
+	if Ayarlar.animasyonlar_azaltilmis:
+		_sonuc_paneli.goster(baslik, metin, renk, ozet, yildiz)
+		return
+	var bekleme: Tween = create_tween()
+	bekleme.tween_interval(SeritPaneli.GELIS_SURESI + SeritPaneli.KALMA_SURESI)
+	bekleme.tween_callback(func() -> void: _sonuc_paneli.goster(baslik, metin, renk, ozet, yildiz))
 
 
 ## Mücadelenin hedef göstergesini günceller (`ozet`: Mucadele.ozet(); boşsa gizlenir).
@@ -469,8 +506,6 @@ func mucadeleyi_goster(ozet: Dictionary) -> void:
 ## Mücadele bitti: yıldızlar, başlık ve oyun özeti ortada gösterilir.
 func mucadele_sonucunu_goster(yildiz: int, ad: String, teslim: bool, ozet: Dictionary) -> void:
 	var basarili: bool = yildiz > 0
-	serit_goster("MÜCADELE TAMAMLANDI" if basarili else "MÜCADELE BAŞARISIZ",
-			ArayuzTemasi.ETKIN_RENK if basarili else KAYBETME_RENGI)
 	var metin: String
 	if teslim:
 		metin = Dil.m("%s: ülken teslim oldu.") % ad
@@ -478,7 +513,8 @@ func mucadele_sonucunu_goster(yildiz: int, ad: String, teslim: bool, ozet: Dicti
 		metin = Dil.m("%s: %d yıldız. Oynamaya devam edebilirsin.") % [ad, yildiz]
 	else:
 		metin = Dil.m("%s: hedefe ulaşılamadı. Oynamaya devam edebilirsin.") % ad
-	_sonuc_paneli.goster("Mücadele tamamlandı" if basarili else "Mücadele başarısız", metin,
+	_sonucu_goster("MÜCADELE TAMAMLANDI" if basarili else "MÜCADELE BAŞARISIZ",
+			"Mücadele tamamlandı" if basarili else "Mücadele başarısız", metin,
 			ArayuzTemasi.ETKIN_RENK if basarili else KAYBETME_RENGI, ozet, yildiz)
 
 
@@ -489,22 +525,29 @@ func karari_goster(ozet: Dictionary) -> void:
 
 ## Kaybetme bildirimini ortada gösterir.
 func kaybi_goster(ozet: Dictionary) -> void:
-	serit_goster("ÜLKEN TESLİM OLDU", KAYBETME_RENGI)
-	_sonuc_paneli.goster("Kaybettin", "Ülken teslim oldu.", KAYBETME_RENGI, ozet)
+	_sonucu_goster("ÜLKEN TESLİM OLDU", "Kaybettin", "Ülken teslim oldu.", KAYBETME_RENGI, ozet)
 
 
-## Alt panelde verilen bölgeyi ve ülkesini gösterir. Null verilirse panel gizlenir.
-## Teknoloji paneli alt panelle aynı yeri kapladığı için bir bölge gösterilince kapanır.
+## Alt sayfadaki öteki panelleri gizler.
+func _alt_paneli_hazirla(acilacak: AltPanel) -> void:
+	for panel: AltPanel in _alt_paneller():
+		if panel != acilacak:
+			panel.hide()
+
+
+## Alt sayfada verilen bölgeyi ve ülkesini gösterir. Null verilirse sayfa kapanır. `ordulu`: bölgede
+## oyuncunun tümenleri var ("Ordu | Bölge" sekmeleri görünür).
 func bolgeyi_goster(bolge: Bolge, oyna_dugmesi_gorunur: bool,
 		savas_dugmesi_gorunur: bool = false, baris_dugmesi_gorunur: bool = false,
-		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}, sefer_disi: bool = false) -> void:
-	if bolge != null:
-		_teknoloji_panelini_kapat()
-	_birlik_paneli.hide()
-	_gecit_paneli.hide()
-	_filo_paneli.hide()
+		insa_dugmeleri_gorunur: bool = false, ulke_ozeti: Dictionary = {}, sefer_disi: bool = false,
+		ordulu: bool = false) -> void:
+	if bolge == null:
+		for panel: AltPanel in _alt_paneller():
+			Gecis.kapat(panel)
+		return
+	_alt_paneli_hazirla(_bolge_paneli)
 	_bolge_paneli.goster(bolge, _dunya, oyna_dugmesi_gorunur, savas_dugmesi_gorunur, baris_dugmesi_gorunur,
-			insa_dugmeleri_gorunur, ulke_ozeti, sefer_disi)
+			insa_dugmeleri_gorunur, ulke_ozeti, sefer_disi, ordulu)
 
 
 ## Bölge panelindeki "Birlikler: …" satırını yazar (bkz. BolgePaneli.birlikleri_yaz).
@@ -512,35 +555,26 @@ func bolge_birliklerini_yaz(metin: String, gorunur: bool) -> void:
 	_bolge_paneli.birlikleri_yaz(metin, gorunur)
 
 
-## Alt panelde, verilen bölgedeki oyuncu tümenlerini gösterir (bölge paneli yerine).
+## Alt sayfada, verilen bölgedeki oyuncu tümenlerini gösterir ("Ordu" sekmesi).
 func birligi_goster(bolge: Bolge, birlikler: Array[Birlik], ulke: Ulke, komutan: Dictionary = {}) -> void:
-	_teknoloji_panelini_kapat()
-	_bolge_paneli.hide()
-	_gecit_paneli.hide()
-	_filo_paneli.hide()
+	_alt_paneli_hazirla(_birlik_paneli)
 	_birlik_paneli.goster(bolge, birlikler, ulke, komutan)
 
 
-## Alt panelde bir geçidi gösterir (bölge ve birlik paneli yerine; bkz. GecitPaneli.goster).
+## Alt sayfada bir geçidi gösterir (bkz. GecitPaneli.goster).
 func gecidi_goster(ozet: Dictionary) -> void:
-	_teknoloji_panelini_kapat()
-	_bolge_paneli.hide()
-	_birlik_paneli.hide()
-	_filo_paneli.hide()
+	_alt_paneli_hazirla(_gecit_paneli)
 	_gecit_paneli.goster(ozet)
 
 
-## Alt panelde oyuncunun bir kıyıdaki filolarını gösterir (bkz. FiloPaneli.goster).
+## Alt sayfada oyuncunun bir kıyıdaki filolarını gösterir (bkz. FiloPaneli.goster).
 func filoyu_goster(bolge: Bolge, filolar: Array[Filo], ulke: Ulke, durum: String) -> void:
-	_teknoloji_panelini_kapat()
-	_bolge_paneli.hide()
-	_birlik_paneli.hide()
-	_gecit_paneli.hide()
+	_alt_paneli_hazirla(_filo_paneli)
 	_filo_paneli.goster(bolge, filolar, ulke, durum)
 
 
 func filo_paneli_acik_mi() -> bool:
-	return _filo_paneli.visible
+	return Gecis.acik_mi(_filo_paneli)
 
 
 ## Tümen seçim panelindeki "Filo" seçeneği (seçili bölge limanlı kendi kıyın ise).
@@ -553,6 +587,7 @@ func oyuncuyu_goster(ulke: Ulke) -> void:
 	_ust_cubuk.oyuncuyu_goster(ulke)
 	_tumen_secim_paneli.ulkeyi_ayarla(ulke)
 	_mod_secici.show()
+	_arac_sutunu.show()
 
 
 ## Oyuncunun kaynaklarını (hazine, günlük net, tümen ve bölge sayısı) üst çubuğa yazar.
@@ -586,16 +621,10 @@ func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
 	_ust_cubuk.kaynak_dengesini_goster(petrol, maden)
 
 
-## Bütçe panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır (bkz. ButcePaneli.goster).
+## Bütçe panelini açar ya da (açıksa) yeniler (bkz. ButcePaneli.goster).
 func butceyi_goster(ozet: Dictionary) -> void:
-	if not _butce_paneli.visible:
-		_teknoloji_panelini_kapat()
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
-		_ticaret_panelini_kapat()
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_gorev_panelini_kapat()
+	if not Gecis.acik_mi(_butce_paneli):
+		_orta_paneli_hazirla(_butce_paneli)
 	_butce_paneli.goster(ozet)
 
 
@@ -607,39 +636,33 @@ func _butceyi_kapat() -> void:
 
 ## Politika panelini bütçe panelinin yerinde açar ya da yeniler (bkz. PolitikaPaneli.goster).
 func politikalari_goster(ozet: Dictionary) -> void:
-	if _butce_paneli.visible:
-		_butce_paneli.hide()
+	if not Gecis.acik_mi(_politika_paneli):
+		_orta_paneli_hazirla(_politika_paneli)
 	_politika_paneli.goster(ozet)
 
 
 func politika_acik_mi() -> bool:
-	return _politika_paneli.visible
+	return Gecis.acik_mi(_politika_paneli)
 
 
 func butce_acik_mi() -> bool:
-	return _butce_paneli.visible
+	return Gecis.acik_mi(_butce_paneli)
 
 
-## Ticaret panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır (bkz. TicaretPaneli.goster).
+## Ticaret panelini açar ya da (açıksa) yeniler (bkz. TicaretPaneli.goster).
 func ticareti_goster(ozet: Dictionary) -> void:
-	if not _ticaret_paneli.visible:
-		_teknoloji_panelini_kapat()
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
-		_butceyi_kapat()
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_gorev_panelini_kapat()
+	if not Gecis.acik_mi(_ticaret_paneli):
+		_orta_paneli_hazirla(_ticaret_paneli, _arac_sutunu._ticaret)
 	_ticaret_paneli.goster(ozet, _dunya)
 
 
 func ticaret_acik_mi() -> bool:
-	return _ticaret_paneli.visible
+	return Gecis.acik_mi(_ticaret_paneli)
 
 
 func _ticaret_panelini_kapat() -> void:
 	Gecis.kapat(_ticaret_paneli)
-	_ust_cubuk.ticaret_dugmesini_kapat()
+	_arac_sutunu.panel_dugmelerini_kapat()
 
 
 ## Rehber kartını verilen adımla gösterir (bkz. RehberKarti.goster); boş adım kartı gizler.
@@ -650,28 +673,17 @@ func rehberi_goster(adim: Dictionary, sira: int, toplam: int) -> void:
 		_rehber_karti.goster(adim, sira, toplam)
 
 
-## Diplomasi panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.
+## Diplomasi panelini açar ya da (açıksa) yeniler.
 func diplomasiyi_goster(ozet: Dictionary) -> void:
-	if not _diplomasi_paneli.visible:
-		Gecis.kapat(_baris_paneli)
-		_teknoloji_panelini_kapat()
-		_ticaret_panelini_kapat()
-		_butceyi_kapat()
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_gorev_panelini_kapat()
+	if not Gecis.acik_mi(_diplomasi_paneli):
+		_orta_paneli_hazirla(_diplomasi_paneli)
 	_diplomasi_paneli.goster(ozet)
 
 
-## Barış panelini açar ya da (açıksa) yeniler; diğer orta panelleri kapatır.
+## Barış panelini açar ya da (açıksa) yeniler.
 func barisi_goster(ozet: Dictionary) -> void:
-	if not _baris_paneli.visible:
-		_teknoloji_panelini_kapat()
-		_ticaret_panelini_kapat()
-		_butceyi_kapat()
-		Gecis.kapat(_siralama_paneli)
-		Gecis.kapat(_diplomasi_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
+	if not Gecis.acik_mi(_baris_paneli):
+		_orta_paneli_hazirla(_baris_paneli)
 	_baris_paneli.goster(ozet)
 
 
@@ -719,33 +731,27 @@ func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 
 ## "Ordu: YZ" düğmesinin durumunu, sinyal yaymadan ayarlar (kayıttan yüklerken kullanılır).
 func yz_yonetimini_goster(acik: bool) -> void:
-	_ust_cubuk.yz_yonetimini_goster(acik)
+	_arac_sutunu.yz_yonetimini_goster(acik)
 
 
 ## Güç sıralamasını ortada gösterir. `siralama`, Oyun.guc_siralamasi()'nin döndürdüğü listedir.
 func siralamayi_goster(siralama: Array[Dictionary], oyuncu_ulkesi: String, ekonomi: Array[Dictionary] = [],
 		ozet: Dictionary = {}) -> void:
+	_orta_paneli_hazirla(_siralama_paneli, _arac_sutunu._siralama)
 	_siralama_paneli.goster(siralama, _dunya, oyuncu_ulkesi, ekonomi, ozet)
 
 
-## Haberler düğmesi: açıksa kapatır, değilse öteki orta panelleri kapatıp listeyi ister.
+## Haberler düğmesi: açıksa kapatır, değilse listeyi ister.
 func _haber_dugmesine_basildi() -> void:
-	if _haber_paneli.visible:
-		Gecis.kapat(_haber_paneli)
-		return
-	Gecis.kapat(_siralama_paneli)
-	_ust_cubuk.siralama_dugmesini_kapat()
-	_gorev_panelini_kapat()
-	_teknoloji_panelini_kapat()
-	_ticaret_panelini_kapat()
-	_butceyi_kapat()
-	for panel: Control in [_diplomasi_paneli, _baris_paneli]:
-		Gecis.kapat(panel)
-	haberler_istendi.emit()
+	if Gecis.acik_mi(_haber_paneli):
+		_orta_panelleri_kapat()
+	else:
+		haberler_istendi.emit()
 
 
 ## Haber panelini açar; bütün haberler okunmuş sayılır (bkz. HaberPaneli.goster).
 func haberleri_goster(haberler: Array) -> void:
+	_orta_paneli_hazirla(_haber_paneli)
 	_haber_dugmesi.okundu()
 	_haber_paneli.goster(haberler)
 
@@ -753,16 +759,28 @@ func haberleri_goster(haberler: Array) -> void:
 ## Yeni haber: rozet artar, `seritte` ise düğmenin yanında kısa bir şerit belirir.
 func haber_geldi(haber: Dictionary, seritte: bool) -> void:
 	var gorunum: Array = HaberPaneli.gorunum(str(haber["tur"]))
-	_haber_dugmesi.haber_geldi(str(haber["metin"]), gorunum[0], gorunum[1], seritte and not _haber_paneli.visible)
+	_haber_dugmesi.haber_geldi(str(haber["metin"]), gorunum[0], gorunum[1], seritte and not orta_panel_acik_mi())
 
 
-## Yeni bir bildirim kartı gösterir (bkz. Oyun.bildirim_gonder).
+## Yeni bir bildirim kartı gösterir (bkz. Oyun.bildirim_gonder). Ortada bir panel açıkken kartlar dar
+## durduğu için metin ayrıca kısa iletiyle okunur.
 func bildirim_goster(metin: String, bolge_id: String) -> void:
 	var ulke: Ulke = null
 	if _dunya.bolgeler.has(bolge_id):
 		ulke = _dunya.bolgenin_sahibi(bolge_id)
 	var tur: Array = _bildirim_turu(metin)
 	_bildirim_kutusu.ekle(metin, bolge_id, ulke, tur[0], tur[1])
+	if orta_panel_acik_mi():
+		_ileti.goster(metin, tur[0], tur[1])
+
+
+## Oyuncunun kendi eylemine kısa yanıt ("Hazine yetmiyor", "Tümen sıraya alındı"): üstte birkaç saniye
+## görünür, kart olarak birikmez (bkz. KisaIleti).
+func ileti_goster(metin: String) -> void:
+	var tur: Array = _bildirim_turu(metin)
+	if tur[0] == "bildirim":
+		tur = ["bilgi", ArayuzTemasi.BILGI]
+	_ileti.goster(metin, tur[0], tur[1])
 
 
 ## Bildirim metninden kartın simgesini ve rengini seçer (simülasyon yalnızca metin gönderir).
@@ -770,6 +788,8 @@ static func _bildirim_turu(metin: String) -> Array:
 	var kucuk: String = metin.to_lower()
 	# Her kural: Türkçe anahtar, İngilizce anahtar (bkz. data/translation_en.json), simge, renk.
 	for kural: Array in [
+			["başarım açıldı", "achievement unlocked", "basarim", ArayuzTemasi.VURGU],  # metin-degil
+			["görev tamamlandı", "mission complete", "gorev", ArayuzTemasi.VURGU],  # metin-degil
 			["petrol krizi", "oil crisis", "petrol", ArayuzTemasi.TEHLIKE],  # metin-degil
 			["durgunluk", "recession", "ticaret", ArayuzTemasi.TEHLIKE],  # metin-degil
 			["ticaret patlaması", "trade boom", "ticaret", ArayuzTemasi.BASARI],  # metin-degil
@@ -804,6 +824,8 @@ static func _bildirim_turu(metin: String) -> Array:
 
 ## Teknoloji panelini oyuncunun güncel durumuyla açar (bkz. TeknolojiPaneli.goster).
 func teknolojiyi_goster(seviyeler: Dictionary, suren: Dictionary) -> void:
+	if not Gecis.acik_mi(_teknoloji_paneli):
+		_orta_paneli_hazirla(_teknoloji_paneli, _arac_sutunu._teknoloji)
 	_teknoloji_paneli.goster(seviyeler, suren)
 
 
@@ -815,108 +837,65 @@ func oyuncu_fiyatlarini_ayarla(tumen_fiyatlari: Dictionary, arastirma_sure_carpa
 
 ## Teknoloji paneli açıksa yalnızca ilerleme çubuğunu günceller.
 func teknoloji_ilerlemesini_goster(seviyeler: Dictionary, suren: Dictionary) -> void:
-	if _teknoloji_paneli.visible:
+	if teknoloji_acik_mi():
 		_teknoloji_paneli.ilerlemeyi_goster(seviyeler, suren)
 
 
-func _teknoloji_panelini_kapat() -> void:
-	Gecis.kapat(_teknoloji_paneli)
-	_ust_cubuk.teknoloji_dugmesini_kapat()
-
-
 func teknoloji_acik_mi() -> bool:
-	return _teknoloji_paneli.visible
+	return Gecis.acik_mi(_teknoloji_paneli)
 
 
 ## Bölge/birlik panelindeki inşa düğmeleri: "Tümen kur" tür seçimini açar, diğerleri
 ## doğrudan main.gd'ye iletilir.
 func _insa_basildi(tur: String) -> void:
 	if tur == "tumen":
-		_tumen_secim_paneli.show()
+		Gecis.ac(_tumen_secim_paneli)
 	else:
 		insa_istendi.emit(tur)
 
 
-## Görevler paneli: açılınca öteki orta paneller kapanır.
+## Araç sütunundaki "Görevler" açıldı / kapandı.
 func _gorevler_degisti(acik: bool) -> void:
 	if acik:
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_teknoloji_panelini_kapat()
-		_ticaret_panelini_kapat()
-		_butceyi_kapat()
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
-		Gecis.kapat(_haber_paneli)
 		gorevler_istendi.emit()
 	else:
-		Gecis.kapat(_gorev_paneli)
+		_orta_panelleri_kapat()
 
 
-## Görev panelini ve aynı yerde duran haber panelini kapatır (başka bir orta panel açılırken).
 func _gorev_panelini_kapat() -> void:
 	Gecis.kapat(_gorev_paneli)
-	Gecis.kapat(_haber_paneli)
-	_ust_cubuk.gorevler_dugmesini_kapat()
+	_arac_sutunu.panel_dugmelerini_kapat()
 
 
 ## Görev panelini gösterir ya da (açıksa) yeniler (bkz. GorevPaneli.goster).
 func gorevleri_goster(ozet: Dictionary) -> void:
+	if not Gecis.acik_mi(_gorev_paneli):
+		_orta_paneli_hazirla(_gorev_paneli, _arac_sutunu._gorevler)
 	_gorev_paneli.goster(ozet)
 
 
 func gorevler_acik_mi() -> bool:
-	return _gorev_paneli.visible
+	return Gecis.acik_mi(_gorev_paneli)
 
 
-## Sıralama ve teknoloji panelleri aynı yerde durur; biri açılınca öteki kapanır.
 func _siralama_degisti(acik: bool) -> void:
 	if acik:
-		_gorev_panelini_kapat()
-		_teknoloji_panelini_kapat()
-		_ticaret_panelini_kapat()
-		_butceyi_kapat()
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
 		siralama_istendi.emit()
 	else:
-		Gecis.kapat(_siralama_paneli)
+		_orta_panelleri_kapat()
 
 
 func _teknoloji_degisti(acik: bool) -> void:
 	if acik:
-		_gorev_panelini_kapat()
-		Gecis.kapat(_siralama_paneli)
-		_ust_cubuk.siralama_dugmesini_kapat()
-		_gorev_panelini_kapat()
-		_ticaret_panelini_kapat()
-		_butceyi_kapat()
-		Gecis.kapat(_diplomasi_paneli)
-		Gecis.kapat(_baris_paneli)
 		teknoloji_istendi.emit()
 	else:
-		Gecis.kapat(_teknoloji_paneli)
+		_orta_panelleri_kapat()
 
 
 ## Arayüzü çentik ve yuvarlak köşelerin dışında, güvenli alanın içinde tutar.
 func _guvenli_alani_uygula() -> void:
-	var bosluk: Vector4 = guvenli_bosluklar(get_viewport())
+	var bosluk: Vector4 = GuvenliAlan.bosluklar(get_viewport())
 	_kenar.add_theme_constant_override("margin_left", KENAR_BOSLUGU + int(ceilf(bosluk.x)))
 	_kenar.add_theme_constant_override("margin_top", KENAR_BOSLUGU + int(ceilf(bosluk.y)))
 	_kenar.add_theme_constant_override("margin_right", KENAR_BOSLUGU + int(ceilf(bosluk.z)))
 	_kenar.add_theme_constant_override("margin_bottom", KENAR_BOSLUGU + int(ceilf(bosluk.w)))
-
-
-## Güvenli alanın dışında kalan pay (sol, üst, sağ, alt), arayüzün biriminde. Güvenli alan
-## yalnızca telefonda anlamlıdır; bilgisayarda bütün pencere güvenlidir.
-static func guvenli_bosluklar(gorunum: Viewport) -> Vector4:
-	if not OS.has_feature("mobile"):
-		return Vector4.ZERO
-	var pencere: Vector2 = Vector2(DisplayServer.window_get_size())
-	var guvenli: Rect2 = Rect2(DisplayServer.get_display_safe_area())
-	if pencere.x <= 0.0 or pencere.y <= 0.0 or guvenli.size.x <= 0.0 or guvenli.size.y <= 0.0:
-		return Vector4.ZERO
-	# Güvenli alan gerçek ekran pikseliyle gelir; arayüzün birimine çevrilir.
-	var olcek: Vector2 = gorunum.get_visible_rect().size / pencere
-	return Vector4(maxf(0.0, guvenli.position.x) * olcek.x, maxf(0.0, guvenli.position.y) * olcek.y,
-			maxf(0.0, pencere.x - guvenli.end.x) * olcek.x, maxf(0.0, pencere.y - guvenli.end.y) * olcek.y)

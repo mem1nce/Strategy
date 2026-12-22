@@ -5,8 +5,8 @@ extends SceneTree
 ##   Godot --headless --path . --script <tam yol>/tools/bayrak_atlasi.gd
 ## (tools/ klasörü Godot'dan gizli olduğu için betik tam yoluyla verilir.)
 ##
-## Çıktı: assets/flags/flags.png (her bayrak HUCRE boyutunda, SUTUN sütunlu ızgara) ve
-## assets/flags/flags.json (ülke id'si -> atlas sırası). Bayrağı olmayan ülke atlasta yoktur;
+## Çıktı: assets/flags/flags.png (her bayrak HUCRE boyutunda, köşeleri yuvarlatılmış, SUTUN sütunlu
+## ızgara) ve assets/flags/flags.json (ülke id'si -> atlas sırası). Bayrağı olmayan ülke atlasta yoktur;
 ## oyun ona yedek bayrak çizer (bkz. scripts/arayuz/bayraklar.gd).
 
 const HUCRE: Vector2i = Vector2i(96, 72)
@@ -32,6 +32,7 @@ func _init() -> void:
 			continue
 		resim.convert(Image.FORMAT_RGBA8)
 		resim.resize(HUCRE.x, HUCRE.y, Image.INTERPOLATE_LANCZOS)
+		_koseleri_yuvarla(resim)
 		var konum: Vector2i = Vector2i((i % SUTUN) * HUCRE.x, (i / SUTUN) * HUCRE.y)
 		atlas.blit_rect(resim, Rect2i(Vector2i.ZERO, HUCRE), konum)
 		dizin[ulke_id] = i
@@ -42,3 +43,20 @@ func _init() -> void:
 	dosya.close()
 	print("Bayrak atlası: %d bayrak, %d x %d" % [dizin.size(), atlas.get_width(), atlas.get_height()])
 	quit(0)
+
+
+## Köşeleri saydamlaştırır ve kenara çok hafif açık bir çizgi koyar (koyu bayrak koyu panelde kaybolmasın).
+## Bayraklar.koseleri_yuvarla ile aynıdır; tools/ betiği oyun sınıflarını yüklemesin diye burada da durur.
+func _koseleri_yuvarla(resim: Image) -> void:
+	var boyut: Vector2 = Vector2(resim.get_size())
+	var yaricap: float = boyut.y * 0.125
+	for y: int in resim.get_height():
+		for x: int in resim.get_width():
+			var q: Vector2 = (Vector2(x + 0.5, y + 0.5) - boyut * 0.5).abs() - boyut * 0.5 + Vector2.ONE * yaricap
+			var uzaklik: float = q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - yaricap
+			if uzaklik < -2.5:
+				continue
+			var renk: Color = resim.get_pixel(x, y)
+			var opaklik: float = renk.a * clampf(0.5 - uzaklik, 0.0, 1.0)
+			renk = renk.lerp(Color.WHITE, 0.16 * clampf(uzaklik + 2.5, 0.0, 1.0))
+			resim.set_pixel(x, y, Color(renk, opaklik))

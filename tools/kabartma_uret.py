@@ -17,14 +17,17 @@ karışmazlar):
 - Deniz piksellerinde kıyıya yakınlık: kıyıda DUZ_DEGER, açık denizde 0. Deniz gölgelendiricisi
   bununla derinlik geçişi yapar (kıyı açık, açık deniz koyu). Kıyıdaki değer düz araziyle
   aynı olduğu için kıyı çizgisinde iki doku birbirine sızmaz.
-Kara/deniz ayrımı oyunun kendi çokgenlerinden (data/regions.json) yapılır ki haritayla çakışsın.
+Kara/deniz ayrımı oyunun çizdiği çokgenlerden (data/geometry.json) yapılır ki haritayla çakışsın; bu
+yüzden tools/ayrinti_uret.py'den sonra çalıştırılır.
 """
 
+import base64
 import io
 import json
 import math
 import sys
 import zipfile
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +38,7 @@ sys.path.insert(0, str(KOK / "tools"))
 import dunya_donustur as donustur  # noqa: E402
 
 KAYNAK = KOK / "tools" / "kaynak" / "SR_50M.zip"
-BOLGELER = KOK / "data" / "regions.json"
+GEOMETRI = KOK / "data" / "geometry.json"
 CIKTI = KOK / "assets" / "relief.png"
 ## Kaynaktaki düz arazinin (ve düz denizin) gri değeri. Gölgelendiriciler de bunu kullanır.
 DUZ_DEGER = 206
@@ -56,9 +59,11 @@ def main():
 
     genislik = int(donustur.HARITA_GENISLIGI)
     yukseklik = int(donustur.HARITA_YUKSEKLIGI)
-    # Her çıktı pikselinin merkezi için enlem ve boylam (Miller'in tersi).
-    x = (np.arange(genislik) + 0.5)
-    y = (np.arange(yukseklik) + 0.5)
+    # İki kat çözünürlükte örneklenip dörder piksel ortalanır: kaynak daha ayrıntılı olduğu için tek
+    # örnek dağ sırtlarını kırçıllı gösteriyordu.
+    kat = 2
+    x = (np.arange(genislik * kat) + 0.5) / kat
+    y = (np.arange(yukseklik * kat) + 0.5) / kat
     boylam = x / genislik * 360.0 - 180.0
     miller = donustur.UST_Y - y / donustur.OLCEK
     enlem = np.degrees(2.5 * (np.arctan(np.exp(miller / 1.25)) - math.pi / 4.0))
@@ -68,17 +73,20 @@ def main():
     ky = (90.0 - enlem) / 180.0 * kaynak_y - 0.5
     kx0 = np.clip(np.floor(kx).astype(int), 0, kaynak_x - 2)
     ky0 = np.clip(np.floor(ky).astype(int), 0, kaynak_y - 2)
-    fx = np.clip(kx - kx0, 0.0, 1.0)[None, :]
-    fy = np.clip(ky - ky0, 0.0, 1.0)[:, None]
+    fx = np.clip(kx - kx0, 0.0, 1.0)[None, :].astype(np.float32)
+    fy = np.clip(ky - ky0, 0.0, 1.0)[:, None].astype(np.float32)
     a = kaynak[ky0[:, None], kx0[None, :]]
     b = kaynak[ky0[:, None], kx0[None, :] + 1]
     c = kaynak[ky0[:, None] + 1, kx0[None, :]]
     d = kaynak[ky0[:, None] + 1, kx0[None, :] + 1]
     sonuc = (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy
+    sonuc = sonuc.reshape(yukseklik, kat, genislik, kat).mean(axis=(1, 3))
 
     kara = kara_maskesi(genislik, yukseklik)
     yakinlik = kiyi_yakinligi(kara)
-    sonuc = np.where(kara > 0, sonuc, yakinlik * DUZ_DEGER)
+    # Kıyı pikselinde iki değer örtme oranıyla karışır; kıyıda ikisi de düz değere yakındır.
+    pay = kara.astype(np.float32) / 255.0
+    sonuc = sonuc * pay + yakinlik * DUZ_DEGER * (1.0 - pay)
 
     CIKTI.parent.mkdir(exist_ok=True)
     Image.fromarray(np.clip(sonuc, 0, 255).astype(np.uint8), mode="L").save(CIKTI, optimize=True)
@@ -86,15 +94,21 @@ def main():
 
 
 def kara_maskesi(genislik, yukseklik):
-    """Oyunun bölge çokgenlerini çizer: kara 255, deniz 0 (numpy dizisi)."""
-    with open(BOLGELER, encoding="utf-8") as dosya:
-        bolgeler = json.load(dosya)["bolgeler"]
-    maske = Image.new("L", (genislik, yukseklik), 0)
+    """Oyunun çizdiği kara çokgenleri: kara 255, deniz 0, kıyı pikseli örtme oranı (numpy dizisi)."""
+    with open(GEOMETRI, encoding="utf-8") as dosya:
+        veri = json.load(dosya)
+
+    def dizi(deger, tur):
+        return np.frombuffer(zlib.decompress(base64.b64decode(deger[1])), dtype=tur)
+
+    kat = 3
+    maske = Image.new("L", (genislik * kat, yukseklik * kat), 0)
     kalem = ImageDraw.Draw(maske)
-    for bolge in bolgeler:
-        for cokgen in bolge["cokgenler"]:
-            kalem.polygon([(x, y) for x, y in cokgen], fill=255)
-    return np.asarray(maske)
+    parcalar = [dizi(p["kose"], "<f4").reshape(-1, 2) for p in veri["yakin"]["dolgu"]]
+    for _bolge, parca, ilk, adet in dizi(veri["cokgenler"], "<i4").reshape(-1, 4):
+        noktalar = parcalar[parca][ilk:ilk + adet] * kat - 0.5
+        kalem.polygon([tuple(p) for p in noktalar.tolist()], fill=255)
+    return np.asarray(maske.resize((genislik, yukseklik), Image.BOX))
 
 
 def kiyi_yakinligi(kara):

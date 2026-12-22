@@ -338,7 +338,7 @@ func sina_gelir_olcusu() -> String:
 	var beklenen: float = snappedf(oyun.ekonomi.gunluk_gelir(oyun, "TUR"), 0.1)
 	if not is_equal_approx(oyun.mucadele.olc(oyun), beklenen):
 		return "Gelir ölçüsü günlük gelir olmalı: %s, beklenen %s." % [oyun.mucadele.olc(oyun), beklenen]
-	if Mucadele.yildiz_hesapla(oyun.mucadele.tanim("_sina_gelir"), 45.0) != 2:
+	if Mucadele.yildiz_hesapla(Mucadele.tanim("_sina_gelir"), 45.0) != 2:
 		return "45 gelir iki yıldız etmeli."
 	var ozet: Dictionary = oyun.mucadele.ozet(oyun, 24)
 	if not is_equal_approx(float(ozet["esik"]), 30.0):

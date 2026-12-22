@@ -1,11 +1,14 @@
 class_name BaslikliPanel
 extends PanelContainer
-## Ortak "başlıklı panel" bileşeni (STIL.md): üstte isteğe bağlı bayrak ya da simge ile Cinzel
-## başlık ve sağında isteğe bağlı öğeler, altında ince ayraç, onun altında `govde`.
+## Ortak "başlıklı panel" bileşeni (STIL.md): üstte isteğe bağlı bayrak ya da simge ile başlık,
+## sağında isteğe bağlı öğeler ve kapat düğmesi, altında `govde`.
+
+## Kapat düğmesine basıldı (bkz. kapat_dugmesi_ekle).
+signal kapat_istendi
 
 var baslik_sirasi: HBoxContainer = null
 var baslik: Label = null
-## Başlık satırının sağındaki öğeler (ör. rozet, kapat düğmesi) buraya eklenir.
+## Başlık satırının sağındaki öğeler (ör. rozet) buraya eklenir; kapat düğmesi onların sağındadır.
 var sag_alan: HBoxContainer = null
 var govde: VBoxContainer = null
 var _isaret: Control = null
@@ -22,9 +25,9 @@ func _init(metin: String = "") -> void:
 	baslik_sirasi.add_child(baslik)
 	sag_alan = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
 	baslik_sirasi.add_child(sag_alan)
-	dikey.add_child(HSeparator.new())
 	govde = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
 	dikey.add_child(govde)
+	Gecis.belirmeyi_bagla(self)
 
 
 func baslik_ayarla(metin: String) -> void:
@@ -39,3 +42,16 @@ func isaret_ayarla(isaret: Control) -> void:
 	if isaret != null:
 		baslik_sirasi.add_child(isaret)
 		baslik_sirasi.move_child(isaret, 0)
+
+
+## Başlığın soluna altın karolu simge koyar.
+func simge_ayarla(simge: String, renk: Color = ArayuzTemasi.VURGU) -> void:
+	isaret_ayarla(Bilesenler.simge_karosu(simge, renk))
+
+
+## Başlığın en sağına kapat düğmesi koyar; basılınca `kapat_istendi` yayılır.
+func kapat_dugmesi_ekle() -> Button:
+	var dugme: Button = GenisDugme.new("", "kapat", Vector2(72.0, 64.0), ArayuzTemasi.SADE_DUGME)
+	dugme.pressed.connect(func() -> void: kapat_istendi.emit())
+	baslik_sirasi.add_child(dugme)
+	return dugme

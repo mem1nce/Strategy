@@ -85,7 +85,7 @@ func menzilde_mi(oyun: Oyun, ulke_id: String, bolge_id: String) -> bool:
 		return true
 	var sinir: float = menzil * menzil
 	for bolge: Bolge in oyun.dunya.ulkenin_bolgeleri(ulke_id):
-		if bolge.etiket.distance_squared_to(hedef.etiket) <= sinir:
+		if bolge.konum.distance_squared_to(hedef.konum) <= sinir:
 			return true
 	return false
 

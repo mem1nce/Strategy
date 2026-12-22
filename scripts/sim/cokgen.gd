@@ -4,7 +4,7 @@ extends RefCounted
 ##
 ## Harita "çokgen -> bölge -> sahip ülke" mantığıyla çalışır. Bir bölge birden çok
 ## çokgenden oluşabilir (anakara ve adalar). Çokgenin rengi bölgesinin sahibinden gelir;
-## bölge el değiştirince çokgenleri de yeni sahibin rengini alır.
+## bölge el değiştirince çokgenleri de yeni sahibin rengini alır. Çokgenleri Geometri kurar.
 
 var noktalar: PackedVector2Array = PackedVector2Array()
 ## Bu parçanın ait olduğu bölgenin id'si.
@@ -12,32 +12,6 @@ var bolge_id: String = ""
 var alan: float = 0.0
 ## Çokgeni saran dikdörtgen; dokunulan parçayı hızlı bulmak için.
 var sinir_kutusu: Rect2 = Rect2()
-
-
-## JSON'daki [[x, y], ...] listesinden çokgen kurar.
-static func listeden(nokta_listesi: Array, bolgenin_idsi: String) -> Cokgen:
-	var cokgen: Cokgen = Cokgen.new()
-	cokgen.bolge_id = bolgenin_idsi
-	cokgen.noktalar = noktalara_cevir(nokta_listesi)
-	if cokgen.noktalar.is_empty():
-		return cokgen
-
-	var kutu: Rect2 = Rect2(cokgen.noktalar[0], Vector2.ZERO)
-	var capraz_toplam: float = 0.0
-	var adet: int = cokgen.noktalar.size()
-	for i: int in adet:
-		kutu = kutu.expand(cokgen.noktalar[i])
-		capraz_toplam += cokgen.noktalar[i].cross(cokgen.noktalar[(i + 1) % adet])
-	cokgen.sinir_kutusu = kutu
-	cokgen.alan = absf(capraz_toplam) * 0.5
-	return cokgen
-
-
-static func noktalara_cevir(nokta_listesi: Array) -> PackedVector2Array:
-	var sonuc: PackedVector2Array = PackedVector2Array()
-	for nokta: Variant in nokta_listesi:
-		sonuc.append(noktaya_cevir(nokta))
-	return sonuc
 
 
 static func noktaya_cevir(deger: Variant) -> Vector2:

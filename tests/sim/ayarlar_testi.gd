@@ -30,6 +30,24 @@ func sina_titresim_ayari_kalici() -> String:
 	return "" if tamam else "Titreşim ayarı kalıcı olmalı."
 
 
+func sina_kare_hizi_kalici_ve_gecerli() -> String:
+	Ayarlar.kare_hizi = 30
+	Ayarlar.kaydet()
+	Ayarlar.kare_hizi = 60
+	Ayarlar.yukle()
+	var okunan: int = Ayarlar.kare_hizi
+	# Dosyada bilinmeyen bir değer varsa varsayılan (60) kullanılır.
+	Ayarlar.kare_hizi = 7
+	Ayarlar.kaydet()
+	Ayarlar.yukle()
+	var duzeltilen: int = Ayarlar.kare_hizi
+	_dosyayi_sil()
+	Ayarlar.yukle()
+	if okunan != 30:
+		return "Kare hızı ayarı kalıcı olmalı (%d)." % okunan
+	return "" if duzeltilen == 60 else "Bilinmeyen kare hızı 60 sayılmalı (%d)." % duzeltilen
+
+
 func sina_ayarlar_kaydedilip_geri_yuklenir() -> String:
 	_dosyayi_sil()
 	Ayarlar.animasyonlar_azaltilmis = true

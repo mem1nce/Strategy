@@ -14,7 +14,11 @@ Eksik olan tek şey dışa aktarma şablonları. Godot bu yüzden şu hatayla AP
 `Beklenen yolda herhangi bir dışa aktarma şablonu bulunamadı: .../4.7.2.stable/android_debug.apk`.
 
 Projedeki Android ön ayarı hazır (`export_presets.cfg`): izin yok, internet yok, yatay ekran,
-tam ekran, yalnızca arm64, geçici paket adı `com.ornek.yerkure`, simge `icons/`.
+tam ekran, yalnızca arm64, geçici paket adı `com.ornek.yerkure`, simge `icons/` (klasik, uyarlanabilir
+ve Android 13+ temalı simgeler için tek renkli).
+
+Hedef Android sürümü boş bırakıldı: Godot 4.7.2 kendi varsayılanını (API 36) kullanır. Google Play yeni
+uygulamalardan 31 Ağustos 2026'dan beri bunu istiyor; ayrıca bir şey yapman gerekmez.
 
 ## 1. Dışa aktarma şablonlarını kur (bir kez)
 
@@ -102,6 +106,7 @@ bedava ürün verilmez.
 
 Kaynaklar: [test zorunluluğu](https://support.google.com/googleplay/android-developer/answer/14151465),
 [hizmet bedelleri](https://support.google.com/googleplay/android-developer/answer/112622),
+[hedef Android sürümü](https://support.google.com/googleplay/android-developer/answer/11926878),
 [Godot satın alım belgesi](https://docs.godotengine.org/en/stable/tutorials/platform/android/android_in_app_purchases.html).
 
 ## Notlar

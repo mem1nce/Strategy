@@ -87,10 +87,10 @@ static func gunluk_tanim(tarih: String) -> Dictionary:
 
 ## Metnin 32 bitlik FNV-1a özeti (String.hash'e bağlı kalmamak için elle; her cihazda aynı).
 static func tarih_tohumu(metin: String) -> int:
-	var ozet: int = 2166136261
+	var tohum: int = 2166136261
 	for bayt: int in metin.to_utf8_buffer():
-		ozet = ((ozet ^ bayt) * 16777619) & 0xFFFFFFFF
-	return ozet
+		tohum = ((tohum ^ bayt) * 16777619) & 0xFFFFFFFF
+	return tohum
 
 
 ## Ölçünün değeri çok olan mı iyidir?

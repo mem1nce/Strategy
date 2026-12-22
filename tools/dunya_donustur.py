@@ -39,6 +39,9 @@ SEHIR_KAYNAGI = KOK / "tools" / "kaynak" / "ne_10m_populated_places.geojson"
 AYAR_DOSYASI = KOK / "tools" / "bolge_ayarlari.json"
 DUNYA_CIKTISI = KOK / "data" / "world.json"
 BOLGE_CIKTISI = KOK / "data" / "regions.json"
+# Bölgelerin kaba (1:110m) çokgenleri ve sınırları. Oyun okumaz; yalnızca tools/ altındaki öteki
+# betikler kullanır (bkz. bolge_verisini_oku). Oyunun çizdiği ayrıntılı geometriyi ayrinti_uret.py üretir.
+KABA_CIKTISI = KOK / "tools" / "ara" / "kaba_geometri.json"
 
 # --- Harita -----------------------------------------------------------------
 # Haritanın birim cinsinden genişliği (-180° ile +180° arası).
@@ -1097,14 +1100,31 @@ def bolgeleri_yaz(bolgeler, sinirlar):
         ulke_id, sira = bolge_id.rsplit("_", 1)
         return (ulke_id, int(sira))
 
-    bolge_metinleri = [kayit_metni(bolgeler[i], ("cokgenler",)) for i in sorted(bolgeler, key=bolge_sirasi)]
-    sinir_metinleri = ["\t\t" + kisa(s) for s in sinirlar]
-
+    sirali = sorted(bolgeler, key=bolge_sirasi)
+    bolge_metinleri = [kayit_metni({k: v for k, v in bolgeler[i].items() if k != "cokgenler"}, ()) for i in sirali]
     metin = "{\n"
     metin += '\t"kaynak": "Natural Earth (kamu malı) - %s, %s",\n' % (ULKE_KAYNAGI.name, SEHIR_KAYNAGI.name)
-    metin += '\t"bolgeler": [\n%s\n\t],\n' % ",\n".join(bolge_metinleri)
-    metin += '\t"sinirlar": [\n%s\n\t]\n}\n' % ",\n".join(sinir_metinleri)
+    metin += '\t"bolgeler": [\n%s\n\t]\n}\n' % ",\n".join(bolge_metinleri)
     dosyaya_yaz(BOLGE_CIKTISI, metin)
+
+    metin = "{\n"
+    metin += '\t"not": "Üretici: tools/dunya_donustur.py. Kaba bölge geometrisi; oyun okumaz.",\n'
+    metin += '\t"cokgenler": {\n%s\n\t},\n' % ",\n".join(
+        "\t\t%s: %s" % (json.dumps(i), kisa(bolgeler[i]["cokgenler"])) for i in sirali)
+    metin += '\t"sinirlar": [\n%s\n\t]\n}\n' % ",\n".join("\t\t" + kisa(s) for s in sinirlar)
+    dosyaya_yaz(KABA_CIKTISI, metin)
+
+
+def bolge_verisini_oku():
+    """data/regions.json'u kaba geometriyle birleştirir: her bölgede "cokgenler", kökte "sinirlar"."""
+    with open(BOLGE_CIKTISI, encoding="utf-8") as dosya:
+        veri = json.load(dosya)
+    with open(KABA_CIKTISI, encoding="utf-8") as dosya:
+        kaba = json.load(dosya)
+    for bolge in veri["bolgeler"]:
+        bolge["cokgenler"] = kaba["cokgenler"][bolge["id"]]
+    veri["sinirlar"] = kaba["sinirlar"]
+    return veri
 
 
 # =============================================================================

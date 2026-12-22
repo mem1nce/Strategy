@@ -4,25 +4,23 @@ extends RefCounted
 ##
 ## Sınırın türü saklanmaz; iki yanındaki bölgelerin o anki sahibine bakılarak anlaşılır.
 ## Böylece bir bölge el değiştirince ülke sınırı kendiliğinden yer değiştirir.
+##
+## Çizginin noktaları Geometri'nin çizgi ağındadır: kıyıysa `yakin["kiyi"]`, değilse
+## `yakin["kara_siniri"]` listesinin `parca`. ağında, `ilk` köşeden başlayan `adet` köşe.
 
-## Çizginin bir yanındaki bölgenin id'si.
+## Çizginin bir yanındaki bölgenin id'si ve Dunya.bolge_listesi'ndeki sırası.
 var a: String = ""
-## Öbür yanındaki bölgenin id'si. Kıyı çizgilerinde boştur.
+var a_sira: int = -1
+## Öbür yanındaki bölge. Kıyı çizgilerinde boş ve -1'dir.
 var b: String = ""
-var noktalar: PackedVector2Array = PackedVector2Array()
-
-
-static func sozlukten(veri: Dictionary) -> Sinir:
-	var sinir: Sinir = Sinir.new()
-	sinir.a = str(veri.get("a", ""))
-	sinir.b = str(veri.get("b", ""))
-	var nokta_listesi: Array = veri.get("noktalar", [])
-	sinir.noktalar = Cokgen.noktalara_cevir(nokta_listesi)
-	return sinir
+var b_sira: int = -1
+var parca: int = 0
+var ilk: int = 0
+var adet: int = 0
 
 
 func kiyi_mi() -> bool:
-	return b == ""
+	return b_sira < 0
 
 
 ## Bu sınır verilen bölgeye değiyor mu?

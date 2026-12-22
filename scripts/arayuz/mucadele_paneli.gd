@@ -1,19 +1,17 @@
 class_name MucadelePaneli
-extends PanelContainer
-## Mücadeleler ekranı (TASARIM.md 5c, STIL.md): her mücadele bir kart (simge, ad, ülke ve süre,
-## açıklama, yıldız eşikleri, en iyi yıldızlar ve "Başla" ya da kilitliyse "Mağazada gör").
-## Kartlar pakete göre gruplanır; her grubun başında adı, toplam yıldızı ve kilitliyse rozeti.
+extends MenuSayfasi
+## Mücadeleler sayfası (TASARIM.md 5c, STIL.md): en üstte günün mücadelesi, altında pakete göre
+## gruplanmış, iki sütun kartlar (simge, ad, ülke ve süre, açıklama, yıldız eşikleri, en iyi yıldızlar
+## ve "Başla" ya da kilitliyse "Mağazada gör"). Her grubun başında adı, toplam yıldızı ve kilitliyse
+## rozeti vardır.
 
-signal kapat_basildi
 signal basla_istendi(mucadele_id: String)
 signal magaza_istendi
 
-const GENISLIK: float = 1400.0
-const LISTE_YUKSEKLIGI: float = 640.0
-const BASLA_BOYUTU: Vector2 = Vector2(260.0, 104.0)
-const SIMGE_BOYUTU: float = 56.0
-const BAYRAK_YUKSEKLIGI: float = 26.0
-const YILDIZ_BOYUTU: float = 40.0
+const SUTUN: int = 2
+const BASLA_BOYUTU: Vector2 = Vector2(212.0, 84.0)
+const BAYRAK_YUKSEKLIGI: float = 24.0
+const YILDIZ_BOYUTU: float = 36.0
 const GRUP_YILDIZ_BOYUTU: float = 28.0
 
 ## Ülke adı ve bayrağı için (kartlar dünyadaki ülkeye bakar).
@@ -21,51 +19,45 @@ var dunya: Dunya = null
 var _kartlar: VBoxContainer = null
 
 
-func _ready() -> void:
-	custom_minimum_size = Vector2(GENISLIK, 0.0)
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var panel: BaslikliPanel = BaslikliPanel.new("Mücadeleler")
-	panel.isaret_ayarla(Simgeler.dugum("mucadele", 44.0, ArayuzTemasi.VURGU))
-	add_child(panel)
-	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
-	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kapat.pressed.connect(func() -> void: kapat_basildi.emit())
-	panel.sag_alan.add_child(kapat)
-	panel.govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
-	panel.govde.add_child(Bilesenler.ikincil_yazi("Belli bir ülkeyle, belli bir sürede hedefe ulaş. Her mücadelede en çok üç yıldız."))
-
-	var kaydirici: ScrollContainer = ScrollContainer.new()
-	kaydirici.custom_minimum_size = Vector2(0.0, LISTE_YUKSEKLIGI)
-	kaydirici.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.govde.add_child(kaydirici)
+func _init(dunya_: Dunya = null) -> void:
+	super("Mücadeleler")
+	dunya = dunya_
+	govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
+	govde.add_child(Bilesenler.aciklama("Belli bir ülkeyle, belli bir sürede hedefe ulaş. Her mücadelede en çok üç yıldız."))
+	var kaydirma: ScrollContainer = Bilesenler.kaydirma_alani(0.0)
+	kaydirma.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	govde.add_child(kaydirma)
 	_kartlar = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
 	_kartlar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	kaydirici.add_child(_kartlar)
+	kaydirma.add_child(_kartlar)
 	yenile()
 
 
 ## Kartları baştan kurar (en iyi yıldızlar ya da kilitler değişince çağrılır).
 func yenile() -> void:
-	if _kartlar == null:
-		return
-	for cocuk: Node in _kartlar.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_kartlar)
 	# Günün mücadelesi en üstte (TASARIM 5c-1).
 	var gunluk: Dictionary = Mucadele.tanim(Mucadele.bugunku_gunluk_id())
 	if not gunluk.is_empty():
-		var baslik: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
-		var ad: Label = Bilesenler.baslik(Dil.m("Günün mücadelesi · %s") % Takvim.gun_metni(Takvim.tarihten_unix(str(gunluk["tarih"])), 0),
-				ArayuzTemasi.YAZI_GOVDE)
-		baslik.add_child(ad)
-		_kartlar.add_child(baslik)
-		_kartlar.add_child(_kart(gunluk))
+		var ust: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+		ust.add_child(_grup_adi(Dil.m("Günün mücadelesi · %s")
+				% Takvim.gun_metni(Takvim.tarihten_unix(str(gunluk["tarih"])), 0)))
+		_kartlar.add_child(ust)
+		_kartlar.add_child(_kart(gunluk, true))
 	var grup: String = "-"
+	var izgara: GridContainer = null
 	for t: Dictionary in Mucadele.tanimlar():
 		var paket: Dictionary = Magaza.paketi("mucadele", str(t["id"]))
-		if str(paket.get("id", "")) != grup:
+		if izgara == null or str(paket.get("id", "")) != grup:
 			grup = str(paket.get("id", ""))
 			_kartlar.add_child(_grup_basligi(paket))
-		_kartlar.add_child(_kart(t))
+			izgara = GridContainer.new()
+			izgara.columns = SUTUN
+			izgara.add_theme_constant_override("h_separation", ArayuzTemasi.BOSLUK_2)
+			izgara.add_theme_constant_override("v_separation", ArayuzTemasi.BOSLUK_2)
+			_kartlar.add_child(izgara)
+		izgara.add_child(_kart(t, false))
+	Bilesenler.kaydirilabilir_yap(_kartlar)
 
 
 ## Grubun başlığı: paketin adı ("Ücretsiz" ya da ürün adı), kilitliyse "Kilitli" rozeti ve
@@ -73,9 +65,8 @@ func yenile() -> void:
 func _grup_basligi(paket: Dictionary) -> HBoxContainer:
 	var paket_id: String = str(paket.get("id", ""))
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
-	var ad: Label = Bilesenler.baslik(str(paket["ad"]) if paket_id != "" else "Ücretsiz", ArayuzTemasi.YAZI_GOVDE)
-	ad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(ad)
+	sira.custom_minimum_size.y = 56.0
+	sira.add_child(_grup_adi(str(paket["ad"]) if paket_id != "" else "Ücretsiz"))
 	var toplam: int = 0
 	var en_cok: int = 0
 	var kilitli: bool = false
@@ -86,77 +77,83 @@ func _grup_basligi(paket: Dictionary) -> HBoxContainer:
 		en_cok += Mucadele.YILDIZ_SAYISI
 		kilitli = kilitli or not Magaza.acik_mi("mucadele", str(t["id"]))
 	if kilitli:
-		var rozet: PanelContainer = Bilesenler.rozet("Kilitli")
-		rozet.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sira.add_child(rozet)
-	var bosluk: Control = Control.new()
-	bosluk.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sira.add_child(bosluk)
-	var yildiz: TextureRect = Simgeler.dugum("yildiz_dolu", GRUP_YILDIZ_BOYUTU, ArayuzTemasi.VURGU)
-	yildiz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(yildiz)
-	var sayi: Label = Bilesenler.ikincil_yazi("%d / %d" % [toplam, en_cok])
+		sira.add_child(Bilesenler.rozet("Kilitli"))
+	sira.add_child(Bilesenler.esnek_bosluk())
+	sira.add_child(Simgeler.dugum("yildiz_dolu", GRUP_YILDIZ_BOYUTU, ArayuzTemasi.VURGU))
+	var sayi: Label = Bilesenler.deger_yazisi("%d / %d" % [toplam, en_cok])
 	sayi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sira.add_child(sayi)
 	return sira
 
 
-func _kart(t: Dictionary) -> PanelContainer:
+static func _grup_adi(ad: String) -> Label:
+	var yazi: Label = Bilesenler.baslik(ad, ArayuzTemasi.YAZI_GOVDE)
+	yazi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return yazi
+
+
+func _kart(t: Dictionary, one_cikan: bool) -> PanelContainer:
 	var id: String = t["id"]
-	var kart: PanelContainer = Bilesenler.kart()
+	var kart: PanelContainer = null
+	if one_cikan:
+		kart = Bilesenler.renkli_kart(ArayuzTemasi.VURGU, ArayuzTemasi.BOSLUK_3)
+	else:
+		kart = PanelContainer.new()
+		kart.add_theme_stylebox_override("panel", ArayuzTemasi.kutu(ArayuzTemasi.YUKSEK_YUZEY, ArayuzTemasi.KOSE,
+				ArayuzTemasi.BOSLUK_3))
+	kart.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
 	kart.add_child(sira)
-	var simge: TextureRect = Simgeler.dugum(str(t["simge"]), SIMGE_BOYUTU, ArayuzTemasi.VURGU)
-	simge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(simge)
+	var karo: PanelContainer = Bilesenler.simge_karosu(str(t["simge"]), ArayuzTemasi.VURGU, 64.0)
+	karo.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	sira.add_child(karo)
 
-	var yazilar: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
+	var yazilar: VBoxContainer = Bilesenler.yigin(6)
 	yazilar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	sira.add_child(yazilar)
-	yazilar.add_child(Bilesenler.baslik(str(t["ad"]), ArayuzTemasi.YAZI_ALT_BASLIK))
+	yazilar.add_child(Bilesenler.baslik(str(t["ad"]), ArayuzTemasi.YAZI_GOVDE + 2))
 	yazilar.add_child(_ulke_ve_sure(t))
-	var aciklama: Label = Bilesenler.ikincil_yazi(str(t["aciklama"]))
-	aciklama.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	yazilar.add_child(aciklama)
-	var hedef: Label = Bilesenler.ikincil_yazi(hedef_metni(t))
+	yazilar.add_child(Bilesenler.aciklama(str(t["aciklama"]), ArayuzTemasi.YAZI_MINIK + 2))
+	var hedef: Label = Bilesenler.aciklama(hedef_metni(t), ArayuzTemasi.YAZI_MINIK + 2)
 	hedef.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
 	yazilar.add_child(hedef)
 
 	var sag: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
 	sag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sira.add_child(sag)
-	var yildizlar: HBoxContainer = yildiz_sirasi(Mucadele.en_iyi(id), YILDIZ_BOYUTU)
+	var yildizlar: HBoxContainer = Bilesenler.yildizlar(Mucadele.en_iyi(id), YILDIZ_BOYUTU)
 	yildizlar.alignment = BoxContainer.ALIGNMENT_CENTER
 	sag.add_child(yildizlar)
-	if Magaza.acik_mi("mucadele", id):
-		var basla: Button = Bilesenler.birincil_dugme("Başla", "oynat", BASLA_BOYUTU)
-		basla.pressed.connect(func() -> void: basla_istendi.emit(id))
-		sag.add_child(basla)
+	var acik: bool = Magaza.acik_mi("mucadele", id)
+	var dugme: Button = Bilesenler.ikincil_dugme("Başla" if acik else "Mağazada gör", "", BASLA_BOYUTU)
+	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
+	if acik:
+		if one_cikan:
+			dugme.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME
+		dugme.pressed.connect(func() -> void: basla_istendi.emit(id))
 	else:
-		var magaza: Button = Bilesenler.ikincil_dugme("Mağazada gör", "magaza", BASLA_BOYUTU)
-		magaza.pressed.connect(func() -> void: magaza_istendi.emit())
-		sag.add_child(magaza)
+		dugme.pressed.connect(func() -> void: magaza_istendi.emit())
+	sag.add_child(dugme)
 	return kart
 
 
 ## Bayrak, ülke adı ve süre ("Macaristan · 5 yıl").
 func _ulke_ve_sure(t: Dictionary) -> HBoxContainer:
-	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1 + 4)
 	var ulke: Ulke = dunya.ulkeler.get(str(t["ulke"])) if dunya != null else null
 	if ulke != null:
-		var bayrak: TextureRect = Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI)
-		bayrak.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		sira.add_child(bayrak)
+		sira.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
 	var hazirlik: int = int(t.get("savas_gun", 0))
 	var sure: String = _sure_metni(int(t["sure_gun"]) - hazirlik)
 	if hazirlik > 0:
 		sure = Dil.m("%d gün hazırlık + %s") % [hazirlik, sure]
-	sira.add_child(Bilesenler.ikincil_yazi(Dil.m("%s · %s") % [ulke.ad if ulke != null else str(t["ulke"]), sure]))
+	sira.add_child(Bilesenler.deger_yazisi(Dil.m("%s · %s") % [ulke.ad if ulke != null else str(t["ulke"]), sure],
+			ArayuzTemasi.YAZI_MINIK + 2))
 	return sira
 
 
 static func _sure_metni(gun: int) -> String:
-	return Dil.m("%d yıl") % roundi(gun / 365.0) if gun % 365 == 0 else Dil.m("%d gün") % gun
+	return Dil.adet("%d yıl", roundi(gun / 365.0)) if gun % 365 == 0 else Dil.adet("%d gün", gun)
 
 
 ## Yıldız eşiklerinin metni ("Yıldızlar: 9 / 12 / 16 bölgeye ulaş").
@@ -179,11 +176,7 @@ static func hedef_metni(t: Dictionary) -> String:
 	return Dil.m("Yıldızlar: %s bölgeye ulaş") % sayilar
 
 
-## `dolu` tanesi dolu, kalanı boş üç yıldız.
-static func yildiz_sirasi(dolu: int, boyut: float) -> HBoxContainer:
-	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
-	for i: int in Mucadele.YILDIZ_SAYISI:
-		var acik: bool = i < dolu
-		sira.add_child(Simgeler.dugum("yildiz_dolu" if acik else "yildiz", boyut,
-				ArayuzTemasi.VURGU if acik else ArayuzTemasi.IKINCIL_YAZI))
-	return sira
+## Günün mücadelesinin tek satırlık hedefi ("3 yıl içinde 3 / 6 / 10 bölge kazan").
+static func kisa_hedef(t: Dictionary) -> String:
+	return Dil.m("%s içinde %s bölge kazan") % [_sure_metni(int(t["sure_gun"])),
+			" / ".join(PackedStringArray((t["yildizlar"] as Array).map(func(e: Variant) -> String: return str(int(e)))))]

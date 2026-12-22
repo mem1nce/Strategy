@@ -5,128 +5,156 @@ Renk, yazı boyutu, boşluk ya da köşe yarıçapı koda elle yazılmaz; burada
 Hedef: koyu, sakin, modern bir strateji haritası. Başka oyunların görselleri, simgeleri, logoları
 ya da ekran düzenleri kopyalanmaz.
 
+Bileşenlerin hepsi tek görüntüde: `docs/gorsel/stil_vitrini.jpg` (`tests/bilesen_vitrini.gd` üretir).
+
+## İlkeler
+
+1. **Harita öndedir.** Arayüz kenarlarda durur, ortayı yalnızca oyuncu bir panel açınca kaplar.
+2. **Bir ekranda tek ana eylem.** Dolu altın yalnızca birincil düğmededir. Açık sekme, seçili kart
+   ve basılı düğme altının hafif tonudur (`ArayuzTemasi.hafif`).
+3. **Renk bir şey söyler.** Yeşil kazanç, kırmızı kayıp ve tehlike, mavi bilgi. Süs için kullanılmaz.
+4. **Başparmak erişir.** Sık kullanılan düğmeler sol ve sağ kenarda, eylemler alt sayfanın sağındadır.
+
 ## Renkler (`ArayuzTemasi`)
 
 | Ad | Değer | Kullanım |
 |---|---|---|
-| `ZEMIN` | `#0E141D` | En arka zemin, ana menü karartması |
-| `YUZEY` | `#151D2A` (%95 opak) | Panel ve kart zemini |
-| `YUKSEK_YUZEY` | `#1E2838` | Kart içindeki kart, ikincil düğme |
-| `BASILI_YUZEY` | `#28354A` | Basılı ikincil düğme, sekme seçili değilken |
-| `KENAR` | `#2E3B52` | İnce kenarlık, ayraç |
-| `YAZI` | `#ECEFF4` | Birincil yazı |
-| `IKINCIL_YAZI` | `#A3ADBF` | Etiketler, açıklamalar |
-| `SOLUK_YAZI` | `#677287` | Kapalı düğme, ipucu |
-| `VURGU` | `#E6AE48` (altın-kehribar) | Tek sıcak vurgu: birincil düğme, seçim, oyuncunun ülkesi |
-| `BASILI_VURGU` | `#C8902F` | Basılı birincil düğme |
-| `VURGU_USTU` | `#1B1406` | Vurgu zemin üstündeki yazı |
-| `BASARI` | `#4FB985` | Olumlu durum: kazanç, tamamlandı, barış |
-| `TEHLIKE` | `#E25B5B` | Olumsuz durum: savaş, kayıp, hata |
-
-Vurgu rengi ekranda azdır: bir panelde en çok bir birincil düğme. Başarı ve tehlike yalnızca
-durum bildirir, süs için kullanılmaz.
+| `ZEMIN` | `#0A1019` | En arka zemin, menü örtüsü |
+| `YUZEY` | `#101722` (%95 opak) | Haritanın üstünde duran panel |
+| `YUKSEK_YUZEY` | `#1B2534` | Panel içindeki kart, ikincil düğme |
+| `BASILI_YUZEY` | `#27354A` | Basılı satır ve sade düğme |
+| `YUVA` | siyah, %28 | Koyu yüzeye gömülü yer: sekme grubu, grafik |
+| `KENAR`, `CIZGI` | `#2B384D`; beyaz %8,5 | Yansız rozet; ince kenarlık ve ayraç |
+| `YAZI` | `#EEF2F7` | Birincil yazı |
+| `IKINCIL_YAZI` | `#A9B4C6` | Etiketler, açıklamalar |
+| `SOLUK_YAZI` | `#6E7B90` | Kapalı düğme, bölüm başlığı |
+| `VURGU` | `#EDB54B` (altın) | Birincil düğme, seçim, oyuncunun ülkesi |
+| `VURGU_USTU` | `#1C1405` | Altın zemin üstündeki yazı |
+| `BASARI` | `#55C48F` | Kazanç, tamamlandı, barış |
+| `TEHLIKE`, `TEHLIKE_YAZISI` | `#E45B5B`; `#FF9F99` | Savaş, kayıp, hata; koyu zeminde yazısı |
+| `BILGI` | `#6FB0E8` | Yansız bilgi |
+| `PERDE_RENGI` | koyu, %62 | Ortadaki pencerenin arkası |
 
 ## Yazı
 
 İki yazı tipi (SIL OFL 1.1, `assets/fonts/`, Türkçe harfler doğrulandı):
 
-- **Cinzel** (başlık): oyun adı, panel başlıkları, harita üstündeki ülke adları. Kalın (700).
-- **Inter** (arayüz): her şeyin geri kalanı. Normal (400), vurgu için yarı kalın (600).
+- **Inter** (arayüz): panel başlığı dahil her şey. Normal 400, düğme 500, değer 600, başlık 700.
+- **Cinzel** (gösteriş): yalnızca oyunun adı, zafer ve yenilgi, ülke seçimi ve harita üstündeki
+  ülke adları (`Bilesenler.gosteris_basligi`).
 
 Ölçek (1920 × 1080 temel çözünürlükte, piksel):
 
 | Ad | Boyut | Kullanım |
 |---|---|---|
-| `YAZI_DEV` | 72 | Oyun adı |
-| `YAZI_BASLIK` | 44 | Panel başlığı |
-| `YAZI_ALT_BASLIK` | 34 | Kart başlığı, bölge adı |
-| `YAZI_GOVDE` | 30 | Varsayılan |
-| `YAZI_KUCUK` | 25 | İkincil bilgi, istatistik etiketi |
-| `YAZI_MINIK` | 21 | Rozet, harita üstü küçük yazılar |
+| `YAZI_DEV` | 72 | Tam ekran şerit |
+| `YAZI_BASLIK` | 38 | Panel başlığı |
+| `YAZI_ALT_BASLIK` | 32 | Kart başlığı, bölge adı |
+| `YAZI_GOVDE` | 28 | Varsayılan, düğme |
+| `YAZI_KUCUK` | 25 | İkincil bilgi, değer |
+| `YAZI_MINIK` | 21 | Rozet, karo etiketi, araç düğmesi |
 
-Sayılar kısaltılır (`Bicim`): 1 250 → "1,2 B", 3 400 000 → "3,4 Mn", 2,7 milyar → "2,7 Mr".
+- Yazı boyutu `ArayuzTemasi.yazi_ayarla(düğüm, YAZI_…)` ile verilir ("Yazı boyutu: Büyük" uygulansın).
+- İngilizce karşılık çoğu kez uzundur: dar yerde `Bilesenler.sigdir(yazi, genislik)` küçültür.
+- Sayılar kısaltılır (`Bicim`): 1 250 → "1,2 B", 3 400 000 → "3,4 Mn", 2,7 milyar → "2,7 Mr".
 
-## Boşluk, köşe, gölge
+## Boşluk, köşe, gölge, dokunma
 
-- **8 piksellik ızgara:** bütün boşluklar 8'in katıdır: `BOSLUK_1` 8, `BOSLUK_2` 16,
-  `BOSLUK_3` 24, `BOSLUK_4` 32, `BOSLUK_6` 48.
-- **Köşe yarıçapı:** düğme ve küçük kart 12 (`KOSE`), panel 16 (`KOSE_BUYUK`), hap ve rozet
-  tam yuvarlak (`KOSE_HAP`).
-- **Gölge:** paneller ve harita rozetleri altta hafif, keskin olmayan bir gölge taşır
-  (`GOLGE_RENGI` siyah %40, boyut 10, aşağı 4). Bulanıklaştırma (blur) gölgelendiricisi
-  kullanılmaz.
-- **Dokunma:** her dokunulabilir öğe en az 96 × 96 (CLAUDE.md).
+- **8 piksellik ızgara:** `BOSLUK_1` 8, `BOSLUK_2` 16, `BOSLUK_3` 24, `BOSLUK_4` 32, `BOSLUK_6` 48.
+- **Köşe yarıçapı:** küçük öğe 10 (`KOSE_KUCUK`), düğme ve kart 16 (`KOSE`), panel 24
+  (`KOSE_BUYUK`), hap ve rozet tam yuvarlak (`KOSE_HAP`).
+- **Gölge** yalnızca haritanın üstünde duran panellerdedir (`panel_kutusu`). Bulanıklaştırma (blur)
+  gölgelendiricisi kullanılmaz (pil).
+- **Dokunma:** her dokunulabilir öğe en az 96 × 96 (`DOKUNMA`). İnce satırda görünen boyu daha
+  küçük olan düğme `GenisDugme`'dir: dokunma alanı yine 96'ya tamamlanır.
 
-## Ortak bileşenler (`scripts/arayuz/bilesenler.gd`)
+## Hareket (`Gecis`)
 
-| Bileşen | İşlev | Görünüm |
+- Açılış 0,2 sn, kapanış 0,13 sn. Ortadaki pencere büyüyerek, alt sayfa alttan, ileti üstten, menü
+  sayfası sağdan gelir. Düğme basılınca %5 küçülür.
+- Kayma ve büyüme `offset_transform` ile yapılır: yerleşim ve dokunma alanı değişmez.
+- "Animasyonlar" kapalıysa hepsi anında olur.
+
+## Ortak bileşenler (`scripts/arayuz/`)
+
+| Bileşen | İşlev ya da sınıf | Kullanım |
 |---|---|---|
-| Birincil düğme | `Bilesenler.birincil_dugme(metin, simge)` | Vurgu zeminli, koyu yazı; ekrandaki tek ana eylem |
-| İkincil düğme | `Bilesenler.ikincil_dugme(metin, simge)` | Yüksek yüzey zeminli, ince kenarlı |
-| Araç düğmesi | `Bilesenler.arac_dugmesi(metin, simge)` | Üst çubukta: üstte simge, altta minik yazı; açılıp kapanır; yanlarda dar iç boşluk (`ARAC_DUGMESI` tema türü) |
-| Kart | `Bilesenler.kart()` | Yüksek yüzey, köşe 12, iç boşluk 16 |
-| Başlıklı panel | `BaslikliPanel` | Yüzey zemin, gölge; üstte isteğe bağlı bayrak/simge + Cinzel başlık, altında ince ayraç |
-| İstatistik satırı | `IstatistikSatiri` | Soluk simge, ikincil renkte etiket, sağda kalın değer |
-| Sekme | `SekmeGrubu` | Hap içinde yan yana düğmeler; seçili olan vurgu renginde |
-| İlerleme çubuğu | `Bilesenler.ilerleme_cubugu(renk)` | Köşe yarıçaplı ince çubuk, dolgu vurgu (ya da verilen) renk |
-| Rozet | `Bilesenler.rozet(metin, renk)` | Küçük hap, renkli zemin, minik yazı |
-| Bildirim kartı | `BildirimKutusu` | Solda bayrak ve simge, sağda metin; kart zemin, sol kenarda durum rengi |
+| Birincil düğme | `Bilesenler.birincil_dugme` | Ekrandaki tek ana eylem |
+| İkincil düğme | `Bilesenler.ikincil_dugme` | Diğer eylemler |
+| Tehlike düğmesi | `TEHLIKE_DUGME`, `TEHLIKE_ANA_DUGME` | Küçük zor eylem (terhis) hafif, ana eylem (savaş ilanı) dolu kırmızı |
+| Onay düğmesi | `ONAY_DUGMESI` | Teklifi kabul: yeşilin hafif tonu |
+| Simge düğmesi | `Bilesenler.simge_dugmesi` | Yalnızca simge (kapat, geri) |
+| Eylem düğmesi | `EylemDugmesi` | Alt sayfada: üstte simge, altında ad, seviye ve fiyat |
+| Araç düğmesi | `Bilesenler.arac_dugmesi` | Sağ kenardaki sütun |
+| Sekme | `SekmeGrubu` | Panel sekmesi ya da "iki üç seçenekten biri" ayarı |
+| Seçim kartı | `SecenekKarti` | Izgarada seçim (senaryo, harita, tema); kilitliyse kilit |
+| Anahtar, sürgü | `Anahtar`, `Surgu` | Aç/kapa ve ses düzeyi |
+| Ayar satırı | `AyarSatiri` | Simge, ad, açıklama ve sağda denetim; denetimsizse başka sayfaya geçiş |
+| Kart | `Bilesenler.kart`, `renkli_kart` | Panel içinde ikinci katman; uyarı ya da öne çıkan satır |
+| Karo | `IstatistikKarosu` | Etiket ve değer; değere göre genişler |
+| İstatistik satırı | `IstatistikSatiri` | Simge, etiket, sağda değer |
+| Simge karosu | `Bilesenler.simge_karosu` | Panel başlığı ve liste satırının başı |
+| Rozet, çubuk | `Bilesenler.rozet`, `ilerleme_cubugu` | Kısa durum; oran |
+| Başlıklı panel | `BaslikliPanel` | Ortadaki paneller: simge ya da bayrak, başlık, ×, gövde |
+| Alt sayfa | `AltPanel` | Seçilen bölge, ordu, filo, geçit: solda bilgi, sağda eylemler |
+| Alt çubuk | `AltCubuk` | Harita düzenleme ve tekrar denetimleri |
+| Pencere yeri | `ModalYeri` | Arkası karartılmış ortadaki pencereler |
+| Onay penceresi | `OnayPenceresi` | Geri alınamayan işten önce soru |
+| Kısa ileti | `KisaIleti` | Oyuncunun kendi eylemine yanıt; üstte birkaç saniye |
+| Bildirim kartı | `BildirimKutusu` | Dünyada olan biten ve teklifler; sağda |
+| Menü sayfası | `MenuSayfasi`, `YanMenu` | Ana menünün tam ekran sayfaları; soldaki bölüm listesi |
+
+Bir panelde kaydırma varsa içerik eklendikten sonra `Bilesenler.kaydirilabilir_yap(icerik)` çağrılır:
+düğmeye basılı tutup sürüklemek de kaydırır.
 
 ## Simgeler (`art/icons/`, `tools/simgeler_uret.py`)
 
-- 24 × 24 ızgara, **tek çizgi kalınlığı (2)**, yuvarlak uç ve köşe, dolgusuz (küçük nokta
-  vurguları hariç), beyaz çizilir; renk `modulate` ile verilir.
-- Hepsi bu projede çizilmiştir. Yeni simge aynı betiğe eklenir.
+- 24 × 24 ızgara, **tek çizgi kalınlığı**, yuvarlak uç ve köşe, dolgusuz (küçük nokta vurguları
+  hariç), beyaz çizilir; renk `modulate` ile verilir.
+- Hepsi bu projede çizilmiştir. Yeni simge aynı betiğe eklenir; içe aktarma ayarında mipmap açıktır.
 
 ## Harita
 
-- Ülke paleti ton çemberine yayılmış dokuz orta-açık renktir; tonu yakın olanların açıklığı
-  farklıdır, böylece hangi iki indeks komşu olursa olsun ayırt edilir (`HaritaPaleti.PALET`;
-  komşular Natural Earth MAPCOLOR9'dan farklı indeks alır).
-- Deniz (`deniz.gdshader`): açık denizde koyu lacivert, kıyıya yaklaştıkça açılan geçiş (kıyıya
-  yakınlık kabartma dokusunun deniz piksellerinde saklıdır), iki sinüs katmanlı hafif dalga.
-  Dalga yalnızca oyun akarken kıpırdar.
-- Kara (`kara.gdshader`): ülke rengi × kabartma × hafif kâğıt dokusu. Yakınlaştıkça kabartma
-  yumuşar (doku büyütülünce bulanık lekelere dönmesin). "Grafik: Düşük" ayarında dalga,
-  kâğıt ve kabartma kapanır.
-- Ülke sınırı koyu ve net; iki yanında o yandaki ülke renginin koyusuyla içe doğru solan
-  yumuşak bir bant (`sinir_bandi.gdshader`). Bölge sınırı ince ve soluk; kıyı koyu mavi.
-- Ülke adları Cinzel 700, büyük harf, harf aralıklı, ülke renginin koyusuyla yarı saydam.
-  Ülkenin en büyük kara parçasının uzun eksenine göre döner ve parçaya sığacak boyda yazılır;
-  uzun adlar iki satıra bölünebilir. Ekranda 12 pikselden küçük kalan ad yazılmaz (küçük
-  ülkelerinki yakınlaşınca belirir).
-- Bölge adları Inter 500, 20 px, koyu kenarlı beyaz. Başkent: koyu daire, altın halka, yıldız.
-- Oyuncunun ülkesi her zaman ince altın çerçeve; seçili bölge parlak kenar ve içe doğru
-  solan açık parıltı.
-- Tümen kartı (bölge başına bir tane, sabit ekran boyu): koyu yüzey, köşe 8, kenarı en güçlü
-  tarafın ülke renginde, hafif gölge; içinde o tarafın bayrağı, bulunan türlerin simgeleri
-  (piyade / zırhlı / topçu), tümen sayısı ve altta ortalama güç çubuğu (yeşil > %66, altın
-  > %33, kırmızı). Birlik kartı açık olan bölgenin kartında parlak altın halka.
-- Yürüyüş yolu: koyu alt çizgili açık altın kesik çizgi, hedefte ok ucu; oyun akarken
-  kesikler hedefe doğru akar.
-- Muharebe: kırmızı daire içinde çapraz kılıçlar (hafifçe atar), altında savunan (sol) ve
-  saldıranın (sağ) renginde üstünlük çubuğu.
-- Bölge simgeleri koyu yuvarlak zemin üstünde: tahkimat (gri, yanında seviye), fabrika
-  (altın), başkent (altın halkalı yıldız).
-- Filo kartı tümen kartının eşidir (koyu yüzey, köşe 8, sahibinin renginde kenar, bayrak, gemi
-  simgesi, sayı, güç çubuğu) ama bölge adının altında durur; aynı kıyıdaki ülkelerin kartları yan
-  yana dizilir. Yürüyen filo deniz yolunda kayar, oyuncununkinin kalan yolu soluk altın çizgidir.
-  Deniz muharebesi kartın sağında kırmızı daire; oyuncunun ablukadaki kıyısı kırmızı halkalı
-  abluka simgesi.
-- Harita modları sol kenarda dikey sekmelerdir: Siyasi, Diplomasi (sen yeşil / müttefik mavi /
-  saldırmazlık paktı açık mavi / savaştığın kırmızı / tarafsız gri), Ekonomi (bölge sanayisi, logaritmik
-  merdiven), Ticaret (soluk ülke renkleri üstünde rotalar, limanlar, geçitler, kaynaklar ve
-  gemi/kamyon simgeleri; oyuncunun rotaları altın). Siyasi dışındaki modlarda renklerin ve
-  simgelerin anlamı küçük bir kartta yazar.
+- **Ülke paleti** ton çemberine yayılmış, birbirine yakın doygunlukta dokuz renktir; tonu yakın olanların
+  açıklığı farklıdır, böylece hangi iki indeks komşu olursa olsun ayırt edilir
+  (`data/map_themes.json`; komşular Natural Earth MAPCOLOR9'dan farklı indeks alır).
+- **Deniz** (`deniz.gdshader`): açıkta koyu lacivert, kıyıya yaklaştıkça açılır (kıyıya yakınlık
+  kabartma dokusunun deniz piksellerinde saklıdır), hafif dalga. Dalga yalnızca oyun akarken kıpırdar.
+- **Kara** (`kara.gdshader`): ülke rengi × kabartma × hafif kâğıt dokusu. Yakınlaştıkça kabartma
+  yumuşar. "Grafik: Düşük"te dalga, kâğıt ve kabartma kapanır. Göller deniz rengindedir. Savaş sisi
+  altındaki bölge koyulaşır ama ülkesinin rengi tanınır (`HaritaZemini.SIS_ISIGI`, `SIS_GRILIGI`).
+- **Çizgiler** (`sinir.gdshader`): ülke sınırı koyu ve net, iki yanında ülke renginin koyusu; bölge
+  sınırı ince ve soluk; kıyı açık mavi. Nehirler ince mavi (`nehir.gdshader`), yakınlaşınca.
+- **Çerçeveler** (`cerceve.gdshader`): oyuncunun ülkesi ince altın, savaşılan ülke kırmızı, yeni
+  işgal turuncu. Seçili bölgenin dolgusu parlar ve kenarı beyazdır; komşular dolgusuyla vurgulanır.
+- **Ülke adları** Cinzel 700, büyük harf, harf aralıklı; mürekkep zeminin açıklığına göre koyu ya da
+  açıktır. Ülkenin en büyük kara parçasının uzun eksenine göre döner, parçaya sığacak boyda yazılır;
+  uzun adlar iki satıra bölünebilir. Ekranda 12 pikselden küçük kalan ad yazılmaz.
+- **Bölge adları** Inter 500, 20 px, koyu kenarlı beyaz. Başkent: koyu daire, altın halka, yıldız.
+- **Tümen kartı** (bölge başına bir tane, sabit ekran boyu): koyu yüzey, köşe 8, kenarı en güçlü
+  tarafın ülke renginde; içinde bayrak, türlerin simgeleri, tümen sayısı ve altta ortalama güç çubuğu
+  (yeşil > %66, altın > %33, kırmızı). Seçili kartta parlak altın halka.
+- **Yürüyüş yolu:** koyu alt çizgili açık altın kesik çizgi, hedefte ok ucu; oyun akarken akar.
+- **Muharebe:** kırmızı daire içinde çapraz kılıçlar (hafifçe atar), altında üstünlük çubuğu.
+- **Bölge simgeleri** koyu yuvarlak zemin üstünde: tahkimat (gri, yanında seviye), fabrika (altın),
+  başkent (altın halkalı yıldız).
+- **Filo kartı** tümen kartının eşidir ama bölge adının altında durur; yürüyen filo deniz yolunda
+  kayar. Oyuncunun ablukadaki kıyısı kırmızı halkalı abluka simgesi taşır.
+- **Harita modları:** Siyasi, Diplomasi (sen yeşil / müttefik mavi / pakt açık mavi / savaştığın
+  kırmızı / tarafsız gri), Ekonomi (logaritmik merdiven), Ticaret (soluk ülke renkleri üstünde
+  rotalar, limanlar, geçitler; oyuncunun rotaları altın). Siyasi dışındaki modlarda açıklama kartı çıkar.
 
 ## Ekranlar
 
-- Üst çubuk: solda ülke kartı (bayrak, Cinzel ad, simgeli kaynaklar), ortada seçimden önce
-  "Ülkeni seç" hapı, sağda tarih ve hız denetimi tek hapta, yanında simgeli araç düğmeleri.
-- Alt panel: bayraklı başlık + rozetler, iki sütun simgeli istatistik satırı, bonus satırı ve
-  sağda düğmeler. Her panelde en çok bir birincil düğme; geri dönüşü zor eylem (savaş ilanı)
-  tehlike düğmesidir.
-- Ortadaki paneller (`BaslikliPanel`): simge + Cinzel başlık, ince ayraç, gövde.
-- Bildirim kartı: koyu yüzey, konunun renginde 6 px sol kenar, konu simgesi, ilgili ülkenin
-  bayrağı, en çok iki satır metin.
-- Ana menü: arkada yavaşça kayan harita, soldan koyulaşan örtü, solda başlık ve simgeli düğmeler.
+- **Oyun içi:** üstte solda ülke kartı ve kaynaklar (dokununca Bütçe), sağda tarih ve hız; sol kenarda
+  harita modları ve haberler; sağ kenarda araç sütunu (Görevler, Sıralama, Teknoloji, Ticaret, Ordu
+  YZ); sağ üstte bildirim kartları; altta seçilen yerin sayfası. Rehber kartı ve mücadele göstergesi
+  üstte ortadadır; bildirimler onlara binecekse altlarından başlar.
+- **Ortadaki panel** açılınca alt sayfa gizlenir, bildirim kartları simgeye daralır. Aynı anda tek
+  panel açıktır; haritaya dokunmak onu kapatır.
+- **Alt sayfa:** başlıkta bayrak, ad, rozetler ve sekmeler (tümen varsa "Ordu / Bölge"); solda
+  karolar, sağda eylem düğmeleri.
+- **Ana menü:** arkada yavaşça kayan harita, soldan koyulaşan örtü; solda oyunun adı, kayıt kartı ve
+  düğmeler, sağ altta günün mücadelesi, Başarımlar ve Mağaza.
+- **Menü sayfaları** tam ekrandır: üstte geri düğmesi ve başlık, altında içerik. Ayarlar ve Nasıl
+  oynanır'da solda bölüm listesi vardır.

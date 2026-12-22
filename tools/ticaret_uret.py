@@ -42,7 +42,6 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "tools"))
 import dunya_donustur as donustur  # noqa: E402
 
-BOLGELER = KOK / "data" / "regions.json"
 LIMANLAR = KOK / "tools" / "kaynak" / "ne_10m_ports.geojson"
 CIKTI = KOK / "data" / "trade.json"
 
@@ -107,8 +106,7 @@ def izgaraya(boylam, enlem):
 
 
 def bolgeleri_oku():
-    with open(BOLGELER, encoding="utf-8") as dosya:
-        return json.load(dosya)
+    return donustur.bolge_verisini_oku()
 
 
 def kara_maskesi(bolgeler):

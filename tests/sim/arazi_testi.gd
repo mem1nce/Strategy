@@ -27,7 +27,7 @@ func sina_arazi_verisi_yuklenir() -> String:
 	var dunya: Dunya = Dunya.yukle()
 	if _ilk(dunya, "dag") == "" or _ilk(dunya, "col") == "":
 		return "Dağlık ve çöl bölgeler yüklenmeli."
-	if dunya.nehirli_sinirlar.is_empty() or dunya.nehirler.is_empty():
+	if dunya.nehirli_sinirlar.is_empty() or dunya.geometri.nehirler.is_empty():
 		return "Nehirli sınırlar ve çizim nehirleri yüklenmeli."
 	for anahtar: String in dunya.nehirli_sinirlar:
 		var cift: PackedStringArray = anahtar.split("|")

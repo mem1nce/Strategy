@@ -25,16 +25,20 @@ sonra kod.
    - `data/` dosyaları oyun çalışırken değiştirilmez; kayıtlar `user://` altına yazılır.
    - `data/world.json` ve `data/regions.json` elle düzenlenmez; `python tools/dunya_donustur.py`
      ile `tools/kaynak/` altındaki Natural Earth verisinden üretilir. Oyun kaynak dosyaları okumaz.
+   - `data/geometry.json` (haritanın ayrıntılı görünüşü) de elle düzenlenmez;
+     `python tools/ayrinti_uret.py` üretir. Dünya yeniden üretilince o da yeniden çalıştırılır.
    - Dönüştürücü ürettiği veriyi doğrular; doğrulama hatası varsa dosya yazmaz. Hata,
      denetimi gevşeterek değil nedenini düzelterek giderilir.
 
 3. **Harita "çokgen → bölge → sahip ülke" mantığıyla çalışır.**
-   - Harita kodu ülkeyi değil çokgeni çizer; rengini çokgenin bölgesinin `sahip` alanından alır.
-     Sınır çizgisinin türü (ülke sınırı mı, bölge sınırı mı) de iki yandaki bölgelerin
-     sahibine bakılarak belirlenir.
-   - İleride bölgeler el değiştirecek; yeni kod "bir bölgenin sahibi hiç değişmez"
-     varsayımını içermemelidir. Sahiplik değişince `HaritaGorunumu.yenile()` çağrılır.
-   - Yüzlerce bölge tek tek düğüm yapılmaz; dolgular ve sınırlar toplu ağlarla (mesh) çizilir.
+   - Harita kodu ülkeyi değil bölgeyi boyar; rengi bölgenin `sahip` alanından gelir. Sınır
+     çizgisinin türü (ülke sınırı mı, bölge sınırı mı) de iki yandaki bölgelerin sahibine
+     bakılarak belirlenir (`sinir.gdshader`).
+   - Bölgeler el değiştirir; kod "bir bölgenin sahibi hiç değişmez" varsayımını içermez.
+     Sahiplik değişince `HaritaGorunumu.yenile()` çağrılır.
+   - Yüzlerce bölge tek tek düğüm yapılmaz. Dolgular ve sınırlar hiç değişmeyen toplu ağlardır
+     (`HaritaZemini`); bölgeye göre değişen renk, sis ve vurgu durum dokusuna yazılır. Oyun
+     sırasında ağ yeniden kurulmaz.
 
 4. **Fare değil dokunmatik ekran varsayılır.**
    - Üzerine gelme (hover), sağ tık ve klavye kısayolu kullanılmaz.
@@ -57,17 +61,19 @@ sonra kod.
    - Renk, yazı tipi, yazı boyutu, boşluk ve köşe yarıçapı `ArayuzTemasi` sabitlerinden
      alınır; koda elle renk ya da boyut yazılmaz. Yazı boyutu `ArayuzTemasi.yazi_ayarla(düğüm, YAZI_…)`
      ile verilir ki "Yazı boyutu: Büyük" ayarı uygulansın (TASARIM 10h).
-   - Düğme, kart, başlıklı panel, istatistik satırı, sekme, ilerleme çubuğu, rozet ve
-     bildirim kartı `Bilesenler` / `BaslikliPanel` / `IstatistikSatiri` / `SekmeGrubu`
-     bileşenleriyle kurulur. Simgeler `art/icons/` altındadır ve `tools/simgeler_uret.py`
-     ile aynı stilde çizilir.
+   - Arayüz ortak bileşenlerle kurulur (liste STIL.md'dedir): `Bilesenler`, `BaslikliPanel`,
+     `AltPanel`, `MenuSayfasi`, `SekmeGrubu`, `Anahtar`, `SecenekKarti`, `AyarSatiri`,
+     `EylemDugmesi`, `IstatistikKarosu`… Dokundukça sonraki seçeneğe geçen düğme yapılmaz;
+     seçenekler yan yana gösterilir. Onay `OnayPenceresi` ile sorulur.
+   - Simgeler `art/icons/` altındadır ve `tools/simgeler_uret.py` ile aynı stilde çizilir.
 
 8. **Açıklamalar ve kod yorumları Türkçe yazılır.**
    - Kullanıcıya verilen yanıtlar, kod yorumları, commit iletileri ve oyun içi
      metinler Türkçedir.
    - Oyun İngilizce de oynanır (TASARIM.md 10g): biçimli ya da birleştirilen metinler
      `Dil.m("…")` ile yazılır; yeni metin ekleyince `python tools/metinleri_topla.py --eksik`
-     çalıştırılır ve `data/translation_en.json`'daki boş karşılıklar doldurulur.
+     çalıştırılır ve `data/translation_en.json`'daki boş karşılıklar doldurulur. Sayılı metin
+     `Dil.adet("%d tümen", sayi)` ile yazılır (İngilizcede 1 tekildir).
 
 ## Kod yazımı
 
@@ -108,6 +114,8 @@ sonra kod.
 - **Görsel karşılaştırma:** `Godot --path . --resolution 1600x900 --script res://tests/gorsel_cek.gd
   -- <klasör> <önek>` bütün ekranların JPG görüntüsünü alır (20:9 için `2000x900`);
   `python tools/karsilastirma_yap.py` docs/gorsel/once ile sonra'yı yan yana birleştirir.
+- **Bileşen vitrini:** `Godot --path . --resolution 1600x900 --script res://tests/bilesen_vitrini.gd
+  -- <dosya.jpg>` bütün ortak bileşenleri tek görüntüde gösterir; ortak bir bileşen değişince bakılır.
 - **Kare süresi:** `Godot --path . --script res://tests/performans_olc.gd` dünya, Avrupa ve
   yakın görünümde "Grafik: Yüksek / Düşük" kare sürelerini yazar.
 - Girdi taklit ederken `Input.parse_input_event` konumları **pencere pikseli** ister,
@@ -115,7 +123,9 @@ sonra kod.
 - Python bu bilgisayarda kuruludur; `tools/` altındaki betikler Python'la yazılır.
   Dönüştürücü `shapely` kullanır (`python -m pip install -r tools/requirements.txt`).
   `tools/.gdignore` sayesinde Godot bu klasörü görmez.
-- Açılışta konsola "Dünya yüklendi: … ülke, … bölge, … çokgen, üçgenlenemeyen …" yazılır.
+- `--script` ile çalışan betikler `Zaman` autoload'ına bağlı sınıfları derleyemez; sınanacak
+  sınıf ona doğrudan bağlanmaz.
+- Açılışta konsola "Dünya yüklendi: … ülke, … bölge, … çokgen." yazılır.
 
 ## Kullanıcı
 

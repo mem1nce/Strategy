@@ -16,6 +16,7 @@ static var _dil: String = ""
 ## Seçili temanın ülke renkleri; temayi_uygula() doldurur.
 static var _palet: Array[Color] = []
 static var _tema: Dictionary = {}
+static var _ulke_numaralari: Dictionary[String, int] = {}
 
 
 static func temalar() -> Array[Dictionary]:
@@ -37,6 +38,15 @@ static func temayi_uygula() -> void:
 	_palet = []
 	for renk: Variant in (_tema["ulkeler"] as Array):
 		_palet.append(Color(str(renk)))
+
+
+## Temanın önizleme renkleri: ülke renkleri, sonda denizin kıyı rengi.
+static func tema_renkleri(t: Dictionary) -> Array[Color]:
+	var sonuc: Array[Color] = []
+	for renk: Variant in (t["ulkeler"] as Array):
+		sonuc.append(Color(str(renk)))
+	sonuc.append(Color(str((t["deniz"] as Dictionary)["orta"])))
+	return sonuc
 
 
 static func tema() -> Dictionary:
@@ -77,6 +87,14 @@ static func ulke_rengi(ulke: Ulke) -> Color:
 	if _palet.is_empty():
 		temayi_uygula()
 	return _palet[posmod(ulke.renk_indeksi - 1, _palet.size())]
+
+
+## Ülkeye ilk sorulduğunda verilen, oyun boyunca değişmeyen numara. Haritanın durum dokusunda sahibi
+## gösterir (bkz. HaritaZemini): numaraları farklı iki komşu bölgenin arası ülke sınırıdır.
+static func ulke_numarasi(ulke_id: String) -> int:
+	if not _ulke_numaralari.has(ulke_id):
+		_ulke_numaralari[ulke_id] = _ulke_numaralari.size()
+	return _ulke_numaralari[ulke_id]
 
 
 ## Ekonomi modunda 0 (sanayisiz) ile 1 (en sanayili bölge) arasındaki değerin rengi.

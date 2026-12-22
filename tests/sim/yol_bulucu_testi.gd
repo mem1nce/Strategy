@@ -23,7 +23,7 @@ func sina_kara_komsusuna_dogrudan_ve_mesafeyle_orantili_sure() -> String:
 		return "Doğrudan kara komşusuna yol 2 bölgeli olmalı, geldi: %s" % str(yol)
 	var sure: float = dunya.yol_bulucu.en_kisa_sure("TUR_1", komsu_id)
 	var ayarlar: Dictionary = VeriOkuyucu.sozluk_oku("res://data/balance.json")["hareket"]
-	var mesafe: float = baslangic.etiket.distance_to(dunya.bolgeler[komsu_id].etiket)
+	var mesafe: float = baslangic.konum.distance_to(dunya.bolgeler[komsu_id].konum)
 	var beklenen: float = clampf(mesafe * float(ayarlar["kara_saat_birim_basi"]),
 			float(ayarlar["kara_asgari_saat"]), float(ayarlar["kara_azami_saat"]))
 	if not is_equal_approx(sure, beklenen):

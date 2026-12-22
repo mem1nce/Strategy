@@ -9,6 +9,8 @@ const DILLER: Array[String] = ["tr", "en"]
 
 ## Seçili dil: "tr" ya da "en" (Ayarlar saklar).
 static var kod: String = "tr"
+## İngilizce kalıpta sayıdan sonraki çoğul sözcük (bkz. adet).
+static var _cogul: RegEx = null
 static var _ceviri: Translation = null
 
 
@@ -46,6 +48,17 @@ static func m(metin: String) -> String:
 	if kod == "tr" or metin == "":
 		return metin
 	return String(TranslationServer.translate(metin))
+
+
+## İçinde tek sayı olan metin ("%d tümen", "Savaşa %d gün"). İngilizcede sayı 1 ise sayıdan sonraki
+## sözcüğün çoğul eki düşer ("1 division", "War in 1 day").
+static func adet(metin: String, sayi: int) -> String:
+	var kalip: String = m(metin)
+	if kod == "en" and sayi == 1:
+		if _cogul == null:
+			_cogul = RegEx.create_from_string("%d (\\w+?)s\\b")  # metin-degil
+		kalip = _cogul.sub(kalip, "%d $1")
+	return kalip % sayi
 
 
 ## Veri dosyalarındaki adlar: İngilizce seçiliyse `ad_en` (varsa), yoksa `ad`.

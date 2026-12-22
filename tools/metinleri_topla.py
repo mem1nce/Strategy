@@ -70,7 +70,7 @@ def metin_mi(t):
         return False
     if re.fullmatch(r"[A-Za-z]*[a-z][A-Z][A-Za-z]*", t) or t.endswith(".txt") or len(t) < 2:
         return False  # düğüm/sınıf adı (PanelContainer), dosya adı, tek harf
-    if t in ("Button", "Label", "Window", "HSeparator"):
+    if t in ("Button", "Label", "Window", "HSeparator", "VSeparator"):
         return False
     return bool(" " in t or TURKCE.search(t) or t[0].isupper())
 

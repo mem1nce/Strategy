@@ -9,8 +9,8 @@ signal kapat_basildi
 ## Özetteki "Tekrarı izle"ye basıldı; panel kapanır.
 signal tekrar_istendi
 
-const DUGME_BOYUTU: Vector2 = Vector2(220.0, 112.0)
-const METIN_GENISLIGI: float = 1000.0
+const DUGME_BOYUTU: Vector2 = Vector2(320.0, 96.0)
+const METIN_GENISLIGI: float = 1060.0
 const YILDIZ_BOYUTU: float = 88.0
 
 ## Mücadele sonucunun yıldızları (yalnızca mücadelede dolu ve görünür).
@@ -22,14 +22,14 @@ var _ozet: OzetGorunumu = null
 
 func _ready() -> void:
 	var dikey: VBoxContainer = VBoxContainer.new()
-	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_3)
+	dikey.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
 	dikey.alignment = BoxContainer.ALIGNMENT_CENTER
 	add_child(dikey)
 
 	_yildizlar = CenterContainer.new()
 	dikey.add_child(_yildizlar)
 
-	_baslik = Bilesenler.baslik("", ArayuzTemasi.YAZI_DEV)
+	_baslik = Bilesenler.gosteris_basligi("", ArayuzTemasi.YAZI_DEV)
 	_baslik.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	dikey.add_child(_baslik)
 
@@ -58,13 +58,12 @@ func _ready() -> void:
 
 ## `yildiz` 0 ya da fazlaysa (mücadele) başlığın üstünde o kadar dolu yıldız gösterilir.
 func goster(baslik: String, metin: String, baslik_rengi: Color, ozet: Dictionary, yildiz: int = -1) -> void:
-	for cocuk: Node in _yildizlar.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_yildizlar)
 	_yildizlar.visible = yildiz >= 0
 	if yildiz >= 0:
-		_yildizlar.add_child(MucadelePaneli.yildiz_sirasi(yildiz, YILDIZ_BOYUTU))
+		_yildizlar.add_child(Bilesenler.yildizlar(yildiz, YILDIZ_BOYUTU))
 	_ozet.goster(ozet)
 	_baslik.text = baslik
 	_baslik.add_theme_color_override("font_color", baslik_rengi)
 	_metin.text = metin
-	show()
+	Gecis.ac_gizliyse(self)

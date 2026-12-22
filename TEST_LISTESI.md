@@ -16,24 +16,25 @@ kaydırma, tekerlek = yakınlaştırma.
 
 ## Maddeler
 
-1. **Ana menü** — Oyunu aç → haritanın ortasında "Yerküre" başlıklı panelde Yeni oyun,
-   Devam et, Nasıl oynanır, Ayarlar düğmeleri görünmeli. Kayıt yoksa "Devam et" soluk ve
-   basılamaz olmalı. "Nasıl oynanır" ve "Ayarlar" panelleri açılıp kapanmalı.
+1. **Ana menü** — Oyunu aç → arkada yavaşça kayan harita, solda altın renkli "YERKÜRE", altında Yeni
+   oyun, Mücadeleler, Nasıl oynanır, Ayarlar; sağ altta günün mücadelesi, Başarımlar ve Mağaza
+   görünmeli. Kaydın varsa başlığın altında kayıt kartı çıkmalı: üç kayıt sekmesi, ülkenin bayrağı ve
+   adı, tarih ve altın "Devam et". Hiç kaydın yoksa kart görünmemeli, "Yeni oyun" altın olmalı. Her
+   düğme tam ekran bir sayfa açmalı; sol üstteki ok geri döndürmeli.
 
-2. **Yeni oyun (kayıt varken)** — Kayıt varken "Yeni oyun"a bas → "Mevcut kayıt
-   silinecek" onay penceresi çıkmalı. Onaylayınca menü kapanmalı ve haritada bir ülkeye
-   tıklayınca bilgi paneli açılmalı. Onay penceresindeki düğmelerin parmakla rahat
-   basılacak büyüklükte olup olmadığına da bak.
+2. **Yeni oyun (kayıt varken)** — Dolu bir kayıt seçiliyken Yeni oyun → "Başla" → "Seçili kayıttaki
+   oyun silinip…" sorusu çıkmalı. "Vazgeç" (ya da pencerenin dışına dokunmak) hiçbir şey yapmamalı.
+   "Sil ve başla"ya basınca menü kapanmalı ve haritada bir ülkeye dokununca altta bilgisi açılmalı.
 
-3. **Ülke seçimi** — "Ülkeni seç" yazısı varken bir ülkeye tıkla → alt panelde bölge adı,
-   ülke bilgileri, "Komşuları göster" ve "Bu ülkeyle oyna" düğmeleri görünmeli; iki düğme
-   de **ekranın içinde, tam görünür** olmalı. "Bu ülkeyle oyna"ya basınca kamera ülkeye
-   kaymalı, ülke beyaz çerçeve almalı, sol üstte ülke adı ve hazine yazmalı, zaman
-   düğmeleri etkinleşmeli.
+3. **Ülke seçimi** — Sol üstte "ÜLKENİ SEÇ" varken bir ülkeye dokun → altta ülkenin bayrağı, adı,
+   nüfus / sanayi / ordu çubukları, sarı yıldızlı bonusu ve altın "Bu ülkeyle oyna" görünmeli; hepsi
+   **ekranın içinde** olmalı. "Bu ülkeyle oyna"ya basınca kamera ülkeye kaymalı, ülke altın çerçeve
+   almalı, üstte ülke kartı ve zaman düğmeleri, sol ve sağ kenarda düğmeler çıkmalı.
 
 4. **Birlik yürütme** — Kendi ülkende üstünde sayılı kutu (tümen) olan bir bölgeye tıkla →
-   alt panelde "Tümen: N (Piyade … · Zırhlı … · Topçu …)", "Toplam güç: …" kartı açılmalı. Sonra komşu kendi bölgene tıkla
-   → iki bölge arasında sarı yol çizgisi çıkmalı. "Devam"a bas; kutu hedef bölgeye geçmeli.
+   altta "Ordu" sekmesi açık bir sayfa çıkmalı: türlere göre tümen sayısı, toplam güç, tecrübe, komutan.
+   Sonra komşu kendi bölgene dokun → iki bölge arasında sarı yol çizgisi çıkmalı. Oynat düğmesine bas;
+   kart hedef bölgeye geçmeli. "Bölge" sekmesi aynı bölgenin bilgisini ve inşa düğmelerini göstermeli.
    Süre bölgeler arasındaki uzaklığa bağlıdır (en az 8, en çok 48 oyun saati): Hollanda'da
    iki komşu bölge arası, Rusya'da ya da Kanada'da iki komşu bölge arasından belirgin kısa sürmeli.
 
@@ -46,7 +47,7 @@ kaydırma, tekerlek = yakınlaştırma.
    varış, kara komşusuna gitmekten belirgin daha uzun sürmeli (48 saatten fazla).
 
 7. **Savaş ilanı** — Komşu bir ülkenin bölgesine tıkla → panelde "Savaş ilan et" düğmesi
-   olmalı. Bas, onay penceresini onayla → o ülke haritada kırmızı çerçeveyle işaretlenmeli.
+   olmalı. Bas, çıkan soruda kırmızı "Savaş ilan et" → o ülke haritada kırmızı çerçeveyle işaretlenmeli.
    Komşu olmayan bir ülkenin bölgesinde bu düğme görünmemeli.
 
 8. **Muharebe** — Savaştığın ülkenin tümenli bir bölgesine kendi tümenlerini yürüt →
@@ -65,70 +66,66 @@ kaydırma, tekerlek = yakınlaştırma.
     uzun sürdüyse kabul etmeli (kırmızı çerçeve kalkmalı); güçlü bir rakip erken teklifi
     reddetmeli (savaş sürmeli).
 
-12. **Üretim kuyruğu** — Kendi bölgende "Fabrika kur"a bas → hazine düşmeli, sol üstte
-    "İnşa: Fabrika (… sa)" satırı görünmeli ve saat geri saymalı. "Ordu: YZ"yi açıp birkaç
+12. **Üretim kuyruğu** — Kendi bölgende "Fabrika"ya bas → hazine düşmeli, ülke kartının altında
+    "Fabrika · 30 gün" yazmalı ve gün azalmalı; ikinci bir iş eklersen "+1 sırada". "Ordu YZ"yi açıp birkaç
     gün ilerletince senin ülken de kendi kendine iş sıralamalı.
 
 13. **Bildirimler** — Bir bölge kazan, bir bölge kaybet ya da bir üretim işini bitir → sağ
     üstte üst çubuğun altında bir kart çıkmalı. Karta tıklayınca kart kapanmalı ve kamera
     ilgili bölgeye kaymalı. Dörtten fazla bildirim gelirse en eskisi kaybolmalı.
 
-14. **"Ordumu YZ yönetsin" ve hız düğmeleri** — "Ordu: YZ"ye bas → düğme sarı (açık) olmalı;
-    oyun akarken senin ülken de kendi kendine tümen/fabrika kurmalı, savaştaysa saldırmalı.
-    Tekrar basınca kapanmalı. "Devam"/"Durdur" zamanı başlatıp durdurmalı; 1x, 2x, 3x'te
-    bir oyun günü yaklaşık 12, 4 ve 1 saniye sürmeli, etkin hız sarı görünmeli. Ülke
-    seçilmeden önce bu düğmelerin hepsi soluk (kilitli) olmalı ve **"Sıralama" dahil hepsi
-    ekranda görünmeli**.
+14. **"Ordu YZ" ve hız düğmeleri** — Sağ kenarda en alttaki "Ordu YZ"ye bas → düğme altın (açık)
+    olmalı; oyun akarken senin ülken de kendi kendine tümen/fabrika kurmalı, savaştaysa saldırmalı.
+    Tekrar basınca kapanmalı. Sağ üstteki oynat düğmesi zamanı başlatıp durdurmalı; 1×, 2×, 3×'te
+    bir oyun günü yaklaşık 12, 4 ve 1 saniye sürmeli, seçili hız altın görünmeli. Ülke seçilmeden
+    önce bu düğmeler görünmemeli.
 
 15. **Kapatıp kayıttan devam** — Ülke seç, birkaç gün oynat (savaş, hareket emri olsun),
     tarihi ve hazineyi not et, pencereyi kapat. Oyunu yeniden aç → "Devam et" etkin olmalı;
-    basınca aynı ülke, tarih, hazine, bölgeler, tümenler ve savaşlarla devam etmeli. "Ordu:
+    basınca aynı ülke, tarih, hazine, bölgeler, tümenler ve savaşlarla devam etmeli. "Ordu
     YZ" açık bıraktıysan açık gelmeli.
 
-16. **Tümen türü seçimi** — Kendi bölgende "Tümen kur"a bas → ortada "Hangi tümeni
-    kuralım?" paneli açılmalı: Piyade (Fiyat 40, 4 gün, topçuya karşı güçlü), Zırhlı (90,
-    7 gün, piyadeye karşı), Topçu (60, 5 gün, zırhlıya karşı) ve "Vazgeç". Zırhlı'ya bas →
-    panel kapanmalı, hazine 90 düşmeli, "Zırhlı tümen sıraya alındı" bildirimi çıkmalı, sol
-    üstte "İnşa: Zırhlı (… sa)" yazmalı. "Vazgeç" hiçbir şey sıralamamalı.
+16. **Tümen türü seçimi** — Kendi bölgende "Tümen kur"a bas → ortada "Hangi tümeni kuralım?"
+    penceresi açılmalı, arkası kararmalı: Piyade (40, 4 gün, Yener: Topçu), Zırhlı (90, 7 gün, Yener:
+    Piyade), Topçu (60, 5 gün, Yener: Zırhlı), Hava kanadı (150, 8 gün). Zırhlı'ya bas → pencere
+    kapanmalı, hazine 90 düşmeli, üstte kısa bir ileti çıkmalı, ülke kartının altında "Zırhlı · 7 gün"
+    yazmalı. × ya da pencerenin dışına dokunmak hiçbir şey sıralamamalı.
 
-17. **Haritada tür işaretleri** — Kendi ülkene yakınlaş → tümen kutularında önce toplam güç,
-    sonra her tür için işaret ve sayı görünmeli: çarpı = piyade, yatay oval = zırhlı, dolu
-    daire = topçu (ör. "520 ✕3 ⬭2 ●1"). Zengin bir ülkede (ABD, Almanya) oval ve daireler,
-    yoksul bir ülkede (ör. Çad, Nijer) çarpılar daha çok olmalı.
+17. **Haritada tür işaretleri** — Kendi ülkene yakınlaş → tümen kartlarında bayrak, türlerin
+    simgeleri (piyade, zırhlı, topçu) ve tümen sayısı görünmeli. Zengin bir ülkede (ABD, Almanya) zırhlı
+    ve topçu, yoksul bir ülkede (ör. Çad, Nijer) piyade daha çok olmalı.
 
 18. **Üstünlük üçgeni ve hız** — Savaşta, aynı güçte zırhlı ağırlıklı bir yığınla düşmanın
     piyade ağırlıklı yığınına saldır → senin tarafın belirgin daha az kayıp vermeli. Bir
     zırhlı tümeni ve bir piyadeyi aynı anda komşu bölgeye yürüt → zırhlı daha önce varmalı;
     zırhlı ile topçuyu birlikte yürütürsen yığın topçunun (en yavaşın) hızıyla gitmeli.
 
-19. **Teknoloji paneli** — Üst çubukta "Teknoloji"ye bas → alt panel kapanmalı, ortada 4
-    satır (Sanayi, Silah, Savunma, Lojistik) × 3 kutu açılmalı; her kutuda "Seviye n", ne
-    verdiği (ör. "Gelir +%10") ve "Fiyat 150 · 30 gün" yazmalı. Bir 1. seviye kutusuna bas →
-    hazine 150 düşmeli, başlığın yanında "… araştırılıyor, 30 gün kaldı" ve ilerleme çubuğu
-    çıkmalı, diğer kutular basılamaz olmalı. Oyun akarken çubuk dolmalı. Bir bölgeye
-    dokununca panel kapanmalı; "Teknoloji" düğmesi tekrar basınca da kapanmalı. "Sıralama"
+19. **Teknoloji paneli** — Sağ kenarda "Teknoloji"ye bas → alt sayfa gizlenmeli, ortada 4 satır
+    (Sanayi, Silah, Savunma, Lojistik) × 3 kutu açılmalı; her kutuda seviye, ne verdiği (ör. "Gelir
+    +%10"), fiyat ve gün yazmalı. Bir 1. seviye kutusuna bas → hazine 150 düşmeli, başlığın yanında
+    "… araştırılıyor, 30 gün kaldı", kutuda altın kenar ve ilerleme çubuğu olmalı, diğer kutular
+    basılamamalı. ×, "Teknoloji"ye tekrar basmak ya da haritaya dokunmak paneli kapatmalı. "Sıralama"
     açılınca teknoloji paneli kapanmalı (ikisi üst üste binmemeli).
 
 20. **Araştırma bitince** — 3x hızda araştırmayı bekle (30 gün) → sağ üstte "Araştırma
-    tamamlandı: Sanayi 1 (Gelir +%10)." bildirimi çıkmalı; panelde o kutu sarı ("tamam")
+    tamamlandı: Sanayi 1 (Gelir +%10)." bildirimi çıkmalı; panelde o kutu yeşil ve onay işaretli
     olmalı ve 2. seviye basılabilir hâle gelmeli. Sanayi'den sonra günlük hazine artışı
     biraz büyümeli.
 
-21. **Tahkimat** — Kendi bölgende "Tahkimat 0/3 · Kur (40)" düğmesine bas → hazine 40 düşmeli,
-    düğme "Tahkimat 0/3 · Kur (80)" olmalı (kuyruktaki iş sayılır). 10 gün sonra haritada
+21. **Tahkimat** — Kendi bölgende "Tahkimat" düğmesine (altında "0/3" ve 40) bas → hazine 40 düşmeli,
+    düğmedeki fiyat 80 olmalı (kuyruktaki iş sayılır). 10 gün sonra haritada
     bölge adının solunda gri kule ve içinde "1" görünmeli. Üç seviye sıralayınca düğme
     "Tam" yazıp soluklaşmalı. Başka bir ülkenin tahkimatlı bölgesine dokununca panelde
-    "Tahkimat: n/3" yazmalı. Tahkimatlı bir bölge el değiştirince seviyesi bir düşmeli.
+    "Tahkimat n/3" karosu olmalı. Tahkimatlı bir bölge el değiştirince seviyesi bir düşmeli.
 
-22. **Eski kayıt** — Bölgeler yeniden üretilmeden önce kaydedilmiş bir oyunun varsa oyunu aç →
-    ana menüde başlığın altında sarı "Bu kayıt eski bir sürüme ait. Yeni oyun başlat." yazmalı,
-    "Devam et" soluk (basılamaz) olmalı. "Yeni oyun"a bas → onay sormadan yeni oyun başlamalı;
-    oyunu kapatıp açınca uyarı kalkmış olmalı. Oyun hiçbir adımda çökmemeli.
+22. **Eski kayıt** — Bölgeler yeniden üretilmeden önce kaydedilmiş bir oyunun varsa oyunu aç → kayıt
+    kartında kırmızımsı "Eski sürüm; bu kayıt açılamaz." yazmalı, "Devam et" soluk (basılamaz) olmalı.
+    Yeni oyun → "Başla" → onay sormadan yeni oyun başlamalı. Oyun hiçbir adımda çökmemeli.
 
-23. **Nasıl oynanır ve geniş ekran** — Ana menüde "Nasıl oynanır"a bas → tümen türleri,
-    teknoloji ve tahkimat paragrafları görünmeli, "Kapat" ekranın içinde olmalı. Pencereyi
-    genişletip (ör. 2400 × 1080 gibi geniş, telefona benzer oran) ve daraltıp (16:9) üst
-    çubuğa, alt panele ve teknoloji paneline bak → hiçbir düğme ekran dışına taşmamalı.
+23. **Nasıl oynanır ve geniş ekran** — Ana menü → "Nasıl oynanır" → solda on konu, sağda seçili
+    konunun kısa maddeleri olmalı; konuya dokununca sağ taraf değişmeli. Pencereyi genişletip (ör.
+    2400 × 1080 gibi geniş, telefona benzer oran) ve daraltıp (16:9) menülere, üst çubuğa, alt sayfaya ve
+    teknoloji paneline bak → hiçbir düğme ekran dışına taşmamalı.
 
 24. **Yeni bölgeler** — Haritayı uzaktan aç → yalnızca ülkeler, ülke sınırları ve ülke adları
     görünmeli (bölge sınırı, kutu yok). Avrupa'ya yavaşça yakınlaş → önce ince bölge sınırları
@@ -141,15 +138,15 @@ kaydırma, tekerlek = yakınlaştırma.
     Brezilya, Hindistan ve Avustralya'da 25 ile 40 arası, Hollanda ve Portekiz'de 3 bölge
     görmelisin. Sibirya ve Avustralya'nın içi de birkaç bölgeye bölünmüş olmalı.
 
-26. **Savaş sisi** — Ana menüde "Yeni oyun"a bas → "Savaş sisi: Açık" düğmesi, "Başla" ve
-    "Vazgeç" görünmeli. Açık bırakıp Türkiye ile başla, Orta Doğu'ya yakınlaş → İran'ın ve
+26. **Savaş sisi** — Ana menü → Yeni oyun → altta "Savaş sisi" anahtarı açık gelmeli (satırın
+    herhangi bir yerine dokunmak çevirmeli). Açık bırakıp Türkiye ile başla, Orta Doğu'ya yakınlaş → İran'ın ve
     Irak'ın içerideki bölgeleri biraz daha koyu olmalı, oralarda tümen kutusu görünmemeli;
     sınırdaki komşu bölgelerin kutuları görünmeli. Koyu bir bölgeye dokun → panelde
-    "Birlikler: bilinmiyor" yazmalı. Bir tümeni İran içine yürüt → yürürken ve vardığında
+    "Birlikler: bilinmiyor" karosu olmalı. Bir tümeni İran içine yürüt → yürürken ve vardığında
     çevresi aydınlanmalı.
 
-27. **Sis kapalı** — Yeni oyunda "Savaş sisi: Kapalı" seç → hiçbir bölge koyu olmamalı, her
-    yerde tümenler görünmeli, panelde "Birlikler: 2 (güç 200)" gibi sayı yazmalı.
+27. **Sis kapalı** — Yeni oyunda "Savaş sisi" anahtarını kapat → hiçbir bölge koyu olmamalı, her
+    yerde tümenler görünmeli, panelde "Birlikler: 2 · güç 200" gibi sayı yazmalı.
 
 28. **Kayan tümen ve muharebe** — Bir tümeni uzak bir bölgeye yürüt ve 1x hızda izle → kutu
     yol çizgisi boyunca kayarak ilerlemeli (sıçramamalı). Bir muharebe başlayınca kırmızı
@@ -166,34 +163,37 @@ kaydırma, tekerlek = yakınlaştırma.
     geçirme, üretim bitti, zafer ve kaybetmede ayrı kısa sesler duyulmalı. Başka ülkeler
     arasındaki olaylar ses çıkarmamalı. 3x hızda sesler üst üste binip gürültü yapmamalı.
 
-31. **Ayarlar** — Ana menü → Ayarlar: "Animasyonlar: Azaltılmış" yap → tümenler kaymamalı,
-    paneller anında açılmalı. "−" / "+" ile ses düzeyini değiştir (yazı %10 adımla değişmeli);
-    "Sessiz: Açık" yap → hiç ses çıkmamalı. Oyunu kapatıp aç → ayarlar aynı kalmalı.
+31. **Ayarlar** — Ana menü → Ayarlar: solda Görüntü, Ses, Oyun, Hakkında. Görüntü → "Animasyonlar"
+    anahtarını kapat → tümenler kaymamalı, paneller anında açılmalı. "Kare hızı" 30 → harita kaydırırken
+    biraz daha kesik, 60 → akıcı olmalı. Ses → sürgüyü parmakla kaydır (yanında yüzde değişmeli);
+    "Sessiz"i aç → hiç ses çıkmamalı. Oyunu kapatıp aç → ayarlar aynı kalmalı.
 
-32. **Ülke bonusu** — Ülke seçerken bir bölgeye dokun → panelde sarı "Bonus · …" satırı
+32. **Ülke bonusu** — Ülke seçerken bir bölgeye dokun → altta sarı yıldızlı bonus satırı
     olmalı (ör. Fransa "Verimli tarım toprakları: bakım %15 ucuz", Rusya "En geniş topraklar:
     kendi toprağında savunma +%15"). Hindistan ile başla → "Tümen kur"da piyade fiyatı 34
-    olmalı (40 değil). Çin ile başla → "Fabrika kur" düğmesi 425 yazmalı. Almanya ile başla →
+    olmalı (40 değil). Çin ile başla → "Fabrika" düğmesinde 425 yazmalı. Almanya ile başla →
     Teknoloji panelinde 1. seviyeler 26 gün yazmalı (30 değil).
 
 33. **Android (telefonda)** — ANDROID_KURULUM.md'deki adımlarla APK'yı yükle. Uygulama yatay ve
-    tam ekran açılmalı; simgesi sade bir yerküre olmalı. Bir panel açıkken geri tuşu paneli
-    kapatmalı; panel yokken "Ana menüye dönülsün mü?" sormalı, "Evet" deyince ana menü
+    tam ekran açılmalı; simgesi altın halkalı yerküre olmalı (Android 13+ "temalı simgeler" açıkken tek
+    renk). Bir panel açıkken geri tuşu paneli kapatmalı; panel yokken "Ana menüye dönülsün mü?" sormalı,
+    "Menüye dön" deyince ana menü
     "Devam et" etkin gelmeli. Ana menüde geri tuşu uygulamadan çıkmalı. Oyun akarken telefonu
     ana ekrana al ve geri dön → oyun durmuş olmalı, kaldığı yerden devam etmeli. Zaman akarken
     ekran kendiliğinden kararmamalı; durdurunca normal süresinde kararmalı. Çentikli
     telefonda üst çubuk ve paneller çentiğe girmemeli.
 
-34. **Görsel yenileme: harita** — Deniz kıyıya yakın yerlerde açık, açıkta koyu olmalı; oyun
-    akarken çok hafif dalgalanmalı (durunca durmalı). Karada dağlar gölgeli görünmeli. Ülke
-    adları büyük harf ve eğik olabilir (ülkenin uzun yönünde); küçük ülkelerin adı yakınlaşınca
-    çıkmalı. Ülke sınırlarının iç tarafında koyu bir bant, oyuncunun ülkesinde ince altın
-    çerçeve olmalı. Bir bölgeye dokun → kenarı parlamalı, içi hafif aydınlanmalı.
+34. **Harita görünümü** — Kıyılar gerçeğe yakın ve ayrıntılı olmalı (Ege adaları, Norveç fiyortları,
+    Büyük Göller ayrı ayrı görünmeli). Deniz kıyıya yakın yerlerde açık, açıkta koyu olmalı; oyun akarken
+    çok hafif dalgalanmalı (durunca durmalı). Karada dağlar gölgeli görünmeli. Ülke adları büyük harf ve
+    eğik olabilir; açık renkli ülkede koyu, koyu renkli ülkede açık yazılmalı. Oyuncunun ülkesinde ince
+    altın çerçeve olmalı. Bir bölgeye dokun → içi parlamalı, kenarı beyaz olmalı. Çok yakınlaşınca bile
+    kaydırma akıcı kalmalı.
 
-35. **Harita modları** — Ülkeni seçtikten sonra sol kenarda üç düğme çıkmalı. Ortadaki
-    (Diplomasi): sen yeşil, savaştığın ülke kırmızı, diğerleri gri; bir ülkeye savaş ilan et →
-    hemen kırmızıya dönmeli. Alttaki (Ekonomi): bölgeler koyudan altına doğru renklenmeli,
-    açıklama kartında "Az → Çok" olmalı. Üstteki (Siyasi) ile ülke renklerine dönmeli.
+35. **Harita modları** — Ülkeni seçtikten sonra sol kenarda dört düğme çıkmalı: Siyasi, Diplomasi,
+    Ekonomi, Ticaret. Diplomasi: sen yeşil, savaştığın ülke kırmızı, diğerleri gri; bir ülkeye savaş ilan
+    et → hemen kırmızıya dönmeli. Ekonomi: bölgeler koyudan altına doğru renklenmeli. Siyasi dışındaki
+    modlarda düğmelerin yanında renklerin anlamını yazan küçük bir kart olmalı.
 
 36. **Tümen kartları ve işaretler** — Yakınlaşınca her tümenli bölgede bayraklı bir kart
     görünmeli (tür simgeleri, sayı, altta yeşil güç çubuğu). Kendi tümenlerine dokun → kartın
@@ -202,16 +202,15 @@ kaydırma, tekerlek = yakınlaştırma.
     renkli çubuk çıkmalı. Tahkimat kur → bölge adının solunda kale simgesi ve seviyesi; fabrika
     kur → sağında fabrika simgesi.
 
-37. **Yeni arayüz** — Üst çubuk: solda bayrak ve ülke adı, altında hazine (ör. "2,5 B"), günlük
-    gelir, tümen ve bölge sayısı; ortada tarih ve oynat/durdur + 1×2×3× tek hapta; sağda Ordu
-    YZ / Sıralama / Teknoloji. Ülke seçerken bir bölgeye dokun → büyük bayrak, nüfus / sanayi /
-    ordu çubukları ve "Bu ülkeyle oyna" olmalı. Bildirimler solda simge ve ülke bayrağıyla
-    gelmeli. Hiçbir panel ekrandan taşmamalı (16:9 ve geniş telefon).
+37. **Oyun içi yerleşim** — Üstte solda ülke kartı (bayrak, bölge ve tümen sayısı; hazine, petrol,
+    maden, istikrar, asker), üstte sağda tarih ve hız düğmeleri; solda harita modları ve gazete; sağda
+    Görevler, Sıralama, Teknoloji, Ticaret, Ordu YZ. Bir bölgeye dokun → altta sayfa açılmalı, × ile
+    kapanmalı. Sağdaki bir düğmeye bas → ortada panel açılmalı, alt sayfa gizlenmeli, sağdaki bildirim
+    kartları yalnızca simgeye daralmalı. Hiçbir panel ekrandan taşmamalı (16:9 ve geniş telefon).
 
-38. **Ana menü, Grafik ve Lisanslar** — Ana menünün arkasında karartılmış harita yavaşça
-    kaymalı. Ayarlar → "Grafik: Düşük" → dalga, kabartma ve kâğıt dokusu kalkmalı (harita düz
-    renkli). Ayarlar → Lisanslar → Natural Earth, flag-icons (MIT), Cinzel ve Inter (OFL)
-    metinleri okunmalı, kaydırılabilmeli.
+38. **Grafik ve lisanslar** — Ayarlar → Görüntü → Grafik: "Düşük" → dalga, kabartma ve kâğıt dokusu
+    kalkmalı (harita düz renkli). Ayarlar → Hakkında → Natural Earth, flag-icons (MIT), Cinzel ve Inter
+    (OFL) metinleri okunmalı, parmakla kaydırılabilmeli.
 
 39. **Bütçe** — Ülkeni seç, sol üstteki ülke kartına dokun → ortada "Bütçe" paneli açılmalı:
     solda gelirler (Sanayi, Ticaret, Kaynak ihracatı, Geçiş ücretleri, Savaş tazminatı), sağda
@@ -220,27 +219,26 @@ kaydırma, tekerlek = yakınlaştırma.
     Panel sağdaki bildirimlerin ve sol üstteki kartın altına binmemeli. Kartın altında petrol
     ve maden dengesi artıysa yeşil, eksiyse kırmızı yazmalı.
 
-40. **Terhis ve iflas** — Kendi tümenine dokun → "Terhis et" → onay penceresi; onaylayınca
+40. **Terhis ve iflas** — Kendi tümenine dokun → kırmızı "Terhis et" → soru; onaylayınca
     tümen kalkmalı, günlük bakım azalmalı. (İflas için çok tümen kurup bekle: borç limiti
     aşılınca "İflas ettin" bildirimi gelmeli, inşaat durmalı.)
 
-41. **Ticaret paneli** — Sağ üstteki "Ticaret" düğmesine bas → panel açılmalı, başlıkta
+41. **Ticaret paneli** — Sağ kenardaki "Ticaret" düğmesine bas → panel açılmalı, başlıkta
     "Kapasite 2/5" gibi rozet olmalı. Anlaşmalar: ortağın bayrağı, günlük değer, "Rota ≈ … km",
     geçtiği geçitler ve kırmızı "Bitir". Adaylar: "Teklif et"e bas → kabul edilirse "… ile
     ticaret anlaşması yapıldı", edilmezse "… reddetti" bildirimi. Ambargolar sekmesi
     uygulananları göstermeli.
 
-42. **Gelen teklif** — Oyunu biraz akıt → sağda bayraklı, "Kabul / Reddet" düğmeli bir teklif
-    kartı gelmeli (aynı anda en çok 2). Kabul → anlaşma panelde görünmeli. Reddet → kart
-    kapanmalı ve o ülke uzun süre yeniden teklif etmemeli.
+42. **Gelen teklif** — Oyunu biraz akıt → sağda bayraklı, "Ticaret +0,8/gün" yazan bir teklif kartı
+    gelmeli (aynı anda en çok 2); çarpı reddeder, yeşil onay işareti kabul eder. Kabul → anlaşma Ticaret
+    panelinde görünmeli. Reddet → kart kapanmalı ve o ülke uzun süre yeniden teklif etmemeli.
 
-43. **Ülke panelinde ticaret** — Yabancı bir bölgeye dokun → "Ticaret teklif et" (anlaşma
+43. **Diplomasi panelinde ticaret** — Yabancı bir bölgeye dokun → "Diplomasi" → "Ticaret anlaşması teklif et" (anlaşma
     varsa kırmızı "Anlaşmayı bitir") ve "Ambargo uygula" düğmeleri olmalı. Ambargo uygula →
     o ülkeyle anlaşma bitmeli, düğme "Ambargo kaldır"a dönmeli, teklif düğmesi kaybolmalı.
 
-44. **Liman** — Kendi kıyı bölgene dokun → "Liman kur" ya da "Liman 2/3 Kur (450)" düğmesi
-    olmalı (iç bölgede olmamalı). Bas → üst çubukta "Liman · … sa" üretimi görünmeli; bitince
-    seviye artmalı.
+44. **Liman** — Kendi kıyı bölgene dokun → "Liman" düğmesi (altında "2/3" ve fiyatı) olmalı, iç
+    bölgede olmamalı. Bas → ülke kartının altında "Liman · 20 gün" görünmeli; bitince seviye artmalı.
 
 45. **Ticaret haritası** — Sol kenardaki dördüncü (⇄) düğme → ülke renkleri soluklaşmalı,
     rotalar çizilmeli (senin rotaların altın ve kalın), limanlarda çapa ve seviye, geçitlerde
@@ -276,8 +274,8 @@ kaydırma, tekerlek = yakınlaştırma.
     olmalı. Bir ülke müttefikine saldırınca "Müttefikin … saldırıya uğradı: sen de … ile
     savaştasın" bildirimi gelmeli. "İttifaktan çık" (kırmızı) ittifakı bozmalı.
 
-53. **Diplomasi teklifi** — Oyunu akıt → bazen "… saldırmazlık paktı öneriyor" ya da "… ittifak
-    öneriyor" kartı (Kabul / Reddet) gelmeli.
+53. **Diplomasi teklifi** — Oyunu akıt → bazen "Saldırmazlık paktı" ya da "İttifak" yazan bayraklı
+    teklif kartı gelmeli.
 
 54. **Filo kurma** — Limanı olan kendi kıyı bölgene dokun → "Tümen kur" → dört seçenek, sonuncusu
     "Filo · Fiyat 120 · Süre 10 gün". Limanı olmayan bölgede Filo seçeneği çıkmamalı. Bitince
@@ -292,11 +290,10 @@ kaydırma, tekerlek = yakınlaştırma.
     da batmalı. Düşman filosu senin kıyında güçlüyse o kıyıda kırmızı halkalı abluka işareti
     çıkmalı ve oradan denizden tümen yürütülememeli.
 
-58. **Rehber** — Yeni oyun, ülkeni seç → üstte ortada "Hoş geldin · Adım 1/8" kartı. Oynat'a
-    bas → kart "Bütçe"ye geçmeli. Ülke kartına dokun → "Ordu ve inşaat"a geçmeli (her adım
-    anlattığı iş yapılınca kendiliğinden ilerler; "Anladım" da geçirir). "Rehberi kapat" →
-    kart kaybolmalı ve yeni oyunda da çıkmamalı. Ana menü → Ayarlar → "Rehber: Kapalı"ya basıp
-    açınca yeni oyunda yeniden 1. adımdan başlamalı.
+58. **Rehber** — Yeni oyun, ülkeni seç → üstte ortada "Hoş geldin · Adım 1/9" kartı. Oynat'a bas → kart
+    bir sonraki adıma geçmeli (her adım anlattığı iş yapılınca kendiliğinden ilerler; "Anladım" da
+    geçirir). "Rehberi kapat" → kart kaybolmalı ve yeni oyunda da çıkmamalı. Ana menü → Ayarlar → Oyun →
+    "Rehber" anahtarını aç → yeni oyunda yeniden 1. adımdan başlamalı.
 
 57. **Geçit ve filo** — Türkiye olarak Rusya ile savaştayken, bir Rus filosu İstanbul Boğazı'ndan
     Akdeniz'e geçememeli (yalnızca gözlem; YZ filoları dolanır ya da gidemez).
@@ -317,34 +314,34 @@ kaydırma, tekerlek = yakınlaştırma.
     rozeti ve "Puanın … · bu şart … istiyor" yazmalı. Kabul edilecek bir şartla "Teklif et" →
     savaş bitmeli, istenen bölge sana geçmeli, tazminat bütçede görünmeli.
 
-62. **İstikrar ve isyan** — Ülke kartında "İstikrar 70" görünmeli; savaşa girince günler
+62. **İstikrar ve isyan** — Ülke kartında "%70 İstikrar" görünmeli; savaşa girince günler
     geçtikçe düşmeli. Ele geçirdiğin bir bölgeyi tümensiz bırakıp oyunu hızlı oynat → bir süre
     sonra "… bölgesinde isyan çıktı" bildirimi, bölgenin adının yanında kırmızı işaret ve bölge
     panelinde "İsyan %…" satırı. Tümen gönderince isyan azalmalı ve "bastırıldı" bildirimi gelmeli.
 
-63. **İnsan gücü** — Ülke kartının ikinci satırında nüfus simgesiyle asker sayısı (ör. "390 B")
+63. **İnsan gücü** — Ülke kartının sonunda asker sayısı (ör. "390 B Asker")
     görünmeli. "Tümen kur" panelinin üstünde "İnsan gücü: … · tümen başına 10 B" yazmalı; tümen
     sıralayınca sayı 10 B azalmalı. Küçük bir ülkeyle (ör. Kıbrıs) arka arkaya tümen kurunca
     sayı kırmızıya dönmeli ve "İnsan gücü yetmiyor" bildirimi gelmeli. Muharebeden yıpranmış
     bir tümeni kendi toprağına çekince gücü her gün biraz artmalı.
 
-64. **Görevler** — Ülkeni seç → üst çubukta "Görevler"e dokun → 3 görev kartı (ad, açıklama,
+64. **Görevler** — Ülkeni seç → sağ kenarda "Görevler"e dokun → 3 görev kartı (ad, açıklama,
     "şu an / hedef", çubuk, ödül) görünmeli. Bir görevi bitir (ör. "2 fabrikaya ulaş" için fabrika
     kur ve bitmesini bekle) → ertesi gün "Görev tamamlandı: … Ödül: …" bildirimi, ödülün hazineye
     ya da askere eklenmesi ve yerine yeni bir görev gelmesi.
 
 65. **Başarımlar** — Bir bölge ele geçir → ertesi gün "Başarım açıldı: İlk fetih" bildirimi. Ana
-    menü → "Başarımlar": "İlk fetih" renkli ve tarihli, ötekiler soluk. Kaydı silip yeni oyun açınca
+    menü → "Başarımlar": üstte "1 / 12", "İlk fetih" altın ve tarihli, ötekiler soluk. Kaydı silip yeni oyun açınca
     başarım listede kalmalı.
 
-66. **Senaryolar** — Ana menü → Yeni oyun → "Senaryo: …" düğmesine her dokunuşta senaryo değişmeli
-    ve altında açıklaması yazmalı. "Ateş çemberi" ile başla → Diplomasi harita modunda birkaç
+66. **Senaryolar** — Ana menü → Yeni oyun → "Senaryo" kartlarından birine dokununca altın kenar almalı
+    ve sağda açıklaması yazmalı. "Ateş çemberi" ile başla → Diplomasi harita modunda birkaç
     savaş görünmeli. "Büyük kriz" ile başla → hazine yarı yarıya düşük, istikrar 50 ve petrol
     krizi bildirimi.
 
 67. **Müzik ve sesler** — Ana menüde sakin bir müzik çalmalı; oyuna geçince başka bir parça,
     savaşa girince birkaç saniyede yumuşakça gergin savaş müziğine geçmeli, barışınca geri
-    dönmeli. Ayarlar → "Müzik: Kapalı" müziği susturmalı. Barış, deniz muharebesi, isyan, görev
+    dönmeli. Ayarlar → Ses → "Müzik" anahtarı müziği susturmalı. Barış, deniz muharebesi, isyan, görev
     tamamlama, başarım ve düşman teslimi kendi seslerini çalmalı.
 
 68. **Hava kuvvetleri** — Kendi bölgende "Tümen kur" → "Hava kanadı" seçeneği (fiyat 150, 8 gün)
@@ -354,32 +351,32 @@ kaydırma, tekerlek = yakınlaştırma.
     düğme "Menzil dışında" yazıp kapalı olmalı. "Kanatları geri çağır" işareti kaldırmalı.
     Barış yapınca görev kendiliğinden bitmeli.
 
-69. **Mağaza ve temalar** — Ana menü, sağ alttaki "Mağaza" → üç ürün, üstte "Deneme modu: gerçek
-    para çekilmez." Yeni oyunda "Ateş çemberi"ni seç → "Kilitli: tam sürümle açılır." ve "Mağazada
-    gör" düğmesi. Tam sürümü al → "Alındı", Harita temaları "Sende zaten var" olmalı; mağazayı
-    kapatınca yeni oyun paneline dönmeli ve düğme "Başla" olmalı. Ayarlar → "Harita teması" her
-    dokunuşta değişmeli, arkadaki harita hemen boyanmalı. "Denemeyi sıfırla" kilitleri geri koymalı,
-    ücretli tema seçiliyse harita standarda dönmeli. Oyunu kapatıp açınca satın alım kalmalı.
+69. **Mağaza ve temalar** — Ana menü → "Mağaza" → üstte altın kenarlı "Tam sürüm", altında öteki
+    ürünler; "Deneme modu: gerçek para çekilmez." yazmalı. Yeni oyunda kilitli "Ateş çemberi"ni seç →
+    "Kilitli: Tam sürüm ile açılır." ve "Mağazada gör". Tam sürümü al → "Alındı", ötekiler "Sende zaten
+    var" olmalı; geri dönünce düğme "Başla" olmalı. Ayarlar → Görüntü → harita temalarından birine dokun →
+    arkadaki harita hemen boyanmalı; kilitli temaya dokunmak mağazayı açmalı. "Denemeyi sıfırla" kilitleri
+    geri koymalı, ücretli tema seçiliyse harita standarda dönmeli. Oyunu kapatıp açınca satın alım
+    kalmalı.
 
-70. **Komşu ülkeler** — Türkiye'nin tümensiz bir bölgesine dokun → "Komşuları göster" → Yunanistan,
-    Bulgaristan, Gürcistan, Ermenistan, İran, Irak, Suriye bütün topraklarıyla yeşil-turkuaz;
-    yalnızca denizden komşu ülkeler turuncu olmalı. Türkiye'nin kendi bölgeleri boyanmamalı.
-    Paneldeki "Kara komşu" ve "Deniz komşu" sayıları boyanan ülke sayısıyla aynı olmalı.
+70. **Komşu ülkeler** — Türkiye'nin tümensiz bir bölgesine dokun → "Komşu ülkeler" karosuna (göz
+    simgeli) dokun → Yunanistan, Bulgaristan, Gürcistan, Ermenistan, İran, Irak, Suriye bütün
+    topraklarıyla yeşil-turkuaz; yalnızca denizden komşu ülkeler turuncu olmalı. Türkiye'nin kendi
+    bölgeleri boyanmamalı. Karodaki "8 kara 7 deniz" sayıları boyanan ülke sayısıyla aynı olmalı.
 
 71. **3B modeller (deneme)** — Haritaya iyice yakınlaş → tümen kartlarının üstünde asker, tank ve
     top modelleri belirmeli, uzaklaşınca kaybolmalı. Tümen yürüt → model gittiği yöne dönmeli.
     Savaşta iki taraf karşı karşıya durup ateş etmeli; hava görevi verilen bölgede uçak dönmeli.
-    Ayarlar → "3B modeller: Kapalı" hepsini kaldırmalı. Telefonda akıcılığa ve ısınmaya bak.
+    Ayarlar → Görüntü → "3B modeller" anahtarı hepsini kaldırmalı. Telefonda akıcılığa ve ısınmaya bak.
 
 72. **Tümen kur resimleri** — Kendi bölgende "Tümen kur" → her seçenekte asker, tank, top, uçak
     (limanlı bölgede gemi de) resmi, ülkenin renginde görünmeli; yazılar sığmalı.
 
 73. **Yeni şehirler** — Yeni oyun, Türkiye → 15 şehir; Konya, Kayseri, Eskişehir, Erzurum ve
-    Denizli haritada ayrı bölgeler olmalı. Eski kayıt varsa ana menüde "Bu kayıt eski bir sürüme
-    ait" yazmalı ve yeni oyun sorunsuz başlamalı. Adlar yakınlaşınca okunmalı, üst üste binmemeli.
+    Denizli haritada ayrı bölgeler olmalı. Adlar yakınlaşınca okunmalı, üst üste binmemeli.
 
-74. **Zorluk** — Yeni oyun → "Zorluk" düğmesi Kolay / Normal / Zor arasında dönmeli, açıklama
-    değişmeli, panel ekrana sığmalı. Zor'da aynı ülkenin başlangıç parası Kolay'dakinden belirgin az
+74. **Zorluk** — Yeni oyun → Kolay / Normal / Zor yan yana durmalı; seçilince sağdaki açıklama
+    değişmeli. Zor'da aynı ülkenin başlangıç parası Kolay'dakinden belirgin az
     olmalı. Kaydedip açınca para yeniden değişmemeli.
 
 75. **Dünya haberleri** — Oyunu başlatıp birkaç ay ilerlet → soldaki gazete düğmesinin köşesinde
@@ -396,7 +393,7 @@ kaydırma, tekerlek = yakınlaştırma.
 
 78. **Şehir binaları** — Haritaya iyice yakınlaş → başkentlerde kubbeli bina, liman olan yerde vinç;
     fabrika ya da tahkimat kurunca o bölgede fabrika ve kale (seviye kadar kule) belirmeli. Bölge el
-    değiştirince çatı ve bayrak yeni sahibin rengine dönmeli. "3B modeller: Kapalı" iken eski küçük
+    değiştirince çatı ve bayrak yeni sahibin rengine dönmeli. "3B modeller" kapalıyken eski küçük
     işaretler geri gelmeli.
 
 79. **Barıştan sonra eve dönüş** — Savaştığın ülkenin toprağında tümenin varken barış yap → muharebe
@@ -406,23 +403,23 @@ kaydırma, tekerlek = yakınlaştırma.
 80. **His ve geri bildirim** — Bir bölge al → bölgenin üstünde yeşil "+ Ad" yükselmeli, halka
     genişlemeli; bölge kaybedince kırmızı "− Ad". Tümen bitince "✓ Piyade tümen". Fabrika kurunca üstteki
     hazine sayarak azalmalı ve kısa kırmızı yanmalı. Sana savaş ilan edilince ekran hafifçe sarsılmalı.
-    Telefonda bu anlarda titremeli; Ayarlar → "Titreşim: Kapalı" iken titrememeli. "Animasyonlar:
-    Azaltılmış" iken yazı, halka ve sarsıntı olmamalı.
+    Telefonda bu anlarda titremeli; Ayarlar → Ses → "Titreşim" kapalıyken titrememeli. "Animasyonlar"
+    kapalıyken yazı, halka ve sarsıntı olmamalı.
 
 81. **Ülke olayları** — Bir ülkeyle oyna, 2–4 ay ilerlet → oyun kendiliğinden durmalı ve ortada iki
     seçenekli bir olay kartı çıkmalı (ör. "Fabrikalarda grev"). Seçeneklerin altında etkileri yazmalı.
     Geri tuşu kartı kapatmamalı. Bir seçeneğe bas → kart kapanmalı, "Karar: …" bildirimi gelmeli,
     hazine/istikrar yazdığı kadar değişmeli. Kart açıkken kaydedip çık, "Devam et" → kart yeniden çıkmalı.
 
-82. **İlk 10 dakika** — Ayarlar → "Rehber"i baştan aç, yeni oyunda Türkiye'yi seç. Sıra: zamanı başlat →
+82. **İlk 10 dakika** — Ayarlar → Oyun → "Rehber"i aç, yeni oyunda Türkiye'yi seç. Sıra: zamanı başlat →
     tümen kur → tümen yürüt → "İlk hedef". Bu adımda kamera komşu bir bölgeye gitmeli, bölge iki saniyede
     bir parlamalı. O ülkeye savaş ilan et, bölgeyi al → ortada "İLK ZAFER" şeridi çıkmalı, rehber
     "Bütçe" adımına geçmeli.
 
-83. **İngilizce** — Ana menü → Ayarlar → "Dil: Türkçe"ye bas → menü İngilizce yeniden açılmalı ("New game",
-    "Language: English"). Oyunda ülke ve şehir adları İngilizce olmalı (Turkey, Athens, Gyumri), sayılar
+83. **İngilizce** — Ana menü → Ayarlar → Oyun → Dil: "English" → menü İngilizce yeniden açılmalı ("New
+    game", "Settings"). Oyunda ülke ve şehir adları İngilizce olmalı (Turkey, Athens, Gyumri), sayılar
     noktayla yazılmalı (2.5 K), alt paneldeki düğmeler ekrana sığmalı. Bildirimler, rehber, olay kartları,
-    Nasıl oynanır ve mağaza İngilizce olmalı; Türkçe kalan bir yazı görürsen not et. Tekrar basınca Türkçeye
+    Nasıl oynanır ve mağaza İngilizce olmalı; Türkçe kalan bir yazı görürsen not et. "Türkçe" seçince Türkçeye
     dönmeli; uygulamayı kapatıp açınca seçilen dil kalmalı.
 
 84. **Akıllı yapay zekâ** — Güçlü bir komşunun sınırında oyna ve savaşa gir → düşman tümenleri tek tek değil
@@ -430,7 +427,7 @@ kaydırma, tekerlek = yakınlaştırma.
     cepheye yürümeli. Sen kazanırken ve bölge alırken bir süre sonra karşı taraf barış teklif etmeli.
 
 85. **Mücadeleler** — Ana menüde "Yeni oyun"un altında "Mücadeleler" olmalı; "Başarımlar" ve "Mağaza" sağ
-    altta yan yana durmalı. "Mücadeleler"e bas → iki kart: ad, bayrak, ülke ve süre, açıklama, sarı yıldız
+    altta yan yana durmalı. "Mücadeleler"e bas → en üstte günün mücadelesi, altında iki sütun kartlar: ad, bayrak, ülke ve süre, açıklama, sarı yıldız
     eşikleri, sağda üç boş yıldız ve "Başla". Kayıt varken "Başla" → eski kaydın silineceğini sormalı.
     - "Dayan"ı başlat → ülke seçmeden doğrudan o ülkeyle başlamalı. Üst çubuğun altında "Savaşa 90 gün"
       (kırmızı) yazan bir gösterge çıkmalı ve her gün azalmalı. Sıfıra inince komşu sana savaş ilan
@@ -449,7 +446,7 @@ kaydırma, tekerlek = yakınlaştırma.
     "★ 0 / 6" gibi toplam yıldız; aşağı kaydırınca "Mücadele paketi 1" başlığı, yanında "Kilitli" rozeti
     ve altı kart (Kalkınma hamlesi, Kriz yılı, Karşılık, Zirveye tırman, Silahların gölgesinde, İki cephe).
     Kilitli kartlarda "Başla" yerine "Mağazada gör" olmalı.
-    - "Mağazada gör"e bas → mağazada "Mücadele paketi 1" ürünü olmalı; liste kaydırılabilmeli (dört ürün).
+    - "Mağazada gör"e bas → mağazada "Mücadele paketi 1" ürünü olmalı; sayfa kaydırılabilmeli.
       Deneme modunda paketi al → mağazayı kapat → mücadele listesine dönülmeli, "Kilitli" rozeti
       kalkmalı ve kartlarda "Başla" çıkmalı. "Denemeyi sıfırla" → yeniden kilitlenmeli. "Tam sürüm"
       alınınca da paket açılmalı ve paket mağazada "Sende zaten var" demeli.
@@ -462,11 +459,11 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Kriz yılı" Büyük kriz senaryosuyla, "Silahların gölgesinde" Silahlanma yarışı senaryosuyla
       başlamalı (senaryolar kilitli olsa da paket açıksa oynanabilmeli).
     - İngilizcede kartlar ve göstergeler İngilizce olmalı ("Development drive", "Income: 8.1 / 13").
-87. **Özel kurallar** — Ana menü → Yeni oyun → savaş sisinin yanında "Özel kurallar: Yok". Bas → dört
-    kural kartı; "Ekonomi hızı" açık, ötekilerde "Mağazada gör" (mağazadan dönünce kurallar paneline
-    dönülmeli). "Özel kurallar"ı ya da tam sürümü (deneme) al → hepsi seçilebilmeli; düğmeye her basış
-    bir sonraki seçeneğe geçmeli, değişen düğme sarı olmalı, açıklama değişmeli. "Tamam" → yeni oyun
-    panelinde "Özel kurallar: 2 değişik". "Varsayılana dön" hepsini sıfırlamalı.
+87. **Özel kurallar** — Ana menü → Yeni oyun → savaş sisinin yanında "Özel kurallar · Hepsi olağan". Bas →
+    dört kural satırı; "Ekonomi hızı"nın seçenekleri yan yana, ötekilerde "Mağazada gör" (mağazadan
+    dönünce kurallar sayfasına dönülmeli). "Özel kurallar"ı ya da tam sürümü (deneme) al → hepsi
+    seçilebilmeli, seçince açıklama değişmeli. Geri dön → satırda altın "2 kural değişik".
+    "Varsayılana dön" hepsini sıfırlamalı.
     - "Ekonomi hızı: Hızlı" ile başla → üst çubuktaki gelir olağan oyunun iki katı olmalı.
     - "Barış: Yok" ile savaşa gir → barış panelinde her şartta "Reddeder" ve "Özel kural: barış
       yapılamaz." yazmalı.
@@ -474,23 +471,23 @@ kaydırma, tekerlek = yakınlaştırma.
     - Özel kurallı oyunda bir bölge al → "İlk fetih" başarımı açılmamalı; kaydet, çık, devam et →
       kurallar sürmeli.
 88. **Oyun tekrarı** — Bir oyunu birkaç ay oyna (savaşlar olsun), sonra "Sıralama" panelini aç →
-    sol altta "Tekrarı izle". Bas → arayüz kaybolmalı, bütün dünya görünmeli, harita başlangıçtaki
+    "Ülkem" sekmesinde "Tekrarı izle". Bas → arayüz kaybolmalı, bütün dünya görünmeli, harita başlangıçtaki
     sınırlarla düz renkli çizilmeli ve sınırlar tarih ilerledikçe değişmeli. Altta "Almanya · Tekrar",
-    tarih, ilerleme çubuğu ve beş düğme (Baştan, Duraklat, Hız, Görüntüyü kaydet, Kapat) olmalı.
-    - "Hız 1×" → 2× → 4× → 1×; "Duraklat" ↔ "Oynat"; "Baştan" ilk güne dönmeli.
+    tarih, ilerleme çubuğu ve beş düğme (baştan, duraklat, hız, görüntüyü kaydet, kapat) olmalı.
+    - "1×" → 2× → 4× → 1×; ortadaki altın düğme duraklatıp oynatmalı; ilk düğme ilk güne dönmeli.
     - Tekrar oynarken haritada kaydır ve iki parmakla yakınlaştır: çalışmalı, bölge seçilmemeli.
     - "Görüntüyü kaydet" → düğmeler bir an kaybolmalı, sonra "Görüntü kaydedildi: …" yazmalı ve
       dosya Resimler klasöründe olmalı.
-    - "Kapat" (ya da geri tuşu) → oyun aynı yerden, duraklatılmış olarak dönmeli; birlikler ve
+    - × (ya da geri tuşu) → oyun aynı yerden, duraklatılmış olarak dönmeli; birlikler ve
       arayüz geri gelmeli. Kaydet, çık, devam et → tekrar yine izlenebilmeli.
     - Oyun bitince (zafer/yenilgi) sonuç panelinde de "Tekrarı izle" olmalı.
-    - İngilizcede "Watch replay", "Germany · Replay", "Restart", "Speed 2×", "Save screenshot".
-89. **Kıta seferleri** — Ana menü → Yeni oyun → üçüncü sütunda "Harita: Bütün dünya". Dokundukça
-    Avrupa, Asya, Afrika, Kuzey Amerika, Güney Amerika ve yeniden Bütün dünya gelmeli; altında
-    açıklama, ülke sayısı ve "%50" yazmalı. Avrupa'da "Kilitli: Kıta seferleriyle açılır." ve "Başla"
+    - İngilizcede "Watch replay", "Germany · Replay", "Save screenshot".
+89. **Kıta seferleri** — Ana menü → Yeni oyun → "Harita" bölümünde Bütün dünya, beş kıta ve üç bölgesel
+    sefer yan yana durmalı; seçilince sağda açıklama, ülke sayısı ve "%50" yazmalı. Kilitlilerde kilit
+    simgesi olmalı. Avrupa'da "Kilitli: Kıta seferleri ile açılır." ve "Başla"
     yerine "Mağazada gör" olmalı; mağazada "Kıta seferleri" ürünü olmalı (deneme modunda al → kilit
     kalkmalı). Güney Amerika ücretsiz.
-    - "Harita: Güney Amerika" ile başla → kamera Güney Amerika'ya odaklanmalı, öteki kıtalar soluk gri
+    - Güney Amerika ile başla → kamera Güney Amerika'ya odaklanmalı, öteki kıtalar soluk gri
       olmalı. Gri bir bölgeye dokun → panelde "Sefer dışı" rozeti olmalı, "Bu ülkeyle oyna" çıkmamalı.
       Brezilya'yı seç → oyna.
     - Birkaç ay oynat: haberlerde yalnızca Güney Amerika ülkeleri savaşmalı; gri ülkeler hiç
@@ -500,34 +497,35 @@ kaydırma, tekerlek = yakınlaştırma.
     - Kaydet, çık, devam et → sefer sürmeli (öteki kıtalar yine gri).
     - İngilizcede "Map: South America", "Out of campaign".
 90. **Serbest mod ve kendi ülken** — Yeni oyun → "Ülkeni seç"in yanında "Haritayı düzenle". Bas →
-    arayüz kaybolmalı, altta "Haritayı düzenle" kartı, "Fırça: yok" ve dört düğme olmalı.
-    - "Kendi ülken" → ad yaz (klavye açılmalı), harita rengi seç (seçilen kare sarı kenarlı),
-      "Şeritler: Yatay/Dikey" ve üç şeride dokunarak bayrağı değiştir; önizleme hemen değişmeli.
+    arayüz kaybolmalı, altta "Haritayı düzenle" çubuğu ve dört düğme olmalı.
+    - "Kendi ülken" → ad yaz (klavye açılmalı), harita rengi seç (seçilen renk altın kenarlı), küçük
+      bayraklardan deseni seç, sonra bir şeride ve paletten bir renge dokun; soldaki önizleme hemen
+      değişmeli.
       "Tamam" → fırça kendi ülken olmalı ("… · 0 bölge").
     - Haritada bölgelere dokun → seçtiğin renge boyanmalı, bölge sayısı artmalı. 9. bölgede "Ücretsiz
-      sürümde kendi ülken en çok 8 bölge alır." yazmalı. "Geri al" son boyamayı kaldırmalı.
+      sürümde kendi ülken en çok 8 bölge alır." yazmalı. Kıvrık ok son boyamayı kaldırmalı.
     - Bir ülkenin başkentini al → o ülkenin başkenti başka bölgesine geçmeli (başkent işareti).
     - Tek bölgeli bir ülkeye (ör. Lüksemburg) dokun → "Bir ülkenin son bölgesi alınamaz."
-    - "Fırça seç (kilitli)" → mağaza uyarısı. Deneme modunda "Serbest mod"u al (Ana menü → Mağaza),
+    - Kilit simgeli "Fırça seç" → mağaza uyarısı. Deneme modunda "Serbest mod"u al (Ana menü → Mağaza),
       yeniden düzenle: "Fırça seç" → bir ülkeye dokun → fırça o ülke olmalı; başka ülkenin bölgesine
       dokun → ona geçmeli. Kendi ülkene 8'den fazla bölge verilebilmeli.
-    - "Düzenlemeyi bitir" → arayüz dönmeli. Kendi ülkenin bölgesine dokun → panelde adı, bayrağı,
+    - "Bitir" → arayüz dönmeli. Kendi ülkenin bölgesine dokun → panelde adı, bayrağı,
       nüfusu ve "Bu ülkeyle oyna" olmalı. Oyna → üst çubukta kendi bayrağın ve adın olmalı, kamera
       ülkene gitmeli; başkentindeki tümenler senin olmalı.
     - Birkaç gün oynat, kaydet, çık, devam et → harita, kendi ülkenin adı/rengi/bayrağı aynı olmalı.
     - Düzenlenmiş haritada başarım açılmamalı. Mücadelede "Haritayı düzenle" görünmemeli.
     - Kıta seferinde yalnızca kıtanın bölgeleri boyanmalı ("Bu bölge seferin dışında.").
-    - İngilizcede "Edit map", "Your own country", "Pick brush", "Undo", "Finish editing".
+    - İngilizcede "Edit map", "Your own country", "Pick brush".
 91. **Görünüm paketi** — Ana menü → Mağaza → listenin altında "Görünüm paketi" (Buzul ve Çöl renk
-    örnekleri). Ayarlar → "Ses paketi: Standart"; basınca değişmemeli (Seyir kilitli). Deneme modunda
-    "Görünüm paketi"ni al:
-    - Ayarlar → "Ses paketi: Seyir" → menü müziği yumuşakça başka bir parçaya geçmeli. Bir düğmeye
-      bas → tıklama sesi daha pes ve yumuşak olmalı. Yeniden bas → "Standart"a dönmeli.
-    - "Harita teması" artık Buzul ve Çöl'e de geçmeli; harita renkleri (buz mavisi deniz / kum tonları)
+    örnekleri). Ayarlar → Ses → Ses paketi: Seyir'de kilit olmalı, dokunmak mağazayı açmalı. Deneme
+    modunda "Görünüm paketi"ni al:
+    - Ses paketi: Seyir → menü müziği yumuşakça başka bir parçaya geçmeli. Bir düğmeye
+      bas → tıklama sesi daha pes ve yumuşak olmalı. "Standart" eski sesleri geri getirmeli.
+    - Harita temalarında Buzul ve Çöl'ün kilidi kalkmalı; seçince harita renkleri (buz mavisi deniz / kum tonları)
       değişmeli, ülkeler ayırt edilebilmeli.
     - Oyunda savaşa gir → savaş müziği de Seyir paketinden çalmalı.
     - "Denemeyi sıfırla" → ses paketi ve tema Standart'a dönmeli.
-    - İngilizcede "Sound pack: Voyage", "Glacier", "Desert", "Look pack".
+    - İngilizcede "Voyage", "Glacier", "Desert", "Look pack".
 92. **Mücadele paketi 2** — Ana menü → Mücadeleler → listenin en altında "Mücadele paketi 2" grubu,
     "Kilitli" rozeti ve "0 / 18"; altı kartta "Mağazada gör". Mağazada "Mücadele paketi 2" kartı olmalı.
     Deneme modunda paketi al:
@@ -540,19 +538,19 @@ kaydırma, tekerlek = yakınlaştırma.
     - Tam sürüm sahibinde paket "Sende zaten var" göstermeli.
     - İngilizcede "Challenge pack 2", "Oil storm", "Three fronts".
 93. **Bayrak atölyesi** — Yeni oyun → "Haritayı düzenle" → "Kendi ülken":
-    - Bayrak önizlemesi yatay dikdörtgen (4:3) olmalı. "Desen: Yatay şeritler"e bas → "Dikey şeritler",
-      yeniden bas → "Yatay şeritler" (kilitli desenler atlanır). Altta sarı "Daha çok desen ve renk:
-      Mağaza → Bayrak atölyesi" yazmalı. Renk düğmeleri yalnızca 8 renk arasında dönmeli.
-    - Ana menü → Mağaza → "Bayrak atölyesi"ni al (deneme modu). Yeni oyunda paneli aç: sarı yazı
-      kalkmalı; "Desen" sırayla Haç, Çapraz, Üçgen, Yıldız, Daire'ye geçmeli. Çapraz, Yıldız ve Daire'de
-      iki, ötekilerde üç renk düğmesi olmalı. Renk düğmeleri 16 renk arasında dönmeli (koyu kırmızı,
-      lacivert, pembe, kahverengi, gri…).
+    - Yedi desen küçük bayrak olarak yan yana durmalı; ilk ikisi açık, beşi kilitli. Kilitliye dokununca
+      desen değişmemeli, altta "Daha çok desen ve renk: Ana menü → Mağaza → Bayrak atölyesi" altın renge
+      dönmeli. Palette 8 renk olmalı.
+    - Ana menü → Mağaza → "Bayrak atölyesi"ni al (deneme modu). Yeni oyunda pencereyi aç: kilitler
+      kalkmalı; Haç, Çapraz, Üçgen, Yıldız, Daire seçilebilmeli. Çapraz, Yıldız ve Daire'de iki,
+      ötekilerde üç şerit olmalı. Palette 16 renk olmalı (koyu kırmızı, lacivert, pembe, kahverengi,
+      gri…).
     - Yıldızlı bir bayrakla "Tamam" → birkaç bölge ver → bitir → oyna: üst çubukta, tümen kutularında ve
       bölge panelinde aynı bayrak görünmeli. Kaydet, çık, devam et → bayrak aynı kalmalı.
     - P6'dan kalan eski bir kayıt (şeritli bayrak) sorunsuz açılmalı.
-    - İngilizcede "Pattern: Cross", "Flag workshop".
-94. **Senaryo paketi 2** — Ana menü → Yeni oyun → "Senaryo"ya bas: Altın çağ, Kırılgan barış ve Devler
-    çağı da gelmeli; açıklamanın altında "Kilitli: Senaryo paketi 2 ile açılır." ve "Mağazada gör".
+    - İngilizcede "Flag pattern", "Flag workshop".
+94. **Senaryo paketi 2** — Ana menü → Yeni oyun → "Senaryo" bölümünde Altın çağ, Kırılgan barış ve
+    Devler çağı da olmalı; seçince sağda "Kilitli: Senaryo paketi 2 ile açılır." ve "Mağazada gör".
     Mağazada "Senaryo paketi 2" kartı olmalı. Deneme modunda al:
     - Altın çağ: hazinen her zamankinin üç katı, istikrar 90; haberlerde ticaret patlaması; savaş yok.
     - Kırılgan barış: haberlerde 6 savaş; istikrar 40; küresel durgunluk.
@@ -560,8 +558,8 @@ kaydırma, tekerlek = yakınlaştırma.
       küçük bir ülkeyle oynayınca hazinen değişmemeli.
     - Eski senaryolarda (ör. Büyük kriz) kilit yazısı "Tam sürüm ile açılır." olmalı.
     - İngilizcede "Golden age", "Fragile peace", "Age of giants", "Scenario pack 2".
-95. **Kıta seferleri 2** — Ana menü → Yeni oyun → "Harita"ya bas: Güney Amerika'dan sonra Akdeniz, İpek
-    Yolu ve "Güneydoğu Asya ve Okyanusya" gelmeli; açıklamada ülke sayısı (19 / 12 / 17) ve "Kilitli:
+95. **Kıta seferleri 2** — Ana menü → Yeni oyun → "Harita" bölümünde Akdeniz, İpek Yolu ve "Güneydoğu
+    Asya ve Okyanusya" da olmalı; açıklamada ülke sayısı (19 / 12 / 17) ve "Kilitli:
     Kıta seferleri 2 ile açılır." Avrupa'da kilit yazısı "Kıta seferleri ile açılır." olmalı. Deneme
     modunda "Kıta seferleri 2"yi al:
     - Akdeniz: yalnızca İspanya, Fransa, İtalya, Balkan kıyıları, Türkiye, Kıbrıs, Levant ve Kuzey Afrika
@@ -574,16 +572,15 @@ kaydırma, tekerlek = yakınlaştırma.
     - Kaydet, çık, devam et → aynı sefer sürmeli.
     - İngilizcede "Silk Road", "Southeast Asia and Oceania", "Continental campaigns 2".
 96. **Görünüm paketi 2** — Ana menü → Mağaza: "Görünüm paketi 2" kartında Gün batımı ve Orman renk
-    örnekleri. Mağaza paneli ekrana sığmalı (sağdaki "Satın al" ve kapat düğmeleri görünmeli); tam
-    sürüm kartında temalar alt alta satırlara bölünmeli. Deneme modunda paketi al:
-    - Ayarlar → "Ses paketi" Standart → Bozkır arasında dönmeli (Seyir alınmadıysa atlanır). Bozkır'da
+    şeritleri olmalı. Deneme modunda paketi al:
+    - Ayarlar → Ses → Ses paketi: Bozkır'ın kilidi kalkmalı (Seyir alınmadıysa kilitli kalır). Bozkır'da
       menü müziği flüte benzer bir ezgiyle çalmalı; tıklama sesleri biraz pes ve kuru olmalı.
-    - "Harita teması" Gün batımı (koyu mor deniz, sıcak renkler) ve Orman'a (koyu yeşil deniz, toprak
-      tonları) geçmeli; komşu ülkeler ayırt edilebilmeli.
+    - Harita temalarında Gün batımı (koyu mor deniz, sıcak renkler) ve Orman (koyu yeşil deniz, toprak
+      tonları) seçilebilmeli; komşu ülkeler ayırt edilebilmeli.
     - Oyunda savaşa gir → savaş müziği de Bozkır paketinden (davullu, flütlü) çalmalı.
-    - İngilizcede "Sound pack: Steppe", "Sunset", "Forest", "Look pack 2".
-97. **Birlik tecrübesi** — Yeni oyun, bir ülke seç, kendi tümenlerinin olduğu bölgeye dokun: tümen
-    panelinde güç satırının altında "Tecrübe ☆☆☆ Acemi" olmalı.
+    - İngilizcede "Steppe", "Sunset", "Forest", "Look pack 2".
+97. **Birlik tecrübesi** — Yeni oyun, bir ülke seç, kendi tümenlerinin olduğu bölgeye dokun: "Ordu"
+    sekmesinde "Tecrübe: Acemi ☆☆☆" karosu olmalı.
     - Bir komşuya savaş aç, tümenlerini bir düşman bölgesine yürüt; muharebe sürdükçe ve bölge
       alınınca aynı tümenin tecrübesi artmalı (birkaç günlük muharebeden sonra "★☆☆ Deneyimli").
     - Tümenlerin biri Usta (★★) ya da Seçkin (★★★) olunca sağ üstte "Piyade tümenin Usta oldu: …"
@@ -593,10 +590,10 @@ kaydırma, tekerlek = yakınlaştırma.
     - Kaydet, çık, devam et → tecrübe aynı kalmalı.
     - İngilizcede "Experience", "Green / Trained / Veteran / Elite".
 98. **Komutanlar** — Yeni oyun, bir ülke seç, oyunu bir gün ilerlet, kendi tümenlerinin olduğu bölgeye
-    dokun: tümen panelinde "Komutan Yok" satırı ve "Komutan ata" düğmesi olmalı.
-    - "Komutan ata"ya bas: satırda "Demir Kartal · Saldırgan · 1. seviye" gibi bir ad, yetenek ve seviye
+    dokun: "Ordu" sekmesinde "Komutan: Yok" karosu ve "Komutan ata" düğmesi olmalı.
+    - "Komutan ata"ya bas: karoda "Demir Kartal · Saldırgan · 1. seviye" gibi bir ad, yetenek ve seviye
       çıkmalı; düğme kaybolmalı. Tümeni yürüt, başka bölgeye dokun: komutan tümenle gitmiş olmalı.
-    - Boşta komutanın kalmayınca başka bir bölgede "Komutan tut (120)" çıkmalı; basınca hazine 120
+    - Boşta komutanın kalmayınca başka bir bölgede "Komutan tut" (120) çıkmalı; basınca hazine 120
       azalmalı ve yeni komutan oraya atanmalı. Hazine yetmezse "Komutan tutmak için 120 hazine gerekir."
     - Komutanlı tümenle savaşta 3 bölge al: "Komutanın … yükseldi: 2. seviye." bildirimi gelmeli.
     - Kaydet, çık, devam et → komutanlar ve atamaları aynı kalmalı.
@@ -613,18 +610,19 @@ kaydırma, tekerlek = yakınlaştırma.
       "… artık bağımsız." bildirimi gelmeli, rozet kalkmalı.
     - Kaydet, çık, devam et → kukla ilişkisi ve yüzdesi aynı kalmalı.
     - İngilizcede "Puppet", "Your puppet · independence 0%", "Grant independence", "Puppet tribute".
-100. **Kayıt yuvaları** — Ana menüde "Devam et"in yanında "Yuva 1" düğmesi, altında "Yuva 1 · <ülken> ·
-    <tarih>" (kaydın varsa) ya da "Boş yuva" yazmalı.
-    - "Yuva"ya dokun: 2 → 3 → 1 diye dönmeli. Boş yuvada "Devam et" soluk (kapalı) olmalı.
-    - 2. yuvada "Yeni oyun" başlat, bir ülke seç, birkaç gün oynat, ana menüye dön: 2. yuvada yeni
-      oyun görünmeli; 1. yuvaya geçince eski oyunun hâlâ orada olmalı ("Devam et" eski oyunu açmalı).
-    - Oyunu kapatıp aç: en son seçtiğin yuva seçili gelmeli.
-    - Ayarlar → "Kaydı sil" yalnızca seçili yuvayı silmeli.
-    - İngilizcede "Slot 2", "Empty slot".
+100. **Kayıtlar** — Ana menüde kayıt kartında "Kayıt 1", "Kayıt 2", "Kayıt 3" sekmeleri olmalı; dolu
+    kayıtta ülkenin bayrağı, adı ve tarihi, boşta "Boş kayıt" yazmalı.
+    - Boş kayıtta "Devam et" soluk (kapalı), "Yeni oyun" altın olmalı.
+    - "Kayıt 2" seçiliyken "Yeni oyun" başlat, bir ülke seç, birkaç gün oynat, ana menüye dön: ikinci
+      kayıtta yeni oyun görünmeli; birinciye geçince eski oyunun hâlâ orada olmalı ("Devam et" onu açmalı).
+    - Kendi kurduğun ülkeyle oynadıysan kartta onun adı ve bayrağı görünmeli.
+    - Oyunu kapatıp aç: en son seçtiğin kayıt seçili gelmeli.
+    - Ayarlar → Oyun → "Kaydı sil" yalnızca seçili kaydı silmeli.
+    - İngilizcede "Save 2", "Empty save".
 101. **Ülke politikaları** — Oyunda sol üstteki ülke kartına dokun (Bütçe): başlıkta "Politikalar" düğmesi
     olmalı. Bas: Askerlik (Gönüllü ordu / Zorunlu askerlik / Seferberlik) ve Ekonomi (Sivil / Karma /
     Savaş ekonomisi) sıraları, seçililerin altında açıklaması.
-    - "Seferberlik"e dokun → onay penceresi ("100 hazine; 30 gün değiştirilemez"). "Evet" → hazine 100
+    - "Seferberlik"e dokun → soru ("100 hazine; 30 gün değiştirilemez"). "Değiştir" → hazine 100
       azalmalı, "Yeni politika: Seferberlik." bildirimi, günlük gelir biraz düşmeli, Askerlik başlığının
       yanında "30 gün kilitli" rozeti. "Vazgeç" → seçim eski hâline dönmeli.
     - Kilitliyken başka askerlik seçeneğine dokun: "… gün sonra değiştirilebilir." bildirimi.
@@ -632,11 +630,11 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Savaş ekonomisi": tümen kur düğmesindeki fiyat düşmeli.
     - Kaydet, çık, devam et → politikalar ve kilit aynı kalmalı.
     - İngilizcede "Policies", "Mobilisation", "War economy".
-102. **Altyapı (yollar)** — Kendi bölgene dokun: inşa düğmeleri simgesi üstte, iki satır yazılı olmalı
-    ("Liman 0/3 / 150", "Fabrika / 500", "Tahkimat 0/3 / 40", "Yol 0/2 / 150"); tümenli bölgede de
-    hepsi ekrana sığmalı ("Tümen kur" kesilmemeli).
-    - "Yol"a bas: hazine 150 azalmalı, "Yol sıraya alındı: …" bildirimi, üst çubukta "Yol · 240 sa".
-      Düğme bir sonraki seviyenin bedelini (300) göstermeli; iki yol sıraya alınınca soluk "Yol 0/2 / Tam".
+102. **Altyapı (yollar)** — Kendi bölgene dokun: sağda Liman, Yol, Tahkimat, Fabrika ve Tümen kur düğmeleri
+    olmalı; altlarında seviye ("0/2") ve fiyat yazmalı. Tümenli bölgede "Bölge" sekmesindedirler.
+    - "Yol"a bas: hazine 150 azalmalı, üstte "Yol sıraya alındı: …" iletisi, ülke kartının altında
+      "Yol · 10 gün". Düğme bir sonraki seviyenin bedelini (300) göstermeli; iki yol sıraya alınınca
+      soluklaşıp "0/2 · Tam" yazmalı.
     - 10 gün sonra iş bitince düğme "Yol 1/2" olmalı.
     - Yollu iki bölge arasında yürüyen tümen yolsuzdan daha erken varmalı.
     - Kaydet, çık, devam et → yol seviyesi aynı kalmalı.
@@ -650,15 +648,22 @@ kaydırma, tekerlek = yakınlaştırma.
     - "Casus ağını dağıt" → ülke yeniden sisin içinde kalmalı.
     - Kaydet, çık, devam et → ağ ve doluluğu aynı kalmalı.
     - İngilizcede "Build spy network (100)".
-104. **Yazı boyutu** — Ana menü → Ayarlar: sağ üstte × (Kapat) olmalı, en altta "Yazı boyutu: Normal".
-    Bas: menü yeniden kurulmalı, düğme "Yazı boyutu: Büyük", başlık ve açıklama yazıları biraz büyümeli
-    (düğme yazıları aynı kalır).
-    - Oyunda tümen paneli, bölge paneli, bütçe (kaynak tablosu ve grafik yan yana) ve diplomasi paneli
+104. **Yazı boyutu** — Ana menü → Ayarlar → Görüntü → "Yazı boyutu: Büyük": menü yeniden kurulmalı,
+    başlık ve açıklama yazıları biraz büyümeli (düğme yazıları aynı kalır).
+    - Oyunda ordu ve bölge sayfası, bütçe (kaynak tablosu ve grafik yan yana) ve diplomasi paneli
       ekrana sığmalı; hiçbir şey kenardan taşmamalı.
-    - Oyunu kapatıp aç: "Büyük" kalmalı. İngilizcede "Text size: Large".
+    - Oyunu kapatıp aç: "Büyük" kalmalı. İngilizcede "Text size".
 105. **Günün mücadelesi** — Ana menü → Mücadeleler: en üstte "Günün mücadelesi · <bugünün tarihi>" ve
     kartı (ülke, süre, "Yıldızlar: 3 / 6 / 10 bölge kazan", "Başla").
     - Başla: oyun o ülkeyle açılmalı; göstergede "Kazanılan: 0 / 3 bölge".
     - Uygulamayı kapatıp aç: aynı gün aynı ülke ve hedef gelmeli; ertesi gün (ya da telefonun tarihini
       değiştirince) başka bir mücadele gelmeli.
     - Kaydet, çık, devam et → mücadele ve gösterge sürmeli. İngilizcede "Daily challenge".
+106. **Hız** — Yakın görünümde (3-4 ülke ekranda) savaşların olduğu bir oyunu 3× hızda oynat: bölgeler el
+    değiştirirken harita takılmamalı. Oyunun açılışı eskisinden belirgin kısa olmalı.
+107. **Onay pencereleri** — Savaş ilanı, terhis, politika değişikliği, kaydı silme ve ana menüye dönüşte
+    ortada soru çıkmalı, arkası kararmalı. "Vazgeç", pencerenin dışına dokunmak ve telefonun geri tuşu
+    hiçbir şeyi değiştirmeden kapatmalı.
+108. **Kaydırma** — Ayarlar, Nasıl oynanır, Mağaza, Mücadeleler ve oyun içi listelerde (Haberler,
+    Sıralama) parmağını bir düğmenin üstünden başlatıp sürükle → liste kaymalı, düğmeye basılmış
+    sayılmamalı.

@@ -4,7 +4,7 @@ extends RefCounted
 
 ## Çevrilen metin alanları (tools/metinleri_topla.py ile aynı).
 const METIN_ALANLARI: Array[String] = ["ad", "aciklama", "baslik", "metin"]
-const CEVRILMEYENLER: Array[String] = ["world.json", "regions.json", "translation_en.json", "terrain.json"]
+const CEVRILMEYENLER: Array[String] = ["world.json", "regions.json", "geometry.json", "translation_en.json", "terrain.json"]
 
 
 ## Dosyayı okuyup kökteki sözlüğü döndürür. Hata olursa nedenini yazar ve boş sözlük döndürür.

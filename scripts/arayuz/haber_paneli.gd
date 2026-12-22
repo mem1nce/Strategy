@@ -1,5 +1,5 @@
 class_name HaberPaneli
-extends PanelContainer
+extends BaslikliPanel
 ## Dünya haberleri paneli (TASARIM.md 12a, STIL.md): "Tümü" ve "Çevrem" sekmeleri, altında
 ## yeniden eskiye haber satırları. Satıra dokununca `habere_dokunuldu` yayılır. Yalnızca gösterir;
 ## listeyi main.gd hazırlar (bkz. main.gd, _haber_ozeti).
@@ -7,10 +7,9 @@ extends PanelContainer
 signal kapat_basildi
 signal habere_dokunuldu(bolge_id: String)
 
-const GENISLIK: float = 940.0
-const LISTE_YUKSEKLIGI: float = 600.0
-const SATIR_YUKSEKLIGI: float = 100.0
-const TARIH_GENISLIGI: float = 190.0
+const GENISLIK: float = 1040.0
+const LISTE_YUKSEKLIGI: float = 620.0
+const SATIR_YUKSEKLIGI: float = 96.0
 const SEKMELER: Array[String] = ["Tümü", "Çevrem"]
 ## Haber türü -> simge ve renk.
 const TUR_GORUNUMU: Dictionary[String, Array] = {
@@ -30,27 +29,24 @@ var _haberler: Array = []
 var _sekme: int = 0
 
 
+func _init() -> void:
+	super("Haberler")
+	custom_minimum_size.x = GENISLIK
+	simge_ayarla("haber")
+	kapat_dugmesi_ekle()
+	kapat_istendi.connect(func() -> void: kapat_basildi.emit())
+
+
 func _ready() -> void:
-	custom_minimum_size = Vector2(GENISLIK, 0.0)
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var panel: BaslikliPanel = BaslikliPanel.new("Haberler")
-	panel.isaret_ayarla(Simgeler.dugum("haber", 40.0, ArayuzTemasi.VURGU))
-	add_child(panel)
 	var sekmeler: SekmeGrubu = SekmeGrubu.new()
 	for ad: String in SEKMELER:
-		sekmeler.ekle(ad, "", Vector2(150.0, 96.0))
+		sekmeler.ekle(ad, "", Vector2(150.0, 60.0))
 	sekmeler.secildi.connect(func(sira: int) -> void:
 		_sekme = sira
 		_listeyi_kur())
-	panel.sag_alan.add_child(sekmeler)
-	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
-	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kapat.pressed.connect(func() -> void: kapat_basildi.emit())
-	panel.sag_alan.add_child(kapat)
-	_kaydirici = ScrollContainer.new()
-	_kaydirici.custom_minimum_size = Vector2(0.0, LISTE_YUKSEKLIGI)
-	_kaydirici.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	panel.govde.add_child(_kaydirici)
+	sag_alan.add_child(sekmeler)
+	_kaydirici = Bilesenler.kaydirma_alani(LISTE_YUKSEKLIGI)
+	govde.add_child(_kaydirici)
 	_liste = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_kaydirici.add_child(_liste)
@@ -65,13 +61,11 @@ static func gorunum(tur: String) -> Array:
 func goster(haberler: Array) -> void:
 	_haberler = haberler
 	_listeyi_kur()
-	Gecis.ac(self)
+	Gecis.ac_gizliyse(self)
 
 
 func _listeyi_kur() -> void:
-	for cocuk: Node in _liste.get_children():
-		_liste.remove_child(cocuk)
-		cocuk.queue_free()
+	Bilesenler.bosalt(_liste)
 	_kaydirici.scroll_vertical = 0
 	for haber: Dictionary in _haberler:
 		if _sekme == 0 or bool(haber["yakin"]):
@@ -95,19 +89,16 @@ func _satir(haber: Dictionary) -> Button:
 	sira.offset_right = -ArayuzTemasi.BOSLUK_2
 	dugme.add_child(sira)
 	var tur: Array = gorunum(str(haber["tur"]))
-	sira.add_child(Simgeler.dugum(tur[0], 36.0, tur[1]))
-	var yazi: Label = Label.new()
-	yazi.text = str(haber["metin"])
-	ArayuzTemasi.yazi_ayarla(yazi, ArayuzTemasi.YAZI_KUCUK)
-	yazi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sira.add_child(Bilesenler.simge_karosu(tur[0], tur[1]))
+	var yazi: Label = Bilesenler.aciklama(str(haber["metin"]))
+	yazi.add_theme_color_override("font_color", ArayuzTemasi.YAZI)
 	yazi.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	yazi.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	yazi.max_lines_visible = 2
 	sira.add_child(yazi)
 	var tarih: Label = Bilesenler.ikincil_yazi(str(haber["tarih"]))
 	ArayuzTemasi.yazi_ayarla(tarih, ArayuzTemasi.YAZI_MINIK)
-	tarih.custom_minimum_size = Vector2(TARIH_GENISLIGI, 0.0)
-	tarih.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tarih.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	sira.add_child(tarih)
+	if bolge_id != "":
+		sira.add_child(Simgeler.dugum("ok_sag", 26.0, ArayuzTemasi.SOLUK_YAZI))
 	return dugme

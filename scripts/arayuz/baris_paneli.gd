@@ -10,9 +10,9 @@ signal kapat_basildi
 signal sart_degisti(ulke_id: String, tazminat: int, bolge: int)
 signal teklif_istendi(ulke_id: String, tazminat: int, bolge: int)
 
-const GENISLIK: float = 1000.0
-const BAYRAK_YUKSEKLIGI: float = 40.0
-const SEKME_BOYUTU: Vector2 = Vector2(108.0, 96.0)
+const GENISLIK: float = 1120.0
+const BAYRAK_YUKSEKLIGI: float = 48.0
+const SEKME_BOYUTU: Vector2 = Vector2(96.0, 64.0)
 ## Tazminat sekmelerinde "Kukla" seçeneğinin sinyalle giden değeri (gerçek tazminat değildir).
 const KUKLA_TAZMINATI: int = 1000
 
@@ -41,10 +41,8 @@ func _ready() -> void:
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_panel = BaslikliPanel.new("")
 	add_child(_panel)
-	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
-	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kapat.pressed.connect(func() -> void: kapat_basildi.emit())
-	_panel.sag_alan.add_child(kapat)
+	_panel.kapat_dugmesi_ekle()
+	_panel.kapat_istendi.connect(func() -> void: kapat_basildi.emit())
 
 	var govde: VBoxContainer = _panel.govde
 	govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
@@ -55,16 +53,13 @@ func _ready() -> void:
 	kart.add_child(kart_ici)
 	var puan_sirasi: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	kart_ici.add_child(puan_sirasi)
-	puan_sirasi.add_child(Simgeler.dugum("savas", 30.0))
-	puan_sirasi.add_child(Bilesenler.ikincil_yazi("Savaş puanın"))
-	_puan_cubugu = Bilesenler.ilerleme_cubugu(ArayuzTemasi.VURGU, 14.0)
+	puan_sirasi.add_child(Bilesenler.baslik("Savaş puanın", ArayuzTemasi.YAZI_KUCUK))
+	_puan_cubugu = Bilesenler.ilerleme_cubugu(ArayuzTemasi.VURGU, 12.0)
 	_puan_cubugu.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_puan_cubugu.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	puan_sirasi.add_child(_puan_cubugu)
-	_puan_yazisi = Label.new()
+	_puan_yazisi = Bilesenler.deger_yazisi("", ArayuzTemasi.YAZI_ALT_BASLIK)
 	_puan_yazisi.custom_minimum_size.x = 80.0
 	_puan_yazisi.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_puan_yazisi.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
 	puan_sirasi.add_child(_puan_yazisi)
 	_gerekceler = Bilesenler.yigin(2)
 	kart_ici.add_child(_gerekceler)
@@ -83,7 +78,7 @@ func _ready() -> void:
 	_onizleme.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_onizleme.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	alt.add_child(_onizleme)
-	_teklif = Bilesenler.birincil_dugme("Teklif et", "baris", Vector2(280.0, 96.0))
+	_teklif = Bilesenler.birincil_dugme("Teklif et", "", Vector2(280.0, 96.0))
 	_teklif.pressed.connect(func() -> void: teklif_istendi.emit(_ulke_id, _tazminat, _bolge))
 	alt.add_child(_teklif)
 	hide()
@@ -93,7 +88,7 @@ func _ready() -> void:
 func _sart_sirasi(govde: VBoxContainer, ad: String) -> VBoxContainer:
 	var yigin: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
 	govde.add_child(yigin)
-	yigin.add_child(Bilesenler.ikincil_yazi(ad))
+	yigin.add_child(Bilesenler.bolum_basligi(ad))
 	return yigin
 
 
@@ -105,10 +100,10 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 	while t <= azami_tazminat:
 		_tazminat_degerleri.append(t)
 		var metin: String = "Yok" if t == 0 else (Dil.m("Öde %%%d") % -t if t < 0 else Dil.m("İste %%%d") % t)
-		_kucuk_yazi(_tazminat_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
+		_kucuk_yazi(_tazminat_sekmeleri.ekle(metin, "", SEKME_BOYUTU, true))
 		t += adim
 	_tazminat_degerleri.append(KUKLA_TAZMINATI)
-	_kucuk_yazi(_tazminat_sekmeleri.ekle("Kukla", "", SEKME_BOYUTU))
+	_kucuk_yazi(_tazminat_sekmeleri.ekle("Kukla", "", SEKME_BOYUTU, true))
 	_tazminat_sekmeleri.secildi.connect(func(sira: int) -> void:
 		_tazminat = _tazminat_degerleri[sira]
 		sart_degisti.emit(_ulke_id, _tazminat, _bolge))
@@ -117,7 +112,7 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 	for b: int in range(-azami_bolge, azami_bolge + 1):
 		_bolge_degerleri.append(b)
 		var metin: String = "Yok" if b == 0 else (Dil.m("Ver %d") % -b if b < 0 else Dil.m("İste %d") % b)
-		_kucuk_yazi(_bolge_sekmeleri.ekle(metin, "", SEKME_BOYUTU))
+		_kucuk_yazi(_bolge_sekmeleri.ekle(metin, "", SEKME_BOYUTU, true))
 	_bolge_sekmeleri.secildi.connect(func(sira: int) -> void:
 		_bolge = _bolge_degerleri[sira]
 		sart_degisti.emit(_ulke_id, _tazminat, _bolge))
@@ -125,6 +120,12 @@ func _sekmeleri_kur(adim: int, azami_tazminat: int, azami_bolge: int) -> void:
 
 func _kucuk_yazi(dugme: Button) -> void:
 	ArayuzTemasi.yazi_ayarla(dugme, ArayuzTemasi.YAZI_KUCUK)
+	# Sekiz sekme yan yana sığsın diye yanlardaki iç boşluk dardır.
+	for durum: String in ["normal", "hover", "pressed", "hover_pressed"]:
+		var kutu: StyleBoxFlat = (dugme.get_theme_stylebox(durum) as StyleBoxFlat).duplicate()
+		kutu.content_margin_left = ArayuzTemasi.BOSLUK_1
+		kutu.content_margin_right = ArayuzTemasi.BOSLUK_1
+		dugme.add_theme_stylebox_override(durum, kutu)
 
 
 ## `ozet`: {"ulke": Ulke, "sart": Baris.sart_ozeti() sözlüğü, "bolge_adlari": Array[String],
@@ -150,8 +151,7 @@ func goster(ozet: Dictionary) -> void:
 	_puan_cubugu.add_theme_stylebox_override("fill", ArayuzTemasi.kutu(renk, ArayuzTemasi.KOSE_HAP, 0))
 	_puan_yazisi.text = "%+d" % roundi(puan)
 	_puan_yazisi.add_theme_color_override("font_color", renk)
-	for cocuk: Node in _gerekceler.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_gerekceler)
 	var engel: String = str(sart.get("engel", ""))
 	if engel != "":
 		var engel_yazisi: Label = Bilesenler.ikincil_yazi(engel)
@@ -184,14 +184,13 @@ func goster(ozet: Dictionary) -> void:
 		_bolge_adlari.text = Dil.m("%s: %s") % [Dil.m("İstenen") if gercek > 0 else Dil.m("Verilecek"), ", ".join(PackedStringArray(adlar))]
 	_bolge_adlari.text = kukla_notu + _bolge_adlari.text
 
-	for cocuk: Node in _onizleme_rozeti.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_onizleme_rozeti)
 	var kabul: bool = bool(sart["kabul"])
 	_onizleme_rozeti.add_child(Bilesenler.rozet("Kabul eder" if kabul else "Reddeder",
-			ArayuzTemasi.BASARI if kabul else ArayuzTemasi.TEHLIKE, ArayuzTemasi.VURGU_USTU))
+			ArayuzTemasi.BASARI if kabul else ArayuzTemasi.TEHLIKE))
 	_onizleme.text = engel if engel != "" else Dil.m("Puanın %+d · bu şart %+d istiyor") % [roundi(puan), roundi(float(sart["bedel"]))]
-	show()
+	Gecis.ac_gizliyse(self)
 
 
 func ulke_id() -> String:
-	return _ulke_id if visible else ""
+	return _ulke_id if Gecis.acik_mi(self) else ""

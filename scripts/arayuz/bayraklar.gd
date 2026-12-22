@@ -55,23 +55,42 @@ static func doku(ulke: Ulke) -> Texture2D:
 
 
 ## Oyuncunun kurduğu ülkenin bayrağı (TASARIM 5f): `bayrak` {"desen", "renkler": [renk metinleri]}.
-## Her piksel 2 × 2 örnekle boyanır ki çapraz, yıldız ve daire kenarları pürüzsüz olsun.
-static func ozel(bayrak: Dictionary) -> Texture2D:
+## Her piksel 2 × 2 örnekle boyanır ki çapraz, yıldız ve daire kenarları pürüzsüz olsun. Küçük
+## önizlemede `piksel` küçültülür (hesap kısalır).
+static func ozel(bayrak: Dictionary, piksel: Vector2i = OZEL_BOYUT) -> Texture2D:
 	var desen: String = HaritaDuzeni.bayrak_deseni(bayrak)
 	var metinler: Array = bayrak.get("renkler", [])
 	var renkler: Array[Color] = []
 	for k: int in 3:
 		renkler.append(Color(str(metinler[k])) if k < metinler.size() else Color.WHITE)
-	var boyut: Vector2 = Vector2(OZEL_BOYUT)
+	var boyut: Vector2 = Vector2(piksel)
 	var yildiz: PackedVector2Array = _yildiz_koseleri(boyut * 0.5, boyut.y * 0.34)
-	var resim: Image = Image.create_empty(OZEL_BOYUT.x, OZEL_BOYUT.y, false, Image.FORMAT_RGBA8)
-	for y: int in OZEL_BOYUT.y:
-		for x: int in OZEL_BOYUT.x:
+	var resim: Image = Image.create_empty(piksel.x, piksel.y, false, Image.FORMAT_RGBA8)
+	for y: int in piksel.y:
+		for x: int in piksel.x:
 			var toplam: Color = Color(0.0, 0.0, 0.0, 0.0)
 			for ornek: Vector2 in ORNEKLER:
 				toplam += renkler[_desen_rengi(desen, Vector2(x, y) + ornek, boyut, yildiz)]
 			resim.set_pixel(x, y, toplam / float(ORNEKLER.size()))
+	koseleri_yuvarla(resim)
 	return ImageTexture.create_from_image(resim)
+
+
+## Bayrağın köşelerini saydamlaştırır ve kenarına çok hafif açık bir çizgi koyar (koyu bayrak koyu
+## panelde kaybolmasın). Atlastakiler de böyledir (tools/bayrak_atlasi.gd).
+static func koseleri_yuvarla(resim: Image) -> void:
+	var boyut: Vector2 = Vector2(resim.get_size())
+	var yaricap: float = boyut.y * 0.125
+	for y: int in resim.get_height():
+		for x: int in resim.get_width():
+			var q: Vector2 = (Vector2(x + 0.5, y + 0.5) - boyut * 0.5).abs() - boyut * 0.5 + Vector2.ONE * yaricap
+			var uzaklik: float = q.max(Vector2.ZERO).length() + minf(maxf(q.x, q.y), 0.0) - yaricap
+			if uzaklik < -2.5:
+				continue
+			var renk: Color = resim.get_pixel(x, y)
+			var opaklik: float = renk.a * clampf(0.5 - uzaklik, 0.0, 1.0)
+			renk = renk.lerp(Color.WHITE, 0.16 * clampf(uzaklik + 2.5, 0.0, 1.0))
+			resim.set_pixel(x, y, Color(renk, opaklik))
 
 
 ## Desende bu noktanın renginin sırası (0: zemin ya da ilk şerit).
@@ -129,13 +148,18 @@ static func _yedek(renk: Color) -> Texture2D:
 	resim.fill(renk)
 	@warning_ignore("integer_division")
 	resim.fill_rect(Rect2i(0, YEDEK_BOYUT.y / 3, YEDEK_BOYUT.x, YEDEK_BOYUT.y / 3), renk.lightened(0.35))
+	koseleri_yuvarla(resim)
 	return ImageTexture.create_from_image(resim)
 
 
 ## Bayrak düğümü: verilen yükseklikte, 4:3.
 static func dugum(ulke: Ulke, yukseklik: float) -> TextureRect:
+	return dokulu_dugum(doku(ulke), yukseklik)
+
+
+static func dokulu_dugum(bayrak_dokusu: Texture2D, yukseklik: float) -> TextureRect:
 	var bayrak: TextureRect = TextureRect.new()
-	bayrak.texture = doku(ulke)
+	bayrak.texture = bayrak_dokusu
 	bayrak.custom_minimum_size = Vector2(yukseklik * 4.0 / 3.0, yukseklik)
 	bayrak.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bayrak.stretch_mode = TextureRect.STRETCH_SCALE

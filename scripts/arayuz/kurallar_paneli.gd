@@ -1,115 +1,83 @@
 class_name KurallarPaneli
-extends PanelContainer
-## Özel kurallar paneli (TASARIM.md 5d, STIL.md): her kural bir kart (simge, ad, seçili seçeneğin
-## açıklaması ve dokundukça seçenekler arasında dönen düğme; kilitliyse "Mağazada gör"). Altta
-## başarım uyarısı, "Varsayılana dön" ve "Tamam". Oyun durumuna dokunmaz; seçimleri tutar.
+extends MenuSayfasi
+## Özel kurallar sayfası (TASARIM.md 5d): her kural bir satır (simge, ad, seçili seçeneğin açıklaması)
+## ve sağında seçenekleri yan yana; kilitliyse "Mağazada gör". Başlıkta başarım uyarısı, altta
+## "Varsayılana dön". Oyun durumuna dokunmaz; seçimleri tutar.
 
-signal kapat_basildi
 signal magaza_istendi
-## Seçimler değişti (yeni oyun panelindeki özet yazısı için).
+## Seçimler değişti (yeni oyun sayfasındaki özet yazısı için).
 signal degisti
 
-const GENISLIK: float = 1400.0
-const SECENEK_BOYUTU: Vector2 = Vector2(300.0, 104.0)
-const ALT_DUGME_BOYUTU: Vector2 = Vector2(360.0, 104.0)
-const SIMGE_BOYUTU: float = 56.0
+const SECENEK_BOYUTU: Vector2 = Vector2(180.0, 84.0)
 
 ## Kural id'si -> seçenek id'si (yalnızca varsayılandan farklılar; bkz. OzelKurallar.temizle).
 var secimler: Dictionary[String, String] = {}
-var _kartlar: VBoxContainer = null
+var _satirlar: VBoxContainer = null
+var _varsayilan: Button = null
 
 
-func _ready() -> void:
-	custom_minimum_size = Vector2(GENISLIK, 0.0)
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
-	var panel: BaslikliPanel = BaslikliPanel.new("Özel kurallar")
-	panel.isaret_ayarla(Simgeler.dugum("ayarlar", 44.0, ArayuzTemasi.VURGU))
-	add_child(panel)
-	var kapat: Button = Bilesenler.ikincil_dugme("", "kapat", Vector2(96.0, 96.0))
-	kapat.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	kapat.pressed.connect(func() -> void: kapat_basildi.emit())
-	panel.sag_alan.add_child(kapat)
-	panel.govde.add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_2)
-	panel.govde.add_child(Bilesenler.ikincil_yazi("Oyunun kurallarını değiştir. Oyun başlayınca kurallar değişmez."))
-	_kartlar = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
-	panel.govde.add_child(_kartlar)
-
-	var uyari: Label = Bilesenler.ikincil_yazi("Özel kurallarla başarım açılmaz.")
-	uyari.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
-	panel.govde.add_child(uyari)
-	var alt: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
-	alt.alignment = BoxContainer.ALIGNMENT_END
-	panel.govde.add_child(alt)
-	var varsayilan: Button = Bilesenler.ikincil_dugme("Varsayılana dön", "", ALT_DUGME_BOYUTU)
-	varsayilan.pressed.connect(func() -> void:
-		secimler = {}
-		yenile()
-		degisti.emit())
-	alt.add_child(varsayilan)
-	var tamam: Button = Bilesenler.birincil_dugme("Tamam", "", ALT_DUGME_BOYUTU)
-	tamam.pressed.connect(func() -> void: kapat_basildi.emit())
-	alt.add_child(tamam)
+func _init() -> void:
+	super("Özel kurallar")
+	sag_alan.add_child(Bilesenler.rozet("Özel kurallarla başarım açılmaz.", ArayuzTemasi.VURGU))
+	govde.add_child(Bilesenler.aciklama("Oyunun kurallarını değiştir. Oyun başlayınca kurallar değişmez."))
+	_satirlar = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
+	govde.add_child(_satirlar)
+	_varsayilan = Bilesenler.ikincil_dugme("Varsayılana dön", "bastan", Vector2(340.0, 96.0))
+	_varsayilan.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_varsayilan.pressed.connect(func() -> void: _degistir({}))
+	govde.add_child(_varsayilan)
 	yenile()
 
 
-## Kartları baştan kurar (seçim ya da kilit değişince).
+## Satırları baştan kurar (seçim ya da kilit değişince).
 func yenile() -> void:
-	if _kartlar == null:
-		return
-	for cocuk: Node in _kartlar.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_satirlar)
 	for t: Dictionary in OzelKurallar.tanimlar():
-		_kartlar.add_child(_kart(t))
+		_satirlar.add_child(_satir(t))
+	_varsayilan.disabled = secimler.is_empty()
 
 
-## Kaç kural varsayılandan farklı (yeni oyun panelindeki yazı için).
-func degisik_sayisi() -> int:
-	return secimler.size()
+## Seçili kurallardan şu an açık olanlar (deneme sıfırlanınca kilitlenen kural düşer).
+func acik_secimler() -> Dictionary[String, String]:
+	var sonuc: Dictionary[String, String] = {}
+	for id: String in secimler:
+		if Magaza.acik_mi("kural", id):
+			sonuc[id] = secimler[id]
+	return sonuc
 
 
-func _kart(t: Dictionary) -> PanelContainer:
+func _satir(t: Dictionary) -> AyarSatiri:
 	var id: String = t["id"]
-	var kart: PanelContainer = Bilesenler.kart()
-	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
-	kart.add_child(sira)
-	var simge: TextureRect = Simgeler.dugum(str(t["simge"]), SIMGE_BOYUTU, ArayuzTemasi.VURGU)
-	simge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(simge)
-	var yazilar: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
-	yazilar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	yazilar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(yazilar)
-	yazilar.add_child(Bilesenler.baslik(str(t["ad"]), ArayuzTemasi.YAZI_ALT_BASLIK))
 	var secili: Dictionary = OzelKurallar.secenek(id, secimler.get(id, ""))
-	var aciklama: Label = Bilesenler.ikincil_yazi(str(secili.get("aciklama", "")))
-	aciklama.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	yazilar.add_child(aciklama)
-
-	var dugme: Button
+	var denetim: Control = null
 	if Magaza.acik_mi("kural", id):
-		var degismis: bool = secimler.has(id)
-		dugme = Bilesenler.birincil_dugme(str(secili.get("ad", "")), "", SECENEK_BOYUTU) if degismis \
-				else Bilesenler.ikincil_dugme(str(secili.get("ad", "")), "", SECENEK_BOYUTU)
-		dugme.pressed.connect(func() -> void: _sonrakine_gec(t))
+		denetim = _secenekler(t, str(secili.get("id", "")))
 	else:
-		dugme = Bilesenler.ikincil_dugme("Mağazada gör", "magaza", SECENEK_BOYUTU)
-		dugme.pressed.connect(func() -> void: magaza_istendi.emit())
-	dugme.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	sira.add_child(dugme)
-	return kart
+		var magaza: Button = Bilesenler.ikincil_dugme("Mağazada gör", "kilit", Vector2(300.0, 84.0))
+		magaza.add_theme_constant_override("icon_max_width", 28)
+		magaza.pressed.connect(func() -> void: magaza_istendi.emit())
+		denetim = magaza
+	var satir: AyarSatiri = AyarSatiri.new(str(t["simge"]), str(t["ad"]), str(secili.get("aciklama", "")), denetim)
+	ArayuzTemasi.yazi_ayarla(satir.aciklama, ArayuzTemasi.YAZI_KUCUK)
+	return satir
 
 
-## Kuralı bir sonraki seçeneğe geçirir (sondaysa başa döner).
-func _sonrakine_gec(t: Dictionary) -> void:
+func _secenekler(t: Dictionary, secili_id: String) -> SekmeGrubu:
 	var id: String = t["id"]
 	var secenekler: Array = t["secenekler"]
-	var simdiki: String = str(OzelKurallar.secenek(id, secimler.get(id, "")).get("id", ""))
-	var sira: int = 0
+	var grup: SekmeGrubu = SekmeGrubu.new()
 	for i: int in secenekler.size():
-		if (secenekler[i] as Dictionary)["id"] == simdiki:
-			sira = i
-	var yeni: Dictionary = secimler.duplicate()
-	yeni[id] = str((secenekler[(sira + 1) % secenekler.size()] as Dictionary)["id"])
+		grup.ekle(str((secenekler[i] as Dictionary)["ad"]), "", SECENEK_BOYUTU)
+		if (secenekler[i] as Dictionary)["id"] == secili_id:
+			grup.sec(i)
+	grup.secildi.connect(func(sira: int) -> void:
+		var yeni: Dictionary = secimler.duplicate()
+		yeni[id] = str((secenekler[sira] as Dictionary)["id"])
+		_degistir(yeni))
+	return grup
+
+
+func _degistir(yeni: Dictionary) -> void:
 	secimler = OzelKurallar.temizle(yeni)
 	yenile()
 	degisti.emit()

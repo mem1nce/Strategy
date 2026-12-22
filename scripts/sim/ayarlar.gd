@@ -19,6 +19,9 @@ static var muzik_acik: bool = true
 ## true ise "Grafik: Düşük": harita dalgasız, kâğıt dokusuz ve kabartmasız çizilir (zayıf
 ## telefonlarda kare hızı için).
 static var grafik_dusuk: bool = false
+## Saniyedeki en çok kare (0: ekranın izin verdiği kadar). Strateji oyununda 60 akıcıdır; 30 pili korur.
+static var kare_hizi: int = 60
+const KARE_HIZLARI: Array[int] = [30, 60, 0]
 ## Oyun içi rehberin şu anki adımı (0'dan başlar); -1 ise rehber bitti ya da kapatıldı (bkz. Rehber).
 static var rehber_adimi: int = 0
 ## Seçili harita teması (data/map_themes.json id'si; bkz. HaritaPaleti).
@@ -50,6 +53,7 @@ static func kaydet() -> void:
 		"sessiz": sessiz,
 		"muzik_acik": muzik_acik,
 		"grafik_dusuk": grafik_dusuk,
+		"kare_hizi": kare_hizi,
 		"rehber_adimi": rehber_adimi,
 		"harita_temasi": harita_temasi,
 		"ses_paketi": ses_paketi,
@@ -69,6 +73,7 @@ static func yukle() -> void:
 	sessiz = false
 	muzik_acik = true
 	grafik_dusuk = false
+	kare_hizi = 60
 	rehber_adimi = 0
 	harita_temasi = "standart"
 	ses_paketi = "standart"
@@ -89,6 +94,9 @@ static func yukle() -> void:
 	sessiz = bool(sozluk.get("sessiz", false))
 	muzik_acik = bool(sozluk.get("muzik_acik", true))
 	grafik_dusuk = bool(sozluk.get("grafik_dusuk", false))
+	kare_hizi = int(sozluk.get("kare_hizi", 60))
+	if not KARE_HIZLARI.has(kare_hizi):
+		kare_hizi = 60
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
 	harita_temasi = str(sozluk.get("harita_temasi", "standart"))
 	ses_paketi = str(sozluk.get("ses_paketi", "standart"))

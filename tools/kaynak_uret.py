@@ -31,7 +31,6 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "tools"))
 import dunya_donustur as donustur  # noqa: E402
 
-BOLGELER = KOK / "data" / "regions.json"
 CIKTI = KOK / "data" / "resources.json"
 AZAMI_HAVZA_UZAKLIGI = 120.0
 
@@ -123,8 +122,7 @@ MADEN_HAVZALARI = {
 
 
 def bolgeleri_oku():
-    with open(BOLGELER, encoding="utf-8") as dosya:
-        veri = json.load(dosya)["bolgeler"]
+    veri = donustur.bolge_verisini_oku()["bolgeler"]
     sonuc = {}
     for b in veri:
         ulke = b["id"].split("_")[0]

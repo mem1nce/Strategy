@@ -12,11 +12,9 @@ var _kalan: Label = null
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var kutu: StyleBoxFlat = ArayuzTemasi.kutu(ArayuzTemasi.YUZEY, ArayuzTemasi.KOSE_HAP, ArayuzTemasi.BOSLUK_1)
+	var kutu: StyleBoxFlat = ArayuzTemasi.panel_kutusu(ArayuzTemasi.BOSLUK_1 + 4, ArayuzTemasi.KOSE_HAP)
 	kutu.content_margin_left = ArayuzTemasi.BOSLUK_3
 	kutu.content_margin_right = ArayuzTemasi.BOSLUK_3
-	kutu.border_color = ArayuzTemasi.KENAR
-	kutu.set_border_width_all(1)
 	add_theme_stylebox_override("panel", kutu)
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -24,7 +22,7 @@ func _ready() -> void:
 	_yildizlar = HBoxContainer.new()
 	_yildizlar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	sira.add_child(_yildizlar)
-	_hedef = Label.new()
+	_hedef = Bilesenler.deger_yazisi()
 	sira.add_child(_hedef)
 	var tarih: TextureRect = Simgeler.dugum("tarih", YILDIZ_BOYUTU)
 	tarih.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -40,19 +38,14 @@ func goster(ozet: Dictionary) -> void:
 	if ozet.is_empty():
 		hide()
 		return
-	for cocuk: Node in _yildizlar.get_children():
-		cocuk.queue_free()
-	var yildizlar: HBoxContainer = MucadelePaneli.yildiz_sirasi(int(ozet["yildiz"]), YILDIZ_BOYUTU)
-	yildizlar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_yildizlar.add_child(yildizlar)
-	for yildiz: Node in yildizlar.get_children():
-		(yildiz as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Bilesenler.bosalt(_yildizlar)
+	_yildizlar.add_child(Bilesenler.yildizlar(int(ozet["yildiz"]), YILDIZ_BOYUTU))
 	_hedef.text = hedef_metni(ozet)
 	var savasa: int = int(ozet.get("savasa_kalan_gun", 0))
 	if savasa > 0:
-		_hedef.text = Dil.m("Savaşa %d gün") % savasa
+		_hedef.text = Dil.adet("Savaşa %d gün", savasa)
 	_hedef.add_theme_color_override("font_color", ArayuzTemasi.TEHLIKE if savasa > 0 else ArayuzTemasi.YAZI)
-	_kalan.text = Dil.m("Bitti") if bool(ozet["bitti"]) else Dil.m("%d gün") % int(ozet["kalan_gun"])
+	_kalan.text = Dil.m("Bitti") if bool(ozet["bitti"]) else Dil.adet("%d gün", int(ozet["kalan_gun"]))
 	show()
 
 

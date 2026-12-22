@@ -1,15 +1,16 @@
 class_name HaritaModuSecici
-extends VBoxContainer
-## Haritanın sol kenarındaki mod düğmeleri (Siyasi / Diplomasi / Ekonomi / Ticaret) ve seçili modun
-## küçük açıklama kartı. Modu yalnızca bildirir; haritayı main.gd boyar
-## (HaritaGorunumu.modu_ayarla).
+extends HBoxContainer
+## Haritanın sol kenarındaki mod düğmeleri (Siyasi / Diplomasi / Ekonomi / Ticaret), altında Haberler
+## düğmesi ve sağında, siyasi dışındaki modlarda renklerin anlamını yazan küçük açıklama kartı. Modu
+## yalnızca bildirir; haritayı main.gd boyar (HaritaGorunumu.modu_ayarla).
 
 signal mod_secildi(mod: HaritaPaleti.Mod)
 
-const DUGME_BOYUTU: Vector2 = Vector2(96.0, 96.0)
+const DUGME_BOYUTU: Vector2 = Vector2(92.0, 96.0)
 const RENK_KUTUSU_BOYUTU: Vector2 = Vector2(22.0, 22.0)
 const MERDIVEN_BOYUTU: Vector2 = Vector2(150.0, 16.0)
 
+var _sutun: VBoxContainer = null
 var _sekmeler: SekmeGrubu = null
 var _aciklama: PanelContainer = null
 var _aciklama_icerigi: VBoxContainer = null
@@ -17,27 +18,31 @@ var _aciklama_icerigi: VBoxContainer = null
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_1)
+	add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_1 + 4)
+	_sutun = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1 + 4)
+	_sutun.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_sutun)
 	_sekmeler = SekmeGrubu.new(true)
 	_sekmeler.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	add_child(_sekmeler)
+	_sutun.add_child(_sekmeler)
 	for simge: String in ["siyasi", "diplomasi", "ekonomi", "ticaret"]:
 		_sekmeler.ekle("", simge, DUGME_BOYUTU)
 	_sekmeler.secildi.connect(_secildi)
 
-	_aciklama = Bilesenler.kart()
-	_aciklama.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_aciklama = PanelContainer.new()
+	_aciklama.add_theme_stylebox_override("panel", ArayuzTemasi.panel_kutusu(ArayuzTemasi.BOSLUK_2, ArayuzTemasi.KOSE))
+	_aciklama.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_aciklama.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Gecis.belirmeyi_bagla(_aciklama, Gecis.Hareket.SOLDAN)
 	_aciklama.hide()
 	add_child(_aciklama)
 	_aciklama_icerigi = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
 	_aciklama.add_child(_aciklama_icerigi)
 
 
-## Mod düğmeleri ile açıklama kartı arasına bir düğüm koyar (ör. Haberler düğmesi).
-func araya_ekle(dugum: Control) -> void:
-	add_child(dugum)
-	move_child(dugum, 1)
+## Mod düğmelerinin altına bir düğüm koyar (Haberler düğmesi).
+func alta_ekle(dugum: Control) -> void:
+	_sutun.add_child(dugum)
 
 
 func _secildi(sira: int) -> void:
@@ -48,19 +53,18 @@ func _secildi(sira: int) -> void:
 
 ## Siyasi modda açıklama gizlidir (renkler ülkelerindir); öbür modlarda renklerin anlamı yazılır.
 func _aciklamayi_kur(mod: HaritaPaleti.Mod) -> void:
-	for cocuk: Node in _aciklama_icerigi.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_aciklama_icerigi)
 	_aciklama.visible = mod != HaritaPaleti.Mod.SIYASI
 	match mod:
 		HaritaPaleti.Mod.DIPLOMASI:
-			_aciklama_icerigi.add_child(Bilesenler.baslik("Diplomasi", ArayuzTemasi.YAZI_KUCUK))
+			_aciklama_icerigi.add_child(Bilesenler.bolum_basligi("Diplomasi"))
 			_renk_satiri_ekle(HaritaPaleti.BEN_RENGI, "Sen")
 			_renk_satiri_ekle(HaritaPaleti.MUTTEFIK_RENGI, "Müttefik")
 			_renk_satiri_ekle(HaritaPaleti.PAKT_RENGI, "Saldırmazlık paktı")
 			_renk_satiri_ekle(HaritaPaleti.DUSMAN_RENGI, "Savaştığın")
 			_renk_satiri_ekle(HaritaPaleti.TARAFSIZ_RENGI, "Tarafsız")
 		HaritaPaleti.Mod.EKONOMI:
-			_aciklama_icerigi.add_child(Bilesenler.baslik("Sanayi", ArayuzTemasi.YAZI_KUCUK))
+			_aciklama_icerigi.add_child(Bilesenler.bolum_basligi("Sanayi"))
 			var merdiven: TextureRect = TextureRect.new()
 			merdiven.texture = _merdiven_dokusu()
 			merdiven.custom_minimum_size = MERDIVEN_BOYUTU
@@ -74,7 +78,7 @@ func _aciklamayi_kur(mod: HaritaPaleti.Mod) -> void:
 			uclar.add_child(Bilesenler.ikincil_yazi("Çok"))
 			_aciklama_icerigi.add_child(uclar)
 		HaritaPaleti.Mod.TICARET:
-			_aciklama_icerigi.add_child(Bilesenler.baslik("Ticaret", ArayuzTemasi.YAZI_KUCUK))
+			_aciklama_icerigi.add_child(Bilesenler.bolum_basligi("Ticaret"))
 			_renk_satiri_ekle(TicaretKatmani.OYUNCU_ROTA_RENGI, "Senin rotaların")
 			_renk_satiri_ekle(Color(TicaretKatmani.DIGER_ROTA_RENGI, 0.6), "Diğer rotalar")
 			_simge_satiri_ekle("liman", TicaretKatmani.LIMAN_RENGI, "Liman (seviye)")

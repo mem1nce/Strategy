@@ -18,10 +18,13 @@ signal ulke_teslim_oldu(ulke_id: String, galip_id: String)
 ## İki ülke barış yaptığında yayılır.
 signal baris_yapildi(ulke_a: String, ulke_b: String)
 ## Bir bölgede isyan çıktı, bastırıldı ya da isyan bölgeyi kopardı (harita ve paneller yenilenir).
+@warning_ignore("unused_signal")
 signal isyan_degisti
 ## Bir bölgede yeni isyan çıktı (ses için; bkz. Istikrar).
+@warning_ignore("unused_signal")
 signal isyan_basladi(bolge_id: String)
 ## Oyuncunun bir görevi tamamlandı (ses için; bkz. Gorevler).
+@warning_ignore("unused_signal")
 signal gorev_tamamlandi
 ## Oyuncuya yeni bir karar olayı çıktı (bkz. Kararlar.bekleyen).
 signal karar_geldi
@@ -60,16 +63,21 @@ signal gorunurluk_degisti
 ## Ticaret anlaşmaları ya da ambargolar değişince yayılır (bkz. Ticaret).
 signal ticaret_degisti
 ## Bir yapay zekâ ülkesi oyuncuya ticaret anlaşması teklif edince yayılır.
+@warning_ignore("unused_signal")
 signal ticaret_teklifi_geldi(kimden: String)
 ## Pakt ya da ittifak kuruldu, bozuldu ya da süresi doldu (bkz. Diplomasi).
+@warning_ignore("unused_signal")
 signal diplomasi_degisti
 ## Filolar kuruldu, yürüdü, vardı, çarpıştı ya da battı (bkz. Donanma).
 signal filolar_degisti
 ## Bir kıyının açığında yeni bir deniz muharebesi başladı.
+@warning_ignore("unused_signal")
 signal deniz_muharebesi_basladi(bolge_id: String)
 ## Yapay zekâ oyuncuya pakt ya da ittifak teklif etti (`tur`: Diplomasi.PAKT / ITTIFAK).
+@warning_ignore("unused_signal")
 signal diplomasi_teklifi_geldi(kimden: String, tur: String)
 ## Dünya haberlerine yeni bir haber eklendi (bkz. Haberler).
+@warning_ignore("unused_signal")
 signal haber_eklendi(haber: Dictionary)
 ## Teslim olan bir ülkenin savaşları düştü (barış yapılmadan biten savaşlar).
 signal savaslar_dustu
@@ -479,11 +487,11 @@ func _yabanci_topraktakileri_isle(su_anki_saat: int) -> void:
 
 
 func _en_yakin_kendi_bolgesi(ulke_id: String, bolge_id: String) -> String:
-	var konum: Vector2 = dunya.bolgeler[bolge_id].etiket
+	var konum: Vector2 = dunya.bolgeler[bolge_id].konum
 	var secilen: String = ""
 	var en_yakin: float = INF
 	for bolge: Bolge in dunya.ulkenin_bolgeleri(ulke_id):
-		var uzaklik: float = konum.distance_squared_to(bolge.etiket)
+		var uzaklik: float = konum.distance_squared_to(bolge.konum)
 		if uzaklik < en_yakin:
 			en_yakin = uzaklik
 			secilen = bolge.id
@@ -542,6 +550,7 @@ func yariya_ayir(stok: Array[Birlik]) -> Array[Birlik]:
 		_saat_dizini_saati = -1
 		birlikler_degisti.emit()
 		return [yeni]
+	@warning_ignore("integer_division")
 	return stok.slice(0, stok.size() / 2)
 
 
@@ -2009,7 +2018,7 @@ func _cepheye_topla(ulke: Ulke, yiginlar: Dictionary[String, Array], kullanilan:
 		var en_iyi: String = ""
 		var en_iyi_puan: float = 0.0
 		for cephe_id: String in ihtiyac:
-			var uzaklik: float = kaynak.etiket.distance_to(dunya.bolgeler[cephe_id].etiket)
+			var uzaklik: float = kaynak.konum.distance_to(dunya.bolgeler[cephe_id].konum)
 			var puan: float = ihtiyac[cephe_id] / (1.0 + uzaklik / _yz_toplanma_mesafe_olcegi)
 			if puan > en_iyi_puan:
 				en_iyi_puan = puan

@@ -27,7 +27,7 @@ var _sonraki: int = 0
 static func kur(dunya: Dunya, veri: Dictionary, kara_carpani: float, buz_carpani: float = 8.0) -> RotaAgi:
 	var ag: RotaAgi = RotaAgi.new()
 	for bolge: Bolge in dunya.bolge_listesi:
-		var d: int = ag._dugum_ekle(bolge.etiket, kara_carpani, {"bolge": bolge.id, "tur": "kara"})
+		var d: int = ag._dugum_ekle(bolge.konum, kara_carpani, {"bolge": bolge.id, "tur": "kara"})
 		ag._kara[bolge.id] = d
 		ag.set_point_disabled(d, true)
 	var havzalar: Dictionary = veri.get("bolge_havzalari", {})
@@ -40,7 +40,7 @@ static func kur(dunya: Dunya, veri: Dictionary, kara_carpani: float, buz_carpani
 		if bolge == null:
 			continue
 		for havza: String in (havzalar[bolge_id] as Array):
-			var d: int = ag._dugum_ekle(bolge.etiket, buz_carpani if buzlu.has(bolge_id) else 1.0,
+			var d: int = ag._dugum_ekle(bolge.konum, buz_carpani if buzlu.has(bolge_id) else 1.0,
 					{"bolge": bolge_id, "tur": "deniz"})
 			ag._deniz[_anahtar(bolge_id, havza)] = d
 			if not ag._bolge_deniz.has(bolge_id):

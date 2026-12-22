@@ -20,8 +20,8 @@ var suren: Dictionary = {}
 func _init() -> void:
 	var veri: Dictionary = VeriOkuyucu.sozluk_oku(VERI_DOSYASI)
 	yillik_olay_sayisi = float(veri.get("yillik_olay_sayisi", yillik_olay_sayisi))
-	for tanim: Dictionary in (veri.get("olaylar", []) as Array):
-		tanimlar.append(tanim)
+	for t: Dictionary in (veri.get("olaylar", []) as Array):
+		tanimlar.append(t)
 
 
 func tanim(olay_id: String) -> Dictionary:

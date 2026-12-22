@@ -83,7 +83,7 @@ func _calistir() -> void:
 		"yazi":
 			await _yazi(ana, menu)
 		"gunluk":
-			await _gunluk(ana, menu)
+			await _gunluk(menu)
 	Magaza.sahip_olunanlar = {}
 	Ayarlar.yazi_buyuk = false
 	Ayarlar.kaydet()
@@ -94,33 +94,29 @@ func _kurallar(menu: AnaMenu) -> void:
 	menu.call("_sahiplik_degisti")
 	menu.call("_yeni_oyun_basildi")
 	await _cek("k1_yeni_oyun")
-	(menu.get("_kurallar_dugmesi") as Button).pressed.emit()
+	menu.yeni_oyun.kurallar_satiri.basildi.emit()
 	await _cek("k2_kurallar_kilitli")
 	Magaza.sahip_olunanlar = {"ozel_kurallar": true}
 	menu.call("_sahiplik_degisti")
-	var panel: KurallarPaneli = menu.get("_kurallar")
+	var panel: KurallarPaneli = menu.kurallar
 	panel.secimler = {"ekonomi_hizi": "hizli", "baris": "yok"}
 	panel.yenile()
 	panel.degisti.emit()
 	await _cek("k3_kurallar_secili")
-	panel.kapat_basildi.emit()
+	menu.sayfa_kapat()
 	await _cek("k4_yeni_oyun_secili")
 
 
 ## Kıta seferleri 2 (TASARIM 5e): Güneydoğu Asya ve Okyanusya (kilitli), Akdeniz'de başlangıç, sefer
 ## dışı bölge ve 60 gün sonrası (yapay zekâ Türkiye'yi yönetir), İpek Yolu başlangıcı.
 func _bolgesel(ana: Node, menu: AnaMenu) -> void:
-	var sira: Callable = func(id: String) -> int:
-		return Sefer.tanimlar().map(func(t: Dictionary) -> String: return str(t["id"])).find(id) + 1
 	menu.call("_sahiplik_degisti")
 	menu.call("_yeni_oyun_basildi")
-	menu.set("_sefer_sirasi", sira.call("pasifik"))
-	menu.call("_senaryo_yazisini_yenile")
+	menu.yeni_oyun.seferi_sec("pasifik")
 	await _cek("r1_pasifik_kilitli")
 	Magaza.sahip_olunanlar = {"kita_seferleri_2": true}
 	menu.call("_sahiplik_degisti")
-	menu.set("_sefer_sirasi", sira.call("akdeniz"))
-	menu.call("_senaryo_yazisini_yenile")
+	menu.yeni_oyun.seferi_sec("akdeniz")
 	await _cek("r2_akdeniz_acik")
 	menu.set("_bekleyen_mucadele", "")
 	menu.call("_yeni_oyun_onaylandi")
@@ -291,9 +287,9 @@ func _istihbarat(ana: Node, menu: AnaMenu) -> void:
 
 ## Yazı boyutu (TASARIM 10h): "Büyük" yazıyla ayarlar, bölge/tümen paneli ve diplomasi paneli.
 func _yazi(ana: Node, menu: AnaMenu) -> void:
-	menu.call("_alt_paneli_ac", menu.get("_ayarlar_paneli"))
+	menu.sayfa_ac(menu.ayarlar)
 	await _cek("z1_ayarlar", 40)
-	menu.call("_alt_paneli_kapat", menu.get("_ayarlar_paneli"))
+	menu.sayfa_kapat()
 	menu.set("_bekleyen_mucadele", "")
 	menu.call("_yeni_oyun_onaylandi")
 	await _bekle(60)
@@ -317,10 +313,10 @@ func _yazi(ana: Node, menu: AnaMenu) -> void:
 
 
 ## Günün mücadelesi (TASARIM 5c-1): mücadeleler ekranının başında günlük kart, sonra oyundaki gösterge.
-func _gunluk(ana: Node, menu: AnaMenu) -> void:
-	menu.call("_alt_paneli_ac", menu.get("_mucadele_paneli"))
+func _gunluk(menu: AnaMenu) -> void:
+	menu.sayfa_ac(menu.mucadeleler)
 	await _cek("g1_mucadeleler", 40)
-	menu.call("_alt_paneli_kapat", menu.get("_mucadele_paneli"))
+	menu.sayfa_kapat()
 	menu.call("_mucadele_basla_basildi", Mucadele.bugunku_gunluk_id())
 	await _bekle(90)
 	await _cek("g2_gosterge", 40)
@@ -331,13 +327,10 @@ func _gunluk(ana: Node, menu: AnaMenu) -> void:
 func _senaryo(ana: Node, menu: AnaMenu) -> void:
 	menu.call("_sahiplik_degisti")
 	menu.call("_yeni_oyun_basildi")
-	var idler: Array = Senaryo.tanimlar().map(func(t: Dictionary) -> String: return str(t["id"]))
-	menu.set("_senaryo_sirasi", idler.find("devler"))
-	menu.call("_senaryo_yazisini_yenile")
+	menu.yeni_oyun.senaryoyu_sec("devler")
 	await _cek("s1_devler_kilitli")
 	Magaza.sahip_olunanlar = {"senaryo_paketi_2": true}
 	menu.call("_sahiplik_degisti")
-	menu.call("_senaryo_yazisini_yenile")
 	await _cek("s2_devler_acik")
 	menu.set("_bekleyen_mucadele", "")
 	menu.call("_yeni_oyun_onaylandi")
@@ -357,11 +350,9 @@ func _senaryo(ana: Node, menu: AnaMenu) -> void:
 func _sefer(ana: Node, menu: AnaMenu) -> void:
 	menu.call("_sahiplik_degisti")
 	menu.call("_yeni_oyun_basildi")
-	menu.set("_sefer_sirasi", 1)
-	menu.call("_senaryo_yazisini_yenile")
+	menu.yeni_oyun.seferi_sec("avrupa")
 	await _cek("s1_avrupa_kilitli")
-	menu.set("_sefer_sirasi", 5)
-	menu.call("_senaryo_yazisini_yenile")
+	menu.yeni_oyun.seferi_sec("guney_amerika")
 	await _cek("s2_guney_amerika")
 	menu.set("_bekleyen_mucadele", "")
 	menu.call("_yeni_oyun_onaylandi")
@@ -431,9 +422,9 @@ func _bayrak(ana: Node, menu: AnaMenu) -> void:
 	cubuk.call("_paneli_ac")
 	var panel: Node = cubuk.get("_panel")
 	await _cek("b1_kilitli")
-	panel.call("_sonraki_desen")
-	panel.call("_sonraki_desen")
-	await _cek("b2_kilitli_dongu")
+	# Kilitli desen seçilemez; ipucu öne çıkar.
+	panel.call("_desen_secildi", "yildiz")
+	await _cek("b2_kilitli_desen")
 	cubuk.call("_paneli_kapat")
 	Magaza.sahip_olunanlar = {"bayrak_atolyesi": true}
 	cubuk.call("_paneli_ac")
@@ -459,19 +450,19 @@ func _bayrak(ana: Node, menu: AnaMenu) -> void:
 ## Görünüm paketi (TASARIM 10e-3): mağaza kartı, ayarlarda ses paketi, Buzul ve Çöl temalarıyla harita.
 func _gorunum(ana: Node, menu: AnaMenu, urun: String, ses_paketi: String, temalar: Array[String], onek: String) -> void:
 	menu.call("_sahiplik_degisti")
-	menu.call("_magazayi_ac", null)
+	menu.sayfa_ac(menu.magaza)
 	var kaydirma: ScrollContainer = _ilk_kaydirma(menu)
 	if kaydirma != null:
 		await _bekle(10)
 		kaydirma.scroll_vertical = int(kaydirma.get_v_scroll_bar().max_value)
 	await _cek(onek + "1_magaza")
-	menu.call("_magazayi_kapat")
+	menu.sayfa_kapat()
 	Magaza.sahip_olunanlar = {urun: true}
 	Ayarlar.ses_paketi = ses_paketi
 	menu.call("_sahiplik_degisti")
-	menu.call("_alt_paneli_ac", menu.get("_ayarlar_paneli"))
+	menu.sayfa_ac(menu.ayarlar)
 	await _cek(onek + "2_ayarlar")
-	menu.call("_alt_paneli_kapat", menu.get("_ayarlar_paneli"))
+	menu.sayfa_kapat()
 	var muzik: Node = ana.get("_muzik")
 	print("müzik parçası: ", muzik.call("calan_parca"), " · ", SesPaketleri.yol("muzik", "menu.wav"))
 	menu.set("_bekleyen_mucadele", "")

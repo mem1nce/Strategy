@@ -54,8 +54,14 @@ var liman: int = 0
 var altyapi: int = 0
 ## Bölge, en az bir kıyı (deniz) sınırına değiyor mu?
 var kiyi: bool = false
-## Bölge adının ve işaretlerinin çizileceği nokta (en büyük çokgenin içinde).
+## Bölgenin kurallardaki yeri (data/regions.json): yol süreleri, menziller ve ticaret uzaklıkları
+## buna göre hesaplanır.
+var konum: Vector2 = Vector2.ZERO
+## Bölge adının ve işaretlerinin çizileceği nokta (en büyük çokgenin içinde). Neredeyse hep `konum`la
+## aynıdır; ayrıntılı kıyıda denize düşen birkaç bölgede biraz kayar (bkz. Geometri).
 var etiket: Vector2 = Vector2.ZERO
+## Dunya.bolge_listesi'ndeki sırası (haritanın renk dokusundaki yeri).
+var sira: int = -1
 ## Ortak sınır paylaşan bölgelerin id'leri (başka ülkelerinkiler dahil).
 var kara_komsulari: PackedStringArray = PackedStringArray()
 ## Arada dar bir su bulunan, kara komşusu olmayan bölgelerin id'leri.
@@ -94,16 +100,10 @@ static func sozlukten(veri: Dictionary) -> Bolge:
 	bolge.baskent = bool(veri.get("baskent", false))
 	bolge.nufus = int(veri.get("nufus", 0))
 	bolge.kiyi = bool(veri.get("kiyi", false))
-	bolge.etiket = Cokgen.noktaya_cevir(veri.get("etiket", []))
+	bolge.konum = Cokgen.noktaya_cevir(veri.get("etiket", []))
+	bolge.etiket = bolge.konum
 	bolge.kara_komsulari = _metin_listesi(veri.get("kara_komsulari", []))
 	bolge.deniz_gecisleri = _metin_listesi(veri.get("deniz_gecisleri", []))
-
-	var cokgen_listesi: Array = veri.get("cokgenler", [])
-	for nokta_listesi: Array in cokgen_listesi:
-		var cokgen: Cokgen = Cokgen.listeden(nokta_listesi, bolge.id)
-		if cokgen.noktalar.size() >= 3:
-			bolge.cokgenler.append(cokgen)
-			bolge.alan += cokgen.alan
 	return bolge
 
 

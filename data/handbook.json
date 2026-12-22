@@ -1,0 +1,295 @@
+{
+	"not": "Ana menüdeki \"Nasıl oynanır\" el kitabı (bkz. TASARIM.md 5). Her konu solda bir satır, maddeleri sağda kartlardır. {zafer}: kazanmak için gereken bölge oranı (Oyun.ZAFER_ORANI). Kural sayıları değişince buradaki sayılar da güncellenir.",
+	"konular": [
+		{
+			"id": "baslangic",
+			"simge": "oynat",
+			"baslik": "Başlangıç",
+			"maddeler": [
+				{
+					"baslik": "Amaç",
+					"metin": "Kıtandaki bölgelerin en az {zafer} kadarını ele geçir ya da ülkeni teslim olmaktan koru. Kazandıktan sonra da oynamayı sürdürebilirsin."
+				},
+				{
+					"baslik": "Ülkeni seç",
+					"metin": "Haritada bir bölgeye dokun, sonra \"Bu ülkeyle oyna\"ya bas. Her ülkenin küçük bir bonusu vardır; bölge panelinde yazar."
+				},
+				{
+					"baslik": "Zaman",
+					"metin": "Sağ üstteki düğme oyunu başlatır ve durdurur; 1×, 2× ve 3× hızı değiştirir. Oyun duruyorken de emir verebilirsin."
+				},
+				{
+					"baslik": "Bölgeler",
+					"metin": "Bir bölgeye dokununca altta bilgisi açılır: nüfusu, sanayisi, arazisi ve oradaki birlikler."
+				},
+				{
+					"baslik": "Harita modları",
+					"metin": "Sol kenardaki düğmeler haritayı değiştirir: siyasi, diplomasi, ekonomi ve ticaret. Ticaret modunda bir geçide dokununca bilgisi açılır."
+				},
+				{
+					"baslik": "Rehber",
+					"metin": "İlk oyununda ekranda adım adım bir rehber çıkar. Kapattıysan Ayarlar → Oyun bölümünden yeniden açabilirsin."
+				}
+			]
+		},
+		{
+			"id": "savas",
+			"simge": "savas",
+			"baslik": "Savaş ve barış",
+			"maddeler": [
+				{
+					"baslik": "Savaş ilanı",
+					"metin": "Kara ya da deniz komşunun bir bölgesine dokunup \"Savaş ilan et\"e bas. Müttefikleri varsa onlar da sana karşı savaşa girer."
+				},
+				{
+					"baslik": "Saldırı",
+					"metin": "Tümenlerinin olduğu bölgeye, sonra hedef bölgeye dokun. Orada düşman tümeni varsa muharebe başlar; yoksa bölge hemen senin olur."
+				},
+				{
+					"baslik": "Savunan üstündür",
+					"metin": "Savunan taraf %25 güçlü savaşır. Dağ buna %30, her tahkimat seviyesi %15 ekler."
+				},
+				{
+					"baslik": "Nehir ve deniz",
+					"metin": "Nehri geçerek saldıran tümen %20, denizden çıkan tümen %30 zayıf savaşır. Lojistik araştırması deniz cezasını azaltır."
+				},
+				{
+					"baslik": "İkmal",
+					"metin": "Kendi ya da müttefik toprağına komşu olmayan tümen her gün güç kaybeder, çölde iki katı. Düşman kıyısına çıktıysan oraya filonu getir."
+				},
+				{
+					"baslik": "Savaş sisi",
+					"metin": "Yalnızca kendi bölgelerini, tümenlerinin olduğu yerleri ve bunların komşularını görürsün. Karanlık bölgelerdeki düşman görünmez."
+				},
+				{
+					"baslik": "Barış",
+					"metin": "Barış panelinde tazminat ya da sınır bölgesi isteyebilir veya verebilirsin. Karşı tarafın kabul edip etmeyeceği önceden yazar."
+				},
+				{
+					"baslik": "Teslim",
+					"metin": "Başkenti düşen ve bölgelerinin yarısından fazlasını kaybeden ülke teslim olur. Kalan toprakları ve hazinesi başkentini alana geçer."
+				}
+			]
+		},
+		{
+			"id": "ordu",
+			"simge": "ordu",
+			"baslik": "Ordu",
+			"maddeler": [
+				{
+					"baslik": "Tümen kur",
+					"metin": "Kendi bölgende \"Tümen kur\"a bas. Her tümen para ve 10 bin asker ister. Ülkenin tek bir inşa sırası vardır; en çok 5 iş bekler."
+				},
+				{
+					"baslik": "Tümen türleri",
+					"metin": "Zırhlı piyadeyi, piyade topçuyu, topçu zırhlıyı yener (%50 fazla hasar). Zırhlı hızlı ama pahalı, piyade ucuz ama yavaştır."
+				},
+				{
+					"baslik": "İnsan gücü",
+					"metin": "Asker sayın nüfusuna bağlıdır ve yavaşça yenilenir. Kendi toprağında duran yıpranmış tümenler buradan takviye alır."
+				},
+				{
+					"baslik": "Tecrübe",
+					"metin": "Savaşan tümenler tecrübe kazanır: Acemi, Deneyimli, Usta, Seçkin. Seçkin tümen %20 fazla hasar verir."
+				},
+				{
+					"baslik": "Komutanlar",
+					"metin": "Tümen panelinden komutan ata ya da tut. Saldırgan, savunmacı, arazi ustası ya da lojistikçi olabilir; zafer kazandıkça yükselir."
+				},
+				{
+					"baslik": "Ordu YZ",
+					"metin": "Sağdaki \"Ordu YZ\" açıkken ülkeni yapay zekâ yönetir: inşa eder, araştırır, savaşır. İstediğin an geri alabilirsin."
+				}
+			]
+		},
+		{
+			"id": "deniz_hava",
+			"simge": "gemi",
+			"baslik": "Deniz ve hava",
+			"maddeler": [
+				{
+					"baslik": "Filo",
+					"metin": "Limanı olan kıyı bölgende \"Tümen kur\"dan Filo seç. Filo kartına, sonra bir kıyı bölgesine dokunarak onu gönder."
+				},
+				{
+					"baslik": "Abluka",
+					"metin": "Düşman kıyısında ondan güçlü filon varsa orası ablukadadır: oradan ne denizden asker ne de ticaret rotası geçebilir."
+				},
+				{
+					"baslik": "Hava kanatları",
+					"metin": "\"Tümen kur\"dan hava kanadı kur. Boştaki kanatlar kendi toprağındaki muharebelere kendiliğinden destek verir."
+				},
+				{
+					"baslik": "Hava görevi",
+					"metin": "Savaştığın ülkenin bölgesinde \"Hava görevi\"ne bas: kanat oradaki muharebede tümenlerine destek olur, muharebe yoksa bölgeyi bombalar."
+				}
+			]
+		},
+		{
+			"id": "ekonomi",
+			"simge": "ekonomi",
+			"baslik": "Ekonomi",
+			"maddeler": [
+				{
+					"baslik": "Bütçe",
+					"metin": "Sol üstteki ülke kartına dokun. Sanayi, ticaret, kaynak satışı ve geçiş ücretleri gelir; ordu bakımı, kaynak alımı ve faiz giderdir."
+				},
+				{
+					"baslik": "Ordu bakımı",
+					"metin": "Her tümen her gün para ister. Barışta kendi toprağındaki tümen daha az ister; gereksiz tümeni tümen panelinden terhis et."
+				},
+				{
+					"baslik": "Borç ve iflas",
+					"metin": "Hazine eksiye düşerse borçlanırsın. Borç 90 günlük gelirini geçerse iflas edersin: inşaat durur, tümenler güç kaybeder."
+				},
+				{
+					"baslik": "Fabrika",
+					"metin": "Kendi bölgende kurduğun fabrika gelirini kalıcı olarak artırır."
+				},
+				{
+					"baslik": "Petrol ve maden",
+					"metin": "Petrol sanayi ve zırhlılar, maden inşaat içindir. Fazlası kendiliğinden satılır, eksiği alınır; alınamazsa işler yavaşlar."
+				},
+				{
+					"baslik": "Yollar",
+					"metin": "Yol her seviyede yürüyüşü %15 hızlandırır (iki bölgede de olmalı) ve ikmali bir bölge öteye taşır."
+				}
+			]
+		},
+		{
+			"id": "ticaret",
+			"simge": "ticaret",
+			"baslik": "Ticaret",
+			"maddeler": [
+				{
+					"baslik": "Anlaşmalar",
+					"metin": "Sağdaki \"Ticaret\" düğmesinden anlaşma teklif et. Anlaşma iki tarafa da her gün gelir getirir."
+				},
+				{
+					"baslik": "Limanlar",
+					"metin": "Kıyı bölgende kurduğun liman, yapabileceğin anlaşma sayısını ve anlaşmaların değerini artırır."
+				},
+				{
+					"baslik": "Geçitler",
+					"metin": "İstanbul, Süveyş, Panama gibi geçitlerden geçen rotalar geçidi tutana ücret öder. Savaştığın ülkenin geçidinden ne ticaretin ne donanman geçebilir."
+				},
+				{
+					"baslik": "Ambargo",
+					"metin": "Ambargo o ülkeyle ticaretini bitirir ve geçitlerini ona kapatır. Savaş da ambargo sayılır."
+				}
+			]
+		},
+		{
+			"id": "diplomasi",
+			"simge": "ittifak",
+			"baslik": "Diplomasi",
+			"maddeler": [
+				{
+					"baslik": "Yakınlık",
+					"metin": "Ticaret, ortak düşman ve pakt yakınlığı artırır; ambargo ve yakın zamandaki savaş azaltır. Teklifin kabulü buna bağlıdır."
+				},
+				{
+					"baslik": "Saldırmazlık paktı",
+					"metin": "İki ülke bir yıl boyunca birbirine savaş açamaz."
+				},
+				{
+					"baslik": "İttifak",
+					"metin": "Müttefikine saldıran seninle de savaşa girer; sana saldırana da müttefiklerin girer. En çok iki müttefikin olabilir."
+				},
+				{
+					"baslik": "Kukla devlet",
+					"metin": "Barışta yeterince öndeysen karşı tarafı kuklan yapabilirsin: gelirinin %20'sini sana öder ve savaşta yanında olur. Güçlendikçe bağımsızlık ister."
+				},
+				{
+					"baslik": "Casus ağı",
+					"metin": "Diplomasi panelinden kurulur. 20 günde dolar ve o ülkenin bütün bölgelerini sana gösterir."
+				}
+			]
+		},
+		{
+			"id": "yonetim",
+			"simge": "siyasi",
+			"baslik": "Ülke yönetimi",
+			"maddeler": [
+				{
+					"baslik": "İstikrar",
+					"metin": "Savaş, borç ve kaybedilen toprak düşürür, barış yükseltir. İstikrar yüksekse gelirin de artar."
+				},
+				{
+					"baslik": "İsyan",
+					"metin": "Ele geçirdiğin bölgede tümenin yoksa isyan çıkabilir. Tümen gönderip bastırmazsan bölge eski ülkesine döner."
+				},
+				{
+					"baslik": "Politikalar",
+					"metin": "Bütçe panelindeki \"Politikalar\"dan askerlik ve ekonomi politikanı seç. Değiştirmek 100 hazineye mal olur; 30 gün yeniden değişmez."
+				},
+				{
+					"baslik": "Teknoloji",
+					"metin": "Sağdaki \"Teknoloji\" düğmesinden aynı anda bir araştırma seç: Sanayi geliri, Silah saldırıyı, Savunma dayanıklılığı, Lojistik hızı artırır."
+				},
+				{
+					"baslik": "Olaylar",
+					"metin": "Ara sıra ülkene iki seçenekli bir olay gelir. Oyun durur; her seçeneğin etkisi kartta yazar."
+				}
+			]
+		},
+		{
+			"id": "ilerleme",
+			"simge": "gorev",
+			"baslik": "Görevler ve haberler",
+			"maddeler": [
+				{
+					"baslik": "Görevler",
+					"metin": "Sağdaki \"Görevler\"de her zaman üç hedefin olur. Bitirince ödül alırsın, yerine yenisi gelir."
+				},
+				{
+					"baslik": "Başarımlar",
+					"metin": "Oyunlar arasında kalır; ana menüden bakabilirsin."
+				},
+				{
+					"baslik": "Haberler",
+					"metin": "Soldaki gazete düğmesi dünyada olan biteni listeler. Habere dokununca harita oraya gider."
+				},
+				{
+					"baslik": "Ülkem",
+					"metin": "Sıralama panelindeki \"Ülkem\", ülkenin oyun başından beri nasıl büyüdüğünü gösterir. \"Tekrarı izle\" oyunu haritada baştan oynatır."
+				},
+				{
+					"baslik": "Kayıt",
+					"metin": "Oyun her gün kendiliğinden kaydedilir. Ana menüde üç ayrı kayıt vardır; her birinde ayrı bir oyun sürdürebilirsin."
+				}
+			]
+		},
+		{
+			"id": "turler",
+			"simge": "dunya",
+			"baslik": "Oyun türleri",
+			"maddeler": [
+				{
+					"baslik": "Zorluk",
+					"metin": "Yalnızca senin gelirini, hazineni, tümenlerinin gücünü ve yapay zekânın sana ne kadar çabuk saldıracağını değiştirir."
+				},
+				{
+					"baslik": "Senaryolar",
+					"metin": "Krizle, silahlanma yarışıyla, savaşlarla ya da ittifaklarla dolu bir dünyada başla."
+				},
+				{
+					"baslik": "Kıta seferleri",
+					"metin": "Yalnızca bir kıtada ya da bölgede geçen daha kısa oyunlar; öteki ülkeler donar."
+				},
+				{
+					"baslik": "Mücadeleler",
+					"metin": "Belli bir ülkeyle, belli bir sürede hedefe ulaş ve en çok üç yıldız kazan. Her gün yeni bir günün mücadelesi vardır."
+				},
+				{
+					"baslik": "Özel kurallar",
+					"metin": "Ekonomi hızını, savaş sıklığını, eşit başlangıcı ve barışı değiştir. Özel kurallarla başarım açılmaz."
+				},
+				{
+					"baslik": "Kendi ülken",
+					"metin": "Ülkeni seçerken \"Haritayı düzenle\"ye bas: adını, rengini ve bayrağını seçip kendi ülkeni kur."
+				}
+			]
+		}
+	]
+}

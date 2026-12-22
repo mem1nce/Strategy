@@ -1,74 +1,62 @@
 class_name UstCubuk
-extends HBoxContainer
-## Üst çubuk (STIL.md): solda oyuncunun ülke kartı (bayrak, ad, simgeli kaynaklar, süren
-## inşa), ortada "Ülkeni seç" (seçim yapılana kadar), sağda tarih ve hız denetimi tek bir hapta,
-## onun yanında "Ordu YZ", "Sıralama", "Teknoloji" ve "Ticaret" araç düğmeleri.
-## Zaman yöneticisini (Zaman) okur ve düğmelerle ona emir verir.
+extends VBoxContainer
+## Üst çubuk (STIL.md): solda oyuncunun ülkesi ve kaynakları (dokununca Bütçe açılır), sağda tarih ve
+## hız denetimi. Ülke seçilene kadar solda "Ülkeni seç" yazar, saat gizlidir. Altında, süren inşa için
+## küçük bir gösterge belirir. Zaman yöneticisini (Zaman) okur ve düğmelerle ona emir verir.
 
-## "Ordu YZ" açılıp kapandığında yayılır.
-signal yz_yonetimi_degisti(acik: bool)
-## "Sıralama" düğmesi açılıp kapandığında yayılır.
-signal siralama_degisti(acik: bool)
-signal gorevler_degisti(acik: bool)
-## "Teknoloji" düğmesi açılıp kapandığında yayılır.
-signal teknoloji_degisti(acik: bool)
-## "Ticaret" düğmesi açılıp kapandığında yayılır.
-signal ticaret_degisti(acik: bool)
 ## Ülke kartına (hazine ve kaynaklar) dokunulunca yayılır: Bütçe paneli açılır.
 signal butce_istendi
 ## "Ülkeni seç"in yanındaki "Haritayı düzenle" düğmesine basıldı (TASARIM 5f).
 signal duzenle_istendi
 
-const ULKE_KARTI_GENISLIGI: float = 520.0
-const BAYRAK_YUKSEKLIGI: float = 40.0
-const DURDUR_DUGMESI_BOYUTU: Vector2 = Vector2(96.0, 96.0)
-const ARAC_DUGMESI_BOYUTU: Vector2 = Vector2(100.0, 104.0)
-const HIZ_DUGMESI_BOYUTU: Vector2 = Vector2(96.0, 96.0)
-## Tarih değiştikçe hap genişleyip daralmasın.
-const TARIH_GENISLIGI: float = 250.0
-
-var _ulke_karti: PanelContainer = null
-var _bayrak_yeri: HBoxContainer = null
-var _ulke_adi: Label = null
-var _hazine: HBoxContainer = null
+const YUKSEKLIK: float = 96.0
+const BAYRAK_YUKSEKLIGI: float = 48.0
+const DENETIM_BOYUTU: Vector2 = Vector2(96.0, 72.0)
+## Tarih değiştikçe çubuk genişleyip daralmasın.
+const TARIH_GENISLIGI: float = 168.0
+## Uzun ülke adı bundan sonra "…" ile kesilir (kaynaklar ekrandan taşmasın).
+const AZAMI_AD_GENISLIGI: float = 250.0
 ## Hazine sayma animasyonu (bkz. _hazineyi_goster).
 const SAYMA_SURESI: float = 0.4
 const BUYUK_DEGISIM: float = 50.0
 const BUYUK_DEGISIM_ORANI: float = 0.1
+
+var _ulke_karti: PanelContainer = null
+var _bayrak_yeri: HBoxContainer = null
+var _ulke_adi: Label = null
+## "15 bölge · 5 tümen"
+var _ulke_alti: Label = null
+## Kaynak göstergeleri: ad -> [değer Label, etiket Label].
+var _gostergeler: Dictionary[String, Array] = {}
 var _gosterilen_hazine: float = NAN
 var _hedef_hazine: float = 0.0
 var _sayma: Tween = null
 var _vurgu_rengi: Color = Color(0.0, 0.0, 0.0, 0.0)
-var _gelir: HBoxContainer = null
-var _tumen: HBoxContainer = null
-var _bolge: HBoxContainer = null
-var _petrol: HBoxContainer = null
-var _maden: HBoxContainer = null
-var _istikrar: HBoxContainer = null
-var _insan_gucu: HBoxContainer = null
-var _uretim: HBoxContainer = null
-var _secim_yazisi: PanelContainer = null
-## "Ülkeni seç" yazısı ve "Haritayı düzenle" düğmesi birlikte; ülke seçilince (mücadelede hemen) gizlenir.
+## Süren inşa göstergesi (bkz. uretimi_goster).
+var _uretim: PanelContainer = null
+var _uretim_simgesi: TextureRect = null
+var _uretim_yazisi: Label = null
+var _uretim_sirasi: Label = null
+## "Ülkeni seç" yazısı ve "Haritayı düzenle" düğmesi; ülke seçilince (mücadelede hemen) gizlenir.
 var _secim_sirasi: HBoxContainer = null
-var _duzenle: Button = null
+var _zaman_hapi: PanelContainer = null
 var _tarih: Label = null
+var _saat: Label = null
 var _durdur: Button = null
 var _hiz_dugmeleri: Array[Button] = []
-var _araclar: HBoxContainer = null
-var _yz_yonetimi: Button = null
-var _siralama: Button = null
-var _gorevler: Button = null
-var _teknoloji: Button = null
-var _ticaret: Button = null
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_1)
-	_ulke_kartini_kur()
-	_secim_yazisini_kur()
-	_zaman_hapini_kur()
-	_araclari_kur()
+	add_theme_constant_override("separation", ArayuzTemasi.BOSLUK_1 + 4)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(sira)
+	_ulke_kartini_kur(sira)
+	_secim_yazisini_kur(sira)
+	sira.add_child(Bilesenler.esnek_bosluk())
+	_zaman_hapini_kur(sira)
+	_uretimi_kur()
 
 	Zaman.saat_gecti.connect(_saat_gecti)
 	Zaman.durum_degisti.connect(_yenile)
@@ -77,30 +65,32 @@ func _ready() -> void:
 
 ## Oyuncunun ülkesini üst çubuğa yazar ve "Ülkeni seç" yazısını kaldırır.
 func oyuncuyu_goster(ulke: Ulke) -> void:
-	for cocuk: Node in _bayrak_yeri.get_children():
-		cocuk.queue_free()
+	Bilesenler.bosalt(_bayrak_yeri)
 	_bayrak_yeri.add_child(Bayraklar.dugum(ulke, BAYRAK_YUKSEKLIGI))
 	_ulke_adi.text = ulke.ad
+	var genislik: float = _ulke_adi.get_theme_font("font").get_string_size(tr(ulke.ad), HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+			_ulke_adi.get_theme_font_size("font_size")).x
+	_ulke_adi.custom_minimum_size.x = minf(genislik + 2.0, AZAMI_AD_GENISLIGI)
 	_ulke_karti.show()
 	_secim_sirasi.hide()
-	_araclar.show()
 
+
+# --- Kaynaklar ---------------------------------------------------------------------
 
 ## Oyuncunun kaynaklarını yazar: hazine (eksiyse borç, kırmızı), günlük net, tümen ve bölge
 ## sayısı.
 func kaynaklari_goster(hazine: float, net: float, tumen: int, bolge: int) -> void:
 	_hazineyi_goster(hazine)
-	var net_yazisi: Label = _gelir.get_child(1)
+	var net_yazisi: Label = _gostergeler["hazine"][1]
 	net_yazisi.text = Dil.m("%s%s/gün") % ["+" if net >= 0.0 else "", Bicim.tutar(net)]
-	net_yazisi.add_theme_color_override("font_color", ArayuzTemasi.BASARI if net >= 0.0 else ArayuzTemasi.TEHLIKE)
-	(_tumen.get_child(1) as Label).text = str(tumen)
-	(_bolge.get_child(1) as Label).text = str(bolge)
+	net_yazisi.add_theme_color_override("font_color", ArayuzTemasi.BASARI if net >= 0.0 else ArayuzTemasi.TEHLIKE_YAZISI)
+	_ulke_alti.text = "%s · %s" % [Dil.adet("%d bölge", bolge), Dil.adet("%d tümen", tumen)]
 
 
 ## Hazine yeni değerine `SAYMA_SURESI` saniyede sayarak gelir; büyük değişimde yazı kısa bir an
 ## büyür ve artışta yeşil, azalışta kırmızı yanar (TASARIM 10d). Animasyonlar azaltılmışsa doğrudan yazar.
 func _hazineyi_goster(hazine: float) -> void:
-	var yazi: Label = _hazine.get_child(1)
+	var yazi: Label = _gostergeler["hazine"][0]
 	var eski: float = _gosterilen_hazine
 	_hedef_hazine = hazine
 	if _sayma != null:
@@ -112,11 +102,11 @@ func _hazineyi_goster(hazine: float) -> void:
 	_sayma = create_tween()
 	_sayma.tween_method(_hazine_yazisini_yaz, eski, hazine, SAYMA_SURESI)
 	if absf(hazine - eski) >= maxf(BUYUK_DEGISIM, absf(eski) * BUYUK_DEGISIM_ORANI):
-		yazi.pivot_offset = yazi.size * 0.5
 		_vurgu_rengi = ArayuzTemasi.BASARI if hazine > eski else ArayuzTemasi.TEHLIKE
+		yazi.offset_transform_enabled = true
 		var buyume: Tween = create_tween()
-		buyume.tween_property(yazi, "scale", Vector2.ONE * 1.18, 0.12)
-		buyume.tween_property(yazi, "scale", Vector2.ONE, 0.3)
+		buyume.tween_property(yazi, "offset_transform_scale", Vector2.ONE * 1.18, 0.12)
+		buyume.tween_property(yazi, "offset_transform_scale", Vector2.ONE, 0.3)
 		buyume.tween_callback(func() -> void:
 			_vurgu_rengi = Color(0.0, 0.0, 0.0, 0.0)
 			_hazine_yazisini_yaz(_hedef_hazine)).set_delay(0.4)
@@ -124,218 +114,256 @@ func _hazineyi_goster(hazine: float) -> void:
 
 func _hazine_yazisini_yaz(deger: float) -> void:
 	_gosterilen_hazine = deger
-	var yazi: Label = _hazine.get_child(1)
-	yazi.text = Bicim.tutar(deger)
 	var renk: Color = ArayuzTemasi.VURGU if deger >= 0.0 else ArayuzTemasi.TEHLIKE
 	if _vurgu_rengi.a > 0.0:
 		renk = _vurgu_rengi
-	yazi.add_theme_color_override("font_color", renk)
+	_gostergeyi_yaz("hazine", Bicim.tutar(deger), renk)
 
 
 ## Petrol ve maden dengesi (üretim − tüketim): artı yeşil, eksi kırmızı.
 func kaynak_dengesini_goster(petrol: float, maden: float) -> void:
-	for oge: Array in [[_petrol, petrol], [_maden, maden]]:
-		var yazi: Label = (oge[0] as HBoxContainer).get_child(1)
+	for oge: Array in [["petrol", petrol], ["maden", maden]]:
 		var deger: float = oge[1]
-		yazi.text = "%s%s" % ["+" if deger > 0.05 else "", Bicim.tutar(deger)]
-		var renk: Color = ArayuzTemasi.IKINCIL_YAZI
+		var renk: Color = ArayuzTemasi.YAZI
 		if deger > 0.05:
 			renk = ArayuzTemasi.BASARI
 		elif deger < -0.05:
 			renk = ArayuzTemasi.TEHLIKE
-		yazi.add_theme_color_override("font_color", renk)
+		_gostergeyi_yaz(oge[0], "%s%s" % ["+" if deger > 0.05 else "", Bicim.tutar(deger)], renk)
 
 
 ## Ülkenin istikrarı (0-100): `iyi` ve üstü yeşil, `kotu` altı kırmızı, arası altın.
 func istikrari_goster(deger: float, iyi: float, kotu: float) -> void:
-	var yazi: Label = _istikrar.get_child(1)
-	yazi.text = Dil.m("İstikrar %d") % roundi(deger)
 	var renk: Color = ArayuzTemasi.VURGU
 	if deger >= iyi:
 		renk = ArayuzTemasi.BASARI
 	elif deger < kotu:
 		renk = ArayuzTemasi.TEHLIKE
-	yazi.add_theme_color_override("font_color", renk)
+	_gostergeyi_yaz("istikrar", "%%%d" % roundi(deger) if not Dil.ingilizce_mi() else "%d%%" % roundi(deger), renk)
 
 
 ## Kullanılabilir asker (insan gücü havuzu); bir tümene yetmiyorsa kırmızı.
 func insan_gucunu_goster(havuz: float, tumen_insan: float) -> void:
-	var yazi: Label = _insan_gucu.get_child(1)
-	yazi.text = Bicim.kisa(havuz)
-	yazi.add_theme_color_override("font_color", ArayuzTemasi.YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
+	_gostergeyi_yaz("asker", Bicim.kisa(havuz), ArayuzTemasi.YAZI if havuz >= tumen_insan else ArayuzTemasi.TEHLIKE)
+
+
+func _gostergeyi_yaz(ad: String, metin: String, renk: Color) -> void:
+	var yazi: Label = _gostergeler[ad][0]
+	yazi.text = metin
+	yazi.add_theme_color_override("font_color", renk)
 
 
 ## Oyuncunun inşa kuyruğunun önündeki işi gösterir. `is_` null ise (kuyruk boş) gösterge
 ## kalkar. `kuyrukta_baska`, öndeki dahil kuyruktaki toplam iş sayısıdır.
 func uretimi_goster(is_: InsaIsi, kuyrukta_baska: int) -> void:
 	if is_ == null:
-		_uretim.hide()
+		Gecis.kapat(_uretim)
 		return
 	var tur_adi: String = "Fabrika"
+	var simge: String = "fabrika"
 	match is_.tur:
 		InsaIsi.Tur.TUMEN:
 			tur_adi = BirlikTurleri.ad(is_.birlik_turu)
+			simge = is_.birlik_turu
 		InsaIsi.Tur.TAHKIMAT:
 			tur_adi = "Tahkimat"
+			simge = "tahkimat"
 		InsaIsi.Tur.LIMAN:
 			tur_adi = "Liman"
+			simge = "liman"
 		InsaIsi.Tur.FILO:
 			tur_adi = "Filo"
+			simge = "gemi"
 		InsaIsi.Tur.KANAT:
 			tur_adi = "Hava kanadı"
+			simge = "ucak"
 		InsaIsi.Tur.ALTYAPI:
 			tur_adi = "Yol"
-	var metin: String = Dil.m("%s · %d sa") % [tur_adi, is_.kalan_saat]
-	if kuyrukta_baska > 1:
-		metin += Dil.m("  +%d sırada") % (kuyrukta_baska - 1)
-	(_uretim.get_child(1) as Label).text = metin
-	_uretim.show()
+			simge = "kamyon"
+	_uretim_simgesi.texture = Simgeler.doku(simge)
+	_uretim_yazisi.text = Dil.m("%s · %s") % [Dil.m(tur_adi), _kalan_sure(is_.kalan_saat)]
+	_uretim_sirasi.text = Dil.m("+%d sırada") % (kuyrukta_baska - 1)
+	_uretim_sirasi.visible = kuyrukta_baska > 1
+	if not _uretim.visible:
+		Gecis.ac(_uretim, Gecis.Hareket.USTTEN)
 
 
-func _ulke_kartini_kur() -> void:
+## 90 saat -> "4 gün", 14 saat -> "14 saat".
+static func _kalan_sure(saat: int) -> String:
+	return Dil.adet("%d saat", saat) if saat < 24 else Dil.adet("%d gün", ceili(saat / 24.0))
+
+
+# --- Kuruluş -----------------------------------------------------------------------
+
+func _ulke_kartini_kur(ust: Container) -> void:
 	_ulke_karti = PanelContainer.new()
-	_ulke_karti.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	_ulke_karti.custom_minimum_size = Vector2(ULKE_KARTI_GENISLIGI, 0.0)
-	add_child(_ulke_karti)
-	var dikey: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
-	_ulke_karti.add_child(dikey)
-
-	var baslik: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
-	dikey.add_child(baslik)
-	_bayrak_yeri = Bilesenler.sira(0)
-	baslik.add_child(_bayrak_yeri)
-	_ulke_adi = Bilesenler.baslik("", ArayuzTemasi.YAZI_ALT_BASLIK)
-	_ulke_adi.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	# Uzun ülke adları kartı genişletmesin, "…" ile kesilsin.
-	_ulke_adi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	baslik.add_child(_ulke_adi)
-
-	var kaynaklar: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
-	dikey.add_child(kaynaklar)
-	_hazine = Bilesenler.simgeli_deger("para", ArayuzTemasi.VURGU)
-	_gelir = Bilesenler.simgeli_deger("gelir", ArayuzTemasi.BASARI)
-	_tumen = Bilesenler.simgeli_deger("ordu")
-	_bolge = Bilesenler.simgeli_deger("alan")
-	for deger: HBoxContainer in [_hazine, _gelir, _tumen, _bolge]:
-		kaynaklar.add_child(deger)
-	var stratejik: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
-	dikey.add_child(stratejik)
-	_petrol = Bilesenler.simgeli_deger("petrol")
-	_maden = Bilesenler.simgeli_deger("maden")
-	stratejik.add_child(_petrol)
-	stratejik.add_child(_maden)
-	_istikrar = Bilesenler.simgeli_deger("siyasi")
-	stratejik.add_child(_istikrar)
-	_insan_gucu = Bilesenler.simgeli_deger("nufus")
-	stratejik.add_child(_insan_gucu)
-
-	_uretim = Bilesenler.simgeli_deger("uretim", ArayuzTemasi.IKINCIL_YAZI)
-	dikey.add_child(_uretim)
-	_uretim.hide()
+	_ulke_karti.theme_type_variation = ArayuzTemasi.CUBUK
+	_ulke_karti.custom_minimum_size.y = YUKSEKLIK
+	ust.add_child(_ulke_karti)
 	# Kartın tamamı görünmez bir düğmedir: dokununca Bütçe paneli açılır.
 	var dokunma: Button = Button.new()
-	dokunma.flat = true
+	dokunma.theme_type_variation = ArayuzTemasi.SADE_DUGME
 	dokunma.focus_mode = Control.FOCUS_NONE
 	dokunma.pressed.connect(func() -> void: butce_istendi.emit())
 	_ulke_karti.add_child(dokunma)
+	var bosluk: MarginContainer = MarginContainer.new()
+	bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bosluk.add_theme_constant_override("margin_left", ArayuzTemasi.BOSLUK_2)
+	bosluk.add_theme_constant_override("margin_right", ArayuzTemasi.BOSLUK_3)
+	_ulke_karti.add_child(bosluk)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_3)
+	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bosluk.add_child(sira)
+
+	var ulke: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	ulke.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sira.add_child(ulke)
+	_bayrak_yeri = Bilesenler.sira(0)
+	_bayrak_yeri.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ulke.add_child(_bayrak_yeri)
+	var yazilar: VBoxContainer = _iki_satir()
+	ulke.add_child(yazilar)
+	_ulke_adi = Bilesenler.baslik("", ArayuzTemasi.YAZI_GOVDE)
+	# Uzun ülke adları kartı genişletmesin, "…" ile kesilsin.
+	_ulke_adi.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	yazilar.add_child(_ulke_adi)
+	_ulke_alti = _alt_yazi("")
+	yazilar.add_child(_ulke_alti)
+
+	var ayrac: VSeparator = VSeparator.new()
+	ayrac.add_theme_constant_override("separation", 0)
+	ayrac.custom_minimum_size.y = 52.0
+	ayrac.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	ayrac.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sira.add_child(ayrac)
+	for bilgi: Array in [["hazine", "para", ""], ["petrol", "petrol", "Petrol"], ["maden", "maden", "Maden"],
+			["istikrar", "siyasi", "İstikrar"], ["asker", "nufus", "Asker"]]:
+		sira.add_child(_gosterge_kur(bilgi[0], bilgi[1], bilgi[2]))
 	_ulke_karti.hide()
 
 
-## Ortadaki boşluğu doldurur. Dokunuşu haritaya geçirir.
-func _secim_yazisini_kur() -> void:
-	var ortalayici: CenterContainer = CenterContainer.new()
-	ortalayici.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	ortalayici.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	ortalayici.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(ortalayici)
+## Simge ve yanında alt alta değer ile küçük etiket.
+func _gosterge_kur(ad: String, simge: String, etiket: String) -> HBoxContainer:
+	var sonuc: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1 + 2)
+	sonuc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sonuc.add_child(Simgeler.dugum(simge, 32.0, ArayuzTemasi.VURGU if ad == "hazine" else ArayuzTemasi.IKINCIL_YAZI))
+	var yazilar: VBoxContainer = _iki_satir()
+	sonuc.add_child(yazilar)
+	var deger: Label = Bilesenler.deger_yazisi("", 27)
+	yazilar.add_child(deger)
+	var alt: Label = _alt_yazi(etiket)
+	yazilar.add_child(alt)
+	_gostergeler[ad] = [deger, alt]
+	return sonuc
 
+
+static func _iki_satir() -> VBoxContainer:
+	var yazilar: VBoxContainer = Bilesenler.yigin(-4)
+	yazilar.alignment = BoxContainer.ALIGNMENT_CENTER
+	yazilar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return yazilar
+
+
+static func _alt_yazi(metin: String) -> Label:
+	var yazi: Label = Label.new()
+	yazi.text = metin
+	yazi.theme_type_variation = ArayuzTemasi.MINIK_YAZI_TURU
+	yazi.add_theme_color_override("font_color", ArayuzTemasi.IKINCIL_YAZI)
+	return yazi
+
+
+func _secim_yazisini_kur(ust: Container) -> void:
 	_secim_sirasi = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	_secim_sirasi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ortalayici.add_child(_secim_sirasi)
-	_secim_yazisi = PanelContainer.new()
-	_secim_yazisi.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_secim_yazisi.add_theme_stylebox_override("panel", _hap_kutusu())
-	_secim_sirasi.add_child(_secim_yazisi)
-	_duzenle = Bilesenler.ikincil_dugme("Haritayı düzenle", "siyasi", Vector2(0.0, DURDUR_DUGMESI_BOYUTU.y))
-	_duzenle.add_theme_constant_override("icon_max_width", int(Bilesenler.SIMGE_BOYUTU))
-	_duzenle.pressed.connect(func() -> void: duzenle_istendi.emit())
-	_secim_sirasi.add_child(_duzenle)
-	var yazi: Label = Bilesenler.baslik("Ülkeni seç", ArayuzTemasi.YAZI_BASLIK)
-	yazi.add_theme_color_override("font_color", ArayuzTemasi.VURGU)
-	yazi.custom_minimum_size = Vector2(380.0, DURDUR_DUGMESI_BOYUTU.y - 16.0)
-	yazi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	yazi.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_secim_yazisi.add_child(yazi)
+	ust.add_child(_secim_sirasi)
+	var kart: PanelContainer = PanelContainer.new()
+	kart.theme_type_variation = ArayuzTemasi.CUBUK
+	kart.custom_minimum_size.y = YUKSEKLIK
+	kart.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_secim_sirasi.add_child(kart)
+	var bosluk: MarginContainer = MarginContainer.new()
+	bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bosluk.add_theme_constant_override("margin_left", ArayuzTemasi.BOSLUK_1)
+	bosluk.add_theme_constant_override("margin_right", ArayuzTemasi.BOSLUK_4)
+	kart.add_child(bosluk)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bosluk.add_child(sira)
+	sira.add_child(Bilesenler.simge_karosu("dunya", ArayuzTemasi.VURGU, 64.0))
+	var yazilar: VBoxContainer = _iki_satir()
+	sira.add_child(yazilar)
+	yazilar.add_child(Bilesenler.gosteris_basligi("Ülkeni seç", ArayuzTemasi.YAZI_ALT_BASLIK))
+	yazilar.add_child(_alt_yazi("Haritada bir bölgeye dokun"))
+	var duzenle: Button = Bilesenler.ikincil_dugme("Haritayı düzenle", "kural", Vector2(0.0, YUKSEKLIK))
+	duzenle.pressed.connect(func() -> void: duzenle_istendi.emit())
+	_secim_sirasi.add_child(duzenle)
 
 
-## Tarih ve hız denetimi tek hapta: [tarih | durdur/devam | 1× 2× 3×].
-func _zaman_hapini_kur() -> void:
-	var hap: PanelContainer = PanelContainer.new()
-	hap.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	hap.add_theme_stylebox_override("panel", _hap_kutusu())
-	add_child(hap)
-	var sira: HBoxContainer = Bilesenler.sira(4)
-	hap.add_child(sira)
+## Tarih ve hız denetimi: [gün / saat | durdur-devam | 1× 2× 3×].
+func _zaman_hapini_kur(ust: Container) -> void:
+	_zaman_hapi = PanelContainer.new()
+	_zaman_hapi.theme_type_variation = ArayuzTemasi.CUBUK
+	_zaman_hapi.custom_minimum_size.y = YUKSEKLIK
+	ust.add_child(_zaman_hapi)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
+	_zaman_hapi.add_child(sira)
 
-	var tarih: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
-	tarih.custom_minimum_size = Vector2(TARIH_GENISLIGI, 0.0)
-	tarih.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tarih.add_child(Simgeler.dugum("tarih", 30.0))
-	_tarih = Label.new()
-	_tarih.add_theme_font_override("font", ArayuzTemasi.arayuz_fontu(600))
-	ArayuzTemasi.yazi_ayarla(_tarih, ArayuzTemasi.YAZI_KUCUK)
-	tarih.add_child(_tarih)
+	var tarih: VBoxContainer = _iki_satir()
+	tarih.custom_minimum_size.x = TARIH_GENISLIGI * ArayuzTemasi.yazi_olcegi() + ArayuzTemasi.BOSLUK_2
 	sira.add_child(tarih)
+	_tarih = Bilesenler.deger_yazisi()
+	_tarih.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tarih.add_child(_tarih)
+	_saat = _alt_yazi("")
+	_saat.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tarih.add_child(_saat)
 
-	_durdur = Bilesenler.ikincil_dugme("", "duraklat", DURDUR_DUGMESI_BOYUTU)
-	_durdur.toggle_mode = true
-	_durdur.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_durdur = GenisDugme.new("", "duraklat", DENETIM_BOYUTU)
+	_durdur.add_theme_constant_override("icon_max_width", 34)
 	_durdur.pressed.connect(_durdur_basildi)
 	sira.add_child(_durdur)
 
+	var hizlar: PanelContainer = PanelContainer.new()
+	hizlar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hizlar.add_theme_stylebox_override("panel", ArayuzTemasi.kutu(ArayuzTemasi.YUVA, ArayuzTemasi.KOSE, 0))
+	sira.add_child(hizlar)
+	var hiz_sirasi: HBoxContainer = Bilesenler.sira(0)
+	hizlar.add_child(hiz_sirasi)
 	for i: int in Zaman.hiz_sayisi():
-		var dugme: Button = Bilesenler.ikincil_dugme("%d×" % (i + 1), "", HIZ_DUGMESI_BOYUTU)
-		dugme.theme_type_variation = ArayuzTemasi.SEKME
+		var dugme: Button = GenisDugme.new("%d×" % (i + 1), "", DENETIM_BOYUTU, ArayuzTemasi.SEKME)
 		dugme.toggle_mode = true
 		dugme.pressed.connect(_hiz_basildi.bind(i + 1))
-		sira.add_child(dugme)
+		hiz_sirasi.add_child(dugme)
 		_hiz_dugmeleri.append(dugme)
 
 
-func _araclari_kur() -> void:
-	_araclar = Bilesenler.sira(ArayuzTemasi.BOSLUK_1)
-	_araclar.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	add_child(_araclar)
-	_yz_yonetimi = Bilesenler.arac_dugmesi("Ordu YZ", "ordu", ARAC_DUGMESI_BOYUTU)
-	_yz_yonetimi.pressed.connect(func() -> void: yz_yonetimi_degisti.emit(_yz_yonetimi.button_pressed))
-	_araclar.add_child(_yz_yonetimi)
-	_siralama = Bilesenler.arac_dugmesi("Sıralama", "siralama", ARAC_DUGMESI_BOYUTU)
-	_siralama.pressed.connect(func() -> void: siralama_degisti.emit(_siralama.button_pressed))
-	_araclar.add_child(_siralama)
-	_gorevler = Bilesenler.arac_dugmesi("Görevler", "gorev", ARAC_DUGMESI_BOYUTU)
-	_gorevler.pressed.connect(func() -> void: gorevler_degisti.emit(_gorevler.button_pressed))
-	_araclar.add_child(_gorevler)
-	_teknoloji = Bilesenler.arac_dugmesi("Teknoloji", "teknoloji", ARAC_DUGMESI_BOYUTU)
-	_teknoloji.pressed.connect(func() -> void: teknoloji_degisti.emit(_teknoloji.button_pressed))
-	_araclar.add_child(_teknoloji)
-	_ticaret = Bilesenler.arac_dugmesi("Ticaret", "ticaret", ARAC_DUGMESI_BOYUTU)
-	_ticaret.pressed.connect(func() -> void: ticaret_degisti.emit(_ticaret.button_pressed))
-	_araclar.add_child(_ticaret)
-	# Ülke seçilene kadar bu düğmelerin işlevi yok; gizli kalırlar.
-	_araclar.hide()
+## Süren inşa: üst çubuğun altında, soldaki mod düğmelerinin yanında küçük hap.
+func _uretimi_kur() -> void:
+	var bosluk: MarginContainer = MarginContainer.new()
+	bosluk.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bosluk.add_theme_constant_override("margin_left", int(Arayuz.YAN_SUTUN))
+	add_child(bosluk)
+	_uretim = PanelContainer.new()
+	_uretim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_uretim.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var kutu: StyleBoxFlat = ArayuzTemasi.panel_kutusu(ArayuzTemasi.BOSLUK_1 + 2, ArayuzTemasi.KOSE_HAP)
+	kutu.content_margin_left = ArayuzTemasi.BOSLUK_2
+	kutu.content_margin_right = ArayuzTemasi.BOSLUK_3
+	_uretim.add_theme_stylebox_override("panel", kutu)
+	bosluk.add_child(_uretim)
+	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_1 + 2)
+	sira.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_uretim.add_child(sira)
+	_uretim_simgesi = Simgeler.dugum("uretim", 30.0, ArayuzTemasi.VURGU)
+	sira.add_child(_uretim_simgesi)
+	_uretim_yazisi = Bilesenler.deger_yazisi("", ArayuzTemasi.YAZI_MINIK + 1)
+	sira.add_child(_uretim_yazisi)
+	_uretim_sirasi = _alt_yazi("")
+	sira.add_child(_uretim_sirasi)
+	_uretim.hide()
 
 
-## Hap biçimli üst çubuk zemini (panel rengi, ince kenar, gölge).
-static func _hap_kutusu() -> StyleBoxFlat:
-	var kutu: StyleBoxFlat = ArayuzTemasi.kutu(ArayuzTemasi.YUZEY, ArayuzTemasi.KOSE_HAP, ArayuzTemasi.BOSLUK_1)
-	kutu.content_margin_left = ArayuzTemasi.BOSLUK_3
-	kutu.border_color = ArayuzTemasi.KENAR
-	kutu.set_border_width_all(1)
-	kutu.shadow_color = ArayuzTemasi.GOLGE_RENGI
-	kutu.shadow_size = 10
-	kutu.shadow_offset = Vector2(0.0, 4.0)
-	return kutu
-
+# --- Zaman -------------------------------------------------------------------------
 
 func _durdur_basildi() -> void:
 	Zaman.durdurmayi_degistir()
@@ -347,48 +375,22 @@ func _hiz_basildi(hiz: int) -> void:
 	_yenile()
 
 
-## "Ordu YZ" düğmesinin durumunu, sinyal yaymadan ayarlar (kayıttan yüklerken kullanılır).
-func yz_yonetimini_goster(acik: bool) -> void:
-	_yz_yonetimi.set_pressed_no_signal(acik)
-
-
-## "Teknoloji" düğmesini, sinyal yaymadan kapatır (panel başka yoldan kapandığında).
-func teknoloji_dugmesini_kapat() -> void:
-	_teknoloji.set_pressed_no_signal(false)
-
-
-## "Ticaret" düğmesini, sinyal yaymadan kapatır.
-func ticaret_dugmesini_kapat() -> void:
-	_ticaret.set_pressed_no_signal(false)
-
-
-## "Görevler" düğmesini, sinyal yaymadan kapatır.
-func gorevler_dugmesini_kapat() -> void:
-	_gorevler.set_pressed_no_signal(false)
-
-
-## "Sıralama" düğmesini, sinyal yaymadan kapatır.
-func siralama_dugmesini_kapat() -> void:
-	_siralama.set_pressed_no_signal(false)
-
-
 func _saat_gecti(_toplam_saat: int) -> void:
-	_tarih.text = Zaman.tarih_metni()
+	_tarihi_yaz()
 
 
-## Düğmelerin görünümünü zamanın durumuna uydurur: etkin hız vurgulanır; durmuşken
-## durdur düğmesi "oynat" simgesine döner ve vurgulanır (oyun dururken dikkat çeksin).
-## Zaman kilitliyken (ülke seçilmeden önce) bütün düğmeler kapalıdır.
+func _tarihi_yaz() -> void:
+	_tarih.text = Zaman.gun_metni(Zaman.toplam_saat)
+	_saat.text = "%02d:00" % Takvim.saat(Zaman.toplam_saat)
+
+
+## Düğmelerin görünümünü zamanın durumuna uydurur: etkin hız vurgulanır; durmuşken durdur düğmesi
+## altın "oynat" düğmesine döner (oyun dururken dikkat çeksin). Zaman kilitliyken (ülke seçilmeden
+## önce) saat hiç görünmez.
 func _yenile() -> void:
-	_tarih.text = Zaman.tarih_metni()
+	_tarihi_yaz()
+	_zaman_hapi.visible = not Zaman.kilitli
 	_durdur.icon = Simgeler.doku("oynat" if Zaman.durdu else "duraklat")
-	_durdur.set_pressed_no_signal(Zaman.durdu and not Zaman.kilitli)
-	_durdur.disabled = Zaman.kilitli
+	_durdur.theme_type_variation = ArayuzTemasi.BIRINCIL_DUGME if Zaman.durdu else &""
 	for i: int in _hiz_dugmeleri.size():
-		_hiz_dugmeleri[i].set_pressed_no_signal(Zaman.hiz == i + 1 and not Zaman.kilitli)
-		_hiz_dugmeleri[i].disabled = Zaman.kilitli
-	_yz_yonetimi.disabled = Zaman.kilitli
-	_siralama.disabled = Zaman.kilitli
-	_gorevler.disabled = Zaman.kilitli
-	_teknoloji.disabled = Zaman.kilitli
-	_ticaret.disabled = Zaman.kilitli
+		_hiz_dugmeleri[i].set_pressed_no_signal(Zaman.hiz == i + 1)

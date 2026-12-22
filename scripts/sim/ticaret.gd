@@ -357,7 +357,7 @@ func deger_tahmini(oyun: Oyun, ulke_a: String, ulke_b: String, sanayiler: Dictio
 	if ea <= 0.0 or eb <= 0.0:
 		return 0.0
 	return deger_katsayisi * 2.0 * ea * eb / (ea + eb) * (1.0 + liman_bonusu * (a.liman + b.liman)) \
-			/ (1.0 + a.etiket.distance_to(b.etiket) * 1.3 / mesafe_olcegi)
+			/ (1.0 + a.konum.distance_to(b.konum) * 1.3 / mesafe_olcegi)
 
 
 ## Anlaşmanın rotasını (yeniden) bulur.
@@ -710,6 +710,8 @@ func _baslangic_anlasmalari(oyun: Oyun) -> void:
 		ulkeler.append(ulke.id)
 	ulkeler.sort_custom(func(a: String, b: String) -> bool: return float(sanayiler.get(a, 0.0)) > float(sanayiler.get(b, 0.0)))
 	for ulke_id: String in ulkeler:
+		# Bu döngüde toprak el değiştirmez: komşular her çift için yeniden aranmaz.
+		var komsular: Dictionary[String, Array] = oyun.dunya.komsu_ulkeler(ulke_id)
 		while anlasma_sayisi(ulke_id) < hedef[ulke_id]:
 			var en_iyi: String = ""
 			var en_iyi_puan: float = 0.0
@@ -717,7 +719,7 @@ func _baslangic_anlasmalari(oyun: Oyun) -> void:
 				if diger == ulke_id or anlasma_sayisi(diger) >= hedef[diger] or not anlasma(ulke_id, diger).is_empty():
 					continue
 				var puan: float = deger_tahmini(oyun, ulke_id, diger, sanayiler)
-				if oyun.dunya.ulkeler_komsu_mu(ulke_id, diger):
+				if diger in komsular["kara"] or diger in komsular["deniz"]:
 					puan *= komsu_onceligi
 				if puan > en_iyi_puan:
 					en_iyi_puan = puan
@@ -758,7 +760,7 @@ func _yz_ara(oyun: Oyun, ulke_id: String, su_anki_saat: int, liman_zari: float) 
 	var kendi_limani: Bolge = oyun.dunya.bolgeler.get(en_iyi_liman(oyun, ulke_id))
 	if kendi <= 0.0 or kendi_limani == null:
 		return
-	var kendi_konum: Vector2 = kendi_limani.etiket
+	var kendi_konum: Vector2 = kendi_limani.konum
 	# Harmonik ortalama küçük ekonominin iki katını, liman çarpanı (kendi limanı + 3) sınırını geçemez.
 	var liman_tavani: float = 1.0 + liman_bonusu * (kendi_limani.liman + 3)
 	var ortaklari: Array = _ortaklar.get(ulke_id, [])
@@ -882,7 +884,7 @@ func _aday_satirini_yaz(oyun: Oyun, i: int) -> void:
 	_aday_zayif[i] = float(zayif["deger"]) if not zayif.is_empty() else 0.0
 	var liman: Bolge = oyun.dunya.bolgeler.get(en_iyi_liman(oyun, ulke_id))
 	_aday_gecerli[i] = 1 if liman != null and _aday_sanayi[i] > 0.0 else 0
-	_aday_konum[i] = liman.etiket if liman != null else Vector2.ZERO
+	_aday_konum[i] = liman.konum if liman != null else Vector2.ZERO
 	_aday_liman[i] = liman.liman if liman != null else 0
 
 

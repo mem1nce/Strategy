@@ -88,7 +88,7 @@ func engel(oyun: Oyun, ulke_id: String, grup_id: String, secenek_id: String, su_
 		return Dil.m("Zaten seçili.")
 	var kalan: int = kalan_gun(ulke_id, grup_id, su_anki_saat)
 	if kalan > 0:
-		return Dil.m("%d gün sonra değiştirilebilir.") % kalan
+		return Dil.adet("%d gün sonra değiştirilebilir.", kalan)
 	if float(oyun.hazineler.get(ulke_id, 0.0)) < bedel():
 		return Dil.m("Değiştirmek için %d hazine gerekir.") % roundi(bedel())
 	return ""

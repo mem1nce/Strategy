@@ -50,8 +50,10 @@ func sina_baslangicta_kapasitenin_yarisi_kadar_anlasma() -> String:
 			return "Kapasite 2-8 olmalı (%s: %d)." % [ulke.id, kap]
 		if t.anlasma_sayisi(ulke.id) > kap:
 			return "Anlaşma sayısı kapasiteyi geçmemeli (%s)." % ulke.id
+	@warning_ignore("integer_division")
 	if t.anlasmalar.size() < oyun.dunya.ulke_listesi.size() / 2:
 		return "Oyun başında her ülkenin aşağı yukarı bir anlaşması olmalı (%d)." % t.anlasmalar.size()
+	@warning_ignore("integer_division")
 	if t.kapasite(oyun, "TUR") != 2 + _liman_toplami(oyun, "TUR") / 2:
 		return "Kapasite 2 + liman seviyeleri toplamının yarısı olmalı."
 	return ""
@@ -87,7 +89,6 @@ func sina_turkiye_rusya_savasinda_rus_rotalari_bogazdan_gecmez() -> String:
 
 func sina_misirla_savasan_fransa_dogu_asyaya_afrikayi_dolasir() -> String:
 	var oyun: Oyun = _oyun()
-	var t: Ticaret = oyun.ticaret
 	var a: Dictionary = _anlasma_kur(oyun, "FRA", "JPN")
 	oyun.gun_basladi(24)
 	var once_rota: Dictionary = a["rota"]

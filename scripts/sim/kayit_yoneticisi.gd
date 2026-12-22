@@ -37,17 +37,26 @@ static func yuvayi_sec(yuva: int) -> void:
 	kayit_dosyasi = yuva_dosyasi(clampi(yuva, 1, YUVA_SAYISI))
 
 
-## Yuvanın özeti: {"bos": bool, "eski": bool, "ulke": String, "saat": int}.
+## Yuvanın özeti: {"bos": bool, "eski": bool (açılamayan sürüm), "ulke": String, "saat": int, "kendi_ulke":
+## Dictionary (oyuncunun kurduğu ülkenin tanımı; yoksa boş)}.
 static func yuva_ozeti(yuva: int) -> Dictionary:
 	var onceki: String = kayit_dosyasi
 	kayit_dosyasi = yuva_dosyasi(yuva)
 	var veri: Dictionary = _oku()
-	var eski: bool = eski_kayit_mi()
 	kayit_dosyasi = onceki
 	if veri.is_empty():
-		return {"bos": true, "eski": false, "ulke": "", "saat": 0}
-	return {"bos": false, "eski": eski or not ACILABILEN_SURUMLER.has(int(veri.get("surum", -1))),
-		"ulke": str(veri.get("oyuncu_ulkesi", "")), "saat": int((veri.get("zaman", {}) as Dictionary).get("toplam_saat", 0))}
+		return {"bos": true, "eski": false, "ulke": "", "saat": 0, "kendi_ulke": {}}
+	return {"bos": false, "eski": not ACILABILEN_SURUMLER.has(int(veri.get("surum", -1))),
+		"ulke": str(veri.get("oyuncu_ulkesi", "")), "saat": int((veri.get("zaman", {}) as Dictionary).get("toplam_saat", 0)),
+		"kendi_ulke": (veri.get("duzen", {}) as Dictionary).get("ozel", {})}
+
+
+## Yuvalardan herhangi birinde kayıt dosyası var mı?
+static func hic_kayit_var_mi() -> bool:
+	for yuva: int in range(1, YUVA_SAYISI + 1):
+		if FileAccess.file_exists(yuva_dosyasi(yuva)):
+			return true
+	return false
 
 
 static func kayit_var_mi() -> bool:

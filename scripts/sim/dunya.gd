@@ -2,11 +2,12 @@ class_name Dunya
 extends RefCounted
 ## Dünya haritasının verisi: ülkeler, bölgeler, toprak parçaları ve sınırlar.
 ##
-## data/world.json ve data/regions.json dosyalarından kurulur. Görsel katman bunu yalnızca okur.
+## data/world.json ve data/regions.json dosyalarından kurulur; toprak parçaları ve sınır çizgileri
+## data/geometry.json'dan gelir (bkz. Geometri). Görsel katman bunu yalnızca okur.
 
 const DUNYA_DOSYASI: String = "res://data/world.json"
 const BOLGE_DOSYASI: String = "res://data/regions.json"
-## Arazi (dağ / çöl), nehirli sınırlar ve çizim için nehirler (← tools/arazi_uret.py); yoksa her yer düz.
+## Arazi (dağ / çöl) ve nehirli sınırlar (← tools/arazi_uret.py); yoksa her yer düz.
 const ARAZI_DOSYASI: String = "res://data/terrain.json"
 
 ## Haritanın birim cinsinden boyutu.
@@ -19,6 +20,8 @@ var bolge_listesi: Array[Bolge] = []
 ## parçalar üstte kalır (ör. Lesotho, Güney Afrika'nın üstünde).
 var cokgenler: Array[Cokgen] = []
 var sinirlar: Array[Sinir] = []
+## Çizim ağları ve sınır dizinleri; bütün dünyalar aynı nesneyi paylaşır, değiştirilmez.
+var geometri: Geometri = null
 ## Ülke id'si -> o ülkenin bölgeleri (bkz. ulkenin_bolgeleri). Yüklerken kurulur, sonra her
 ## sahiplik değişiminde yalnızca o bölge eski sahibinin listesinden yenisininkine taşınır.
 var _ulke_bolgeleri_onbellegi: Dictionary[String, Array] = {}
@@ -28,8 +31,6 @@ var yol_bulucu: YolBulucu = null
 var arazi: Dictionary[String, String] = {}
 ## Nehirli sınırlar: "a|b" (a < b) -> true.
 var nehirli_sinirlar: Dictionary[String, bool] = {}
-## Haritada çizilecek büyük nehirler (harita birimi).
-var nehirler: Array[PackedVector2Array] = []
 
 
 ## Veri dosyalarını okuyup dünyayı kurar. Veri hatalıysa nedenini yazar ve null döndürür.
@@ -49,16 +50,23 @@ static func yukle() -> Dunya:
 		dunya.ulke_listesi.append(ulke)
 
 	var bolge_kayitlari: Array = bolge_verisi.get("bolgeler", [])
+	var bolge_idleri: PackedStringArray = PackedStringArray()
 	for kayit: Dictionary in bolge_kayitlari:
 		var bolge: Bolge = Bolge.sozlukten(kayit)
+		bolge.sira = dunya.bolge_listesi.size()
 		dunya.bolgeler[bolge.id] = bolge
 		dunya.bolge_listesi.append(bolge)
-		dunya.cokgenler.append_array(bolge.cokgenler)
-	dunya.cokgenler.sort_custom(func(a: Cokgen, b: Cokgen) -> bool: return a.alan > b.alan)
+		bolge_idleri.append(bolge.id)
 
-	var sinir_kayitlari: Array = bolge_verisi.get("sinirlar", [])
-	for kayit: Dictionary in sinir_kayitlari:
-		dunya.sinirlar.append(Sinir.sozlukten(kayit))
+	dunya.geometri = Geometri.yukle(bolge_idleri)
+	if dunya.geometri == null:
+		return null
+	dunya.cokgenler = dunya.geometri.cokgenler
+	dunya.sinirlar = dunya.geometri.sinirlar
+	for bolge: Bolge in dunya.bolge_listesi:
+		bolge.etiket = dunya.geometri.etiketler[bolge.sira]
+		bolge.alan = dunya.geometri.momentler[bolge.sira * Geometri.MOMENT_SAYISI]
+		bolge.cokgenler.assign(dunya.geometri.bolge_cokgenleri[bolge.sira])
 
 	if not dunya._dogrula():
 		return null
@@ -85,12 +93,6 @@ func _araziyi_yukle() -> void:
 		var a: Array = cift
 		if a.size() == 2:
 			nehirli_sinirlar[_cift_anahtari(str(a[0]), str(a[1]))] = true
-	for cizgi: Variant in (veri.get("nehirler", []) as Array):
-		var noktalar: PackedVector2Array = PackedVector2Array()
-		for nokta: Variant in (cizgi as Array):
-			noktalar.append(Vector2(float(nokta[0]), float(nokta[1])))
-		if noktalar.size() >= 2:
-			nehirler.append(noktalar)
 
 
 static func _cift_anahtari(a: String, b: String) -> String:
@@ -251,8 +253,6 @@ func _dogrula() -> bool:
 	for sinir: Sinir in sinirlar:
 		if not bolgeler.has(sinir.a) or (not sinir.kiyi_mi() and not bolgeler.has(sinir.b)):
 			hatalar.append("bilinmeyen bölgeye değen sınır: '%s' - '%s'" % [sinir.a, sinir.b])
-		if sinir.noktalar.size() < 2:
-			hatalar.append("noktası eksik sınır: '%s' - '%s'" % [sinir.a, sinir.b])
 
 	for hata: String in hatalar:
 		push_error("Dünya verisi hatalı: %s" % hata)

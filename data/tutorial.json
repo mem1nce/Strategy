@@ -47,7 +47,7 @@
 		{
 			"id": "ticaret",
 			"baslik": "Ticaret",
-			"metin": "Sağ üstteki \"Ticaret\" düğmesine bas: anlaşmalar iki tarafa da her gün gelir getirir.",
+			"metin": "Sağdaki \"Ticaret\" düğmesine bas: anlaşmalar iki tarafa da her gün gelir getirir.",
 			"simge": "ticaret",
 			"bitis": "ticaret_acildi"
 		},

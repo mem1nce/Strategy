@@ -3,8 +3,8 @@
 	"temalar": [
 		{
 			"id": "standart", "ad": "Standart",
-			"ulkeler": ["#D2604F", "#E8914A", "#E3D06C", "#8DBA5A", "#3F9C78", "#6CBCD4", "#5E70C4", "#B48AD2", "#C2577F"],
-			"deniz": {"derin": "#0D1B2A", "orta": "#16354C", "kiyi": "#33687E"},
+			"ulkeler": ["#C0614E", "#D69757", "#DCC98C", "#96AD68", "#468772", "#7FB3C6", "#586CA6", "#A98DBD", "#A45A78"],
+			"deniz": {"derin": "#0B1826", "orta": "#133149", "kiyi": "#3A7489"},
 			"kagit_gucu": 0.05
 		},
 		{

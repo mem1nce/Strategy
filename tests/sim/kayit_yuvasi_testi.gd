@@ -49,3 +49,26 @@ func sina_yuvalar_birbirinden_ayri() -> String:
 	if yuklenen.is_empty() or str((yuklenen["oyun_verisi"] as Dictionary).get("oyuncu_ulkesi", "")) != "FIN":
 		return "Seçili yuvadan kayıt yüklenmeli."
 	return ""
+
+
+## Kendi kurduğu ülkeyle oynayanın kayıt kartında ülkenin adı ve bayrağı görünsün diye özet tanımı verir.
+func sina_ozet_kendi_ulkeyi_verir() -> String:
+	var onceki: String = KayitYoneticisi.kayit_dosyasi
+	KayitYoneticisi.kayit_dosyasi = "user://sinama_kayit.json"
+	_temizle(KayitYoneticisi.kayit_dosyasi)
+	var once_bos: bool = not KayitYoneticisi.hic_kayit_var_mi()
+	var oyun: Oyun = Oyun.new(Dunya.yukle())
+	oyun.duzen.ozel_ulkeyi_tanimla(oyun, "Anka Devleti", HaritaDuzeni.renkler()[0], {"desen": "dikey", "renkler": ["ffffff"]})
+	oyun.duzen.boya(oyun, "TUR_1", HaritaDuzeni.ID, false)
+	oyun.oyuncuyu_sec(HaritaDuzeni.ID)
+	KayitYoneticisi.yuvayi_sec(3)
+	KayitYoneticisi.kaydet(oyun, {"toplam_saat": 0})
+	var ozet: Dictionary = KayitYoneticisi.yuva_ozeti(3)
+	var sonra_var: bool = KayitYoneticisi.hic_kayit_var_mi()
+	_temizle("user://sinama_kayit.json")
+	KayitYoneticisi.kayit_dosyasi = onceki
+	if not once_bos or not sonra_var:
+		return "hic_kayit_var_mi yalnızca bir yuvada kayıt varken doğru olmalı."
+	if str((ozet["kendi_ulke"] as Dictionary).get("ad", "")) != "Anka Devleti":
+		return "Özet kendi ülkenin adını vermeli: %s" % str(ozet)
+	return ""

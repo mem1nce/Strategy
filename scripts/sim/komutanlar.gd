@@ -41,13 +41,13 @@ static func tutma_bedeli() -> float:
 
 
 ## Komutanın adı (ör. "Demir Kartal").
-static func ad(komutan: Dictionary) -> String:
+static func ad(kayit: Dictionary) -> String:
 	var sifatlar: Array = ayarlar().get("sifatlar", [])
 	var isimler: Array = ayarlar().get("isimler", [])
 	if sifatlar.is_empty() or isimler.is_empty():
 		return "?"
-	var s: Dictionary = sifatlar[int(komutan.get("sifat", 0)) % sifatlar.size()]
-	var i: Dictionary = isimler[int(komutan.get("isim", 0)) % isimler.size()]
+	var s: Dictionary = sifatlar[int(kayit.get("sifat", 0)) % sifatlar.size()]
+	var i: Dictionary = isimler[int(kayit.get("isim", 0)) % isimler.size()]
 	return "%s %s" % [s.get("ad", ""), i.get("ad", "")]
 
 
@@ -61,6 +61,7 @@ func baslangicta_dagit(oyun: Oyun) -> void:
 	ulke_idleri.sort()
 	var baslangic_azami: int = int(ayarlar().get("baslangic_azami", 4))
 	for ulke_id: String in ulke_idleri:
+		@warning_ignore("integer_division")
 		var adet: int = clampi(sayilar[ulke_id] / int(ayarlar().get("tumen_basina", 4)), 1, baslangic_azami)
 		for i: int in adet:
 			yeni(oyun, ulke_id)
@@ -101,6 +102,7 @@ func sinir(oyun: Oyun, ulke_id: String) -> int:
 	for birlik: Birlik in oyun.birlikler:
 		if birlik.sahip == ulke_id:
 			tumen += 1
+	@warning_ignore("integer_division")
 	return clampi(tumen / int(ayarlar().get("tumen_basina", 4)), 1, int(ayarlar().get("azami", 6)))
 
 
@@ -255,6 +257,7 @@ func yz_gunu_isle(oyun: Oyun, yonetilenler: Dictionary) -> void:
 	var tumen_basina: int = int(ayarlar().get("tumen_basina", 4))
 	var azami: int = int(ayarlar().get("azami", 6))
 	for ulke_id: String in ulkeler:
+		@warning_ignore("integer_division")
 		var sinir_: int = clampi(int(tumen_sayilari[ulke_id]) / tumen_basina, 1, azami)
 		if int(komutan_sayilari.get(ulke_id, 0)) < sinir_ and float(oyun.hazineler.get(ulke_id, 0.0)) > tutma_bedeli() * 4.0 \
 				and tut(oyun, ulke_id) > 0:

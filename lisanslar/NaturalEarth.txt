@@ -1,10 +1,15 @@
 Natural Earth — kamu malı (public domain)
 
-Bu oyundaki ülke ve şehir verisi (data/world.json, data/regions.json) ile kabartma dokusu
-(assets/relief.png) Natural Earth verisinden üretilmiştir:
+Bu oyundaki ülke, bölge, göl, nehir, arazi ve liman verisi (data/world.json, data/regions.json,
+data/geometry.json, data/terrain.json, data/trade.json) ile kabartma dokusu (assets/relief.png)
+Natural Earth verisinden üretilmiştir:
 
-  - Admin 0 – Countries (1:110m)
+  - Admin 0 – Countries (1:50m ve 1:110m)
+  - Lakes (1:50m)
+  - Rivers + lake centerlines (1:10m)
+  - Geography regions (1:10m)
   - Populated Places (1:10m)
+  - Ports (1:10m)
   - Shaded Relief (1:50m, SR_50M)
 
 Made with Natural Earth. Free vector and raster map data @ naturalearthdata.com.

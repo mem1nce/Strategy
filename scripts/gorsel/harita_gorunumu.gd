@@ -6,74 +6,46 @@ extends Node2D
 ## sahibinin rengini alır; sınır çizgisinin türü iki yanındaki bölgelerin sahibine göre
 ## belirlenir. Bir bölge el değiştirince yenile() çağrılır ve harita kendini günceller.
 ##
-## Yüzlerce bölge tek tek düğüm yapılmaz; her şey birkaç toplu çizimle çıkar:
-## - Bu düğüm bütün dolguları tek bir ağ (mesh) olarak çizer.
-## - Üç çizgi katmanı (kıyı, ülke sınırı, bölge sınırı) birer ağdır. Kalınlıkları
-##   gölgelendiricide ayarlandığı için yakınlık değişince baştan kurulmazlar.
-## - Üst katman seçim çerçevelerini, komşu vurgularını ve adları çizer; yalnızca
-##   ekranda görünen adlar çizilir.
+## Yüzlerce bölge tek tek düğüm yapılmaz; katmanlar alttan üste şöyledir:
+## - Deniz: tek dikdörtgen.
+## - Zemin (HaritaZemini): karalar, göller, nehirler, bütün sınırlar. Ağları hiç değişmez; renkler ve
+##   sahipler küçük bir dokudan okunur, bu yüzden el değiştirme haritayı yeniden kurmaz.
+## - Çerçeveler: seçili bölge ve ülke, oyuncunun ülkesi, savaştıkları, yeni işgaller.
+## - Ticaret, 3B modeller, yazılar ve kartlar, filolar. Yazılardan yalnızca ekranda görünenler çizilir.
 
-const SINIR_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/sinir_cizgisi.gdshader")
 const DENIZ_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/deniz.gdshader")
-const KARA_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/kara.gdshader")
-const BANT_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/sinir_bandi.gdshader")
-## Tek kabartma dokusu: karada gölgeli kabartma, denizde kıyıya yakınlık (bkz. tools/kabartma_uret.py).
-const KABARTMA: Texture2D = preload("res://assets/relief.png")
+const CERCEVE_GOLGELENDIRICISI: Shader = preload("res://scripts/gorsel/cerceve.gdshader")
 
 ## Deniz katmanı harita alanının bu katı kadar dışa taşar (kamera kenarda boşluk görmesin).
 const DENIZ_TASMASI: float = 1.0
 
-# Çizgi renkleri ve kalınlıkları (kalınlıklar ekran pikseli cinsindendir).
-## Kıyı çizgisi sınırlardan ayrı, denize yakın koyu bir mavidir.
-const KIYI_RENGI: Color = Color(0.03, 0.12, 0.18, 0.85)
-const KIYI_KALINLIGI: float = 1.4
-const ULKE_SINIRI_RENGI: Color = Color(0.03, 0.035, 0.05, 0.95)
-const ULKE_SINIRI_KALINLIGI: float = 2.6
-## Uzaktan bakınca küçük ülkeler kalın çizgilerin altında kaybolmasın diye ülke sınırı incelir.
-const UZAK_ULKE_SINIRI_KALINLIGI: float = 1.6
-const BOLGE_SINIRI_RENGI: Color = Color(0.05, 0.06, 0.08, 0.26)
-const BOLGE_SINIRI_KALINLIGI: float = 1.0
-## Ülke sınırının iki yanındaki, o yandaki ülkenin koyulaştırılmış renginde yumuşak bant.
-## Uzaktan dar, yakından geniştir (ekran pikseli).
-const ULKE_BANDI_KOYULUGU: float = 0.5
-const ULKE_BANDI_OPAKLIGI: float = 0.85
-const UZAK_ULKE_BANDI_GENISLIGI: float = 4.0
-const ULKE_BANDI_GENISLIGI: float = 11.0
-## Çizgi köşelerindeki gönye payının üst sınırı (sivri köşelerde çizgi uzayıp gitmesin).
-const AZAMI_GONYE: float = 2.5
-
-# Çerçeveler.
-## Seçili bölge: parlak kenar ve içe doğru solan açık parıltı.
+# Çerçeveler (kalınlıklar ekran pikseli).
+## Seçili bölge: parlak kenar; dolgusu da bu ışıkla aydınlanır (bkz. HaritaZemini.Vurgu.SECILI).
 const SECIM_RENGI: Color = Color("#FFF1B8")
-const SECIM_KALINLIGI: float = 3.5
-const SECIM_PARILTISI_RENGI: Color = Color("#FFF4C9")
-const SECIM_PARILTISI_GENISLIGI: float = 26.0
-const UZAK_SECIM_PARILTISI_GENISLIGI: float = 5.0
-const SECIM_PARILTISI_OPAKLIGI: float = 0.75
+const SECIM_KALINLIGI: float = 3.2
+const SECIM_ISIGI_RENGI: Color = Color("#FFF4C9")
+const SECIM_ISIGI_OPAKLIGI: float = 0.34
 ## Seçili bölgenin ülkesi daha hafif bir çerçeveyle gösterilir.
-const SECILI_ULKE_RENGI: Color = Color(1.0, 1.0, 1.0, 0.45)
-const SECILI_ULKE_KALINLIGI: float = 2.0
+const SECILI_ULKE_RENGI: Color = Color(1.0, 1.0, 1.0, 0.55)
+const SECILI_ULKE_KALINLIGI: float = 1.8
 ## Oyuncunun ülkesi her zaman ince altın bir çerçeveyle (arayüzün vurgu rengi) belli olur.
-const OYUNCU_RENGI: Color = Color("#E6AE48")
-const OYUNCU_KALINLIGI: float = 2.5
+const OYUNCU_RENGI: Color = Color("#F0BE5E")
+const OYUNCU_KALINLIGI: float = 2.4
 ## Oyuncuyla savaştaki ülkeleri işaretler (muharebe işaretiyle aynı kırmızı).
-const SAVAS_RENGI: Color = Color("#E25B5B")
-const SAVAS_KALINLIGI: float = 3.0
+const SAVAS_RENGI: Color = Color("#EF6464")
+const SAVAS_KALINLIGI: float = 2.6
 ## Son "işgal cezası" günü içinde ele geçirilmiş, hâlâ ev sahibine dönmemiş bölgeleri
 ## işaretler (bkz. Oyun.bolge_isgal_altinda_mi).
-const ISGAL_RENGI: Color = Color("#e0943b")
-const ISGAL_KALINLIGI: float = 3.0
-const CERCEVE_ALT_RENGI: Color = Color(0.0, 0.0, 0.0, 0.7)
-## Çerçevelerin altındaki koyu şeridin, çerçeveden ne kadar taştığı.
-const CERCEVE_ALT_PAYI: float = 4.0
+const ISGAL_RENGI: Color = Color("#E89A45")
+const ISGAL_KALINLIGI: float = 2.4
+const CERCEVE_ALT_RENGI: Color = Color(0.0, 0.0, 0.0, 0.5)
+## Çerçevelerin altındaki koyu şeridin, çerçevenin her yanından ne kadar taştığı.
+const CERCEVE_ALT_PAYI: float = 1.6
 
 # Komşu vurguları.
 const KARA_KOMSUSU_RENGI: Color = Color("#2fe0b5")
 const DENIZ_GECISI_RENGI: Color = Color("#ff8a2b")
 const VURGU_OPAKLIGI: float = 0.62
-## Savaş sisi: oyuncunun görmediği bölgelerin dolgusu bu oranda koyulaşır (harita okunaklı
-## kalsın diye hafif). Sahiplik rengi yine anlaşılır.
-const SIS_KARARTMASI: float = 0.32
 ## Animasyonlar (Ayarlar.animasyonlar_azaltilmis değilse ve en yüksek hızda değilken):
 ## muharebe işaretinin atışı, altındaki güç çubuğu ve ele geçirilen bölgenin parlaması.
 const MUHAREBE_ATIS_HIZI: float = 6.0
@@ -115,10 +87,16 @@ const ULKE_ADI_AZAMI_ACI: float = deg_to_rad(65.0)
 ## Uzunu enine yakın (yuvarlak) parçalarda ad yatay kalır: en/boy oranı bu aralıkta eğime geçer.
 const ULKE_ADI_EGIM_BASI: float = 1.2
 const ULKE_ADI_EGIM_SONU: float = 1.8
-## Ad, ülkenin renginin koyulaştırılmışı ile yarı saydam yazılır (zemine basılmış mürekkep gibi).
-const ULKE_ADI_MUREKKEP_KOYULUGU: float = 0.62
-const ULKE_ADI_OPAKLIGI: float = 0.8
-const ULKE_ADI_NOTR_MUREKKEP: Color = Color(0.04, 0.06, 0.09)
+## Ad, zemine göre açık ya da koyu yazılır ve arkasında karşıt renkte yumuşak bir kenar taşır: kum
+## rengi bir ülkede de sisin altındaki koyu ülkede de okunur. Mürekkep ülkenin renginden biraz pay alır.
+const ULKE_ADI_RENK_PAYI: float = 0.2
+const ULKE_ADI_OPAKLIGI: float = 0.92
+const ULKE_ADI_ACIK_RENGI: Color = Color("#F6F1E4")
+const ULKE_ADI_KOYU_RENGI: Color = Color("#0E1620")
+const ULKE_ADI_KENAR_OPAKLIGI: float = 0.4
+const ULKE_ADI_KENAR_KALINLIGI: int = 10
+## Zeminin parlaklığı bunun üstündeyse ad koyu yazılır.
+const ULKE_ADI_PARLAKLIK_SINIRI: float = 0.56
 ## Bölge adları belirince ülke adları bu opaklığa kadar solar...
 const SOLUK_ULKE_ADI_OPAKLIGI: float = 0.3
 ## ...ve bu iki yakınlık arasında tümüyle kaybolur.
@@ -220,11 +198,6 @@ const GORUNUM_PAYI: float = 260.0
 const BOLGE_BELIRME_BASI: float = 2.4
 const BOLGE_BELIRME_SONU: float = 3.4
 
-enum SinirTuru { KIYI, ULKE, BOLGE }
-
-## Dolgusu çizilemeyen çokgenlerin bölge ve ülke adları.
-var ucgenlenemeyenler: PackedStringArray = PackedStringArray()
-
 var _dunya: Dunya = null
 var _oyun: Oyun = null
 var _merkez: Vector2 = Vector2.ZERO
@@ -237,8 +210,8 @@ var _oyuncu: String = ""
 var _komsular_gorunur: bool = false
 
 var _yazi_tipi: Font = null
-## Ele geçirilip parlayan bölgeler: bölge id'si -> {"bas": başlangıç (ms), "ag": beyaz ağ}.
-var _parlamalar: Dictionary[String, Dictionary] = {}
+## Ele geçirilip parlayan bölgeler: bölge id'si -> başlangıç (ms).
+var _parlamalar: Dictionary[String, int] = {}
 ## Süren efektler: {"tur": "yazi"/"halka", "bolge_id", "metin", "renk", "bas"}.
 var _efektler: Array[Dictionary] = []
 ## Yürüyen tümenler (kayarak çizilir): "kaynak>hedef|sahip" -> özet.
@@ -246,10 +219,8 @@ var _yuruyen_ozetler: Dictionary[String, Dictionary] = {}
 ## Son çizimde ekranda süren bir animasyon (kayan tümen, atan muharebe işareti, parlama)
 ## vardı mı? Varsa hareketli katmanlar her kare yeniden çizilir; yoksa yalnızca bir şey değişince.
 var _animasyon_suruyor: bool = false
-var _ag: ArrayMesh = null
-var _vurgu_agi: ArrayMesh = null
 var _ust_katman: Node2D = null
-## Üst katmanın çocukları (sırayla üst üste): yollar ve parlamalar, yazılar ve kartlar, yürüyen
+## Üst katmanın çocukları (sırayla üst üste): yollar ve efektler, yazılar ve kartlar, yürüyen
 ## kartlar ve muharebe işaretleri. Animasyon sürerken yalnızca hareketli iki katman yeniden çizilir;
 ## yüzlerce ad ve kart ancak bir şey değişince.
 var _yol_katmani: Node2D = null
@@ -266,26 +237,13 @@ var _ozet_eski: bool = true
 var _ticaret_katmani: TicaretKatmani = null
 var _filo_katmani: FiloKatmani = null
 var _model_katmani: ModelKatmani = null
-var _nehir_katmani: Node2D = null
-## Büyük nehirler (bkz. Dunya.nehirler) bu yakınlıktan sonra ince mavi çizgiyle çizilir.
-const NEHIR_GORUNME_YAKINLIGI: float = 1.6
-const NEHIR_RENGI: Color = Color(0.33, 0.55, 0.78, 0.85)
-const NEHIR_KALINLIGI: float = 1.6
 var _deniz: Node2D = null
-var _ulke_bandi: MeshInstance2D = null
-var _secim_parlamasi: MeshInstance2D = null
-## Her sınırın her noktasındaki gönye yönü (bkz. _sinir_geometrisini_hazirla).
-var _gonyeler: Array[PackedVector2Array] = []
-## Her sınır için `a` bölgesi çizginin artı yanında mı (1) değil mi (0).
-var _a_arti_yanda: PackedByteArray = PackedByteArray()
+var _zemin: HaritaZemini = null
 ## Dalgaların zamanı (saniye); yalnızca oyun akarken ilerler (bkz. _process).
 var _dalga_zamani: float = 0.0
-## Sınır türü -> o türün çizgi katmanı.
-var _cizgi_katmanlari: Dictionary[SinirTuru, MeshInstance2D] = {}
-## Her çokgenin üçgen indisleri (Dunya.cokgenler ile aynı sırada). Üçgenlenemeyenlerde boştur.
-var _ucgenler: Array[PackedInt32Array] = []
-## Bölge id'si -> o bölgenin çokgenlerinin Dunya.cokgenler içindeki sıraları.
-var _bolge_cokgenleri: Dictionary[String, PackedInt32Array] = {}
+## Çerçeveler, alttan üste: ad -> düğüm (bkz. _cerceve_ekle) ve o an çizdiği sınırların sıraları.
+var _cerceveler: Dictionary[String, MeshInstance2D] = {}
+var _cerceve_sinirlari: Dictionary[String, PackedInt32Array] = {}
 ## Ülke adlarının yerleşimi, en büyük kara parçası büyükten küçüğe (adlar bu sırayla yazılır):
 ## {"ulke": Ulke, "ad": büyük harfli ad, "merkez": Vector2, "aci": float (radyan),
 ## "boy": yazı boyu (harita birimi), "genislik": taban boyuttaki yazı genişliği (piksel)}.
@@ -300,18 +258,13 @@ var _secili_birlik_bolgesi: String = ""
 var _mod: HaritaPaleti.Mod = HaritaPaleti.Mod.SIYASI
 ## Ekonomi modunda bölge id'si -> 0-1 arası sanayi oranı (bkz. _sanayi_oranlarini_hesapla).
 var _sanayi_oranlari: Dictionary[String, float] = {}
-## Ülke id'si -> {"anahtar": bölgelerinin id'leri, "yerlesim": _ulke_adlari öğesi}.
+## Ülke id'si -> adının yerleşimi (_ulke_adlari öğesi; toprağı yoksa boş) ve her bölgenin adlar en son
+## yerleştirilirkenki sahibi: yalnızca toprağı değişen ülkelerin adı yeniden yerleştirilir.
 var _ad_onbellegi: Dictionary[String, Dictionary] = {}
+var _yerlesen_sahipler: PackedStringArray = PackedStringArray()
 ## Her bölgenin adının görünmeye başladığı yakınlık (Dunya.bolge_listesi ile aynı sırada).
 var _bolge_adi_esigi: PackedFloat32Array = PackedFloat32Array()
 var _bolge_adi_genisligi: PackedFloat32Array = PackedFloat32Array()
-# Çerçevesi çizilecek sınırların Dunya.sinirlar içindeki sıraları.
-var _secili_bolge_sinirlari: PackedInt32Array = PackedInt32Array()
-var _secili_ulke_sinirlari: PackedInt32Array = PackedInt32Array()
-var _oyuncu_sinirlari: PackedInt32Array = PackedInt32Array()
-var _savastaki_ulke_sinirlari: PackedInt32Array = PackedInt32Array()
-var _isgalli_bolge_sinirlari: PackedInt32Array = PackedInt32Array()
-
 
 ## Ülkenin haritadaki rengi (bkz. HaritaPaleti).
 static func ulke_rengi(ulke: Ulke) -> Color:
@@ -336,37 +289,34 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	ad_yazi_tipi.spacing_glyph = roundi(ULKE_ADI_TABAN_BOYUTU * ULKE_ADI_HARF_ARALIGI)
 	_ad_yazi_tipi = ad_yazi_tipi
 
-	# Dolgular bu düğümün kendi çizimidir; kara gölgelendiricisi yalnızca onlara uygulanır
-	# (alt düğümler kendi malzemelerini kullanır).
-	material = _harita_malzemesi(KARA_GOLGELENDIRICISI)
-	# Deniz, dolguların arkasında (show_behind_parent) harita alanından taşan tek bir dikdörtgendir.
+	# Deniz, harita alanından taşan tek bir dikdörtgendir.
 	_deniz = Node2D.new()
 	_deniz.name = "Deniz"
-	_deniz.show_behind_parent = true
-	_deniz.material = _harita_malzemesi(DENIZ_GOLGELENDIRICISI)
+	var deniz_malzemesi: ShaderMaterial = ShaderMaterial.new()
+	deniz_malzemesi.shader = DENIZ_GOLGELENDIRICISI
+	deniz_malzemesi.set_shader_parameter("kabartma", HaritaZemini.KABARTMA)
+	deniz_malzemesi.set_shader_parameter("harita_boyutu", _dunya.boyut)
+	_deniz.material = deniz_malzemesi
 	add_child(_deniz)
 	_deniz.draw.connect(func() -> void:
 		_deniz.draw_rect(Rect2(Vector2.ZERO, _dunya.boyut).grow(_dunya.boyut.x * DENIZ_TASMASI), Color.WHITE))
 
+	_zemin = HaritaZemini.new()
+	_zemin.name = "Zemin"
+	add_child(_zemin)
+	_zemin.kur(_dunya.geometri, _dunya.boyut)
+	_yerlesen_sahipler.resize(_dunya.bolge_listesi.size())
+
 	grafigi_uygula()
 	HaritaPaleti.temayi_uygula()
 	_tema_renklerini_ver()
-
-	_cokgenleri_hazirla()
-	_sinir_geometrisini_hazirla()
 	_bolge_adi_esiklerini_hesapla()
 
-	# Çizim sırası: bantlar, bölge sınırları, kıyı, ülke sınırları, seçim parıltısı, üst katman.
-	# Nehirler dolguların hemen üstünde, sınır çizgilerinin altında.
-	_nehir_katmani = Node2D.new()
-	_nehir_katmani.name = "Nehirler"
-	add_child(_nehir_katmani)
-	_nehir_katmani.draw.connect(_nehirleri_ciz)
-	_ulke_bandi = _bant_katmani_ekle("UlkeBandi", ULKE_BANDI_GENISLIGI, ULKE_BANDI_OPAKLIGI)
-	_cizgi_katmani_ekle(SinirTuru.BOLGE, BOLGE_SINIRI_RENGI, BOLGE_SINIRI_KALINLIGI)
-	_cizgi_katmani_ekle(SinirTuru.KIYI, KIYI_RENGI, KIYI_KALINLIGI)
-	_cizgi_katmani_ekle(SinirTuru.ULKE, ULKE_SINIRI_RENGI, ULKE_SINIRI_KALINLIGI)
-	_secim_parlamasi = _bant_katmani_ekle("SecimParlamasi", SECIM_PARILTISI_GENISLIGI, SECIM_PARILTISI_OPAKLIGI)
+	_cerceve_ekle("savas", SAVAS_RENGI, SAVAS_KALINLIGI)
+	_cerceve_ekle("isgal", ISGAL_RENGI, ISGAL_KALINLIGI)
+	_cerceve_ekle("oyuncu", OYUNCU_RENGI, OYUNCU_KALINLIGI)
+	_cerceve_ekle("secili_ulke", SECILI_ULKE_RENGI, SECILI_ULKE_KALINLIGI)
+	_cerceve_ekle("secili_bolge", SECIM_RENGI, SECIM_KALINLIGI)
 
 	_ticaret_katmani = TicaretKatmani.new()
 	_ticaret_katmani.name = "TicaretKatmani"
@@ -384,7 +334,6 @@ func kur(dunya: Dunya, oyun: Oyun) -> void:
 	# Simgeler ve bayraklar asıl boyutlarından küçük çizilir; mipmap'le pürüzsüz küçülürler.
 	_ust_katman.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_ust_katman)
-	_ust_katman.draw.connect(_ust_katmani_ciz)
 	_yol_katmani = _alt_katman_ekle(_yol_katmanini_ciz)
 	_yazi_katmani = _alt_katman_ekle(_yazi_katmanini_ciz)
 	_hareket_katmani = _alt_katman_ekle(_hareket_katmanini_ciz)
@@ -404,28 +353,30 @@ func gorunumu_ayarla(merkez: Vector2, yakinlik: float, ekran: Vector2) -> void:
 	_merkez = merkez
 	_ekran = ekran
 	var yeni_yakinlik: float = maxf(yakinlik, 0.01)
-	if not is_equal_approx(yeni_yakinlik, _yakinlik) and _nehir_katmani != null:
-		_nehir_katmani.queue_redraw()
 	if not is_equal_approx(yeni_yakinlik, _yakinlik):
 		_yakinlik = yeni_yakinlik
-		_cizgi_katmanlarini_guncelle()
-		(material as ShaderMaterial).set_shader_parameter("yakinlik", _yakinlik)
-		(_deniz.material as ShaderMaterial).set_shader_parameter("yakinlik", _yakinlik)
+		_yakinligi_yay()
 	if _ticaret_katmani != null:
-		var olcek: float = 1.0 / _yakinlik
-		var gorunen: Rect2 = Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
+		var gorunen: Rect2 = _gorunen_alan()
 		_ticaret_katmani.gorunumu_ayarla(gorunen, _yakinlik)
 		_filo_katmani.gorunumu_ayarla(gorunen, _yakinlik)
 		_model_katmani.gorunumu_ayarla(_merkez, _yakinlik, _ekran, gorunen)
 	_ust_katmani_yenile()
 
 
+## Yeni yakınlığı gölgelendiricilere bildirir; çizgi kalınlıkları ekranda sabit kalır.
+func _yakinligi_yay() -> void:
+	_zemin.yakinligi_ayarla(_yakinlik)
+	(_deniz.material as ShaderMaterial).set_shader_parameter("yakinlik", _yakinlik)
+	for ad: String in _cerceveler:
+		(_cerceveler[ad].material as ShaderMaterial).set_shader_parameter("yakinlik", _yakinlik)
+
+
 ## Seçili bölgeyi değiştirir. Seçimi kaldırmak için boş metin verilir.
 func secimi_ayarla(bolge_id: String) -> void:
 	_secili_bolge = bolge_id
 	_cerceveleri_guncelle()
-	_secim_parlamasini_kur()
-	_vurgu_agini_kur()
+	_vurgulari_yaz()
 	_ust_katmani_yenile()
 
 
@@ -444,22 +395,23 @@ func oyuncuyu_ayarla(ulke_id: String) -> void:
 	_cerceveleri_guncelle()
 	if _mod != HaritaPaleti.Mod.SIYASI:
 		_modu_yenile()
-	_ust_katmani_yenile()
+	sisi_yenile()
 
 
 ## Seçili bölgenin ülkesine kara ve deniz komşusu ülkeleri renkle vurgular ya da vurguyu kaldırır.
 func komsulari_goster(acik: bool) -> void:
 	_komsular_gorunur = acik
-	_vurgu_agini_kur()
+	_vurgulari_yaz()
 	_ust_katmani_yenile()
 
 
-## Oyuncunun gördüğü bölgeler değişince (Oyun.gorunurluk_degisti) çağrılır: karartma ağı
-## yeniden kurulur, görünmeyen bölgelerdeki yabancı tümenler çizilmez olur.
+## Oyuncunun gördüğü bölgeler değişince (Oyun.gorunurluk_degisti) çağrılır: sisli bölgeler
+## koyulaşır, görünmeyen bölgelerdeki yabancı tümenler çizilmez olur.
 func sisi_yenile() -> void:
 	_filo_katmani.yenile()
-	_dolgu_agini_kur()
-	queue_redraw()
+	for bolge: Bolge in _dunya.bolge_listesi:
+		_zemin.sisi_yaz(bolge.sira, not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge.id))
+	_zemin.uygula()
 	_ust_katmani_yenile()
 
 
@@ -469,6 +421,8 @@ func _process(delta: float) -> void:
 		_animasyon_suruyor = false
 		_yol_katmani.queue_redraw()
 		_hareket_katmani.queue_redraw()
+	if not _parlamalar.is_empty():
+		_parlamalari_ilerlet()
 	# Dalgalar yalnızca oyun akarken kıpırdar: dururken ekran yeniden çizilmez ve işlemci
 	# dinlenir (bkz. main.gd, _guc_modunu_guncelle).
 	if _deniz != null and not Zaman.durdu and not Zaman.kilitli and not Ayarlar.animasyonlar_azaltilmis \
@@ -485,22 +439,30 @@ func temayi_uygula() -> void:
 
 
 func _tema_renklerini_ver() -> void:
-	var t: Dictionary = HaritaPaleti.tema()
-	var deniz: Dictionary = t["deniz"]
+	var deniz: Dictionary = HaritaPaleti.tema()["deniz"]
 	var malzeme: ShaderMaterial = _deniz.material
 	malzeme.set_shader_parameter("derin_renk", Color(str(deniz["derin"])))
 	# Harita dışı da açık deniz rengindedir.
 	RenderingServer.set_default_clear_color(Color(str(deniz["derin"])))
 	malzeme.set_shader_parameter("orta_renk", Color(str(deniz["orta"])))
 	malzeme.set_shader_parameter("kiyi_renk", Color(str(deniz["kiyi"])))
-	(material as ShaderMaterial).set_shader_parameter("kagit_gucu", float(t["kagit_gucu"]))
+	zemin_temasini_ver(_zemin)
+
+
+## Temanın kâğıt dokusunu, göl, nehir ve kıyı renklerini bir zemine verir (oyun tekrarının zemini de
+## aynı temayı kullanır). Su renkleri temanın denizinden türetilir.
+static func zemin_temasini_ver(zemin: HaritaZemini) -> void:
+	var tema: Dictionary = HaritaPaleti.tema()
+	var orta: Color = Color(str(tema["deniz"]["orta"]))
+	var kiyi: Color = Color(str(tema["deniz"]["kiyi"]))
+	zemin.temayi_ayarla(float(tema["kagit_gucu"]), orta.lerp(kiyi, 0.55), Color(kiyi.lightened(0.18), 0.85),
+			Color(Color(str(tema["deniz"]["derin"])).darkened(0.25), 0.9))
 
 
 ## "Grafik: Yüksek / Düşük" ayarını gölgelendiricilere uygular (açılışta ve ayar değişince).
 func grafigi_uygula() -> void:
-	var ayrinti: float = 0.0 if Ayarlar.grafik_dusuk else 1.0
-	(material as ShaderMaterial).set_shader_parameter("ayrinti", ayrinti)
-	(_deniz.material as ShaderMaterial).set_shader_parameter("ayrinti", ayrinti)
+	_zemin.ayrintiyi_ayarla(not Ayarlar.grafik_dusuk)
+	(_deniz.material as ShaderMaterial).set_shader_parameter("ayrinti", 0.0 if Ayarlar.grafik_dusuk else 1.0)
 	if _ticaret_katmani != null:
 		_ticaret_katmani.grafigi_uygula()
 
@@ -512,30 +474,13 @@ func modelleri_uygula() -> void:
 	_filo_katmani.yenile()
 
 
-## Kara ve deniz gölgelendiricileri için ortak malzeme: kabartma dokusu ve harita boyutu.
-func _harita_malzemesi(golgelendirici: Shader) -> ShaderMaterial:
-	var malzeme: ShaderMaterial = ShaderMaterial.new()
-	malzeme.shader = golgelendirici
-	malzeme.set_shader_parameter("kabartma", KABARTMA)
-	malzeme.set_shader_parameter("harita_boyutu", _dunya.boyut)
-	malzeme.set_shader_parameter("yakinlik", _yakinlik)
-	return malzeme
-
-
-## Oyun tekrarının kara malzemesi: aynı kabartma ve kâğıt dokusu, renk paletten (bkz. TekrarKatmani).
-func tekrar_malzemesi(palet: Texture2D) -> ShaderMaterial:
-	var malzeme: ShaderMaterial = _harita_malzemesi(KARA_GOLGELENDIRICISI)
-	malzeme.set_shader_parameter("ayrinti", (material as ShaderMaterial).get_shader_parameter("ayrinti"))
-	malzeme.set_shader_parameter("palet_kullan", true)
-	malzeme.set_shader_parameter("palet", palet)
-	return malzeme
-
-
-## Oyun tekrarı sürerken haritanın üstündeki tümen, filo, model, ticaret, yazı katmanları gizlenir
-## (tekrar katmanı dolguların üstüne çizilir; deniz görünür kalır).
+## Oyun tekrarı sürerken haritanın kendi zemini, çerçeveleri ve üstündeki tümen, filo, model, ticaret,
+## yazı katmanları gizlenir (tekrar kendi zeminini çizer; deniz görünür kalır).
 func tekrar_modu(acik: bool) -> void:
-	for katman: CanvasItem in [_ust_katman, _filo_katmani, _model_katmani, _ticaret_katmani]:
+	for katman: CanvasItem in [_zemin, _ust_katman, _filo_katmani, _model_katmani, _ticaret_katmani]:
 		katman.visible = not acik
+	for ad: String in _cerceveler:
+		_cerceveler[ad].visible = not acik
 
 
 ## Animasyonlar şu an oynatılsın mı? Ayarlarda azaltılmışsa ya da oyun en yüksek hızda
@@ -549,20 +494,25 @@ func _animasyon_acik() -> bool:
 ## Ele geçirilen bölgeyi kısa bir parlamayla vurgular (Oyun.bolge_el_degistirdi). Oyuncunun
 ## görmediği bölgede ya da animasyonlar kapalıyken bir şey yapmaz.
 func parlat(bolge_id: String) -> void:
-	if _oyun == null or not _animasyon_acik() or not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge_id):
+	if _oyun == null or not _animasyon_acik() or not _dunya.bolgeler.has(bolge_id) \
+			or not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge_id):
 		return
-	if not _bolge_cokgenleri.has(bolge_id):
-		return
-	var siralar: PackedInt32Array = _bolge_cokgenleri[bolge_id]
-	var renkler: PackedColorArray = PackedColorArray()
-	for i: int in siralar.size():
-		renkler.append(Color.WHITE)
-	var ag: ArrayMesh = _ucgen_agi(siralar, renkler)
-	if ag == null:
-		return
-	_parlamalar[bolge_id] = {"bas": Time.get_ticks_msec(), "ag": ag}
-	_animasyon_suruyor = true
-	_ust_katmani_yenile()
+	_parlamalar[bolge_id] = Time.get_ticks_msec()
+
+
+## Parlayan bölgelerin rengi beyaza yakın başlar, kendi rengine iner.
+func _parlamalari_ilerlet() -> void:
+	var simdi: int = Time.get_ticks_msec()
+	for bolge_id: String in _parlamalar.keys():
+		var t: float = float(simdi - _parlamalar[bolge_id]) / PARLAMA_SURESI_MS
+		var bolge: Bolge = _dunya.bolgeler[bolge_id]
+		var renk: Color = _bolge_dolgu_rengi(bolge)
+		if t >= 1.0:
+			_parlamalar.erase(bolge_id)
+		else:
+			renk = renk.lerp(Color.WHITE, PARLAMA_OPAKLIGI * (1.0 - t))
+		_zemin.rengi_yaz(bolge.sira, renk)
+	_zemin.uygula()
 
 
 ## Bölgenin üstünde yükselip solan kısa bir yazı (ör. "+ Dedeağaç").
@@ -616,18 +566,6 @@ func _efektleri_ciz(olcek: float) -> void:
 	_cizim.draw_set_transform(Vector2.ZERO)
 
 
-func _parlamalari_ciz() -> void:
-	var simdi: int = Time.get_ticks_msec()
-	for bolge_id: String in _parlamalar.keys():
-		var t: float = float(simdi - int(_parlamalar[bolge_id]["bas"])) / PARLAMA_SURESI_MS
-		if t >= 1.0:
-			_parlamalar.erase(bolge_id)
-			continue
-		_cizim.draw_mesh(_parlamalar[bolge_id]["ag"], null, Transform2D.IDENTITY,
-				Color(1.0, 1.0, 1.0, PARLAMA_OPAKLIGI * (1.0 - t)))
-		_animasyon_suruyor = true
-
-
 ## Tümenler hareket edince ya da güçleri değişince çağrılır.
 func birlikleri_yenile() -> void:
 	_ust_katmani_yenile()
@@ -655,30 +593,28 @@ func isgalleri_yenile(su_anki_saat: int) -> void:
 		if _oyun.bolge_isgal_altinda_mi(bolge, su_anki_saat):
 			isgalliler[bolge.id] = true
 
-	_isgalli_bolge_sinirlari = PackedInt32Array()
-	if not isgalliler.is_empty():
-		for i: int in _dunya.sinirlar.size():
-			var sinir: Sinir = _dunya.sinirlar[i]
-			if isgalliler.has(sinir.a) or isgalliler.has(sinir.b):
-				_isgalli_bolge_sinirlari.append(i)
+	var siralar: Dictionary[int, bool] = {}
+	for bolge_id: String in isgalliler:
+		for i: int in _dunya.geometri.bolge_sinirlari[_dunya.bolgeler[bolge_id].sira]:
+			siralar[i] = true
+	_cerceveyi_ciz("isgal", PackedInt32Array(siralar.keys()))
 	# Sanayi her gün değişebilir (fabrika bitti, işgal cezası doldu).
 	if _mod == HaritaPaleti.Mod.EKONOMI:
 		_modu_yenile()
 	_ust_katmani_yenile()
 
 
-## Bölgelerin sahipliği değiştiğinde haritayı baştan boyar ve sınırları yeniden sınıflandırır.
+## Bölgelerin sahipliği değiştiğinde (ya da renkler başka bir nedenle eskidiğinde) haritayı günceller.
+## Ağlar değişmez: renkler ve sahipler durum dokusuna yazılır, sınırların türünü gölgelendirici bulur.
 func yenile() -> void:
 	if _mod == HaritaPaleti.Mod.EKONOMI:
 		_sanayi_oranlarini_hesapla()
-	_dolgu_agini_kur()
-	for tur: SinirTuru in _cizgi_katmanlari:
-		_cizgi_katmanlari[tur].mesh = _cizgi_agini_kur(tur)
-	_cizgi_katmanlarini_guncelle()
-	_ulke_olculerini_hesapla()
+	for bolge: Bolge in _dunya.bolge_listesi:
+		_zemin.sahibi_yaz(bolge.sira, HaritaPaleti.ulke_numarasi(bolge.sahip))
+	_renkleri_yaz()
+	_ulke_adlarini_yerlestir()
 	_cerceveleri_guncelle()
-	_vurgu_agini_kur()
-	queue_redraw()
+	_vurgulari_yaz()
 	_ust_katmani_yenile()
 
 
@@ -697,57 +633,29 @@ func _alt_katman_ekle(cizen: Callable) -> Node2D:
 	return katman
 
 
-func _draw() -> void:
-	if _ag != null:
-		draw_mesh(_ag, null)
-
-
 # --- Dolgular --------------------------------------------------------------
 
-## Her çokgeni üçgenlere böler. Üçgenlenemeyen çokgen oyunu durdurmaz: uyarı yazılır,
-## dolgusu atlanır, sınırı yine çizilir.
-func _cokgenleri_hazirla() -> void:
-	_ucgenler = []
-	_bolge_cokgenleri = {}
-	ucgenlenemeyenler = PackedStringArray()
-
-	for i: int in _dunya.cokgenler.size():
-		var cokgen: Cokgen = _dunya.cokgenler[i]
-		var ucgenler: PackedInt32Array = Geometry2D.triangulate_polygon(cokgen.noktalar)
-		if ucgenler.is_empty():
-			var bolge: Bolge = _dunya.bolgeler[cokgen.bolge_id]
-			var ad: String = Dil.m("%s (%s)") % [bolge.ad, _dunya.ulkeler[bolge.sahip].ad]
-			ucgenlenemeyenler.append(ad)
-			push_warning("Harita: %s bölgesinin bir çokgeni üçgenlenemedi (%d nokta); dolgusu çizilmeyecek."
-					% [ad, cokgen.noktalar.size()])
-		_ucgenler.append(ucgenler)
-
-		var siralar: PackedInt32Array = _bolge_cokgenleri.get(cokgen.bolge_id, PackedInt32Array())
-		siralar.append(i)
-		_bolge_cokgenleri[cokgen.bolge_id] = siralar
-
-
-## Bütün dolguları tek bir ağda toplar. Üçgenler çokgen sırasıyla (büyükten küçüğe)
-## eklendiği için küçük parçalar büyüklerin üstünde kalır. Oyuncunun görmediği bölgeler
-## (savaş sisi) hafifçe koyu boyanır.
-func _dolgu_agini_kur() -> void:
-	var siralar: PackedInt32Array = PackedInt32Array()
-	var renkler: PackedColorArray = PackedColorArray()
-	for i: int in _dunya.cokgenler.size():
-		siralar.append(i)
-		renkler.append(_bolge_dolgu_rengi(_dunya.cokgenler[i].bolge_id))
-	_ag = _ucgen_agi(siralar, renkler)
-	# Ülke bantları dolgunun rengini taşır; dolgu değişince onlar da yenilenir.
-	_ulke_bantlarini_kur()
+## Bütün bölgelerin rengini harita moduna göre yeniden yazar. Ekonomi modu dışında renk yalnızca
+## sahibe bağlıdır; ülke başına bir kez hesaplanır.
+func _renkleri_yaz() -> void:
+	var ulke_renkleri: Dictionary[String, Color] = {}
+	for bolge: Bolge in _dunya.bolge_listesi:
+		if _mod == HaritaPaleti.Mod.EKONOMI:
+			_zemin.rengi_yaz(bolge.sira, _bolge_dolgu_rengi(bolge))
+			continue
+		if not ulke_renkleri.has(bolge.sahip):
+			ulke_renkleri[bolge.sahip] = _bolge_dolgu_rengi(bolge)
+		_zemin.rengi_yaz(bolge.sira, ulke_renkleri[bolge.sahip])
+	_zemin.uygula()
 
 
 ## Bölgenin dolgu rengi harita moduna göre: siyasi modda sahibinin rengi, diplomasi modunda
-## sahibinin oyuncuyla ilişkisi, ekonomi modunda sanayisi. Oyuncunun görmediği bölge biraz koyu.
-func _bolge_dolgu_rengi(bolge_id: String) -> Color:
-	var renk: Color = ulke_rengi(_dunya.bolgenin_sahibi(bolge_id))
+## sahibinin oyuncuyla ilişkisi, ekonomi modunda sanayisi. Savaş sisini gölgelendirici ekler.
+func _bolge_dolgu_rengi(bolge: Bolge) -> Color:
+	var sahip: String = bolge.sahip
+	var renk: Color = ulke_rengi(_dunya.ulkeler[sahip])
 	match _mod:
 		HaritaPaleti.Mod.DIPLOMASI:
-			var sahip: String = _dunya.bolgeler[bolge_id].sahip
 			if sahip == _oyuncu:
 				renk = HaritaPaleti.BEN_RENGI
 			elif _oyuncu != "" and _oyun.savasta_mi(_oyuncu, sahip):
@@ -759,36 +667,25 @@ func _bolge_dolgu_rengi(bolge_id: String) -> Color:
 			else:
 				renk = HaritaPaleti.TARAFSIZ_RENGI
 		HaritaPaleti.Mod.EKONOMI:
-			renk = HaritaPaleti.ekonomi_rengi(_sanayi_oranlari.get(bolge_id, 0.0))
+			renk = HaritaPaleti.ekonomi_rengi(_sanayi_oranlari.get(bolge.id, 0.0))
 		HaritaPaleti.Mod.TICARET:
 			renk = renk.lerp(HaritaPaleti.TARAFSIZ_RENGI, HaritaPaleti.TICARET_SOLUKLUGU) \
 					.darkened(HaritaPaleti.TICARET_KOYULUGU)
-	if _oyun != null and not _oyun.seferde_mi(_dunya.bolgeler[bolge_id].sahip):
+	if _oyun != null and not _oyun.seferde_mi(sahip):
 		return renk.lerp(HaritaPaleti.TARAFSIZ_RENGI, HaritaPaleti.SEFER_DISI_SOLUKLUGU) \
 				.darkened(HaritaPaleti.SEFER_DISI_KOYULUGU)
-	if _oyun != null and not _oyun.oyuncu_bolgeyi_goruyor_mu(bolge_id):
-		renk = renk.darkened(SIS_KARARTMASI)
 	return renk
 
 
 ## Harita modunu değiştirir (bkz. HaritaPaleti.Mod).
-func modu_ayarla(mod: HaritaPaleti.Mod) -> void:
-	_mod = mod
-	_ticaret_katmani.modu_ayarla(mod)
+func modu_ayarla(yeni_mod: HaritaPaleti.Mod) -> void:
+	_mod = yeni_mod
+	_ticaret_katmani.modu_ayarla(yeni_mod)
 	_modu_yenile()
 
 
 func mod() -> HaritaPaleti.Mod:
 	return _mod
-
-
-## Büyük nehirler: yakınlaşınca, ekran boyunda sabit kalınlıkta ince mavi çizgi.
-func _nehirleri_ciz() -> void:
-	if _dunya == null or _yakinlik < NEHIR_GORUNME_YAKINLIGI:
-		return
-	var kalinlik: float = NEHIR_KALINLIGI / _yakinlik
-	for cizgi: PackedVector2Array in _dunya.nehirler:
-		_nehir_katmani.draw_polyline(cizgi, NEHIR_RENGI, kalinlik, true)
 
 
 ## Filolar değişince (kuruldu, yürüdü, çarpıştı) çağrılır.
@@ -826,8 +723,7 @@ func gecit_bul(nokta: Vector2) -> String:
 func _modu_yenile() -> void:
 	if _mod == HaritaPaleti.Mod.EKONOMI:
 		_sanayi_oranlarini_hesapla()
-	_dolgu_agini_kur()
-	queue_redraw()
+	_renkleri_yaz()
 	_ust_katmani_yenile()
 
 
@@ -849,345 +745,105 @@ func _sanayi_oranlarini_hesapla() -> void:
 		_sanayi_oranlari[bolge_id] = log(1.0 + sanayiler[bolge_id]) / bolen if bolen > 0.0 else 0.0
 
 
-## Verilen çokgenleri (Dunya.cokgenler sıralarıyla) verilen renklerle tek bir ağ yapar.
-func _ucgen_agi(siralar: PackedInt32Array, cokgen_renkleri: PackedColorArray) -> ArrayMesh:
-	var koseler: PackedVector2Array = PackedVector2Array()
-	var renkler: PackedColorArray = PackedColorArray()
-	var indisler: PackedInt32Array = PackedInt32Array()
-
-	for s: int in siralar.size():
-		var sira: int = siralar[s]
-		if _ucgenler[sira].is_empty():
-			continue
-		var noktalar: PackedVector2Array = _dunya.cokgenler[sira].noktalar
-		var taban: int = koseler.size()
-		koseler.append_array(noktalar)
-		for n: int in noktalar.size():
-			renkler.append(cokgen_renkleri[s])
-		for indis: int in _ucgenler[sira]:
-			indisler.append(taban + indis)
-
-	if indisler.is_empty():
-		return null
-	var diziler: Array = []
-	diziler.resize(Mesh.ARRAY_MAX)
-	diziler[Mesh.ARRAY_VERTEX] = koseler
-	diziler[Mesh.ARRAY_COLOR] = renkler
-	diziler[Mesh.ARRAY_INDEX] = indisler
-	var ag: ArrayMesh = ArrayMesh.new()
-	ag.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, diziler)
-	return ag
+## Seçili bölgenin dolgusunu aydınlatır; "Komşu ülkeler" açıkken onun ülkesine kara ve deniz komşusu
+## ülkeleri de işaretler.
+func _vurgulari_yaz() -> void:
+	var vurgular: Dictionary[String, HaritaZemini.Vurgu] = {}
+	var secili: Bolge = _dunya.bolgeler.get(_secili_bolge)
+	if _komsular_gorunur and secili != null:
+		var komsular: Dictionary[String, Array] = _dunya.komsu_ulkeler(secili.sahip)
+		for ulke_id: String in komsular["kara"]:
+			vurgular[ulke_id] = HaritaZemini.Vurgu.KARA_KOMSUSU
+		for ulke_id: String in komsular["deniz"]:
+			vurgular[ulke_id] = HaritaZemini.Vurgu.DENIZ_KOMSUSU
+	for bolge: Bolge in _dunya.bolge_listesi:
+		_zemin.vurguyu_yaz(bolge.sira, vurgular.get(bolge.sahip, HaritaZemini.Vurgu.YOK))
+	if secili != null:
+		_zemin.vurguyu_yaz(secili.sira, HaritaZemini.Vurgu.SECILI)
+	_zemin.uygula()
 
 
-## Seçili bölgenin komşularını renkli, yarı saydam bir ağ olarak hazırlar.
-func _vurgu_agini_kur() -> void:
-	_vurgu_agi = null
-	if not _komsular_gorunur or not _dunya.bolgeler.has(_secili_bolge):
-		return
-	var siralar: PackedInt32Array = PackedInt32Array()
-	var renkler: PackedColorArray = PackedColorArray()
-	var komsular: Dictionary[String, Array] = _dunya.komsu_ulkeler(_dunya.bolgeler[_secili_bolge].sahip)
-	_vurguya_ekle(komsular["kara"], KARA_KOMSUSU_RENGI, siralar, renkler)
-	_vurguya_ekle(komsular["deniz"], DENIZ_GECISI_RENGI, siralar, renkler)
-	_vurgu_agi = _ucgen_agi(siralar, renkler)
+## Bölge ayrıntılarının verilen yakınlıktaki görünürlüğü: uzaktan 0, yakından 1.
+static func bolge_gorunurlugu(yakinlik: float) -> float:
+	return smoothstep(BOLGE_BELIRME_BASI, BOLGE_BELIRME_SONU, yakinlik)
 
 
-## Verilen ülkelerin bütün bölgelerini vurguya ekler.
-func _vurguya_ekle(ulke_idleri: Array, renk: Color, siralar: PackedInt32Array, renkler: PackedColorArray) -> void:
-	var saydam: Color = Color(renk, VURGU_OPAKLIGI)
-	for ulke_id: String in ulke_idleri:
-		for bolge: Bolge in _dunya.ulkenin_bolgeleri(ulke_id):
-			if not _bolge_cokgenleri.has(bolge.id):
-				continue
-			for sira: int in _bolge_cokgenleri[bolge.id]:
-				siralar.append(sira)
-				renkler.append(saydam)
-
-
-# --- Sınır çizgileri -------------------------------------------------------
-
-func _cizgi_katmani_ekle(tur: SinirTuru, renk: Color, kalinlik: float) -> void:
-	var malzeme: ShaderMaterial = ShaderMaterial.new()
-	malzeme.shader = SINIR_GOLGELENDIRICISI
-	malzeme.set_shader_parameter("renk", renk)
-	malzeme.set_shader_parameter("kalinlik", kalinlik)
-	var katman: MeshInstance2D = MeshInstance2D.new()
-	katman.name = "Cizgiler%d" % tur
-	katman.material = malzeme
-	add_child(katman)
-	_cizgi_katmanlari[tur] = katman
-
-
-## Sınırın türü iki yanındaki bölgelerin o anki sahibine göre belirlenir.
-func _sinir_turu(sinir: Sinir) -> SinirTuru:
-	if sinir.kiyi_mi():
-		return SinirTuru.KIYI
-	if _dunya.bolgeler[sinir.a].sahip == _dunya.bolgeler[sinir.b].sahip:
-		return SinirTuru.BOLGE
-	return SinirTuru.ULKE
-
-
-## Verilen türdeki bütün sınırları tek bir ağda toplar. Her nokta, çizginin iki yanı için
-## iki köşe olur; köşelerin ne yöne açılacağı UV'ye, hangi yanda olduğu renge yazılır.
-## Asıl kalınlığı gölgelendirici verir.
-func _cizgi_agini_kur(tur: SinirTuru) -> ArrayMesh:
-	var koseler: PackedVector2Array = PackedVector2Array()
-	var yonler: PackedVector2Array = PackedVector2Array()
-	var yanlar: PackedColorArray = PackedColorArray()
-	var indisler: PackedInt32Array = PackedInt32Array()
-
-	for s: int in _dunya.sinirlar.size():
-		var sinir: Sinir = _dunya.sinirlar[s]
-		if _sinir_turu(sinir) != tur:
-			continue
-		var noktalar: PackedVector2Array = sinir.noktalar
-		var adet: int = noktalar.size()
-		if adet < 2:
-			continue
-		var gonyeler: PackedVector2Array = _gonyeler[s]
-		var taban: int = koseler.size()
-		for i: int in adet:
-			koseler.append(noktalar[i])
-			koseler.append(noktalar[i])
-			yonler.append(gonyeler[i])
-			yonler.append(-gonyeler[i])
-			yanlar.append(Color(1.0, 1.0, 1.0))
-			yanlar.append(Color(0.0, 1.0, 1.0))
-		for i: int in adet - 1:
-			var k: int = taban + i * 2
-			indisler.append(k)
-			indisler.append(k + 1)
-			indisler.append(k + 2)
-			indisler.append(k + 1)
-			indisler.append(k + 3)
-			indisler.append(k + 2)
-
-	if indisler.is_empty():
-		return null
-	var diziler: Array = []
-	diziler.resize(Mesh.ARRAY_MAX)
-	diziler[Mesh.ARRAY_VERTEX] = koseler
-	diziler[Mesh.ARRAY_TEX_UV] = yonler
-	diziler[Mesh.ARRAY_COLOR] = yanlar
-	diziler[Mesh.ARRAY_INDEX] = indisler
-	var ag: ArrayMesh = ArrayMesh.new()
-	ag.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, diziler)
-	return ag
-
-
-## Her sınırın her noktası için gönye yönünü bir kez hesaplar: çizginin "artı" yanına
-## (gidiş yönünün `orthogonal()`'ı) dönük, köşelerde iki kenarın dik yönlerinin ortası, çizgi
-## köşede incelmesin diye uzatılmış. Ayrıca her sınırda `a` bölgesinin hangi yanda kaldığını
-## bulur (bantlar sınırın yalnızca bir yanına çizilir). Sınırların yeri hiç değişmez.
-func _sinir_geometrisini_hazirla() -> void:
-	_gonyeler = []
-	_a_arti_yanda = PackedByteArray()
-	_a_arti_yanda.resize(_dunya.sinirlar.size())
-	for s: int in _dunya.sinirlar.size():
-		var noktalar: PackedVector2Array = _dunya.sinirlar[s].noktalar
-		var adet: int = noktalar.size()
-		var gonyeler: PackedVector2Array = PackedVector2Array()
-		gonyeler.resize(adet)
-		# Başı ve sonu aynı olan çizgi kapalıdır (ör. bir adanın kıyısı).
-		var kapali: bool = adet > 3 and noktalar[0].is_equal_approx(noktalar[adet - 1])
-		for i: int in adet:
-			var onceki: Vector2 = noktalar[i]
-			var sonraki: Vector2 = noktalar[i]
-			if i > 0:
-				onceki = noktalar[i - 1]
-			elif kapali:
-				onceki = noktalar[adet - 2]
-			if i < adet - 1:
-				sonraki = noktalar[i + 1]
-			elif kapali:
-				sonraki = noktalar[1]
-			var gelen: Vector2 = (noktalar[i] - onceki).normalized()
-			var giden: Vector2 = (sonraki - noktalar[i]).normalized()
-			if gelen == Vector2.ZERO:
-				gelen = giden
-			if giden == Vector2.ZERO:
-				giden = gelen
-			var dik: Vector2 = giden.orthogonal()
-			var gonye: Vector2 = (gelen.orthogonal() + dik).normalized()
-			if gonye == Vector2.ZERO:
-				gonye = dik
-			gonyeler[i] = gonye / maxf(gonye.dot(dik), 1.0 / AZAMI_GONYE)
-		_gonyeler.append(gonyeler)
-		_a_arti_yanda[s] = 1 if _a_arti_yanda_mi(_dunya.sinirlar[s]) else 0
-
-
-## Sınırın en uzun parçasının ortasından artı yana küçük bir adım atılır; o nokta `a`
-## bölgesinin içindeyse `a` artı yandadır. Karar verilemezse (çok ince bölge) öbür yana bakılır.
-func _a_arti_yanda_mi(sinir: Sinir) -> bool:
-	var noktalar: PackedVector2Array = sinir.noktalar
-	var en_uzun: int = 0
-	var uzunluk: float = -1.0
-	for i: int in noktalar.size() - 1:
-		var l: float = noktalar[i].distance_squared_to(noktalar[i + 1])
-		if l > uzunluk:
-			uzunluk = l
-			en_uzun = i
-	if noktalar.size() < 2:
-		return true
-	var orta: Vector2 = (noktalar[en_uzun] + noktalar[en_uzun + 1]) * 0.5
-	var dik: Vector2 = (noktalar[en_uzun + 1] - noktalar[en_uzun]).normalized().orthogonal()
-	var adim: float = clampf(sqrt(uzunluk) * 0.25, 0.01, 0.3)
-	if _bolge_noktayi_iceriyor_mu(sinir.a, orta + dik * adim):
-		return true
-	if _bolge_noktayi_iceriyor_mu(sinir.a, orta - dik * adim):
-		return false
-	return not (sinir.b != "" and _bolge_noktayi_iceriyor_mu(sinir.b, orta + dik * adim))
-
-
-func _bolge_noktayi_iceriyor_mu(bolge_id: String, nokta: Vector2) -> bool:
-	for sira: int in _bolge_cokgenleri.get(bolge_id, PackedInt32Array()):
-		if Geometry2D.is_point_in_polygon(nokta, _dunya.cokgenler[sira].noktalar):
-			return true
-	return false
-
-
-## Verilen sınırların, `renk_bul`un renk verdiği yanına (bölge id'si -> renk; opaklığı 0 olan
-## yan atlanır) içe doğru solan bir bant ağı kurar (bkz. sinir_bandi.gdshader).
-func _bant_agi(sinir_siralari: PackedInt32Array, renk_bul: Callable) -> ArrayMesh:
-	var koseler: PackedVector2Array = PackedVector2Array()
-	var yonler: PackedVector2Array = PackedVector2Array()
-	var renkler: PackedColorArray = PackedColorArray()
-	var indisler: PackedInt32Array = PackedInt32Array()
-	for s: int in sinir_siralari:
-		var sinir: Sinir = _dunya.sinirlar[s]
-		var noktalar: PackedVector2Array = sinir.noktalar
-		var adet: int = noktalar.size()
-		if adet < 2:
-			continue
-		var a_isareti: float = 1.0 if _a_arti_yanda[s] == 1 else -1.0
-		for yan: Array in [[sinir.a, a_isareti], [sinir.b, -a_isareti]]:
-			if yan[0] == "":
-				continue
-			var renk: Color = renk_bul.call(yan[0])
-			if renk.a <= 0.0:
-				continue
-			var taban: int = koseler.size()
-			for i: int in adet:
-				koseler.append(noktalar[i])
-				koseler.append(noktalar[i])
-				yonler.append(Vector2.ZERO)
-				yonler.append(_gonyeler[s][i] * float(yan[1]))
-				renkler.append(Color(renk, 1.0))
-				renkler.append(Color(renk, 0.0))
-			for i: int in adet - 1:
-				var k: int = taban + i * 2
-				indisler.append_array([k, k + 1, k + 2, k + 1, k + 3, k + 2])
-	if indisler.is_empty():
-		return null
-	var diziler: Array = []
-	diziler.resize(Mesh.ARRAY_MAX)
-	diziler[Mesh.ARRAY_VERTEX] = koseler
-	diziler[Mesh.ARRAY_TEX_UV] = yonler
-	diziler[Mesh.ARRAY_COLOR] = renkler
-	diziler[Mesh.ARRAY_INDEX] = indisler
-	var ag: ArrayMesh = ArrayMesh.new()
-	ag.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, diziler)
-	return ag
-
-
-func _bant_katmani_ekle(ad: String, genislik: float, opaklik: float) -> MeshInstance2D:
-	var malzeme: ShaderMaterial = ShaderMaterial.new()
-	malzeme.shader = BANT_GOLGELENDIRICISI
-	malzeme.set_shader_parameter("genislik", genislik)
-	malzeme.set_shader_parameter("opaklik", opaklik)
-	var katman: MeshInstance2D = MeshInstance2D.new()
-	katman.name = ad
-	katman.material = malzeme
-	add_child(katman)
-	return katman
-
-
-## Ülke sınırlarının iki yanına, o yandaki dolgunun koyulaştırılmış renginde bant çizer.
-func _ulke_bantlarini_kur() -> void:
-	var siralar: PackedInt32Array = PackedInt32Array()
-	for s: int in _dunya.sinirlar.size():
-		if _sinir_turu(_dunya.sinirlar[s]) == SinirTuru.ULKE:
-			siralar.append(s)
-	_ulke_bandi.mesh = _bant_agi(siralar, func(bolge_id: String) -> Color:
-		return _bolge_dolgu_rengi(bolge_id).darkened(ULKE_BANDI_KOYULUGU))
-
-
-## Seçili bölgenin içine, kenarlarından içe doğru solan açık bir parıltı çizer.
-func _secim_parlamasini_kur() -> void:
-	if not _dunya.bolgeler.has(_secili_bolge):
-		_secim_parlamasi.mesh = null
-		return
-	var secili: String = _secili_bolge
-	_secim_parlamasi.mesh = _bant_agi(_secili_bolge_sinirlari, func(bolge_id: String) -> Color:
-		return SECIM_PARILTISI_RENGI if bolge_id == secili else Color(0.0, 0.0, 0.0, 0.0))
-
-
-## Bölge ayrıntılarının o anki görünürlüğü: uzaktan 0, yakından 1.
 func _bolge_gorunurlugu() -> float:
-	return smoothstep(BOLGE_BELIRME_BASI, BOLGE_BELIRME_SONU, _yakinlik)
-
-
-## Çizgi katmanlarına yeni yakınlığı bildirir; bölge sınırlarını uzaktan gizler.
-func _cizgi_katmanlarini_guncelle() -> void:
-	for tur: SinirTuru in _cizgi_katmanlari:
-		var malzeme: ShaderMaterial = _cizgi_katmanlari[tur].material as ShaderMaterial
-		malzeme.set_shader_parameter("yakinlik", _yakinlik)
-	var gorunurluk: float = _bolge_gorunurlugu()
-	(_cizgi_katmanlari[SinirTuru.ULKE].material as ShaderMaterial).set_shader_parameter(
-			"kalinlik", lerpf(UZAK_ULKE_SINIRI_KALINLIGI, ULKE_SINIRI_KALINLIGI, gorunurluk))
-	var bant: ShaderMaterial = _ulke_bandi.material as ShaderMaterial
-	bant.set_shader_parameter("yakinlik", _yakinlik)
-	bant.set_shader_parameter("genislik", lerpf(UZAK_ULKE_BANDI_GENISLIGI, ULKE_BANDI_GENISLIGI,
-			smoothstep(0.5, BOLGE_BELIRME_SONU, _yakinlik)))
-	var parilti: ShaderMaterial = _secim_parlamasi.material as ShaderMaterial
-	parilti.set_shader_parameter("yakinlik", _yakinlik)
-	# Uzaktan bölgeler küçüktür: geniş parıltı bölgeyi taşar, bu yüzden daralır.
-	parilti.set_shader_parameter("genislik", lerpf(UZAK_SECIM_PARILTISI_GENISLIGI, SECIM_PARILTISI_GENISLIGI,
-			smoothstep(0.5, BOLGE_BELIRME_SONU, _yakinlik)))
-	var bolge_katmani: MeshInstance2D = _cizgi_katmanlari[SinirTuru.BOLGE]
-	bolge_katmani.visible = gorunurluk > 0.0
-	(bolge_katmani.material as ShaderMaterial).set_shader_parameter(
-			"renk", Color(BOLGE_SINIRI_RENGI, BOLGE_SINIRI_RENGI.a * gorunurluk))
+	return bolge_gorunurlugu(_yakinlik)
 
 
 # --- Çerçeveler ------------------------------------------------------------
 
-## Seçili bölgenin, onun ülkesinin ve oyuncunun ülkesinin çevresindeki sınırları bulur.
+func _cerceve_ekle(ad: String, renk: Color, kalinlik: float) -> void:
+	var malzeme: ShaderMaterial = ShaderMaterial.new()
+	malzeme.shader = CERCEVE_GOLGELENDIRICISI
+	malzeme.set_shader_parameter("renk", renk)
+	malzeme.set_shader_parameter("kalinlik", kalinlik)
+	malzeme.set_shader_parameter("alt_renk", CERCEVE_ALT_RENGI)
+	malzeme.set_shader_parameter("alt_pay", CERCEVE_ALT_PAYI)
+	var dugum: MeshInstance2D = MeshInstance2D.new()
+	dugum.name = "Cerceve_" + ad
+	dugum.material = malzeme
+	add_child(dugum)
+	_cerceveler[ad] = dugum
+	_cerceve_sinirlari[ad] = PackedInt32Array()
+
+
+## Çerçeveye verilen sınırları çizdirir: çizgi ağının ilgili parçaları art arda dizilir (üçgen şeridi;
+## bkz. Geometri). Sınırlar değişmediyse bir şey yapmaz.
+func _cerceveyi_ciz(ad: String, sinir_siralari: PackedInt32Array) -> void:
+	if _cerceve_sinirlari[ad] == sinir_siralari:
+		return
+	_cerceve_sinirlari[ad] = sinir_siralari
+	var koseler: PackedVector2Array = PackedVector2Array()
+	var yonler: PackedVector2Array = PackedVector2Array()
+	var bilgiler: PackedByteArray = PackedByteArray()
+	var kutu: Rect2 = Rect2()
+	for i: int in sinir_siralari:
+		var sinir: Sinir = _dunya.sinirlar[i]
+		var ag: Dictionary = _dunya.geometri.yakin["kiyi" if sinir.kiyi_mi() else "kara_siniri"][sinir.parca]
+		koseler.append_array((ag["kose"] as PackedVector2Array).slice(sinir.ilk, sinir.ilk + sinir.adet))
+		yonler.append_array((ag["yon"] as PackedVector2Array).slice(sinir.ilk, sinir.ilk + sinir.adet))
+		bilgiler.append_array((ag["bilgi"] as PackedByteArray).slice(sinir.ilk * 4, (sinir.ilk + sinir.adet) * 4))
+	var dugum: MeshInstance2D = _cerceveler[ad]
+	dugum.mesh = HaritaZemini.ag_kur(koseler, yonler, bilgiler)
+	if dugum.mesh != null:
+		var alan: AABB = dugum.mesh.get_aabb()
+		kutu = Rect2(alan.position.x, alan.position.y, alan.size.x, alan.size.y).grow(HaritaZemini.PARCA_PAYI)
+	RenderingServer.canvas_item_set_custom_rect(dugum.get_canvas_item(), dugum.mesh != null, kutu)
+
+
+## Verilen ülkelerin birlikte oluşturduğu toprağın dış sınırları (aralarındaki sınırlar hariç).
+func _dis_sinirlar(ulke_idleri: Array) -> PackedInt32Array:
+	var kume: Dictionary[String, bool] = {}
+	for ulke_id: String in ulke_idleri:
+		kume[ulke_id] = true
+	var sonuc: PackedInt32Array = PackedInt32Array()
+	for ulke_id: String in kume:
+		for bolge: Bolge in _dunya.ulkenin_bolgeleri(ulke_id):
+			for i: int in _dunya.geometri.bolge_sinirlari[bolge.sira]:
+				var sinir: Sinir = _dunya.sinirlar[i]
+				var karsi: int = sinir.b_sira if sinir.a_sira == bolge.sira else sinir.a_sira
+				if karsi < 0 or not kume.has(_dunya.bolge_listesi[karsi].sahip):
+					sonuc.append(i)
+	return sonuc
+
+
+## Seçili bölgenin, onun ülkesinin, oyuncunun ülkesinin ve savaştığı ülkelerin çerçevelerini günceller.
 func _cerceveleri_guncelle() -> void:
-	_secili_bolge_sinirlari = PackedInt32Array()
-	_secili_ulke_sinirlari = PackedInt32Array()
-	_oyuncu_sinirlari = PackedInt32Array()
-	_savastaki_ulke_sinirlari = PackedInt32Array()
-	var secili_ulke: String = ""
-	if _dunya.bolgeler.has(_secili_bolge):
-		secili_ulke = _dunya.bolgeler[_secili_bolge].sahip
-	var savastakiler: Dictionary[String, bool] = {}
+	var secili: Bolge = _dunya.bolgeler.get(_secili_bolge)
+	var bolge_sinirlari: PackedInt32Array = PackedInt32Array()
+	if secili != null:
+		bolge_sinirlari = _dunya.geometri.bolge_sinirlari[secili.sira]
+	_cerceveyi_ciz("secili_bolge", bolge_sinirlari)
+	_cerceveyi_ciz("secili_ulke", _dis_sinirlar([secili.sahip] if secili != null else []))
+	_cerceveyi_ciz("oyuncu", _dis_sinirlar([_oyuncu] if _oyuncu != "" else []))
+	var savastakiler: Array = []
 	if _oyuncu != "":
 		for ulke: Ulke in _dunya.ulke_listesi:
 			if ulke.id != _oyuncu and _oyun.savasta_mi(_oyuncu, ulke.id):
-				savastakiler[ulke.id] = true
-
-	for i: int in _dunya.sinirlar.size():
-		var sinir: Sinir = _dunya.sinirlar[i]
-		var sahip_a: String = _dunya.bolgeler[sinir.a].sahip
-		var sahip_b: String = "" if sinir.kiyi_mi() else _dunya.bolgeler[sinir.b].sahip
-		if _secili_bolge != "" and sinir.bolgeye_degiyor_mu(_secili_bolge):
-			_secili_bolge_sinirlari.append(i)
-		# Bir ülkenin dış sınırı: yalnızca bir yanı o ülkeye ait olan çizgiler.
-		if secili_ulke != "" and (sahip_a == secili_ulke) != (sahip_b == secili_ulke):
-			_secili_ulke_sinirlari.append(i)
-		if _oyuncu != "" and (sahip_a == _oyuncu) != (sahip_b == _oyuncu):
-			_oyuncu_sinirlari.append(i)
-		if not savastakiler.is_empty() and savastakiler.has(sahip_a) != savastakiler.has(sahip_b):
-			_savastaki_ulke_sinirlari.append(i)
-
-
-func _cerceve_ciz(sinir_siralari: PackedInt32Array, renk: Color, kalinlik: float, olcek: float) -> void:
-	for i: int in sinir_siralari:
-		_cizim.draw_polyline(_dunya.sinirlar[i].noktalar, CERCEVE_ALT_RENGI,
-				(kalinlik + CERCEVE_ALT_PAYI) * olcek, true)
-	for i: int in sinir_siralari:
-		_cizim.draw_polyline(_dunya.sinirlar[i].noktalar, renk, kalinlik * olcek, true)
+				savastakiler.append(ulke.id)
+	_cerceveyi_ciz("savas", _dis_sinirlar(savastakiler))
 
 
 # --- Üst katman ------------------------------------------------------------
@@ -1198,28 +854,11 @@ func _gorunen_alan() -> Rect2:
 	return Rect2(_merkez - _ekran * 0.5 * olcek, _ekran * olcek).grow(GORUNUM_PAYI * olcek)
 
 
-## Vurgular ve ülke/bölge çerçeveleri.
-func _ust_katmani_ciz() -> void:
-	if _dunya == null:
-		return
-	_cizim = _ust_katman
-	var olcek: float = 1.0 / _yakinlik
-	if _vurgu_agi != null:
-		_cizim.draw_mesh(_vurgu_agi, null)
-	_cerceve_ciz(_savastaki_ulke_sinirlari, SAVAS_RENGI, SAVAS_KALINLIGI, olcek)
-	_cerceve_ciz(_isgalli_bolge_sinirlari, ISGAL_RENGI, ISGAL_KALINLIGI, olcek)
-	_cerceve_ciz(_oyuncu_sinirlari, OYUNCU_RENGI, OYUNCU_KALINLIGI, olcek)
-	_cerceve_ciz(_secili_ulke_sinirlari, SECILI_ULKE_RENGI, SECILI_ULKE_KALINLIGI, olcek)
-	_cerceve_ciz(_secili_bolge_sinirlari, SECIM_RENGI, SECIM_KALINLIGI, olcek)
-
-
-## El değiştiren bölgelerin parlaması ve yürüyüş yolları (hareketli).
+## Yürüyüş yolları, yükselen yazılar ve halkalar (hareketli).
 func _yol_katmanini_ciz() -> void:
 	if _dunya == null:
 		return
 	_cizim = _yol_katmani
-	if not _parlamalar.is_empty():
-		_parlamalari_ciz()
 	_yol_cizgilerini_ciz(1.0 / _yakinlik)
 	if not _efektler.is_empty():
 		_efektleri_ciz(1.0 / _yakinlik)
@@ -1351,30 +990,23 @@ func _modelleri_diz(yerler: Array[Dictionary], ozet: Dictionary, sahip: String, 
 ## Ad, ülkenin en büyük kara parçasına (kara komşuluğuyla birbirine bağlı bölgelerin en geniş
 ## öbeği) yazılır. Parçanın ağırlık merkezi ve ikinci momentlerinden uzun ekseni bulunur; ad
 ## bu eksen boyunca döner ve parçayı eşdeğer bir elips sayarak o yöne sığacak boyda yazılır.
-func _ulke_olculerini_hesapla() -> void:
-	var sahipler: Dictionary[String, Array] = {}
+## Toprağı değişmeyen ülkenin yerleşimi yeniden hesaplanmaz.
+func _ulke_adlarini_yerlestir() -> void:
+	var degisenler: Dictionary[String, bool] = {}
 	for bolge: Bolge in _dunya.bolge_listesi:
-		if not sahipler.has(bolge.sahip):
-			sahipler[bolge.sahip] = []
-		sahipler[bolge.sahip].append(bolge)
-	_ulke_adlari = []
-	var onbellek: Dictionary[String, Dictionary] = {}
-	for ulke_id: String in sahipler:
+		if _yerlesen_sahipler[bolge.sira] != bolge.sahip:
+			degisenler[_yerlesen_sahipler[bolge.sira]] = true
+			degisenler[bolge.sahip] = true
+			_yerlesen_sahipler[bolge.sira] = bolge.sahip
+	for ulke_id: String in degisenler:
 		var ulke: Ulke = _dunya.ulkeler.get(ulke_id)
-		if ulke == null:
-			continue
-		# Toprağı değişmeyen ülkenin yerleşimi yeniden hesaplanmaz (savaşta her el değiştirmede
-		# yalnızca iki ülke değişir).
-		var anahtar: String = ",".join(PackedStringArray(sahipler[ulke_id].map(func(b: Bolge) -> String: return b.id)))
-		var yerlesim: Dictionary = {}
-		if _ad_onbellegi.has(ulke_id) and _ad_onbellegi[ulke_id]["anahtar"] == anahtar:
-			yerlesim = _ad_onbellegi[ulke_id]["yerlesim"]
-		else:
-			yerlesim = _ad_yerlesimi(ulke, _en_buyuk_kara_parcasi(sahipler[ulke_id]))
-		onbellek[ulke_id] = {"anahtar": anahtar, "yerlesim": yerlesim}
-		if not yerlesim.is_empty():
-			_ulke_adlari.append(yerlesim)
-	_ad_onbellegi = onbellek
+		var bolgeler: Array[Bolge] = _dunya.ulkenin_bolgeleri(ulke_id)
+		_ad_onbellegi[ulke_id] = {} if ulke == null or bolgeler.is_empty() \
+				else _ad_yerlesimi(ulke, _en_buyuk_kara_parcasi(bolgeler))
+	_ulke_adlari = []
+	for ulke_id: String in _ad_onbellegi:
+		if not _ad_onbellegi[ulke_id].is_empty():
+			_ulke_adlari.append(_ad_onbellegi[ulke_id])
 	_ulke_adlari.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["alan"] > b["alan"])
 
 
@@ -1404,9 +1036,10 @@ func _en_buyuk_kara_parcasi(bolgeler: Array) -> Array[Bolge]:
 	return en_buyuk
 
 
-## Kara parçasının üçgenlerinden alan, ağırlık merkezi ve ikinci momentleri; bunlardan adın
-## merkezi, açısı ve boyu. Parça boşsa boş sözlük döner.
+## Kara parçasının (bölgelerinin önceden hesaplanmış momentlerinden) alanı, ağırlık merkezi ve ikinci
+## momentleri; bunlardan adın merkezi, açısı ve boyu. Parça boşsa boş sözlük döner.
 func _ad_yerlesimi(ulke: Ulke, parca: Array[Bolge]) -> Dictionary:
+	var m: PackedFloat64Array = _dunya.geometri.momentler
 	var s: float = 0.0
 	var sx: float = 0.0
 	var sy: float = 0.0
@@ -1414,21 +1047,13 @@ func _ad_yerlesimi(ulke: Ulke, parca: Array[Bolge]) -> Dictionary:
 	var syy: float = 0.0
 	var sxy: float = 0.0
 	for bolge: Bolge in parca:
-		for sira: int in _bolge_cokgenleri.get(bolge.id, PackedInt32Array()):
-			var n: PackedVector2Array = _dunya.cokgenler[sira].noktalar
-			var u: PackedInt32Array = _ucgenler[sira]
-			for k: int in range(0, u.size(), 3):
-				var p1: Vector2 = n[u[k]]
-				var p2: Vector2 = n[u[k + 1]]
-				var p3: Vector2 = n[u[k + 2]]
-				var a: float = absf((p2 - p1).cross(p3 - p1)) * 0.5
-				s += a
-				sx += a * (p1.x + p2.x + p3.x) / 3.0
-				sy += a * (p1.y + p2.y + p3.y) / 3.0
-				sxx += a / 6.0 * (p1.x * p1.x + p2.x * p2.x + p3.x * p3.x + p1.x * p2.x + p2.x * p3.x + p3.x * p1.x)
-				syy += a / 6.0 * (p1.y * p1.y + p2.y * p2.y + p3.y * p3.y + p1.y * p2.y + p2.y * p3.y + p3.y * p1.y)
-				sxy += a / 12.0 * (2.0 * (p1.x * p1.y + p2.x * p2.y + p3.x * p3.y)
-						+ p1.x * p2.y + p2.x * p1.y + p1.x * p3.y + p3.x * p1.y + p2.x * p3.y + p3.x * p2.y)
+		var k: int = bolge.sira * Geometri.MOMENT_SAYISI
+		s += m[k]
+		sx += m[k + 1]
+		sy += m[k + 2]
+		sxx += m[k + 3]
+		syy += m[k + 4]
+		sxy += m[k + 5]
 	if s <= 0.0:
 		return {}
 	var merkez: Vector2 = Vector2(sx / s, sy / s)
@@ -1466,14 +1091,15 @@ func _ad_yerlesimi(ulke: Ulke, parca: Array[Bolge]) -> Dictionary:
 
 	# Ağırlık merkezi parçanın dışına düşüyorsa (hilal biçimli ülkeler) en geniş bölgenin
 	# etiket noktası kullanılır.
-	var icinde: bool = false
+	var zemin_bolgesi: Bolge = null
 	var en_genis: Bolge = parca[0]
 	for bolge: Bolge in parca:
 		if bolge.alan > en_genis.alan:
 			en_genis = bolge
-		if not icinde and _bolge_noktayi_iceriyor_mu(bolge.id, merkez):
-			icinde = true
-	if not icinde:
+		if zemin_bolgesi == null and _bolge_noktayi_iceriyor_mu(bolge, merkez):
+			zemin_bolgesi = bolge
+	if zemin_bolgesi == null:
+		zemin_bolgesi = en_genis
 		merkez = en_genis.etiket
 
 	# Elips yaklaşımı eğri ülkelerde (ör. İtalya) adı denize taşırabilir: adın orta çizgisi
@@ -1492,7 +1118,7 @@ func _ad_yerlesimi(ulke: Ulke, parca: Array[Bolge]) -> Dictionary:
 			break
 		boy_son *= 0.82
 	en_iyi["boy"] = boy_son
-	en_iyi.merge({"ulke": ulke, "merkez": merkez, "aci": aci, "alan": s})
+	en_iyi.merge({"ulke": ulke, "merkez": merkez, "aci": aci, "alan": s, "zemin": zemin_bolgesi.sira})
 	return en_iyi
 
 
@@ -1516,9 +1142,16 @@ static func _satir_secenekleri(ad: String) -> Array[PackedStringArray]:
 	return secenekler
 
 
-func _parca_noktayi_iceriyor_mu(parca: Array[Bolge], nokta: Vector2) -> bool:
+static func _parca_noktayi_iceriyor_mu(parca: Array[Bolge], nokta: Vector2) -> bool:
 	for bolge: Bolge in parca:
-		if _bolge_noktayi_iceriyor_mu(bolge.id, nokta):
+		if _bolge_noktayi_iceriyor_mu(bolge, nokta):
+			return true
+	return false
+
+
+static func _bolge_noktayi_iceriyor_mu(bolge: Bolge, nokta: Vector2) -> bool:
+	for cokgen: Cokgen in bolge.cokgenler:
+		if cokgen.icinde_mi(nokta):
 			return true
 	return false
 
@@ -1575,16 +1208,18 @@ func _ulke_adlarini_ciz(gorunen: Rect2, _olcek: float) -> void:
 		dolu_alanlar.append(alan)
 		var harita_olcusu: float = olcu / _yakinlik
 		_cizim.draw_set_transform(merkez, aci, Vector2(harita_olcusu, harita_olcusu))
-		# Diğer modlarda dolgu ülke rengi olmadığı için ad nötr koyu mürekkeple yazılır.
-		var murekkep_rengi: Color = ULKE_ADI_NOTR_MUREKKEP
-		if _mod == HaritaPaleti.Mod.SIYASI:
-			murekkep_rengi = ulke_rengi(ulke).darkened(ULKE_ADI_MUREKKEP_KOYULUGU)
-		var murekkep: Color = Color(murekkep_rengi, opaklik)
+		var zemin_rengi: Color = Color(_zemin.gorunen_rengi(int(yerlesim["zemin"])), 1.0)
+		var koyu_yazi: bool = zemin_rengi.get_luminance() > ULKE_ADI_PARLAKLIK_SINIRI
+		var ad_rengi: Color = (ULKE_ADI_KOYU_RENGI if koyu_yazi else ULKE_ADI_ACIK_RENGI).lerp(zemin_rengi, ULKE_ADI_RENK_PAYI)
+		var kenar_rengi: Color = ULKE_ADI_ACIK_RENGI if koyu_yazi else ULKE_ADI_KOYU_RENGI
 		var genislikler: PackedFloat32Array = yerlesim["satir_genislikleri"]
 		for i: int in satir_sayisi:
 			var taban_y: float = ULKE_ADI_TABAN_BOYUTU * (0.35 + ULKE_ADI_SATIR_ARALIGI * (i - (satir_sayisi - 1) * 0.5))
-			_cizim.draw_string(_ad_yazi_tipi, Vector2(-genislikler[i] * 0.5, taban_y), satirlar[i],
-					HORIZONTAL_ALIGNMENT_LEFT, -1.0, ULKE_ADI_TABAN_BOYUTU, murekkep)
+			var yer: Vector2 = Vector2(-genislikler[i] * 0.5, taban_y)
+			_cizim.draw_string_outline(_ad_yazi_tipi, yer, satirlar[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					ULKE_ADI_TABAN_BOYUTU, ULKE_ADI_KENAR_KALINLIGI, Color(kenar_rengi, ULKE_ADI_KENAR_OPAKLIGI * opaklik))
+			_cizim.draw_string(_ad_yazi_tipi, yer, satirlar[i], HORIZONTAL_ALIGNMENT_LEFT, -1.0,
+					ULKE_ADI_TABAN_BOYUTU, Color(ad_rengi, opaklik))
 
 
 ## İki dışbükey dörtgen (köşeleri sırayla) kesişiyor mu? Ayırıcı eksen sınaması.
@@ -1641,22 +1276,31 @@ func _bolge_adi_esiklerini_hesapla() -> void:
 			return bolge_a.baskent
 		return bolge_a.nufus > bolge_b.nufus)
 
-	for s: int in adet:
-		var i: int = sira[s]
+	# İki ad, yatayda ya da dikeyde birbirinden ayrıldığı yakınlıkta çarpışmayı bırakır. En uzak bakışta
+	# (BOLGE_BELIRME_BASI) bile birbirine değemeyecek kadar uzak adlar karşılaştırılmaz: adlar bir
+	# ızgaraya konur, her ad yalnızca komşu gözlerdekilere bakar.
+	var en_genis: float = 0.0
+	var en_yuksek: float = 0.0
+	for i: int in adet:
+		en_genis = maxf(en_genis, _bolge_adi_genisligi[i])
+		en_yuksek = maxf(en_yuksek, yukseklikler[i])
+	var goz: Vector2 = Vector2(en_genis + YAZI_ARALIGI, en_yuksek + YAZI_ARALIGI) / BOLGE_BELIRME_BASI
+	var izgara: Dictionary[Vector2i, PackedInt32Array] = {}
+	for i: int in sira:
 		var konum: Vector2 = _dunya.bolge_listesi[i].etiket
 		var esik: float = _bolge_adi_esigi[i]
-		for t: int in s:
-			var j: int = sira[t]
-			var fark: Vector2 = (_dunya.bolge_listesi[j].etiket - konum).abs()
-			# İki ad, yatayda ya da dikeyde birbirinden ayrıldığı yakınlıkta çarpışmayı bırakır.
-			var yatay: float = ((_bolge_adi_genisligi[i] + _bolge_adi_genisligi[j]) * 0.5 + YAZI_ARALIGI) / maxf(fark.x, 0.001)
-			if yatay <= esik:
-				continue
-			var dikey: float = ((yukseklikler[i] + yukseklikler[j]) * 0.5 + YAZI_ARALIGI) / maxf(fark.y, 0.001)
-			if dikey <= esik:
-				continue
-			esik = minf(yatay, dikey)
+		var yer: Vector2i = Vector2i((konum / goz).floor())
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				for j: int in izgara.get(yer + Vector2i(dx, dy), PackedInt32Array()):
+					var fark: Vector2 = (_dunya.bolge_listesi[j].etiket - konum).abs()
+					var yatay: float = ((_bolge_adi_genisligi[i] + _bolge_adi_genisligi[j]) * 0.5 + YAZI_ARALIGI) / maxf(fark.x, 0.001)
+					var dikey: float = ((yukseklikler[i] + yukseklikler[j]) * 0.5 + YAZI_ARALIGI) / maxf(fark.y, 0.001)
+					esik = maxf(esik, minf(yatay, dikey))
 		_bolge_adi_esigi[i] = esik
+		if not izgara.has(yer):
+			izgara[yer] = PackedInt32Array()
+		izgara[yer].append(i)
 
 
 ## Bölge adlarını ve başkent yıldızlarını çizer. Uzaktan hiçbiri görünmez (seçili bölgeninki
@@ -2079,7 +1723,7 @@ func _muharebe_isareti_ciz(kutu_merkezi: Vector2, ozet: Dictionary, bolge: Bolge
 ## Yazıyı okunaklı olsun diye koyu kenarlıkla çizer. `konum`, yazının sol alt köşesidir.
 func _yazi_ciz(metin: String, konum: Vector2, boyut: int, opaklik: float) -> void:
 	_cizim.draw_string_outline(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
-			maxi(4, roundi(boyut * 0.22)), Color(YAZI_KENAR_RENGI, YAZI_KENAR_RENGI.a * opaklik))
+			maxi(5, roundi(boyut * 0.3)), Color(YAZI_KENAR_RENGI, YAZI_KENAR_RENGI.a * opaklik))
 	_cizim.draw_string(_yazi_tipi, konum, metin, HORIZONTAL_ALIGNMENT_LEFT, -1.0, boyut,
 			Color(YAZI_RENGI, opaklik))
 

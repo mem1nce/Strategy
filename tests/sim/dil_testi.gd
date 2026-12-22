@@ -20,10 +20,10 @@ func sina_her_metnin_karsiligi_var_ve_yer_tutucular_ayni() -> String:
 		var karsilik: String = str(metinler[kaynak])
 		if karsilik == "":
 			return "Karşılığı boş: %s (python tools/metinleri_topla.py --eksik)" % kaynak
-		var tr: Array[String] = _yer_tutucular(kaynak)
-		if tr.is_empty() and not kaynak.contains("%%"):
+		var beklenen: Array[String] = _yer_tutucular(kaynak)
+		if beklenen.is_empty() and not kaynak.contains("%%"):
 			continue
-		if tr != _yer_tutucular(karsilik) or kaynak.count("%%") != karsilik.count("%%"):
+		if beklenen != _yer_tutucular(karsilik) or kaynak.count("%%") != karsilik.count("%%"):
 			return "Yer tutucular farklı: \"%s\" -> \"%s\"" % [kaynak, karsilik]
 	return ""
 
@@ -47,6 +47,19 @@ func sina_dil_degisince_metinler_cevrilir() -> String:
 	if String(TranslationServer.translate("Kapat")) != "Kapat":
 		return "Türkçede arayüz metinleri İngilizceye düşmemeli: %s" % TranslationServer.translate("Kapat")
 	return ""
+
+
+func sina_ingilizcede_tekil() -> String:
+	Dil.uygula("en")
+	var bir: String = Dil.adet("%d tümen", 1)
+	var iki: String = Dil.adet("%d tümen", 2)
+	var cumle: String = Dil.adet("%d tümen terhis edildi.", 1)
+	Dil.uygula("tr")
+	if bir != "1 division" or iki != "2 divisions":
+		return "İngilizcede 1 tekil, ötekiler çoğul olmalı: %s, %s" % [bir, iki]
+	if cumle != "1 division disbanded.":
+		return "Cümle içinde de tekil olmalı: %s" % cumle
+	return "" if Dil.adet("%d tümen", 1) == "1 tümen" else "Türkçede sayılı metin değişmemeli."
 
 
 func sina_veri_ve_dunya_adlari_cevrilir() -> String:

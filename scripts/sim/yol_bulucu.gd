@@ -2,7 +2,7 @@ class_name YolBulucu
 extends AStar2D
 ## Bölgeler arasında, saat cinsinden süreye göre en hızlı yolu bulur.
 ##
-## Kara komşuluğu geçişi, iki bölgenin etiket noktaları arasındaki mesafeyle orantılıdır
+## Kara komşuluğu geçişi, iki bölgenin yerleri (Bolge.konum) arasındaki mesafeyle orantılıdır
 ## (alt ve üst sınırla); böylece sık bölgeli ülkelerde yürümek anlamsızca yavaşlamaz. Deniz
 ## yolu da mesafeyle orantılıdır ama taban süresi yüzünden belirgin biçimde daha yavaştır (bkz. TASARIM.md 7. Birlikler, data/balance.json → "hareket").
 ## Yalnızca coğrafyaya bakar; "savaşta olmadığın ülkeye giremezsin" gibi kurallar bunun
@@ -33,19 +33,19 @@ static func kur(dunya: Dunya) -> YolBulucu:
 		var bolge: Bolge = dunya.bolge_listesi[i]
 		yb._id_bolge.append(bolge.id)
 		yb._bolge_id[bolge.id] = i
-		yb.add_point(i, bolge.etiket)
+		yb.add_point(i, bolge.konum)
 
 	for bolge: Bolge in dunya.bolge_listesi:
 		var a: int = yb._bolge_id[bolge.id]
 		for komsu_id: String in bolge.kara_komsulari:
-			var mesafe: float = bolge.etiket.distance_to(dunya.bolgeler[komsu_id].etiket)
+			var mesafe: float = bolge.konum.distance_to(dunya.bolgeler[komsu_id].konum)
 			var carpan: float = maxf(float(arazi_carpani[dunya.arazi_turu(bolge.id)]),
 					float(arazi_carpani[dunya.arazi_turu(komsu_id)]))
 			yb._baglanti_ekle(a, yb._bolge_id[komsu_id],
 					clampf(mesafe * kara_saat_birim_basi, kara_asgari_saat, kara_azami_saat) * carpan)
 		for komsu_id: String in bolge.deniz_gecisleri:
 			var komsu: Bolge = dunya.bolgeler[komsu_id]
-			var uzaklik: float = bolge.etiket.distance_to(komsu.etiket)
+			var uzaklik: float = bolge.konum.distance_to(komsu.konum)
 			yb._baglanti_ekle(a, yb._bolge_id[komsu_id], deniz_taban_saat + uzaklik * deniz_saat_birim_basi)
 	return yb
 
