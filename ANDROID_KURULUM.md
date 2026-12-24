@@ -13,8 +13,9 @@ Bu bilgisayarda kontrol edildi (2026-10-07):
 Eksik olan tek şey dışa aktarma şablonları. Godot bu yüzden şu hatayla APK üretmiyor:
 `Beklenen yolda herhangi bir dışa aktarma şablonu bulunamadı: .../4.7.2.stable/android_debug.apk`.
 
-Projedeki Android ön ayarı hazır (`export_presets.cfg`): izin yok, internet yok, yatay ekran,
-tam ekran, yalnızca arm64, geçici paket adı `com.ornek.yerkure`, simge `icons/` (klasik, uyarlanabilir
+Projede iki ön ayar hazır (`export_presets.cfg`): telefonda denemek için **Android** (APK) ve mağaza için
+**Google Play** (AAB). İkisinde de tek izin titreşim; internet yok, yatay ekran, tam ekran, yalnızca arm64, paket
+adı `com.yerkure.strateji`, simge `icons/` (klasik, uyarlanabilir
 ve Android 13+ temalı simgeler için tek renkli).
 
 Hedef Android sürümü boş bırakıldı: Godot 4.7.2 kendi varsayılanını (API 36) kullanır. Google Play yeni
@@ -75,43 +76,67 @@ Godot'un sağ üstündeki Android simgesine (Bir tıkla dağıt) basmak da aynı
 2. Telefonda dosyaya dokun. "Bilinmeyen uygulamaları yükle" izni istenirse, dosyayı açtığın
    uygulamaya (ör. Dosyalar) izin ver ve **Yükle**'ye bas.
 
-## 4. Google Play'de satın alımla yayımlama
+## 4. Google Play'e yükle
 
-Oyun tarafı hazır (mağaza, kilitler, deneme ödemesi; TASARIM.md 10e-2). Gerçek ödeme için
-aşağıdakiler gerekir. Ücret ve oranlar değişebilir; başlamadan Google'ın sayfasından doğrula.
+İlk sürüm tamamen ücretsizdir: mağaza gizli, bütün içerik açık. Metinler, görseller, gizlilik sayfası ve form
+cevapları `docs/play-store/` klasöründedir.
 
-**Sen:**
+### 4a. Yayın anahtarını oluştur (bir kez)
 
-1. Kalıcı paket adına karar ver (ör. `com.<adın>.yerkure`). Yayımlandıktan sonra değişmez.
-2. Google Play Console'da geliştirici hesabı aç (tek seferlik kayıt ücreti var, yaklaşık 25 dolar)
-   ve kimlik doğrulamasını tamamla. Satış için ayrıca **ödeme profili** aç.
-3. Yeni kişisel hesaplarda yayından önce **kapalı test** zorunlu: en az 12 kişi, kesintisiz en az
-   14 gün testte kalmalı. Kişileri önceden bul.
-4. Play Console → Ürünler → Uygulama içi ürünler: `tam_surum`, `tema_paketi`, `destek` id'leriyle
-   (data/store.json ile aynı) üç **tek seferlik** ürün oluştur ve fiyatlarını yaz.
-5. Yayın anahtarını (release keystore) oluştur ve yedekle. Depoya **asla** koyma.
-6. Gizlilik politikası sayfası, içerik derecelendirmesi ve veri güvenliği formunu doldur.
+1. PowerShell'i aç ve şunu çalıştır (anahtar proje klasörünün **dışına** yazılır):
 
-**Kod tarafında (hesap açılınca):**
+   ```
+   & "C:\Program Files\Microsoft\jdk-21.0.11.10-hotspot\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\Documents\yerkure-yayin.keystore" -alias yerkure -keyalg RSA -keysize 2048 -validity 10000
+   ```
 
-1. [GodotGooglePlayBilling](https://github.com/godot-sdk-integrations/godot-google-play-billing)
-   eklentisi `addons/` altına kurulur; dışa aktarmada Gradle derlemesi açılır, çıktı AAB olur.
-2. `Odeme` sınıfından bir Google Play sağlayıcısı yazılır ve `Magaza.baslat()`'ta seçilir: fiyatı
-   Play'den okur, satın alımı **onaylar** (onaylanmayan satın alımı Google iade eder), bekleyen
-   ödemede ürünü vermez, açılışta ve "geri yükle"de sahipliği Play'den tazeler (iadeler dahil).
-3. Play'in lisans testi hesabıyla, para çekilmeden gerçek akış denenir.
+2. Bir parola belirle ve sorulara cevap ver. Parolayı kimseye verme.
+3. `yerkure-yayin.keystore` dosyasını ve parolasını güvenli bir yerde yedekle. GitHub'a **asla** koyma.
 
-Yayın derlemesinde gerçek sağlayıcı yokken mağaza "şu an kullanılamıyor" yazar; yanlışlıkla
-bedava ürün verilmez.
+### 4b. Android derleme şablonunu kur (bir kez)
+
+1. Önce 1. bölümdeki dışa aktarma şablonları kurulu olmalı.
+2. Godot'da **Proje → Android Derleme Şablonunu Yükle...** seç ve **Yükle**'ye bas.
+   Projede `android/` klasörü oluşur; bu klasör depoya girmez.
+
+### 4c. AAB'yi üret
+
+1. **Proje → Dışa Aktar...** aç, solda **Google Play** ön ayarını seç.
+2. **Seçenekler** sekmesinde **Anahtar Deposu (Keystore)** bölümünü bul, **Release** satırlarını doldur: dosya
+   olarak `yerkure-yayin.keystore`, kullanıcı olarak `yerkure`, parola olarak kendi parolan.
+3. **Projeyi Dışa Aktar...** düğmesine bas. **Hata Ayıklama ile Dışa Aktar** kutusunun işaretini **kaldır**.
+4. `builds/yerkure.aab` olarak kaydet. İlk derleme internetten dosya indirir, birkaç dakika sürebilir.
+
+Her yeni yüklemede **Sürüm → Kod** (version/code) bir artmalı: 1, 2, 3…
+
+### 4d. Play Console
+
+1. Yeni uygulama oluştur: ad, dil Türkçe, **Oyun**, **Ücretsiz**.
+2. `gizlilik.html` içindeki `[GELİŞTİRİCİ ADI]` ve `[E-POSTA]` yerlerini doldur, sayfayı bir web sitesine koy ve
+   adresini Play Console'a yaz.
+3. Formları `form_cevaplari.md`'ye, mağaza girişini `magaza_metinleri.md`'ye göre doldur.
+4. **Test → Dahili test**e AAB'yi yükle ve kendi telefonunda dene.
+5. Hesabın kişisel ve 13 Kasım 2023'ten sonra açıldıysa: **Kapalı test**te en az 12 kişi kesintisiz 14 gün kalmalı.
+   Sonra **Üretime erişim için başvur**.
+
+## 5. Satış eklemek istersen (sonraki sürüm)
+
+Satış kodu projede duruyor ama kapalı (`Magaza.satis_acik = false`; TASARIM.md 10e-2). Açmak için:
+
+1. Play Console'da **ödeme profili** aç ve `data/store.json`'daki 13 ürünü aynı id'lerle tek seferlik ürün olarak oluştur.
+2. [GodotGooglePlayBilling](https://github.com/godot-sdk-integrations/godot-google-play-billing) eklentisi
+   `addons/` altına kurulur (Play Billing Library 8 ya da üstü gerekir).
+3. `Odeme` sınıfından bir Google Play sağlayıcısı yazılır: fiyatı Play'den okur, satın alımı **onaylar**, bekleyen
+   ödemede ürünü vermez, açılışta sahipliği Play'den tazeler.
+4. `satis_acik` true yapılır. Dikkat: ücretsiz açılan içerik eski oyunculara da kilitlenir; onlara ne verileceğine
+   önce karar ver. Gizlilik sayfası ve form cevapları da güncellenir.
 
 Kaynaklar: [test zorunluluğu](https://support.google.com/googleplay/android-developer/answer/14151465),
-[hizmet bedelleri](https://support.google.com/googleplay/android-developer/answer/112622),
 [hedef Android sürümü](https://support.google.com/googleplay/android-developer/answer/11926878),
 [Godot satın alım belgesi](https://docs.godotengine.org/en/stable/tutorials/platform/android/android_in_app_purchases.html).
 
 ## Notlar
 
-- Paket adı (`com.ornek.yerkure`) geçicidir. Mağazaya çıkmadan önce kalıcı bir ada karar
-  verilmeli; yayımlandıktan sonra değiştirilemez.
+- Paket adı `com.yerkure.strateji`. İlk yüklemeden önce istersen iki ön ayarda da değiştirebilirsin; Play'e
+  yükledikten sonra değişmez.
 - Hata ayıklama APK'sı yalnızca deneme içindir. Mağaza için ayrıca bir yayın anahtarı
   (release keystore) oluşturulur; bu anahtar depoya **asla** konmaz.

@@ -66,7 +66,7 @@ func _grup_basligi(paket: Dictionary) -> HBoxContainer:
 	var paket_id: String = str(paket.get("id", ""))
 	var sira: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	sira.custom_minimum_size.y = 56.0
-	sira.add_child(_grup_adi(str(paket["ad"]) if paket_id != "" else "Ücretsiz"))
+	sira.add_child(_grup_adi(str(paket["ad"]) if paket_id != "" else ("Ücretsiz" if Magaza.satis_acik else "Başlangıç")))
 	var toplam: int = 0
 	var en_cok: int = 0
 	var kilitli: bool = false

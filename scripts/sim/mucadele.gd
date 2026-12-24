@@ -122,12 +122,7 @@ static func sonucu_yaz(mucadele_id: String, yeni_yildiz: int) -> bool:
 
 
 static func kaydet() -> void:
-	var f: FileAccess = FileAccess.open(dosya, FileAccess.WRITE)
-	if f == null:
-		push_error("Mücadele dosyası yazılamadı: %s (hata %d)" % [dosya, FileAccess.get_open_error()])
-		return
-	f.store_string(JSON.stringify(en_iyiler))
-	f.close()
+	GuvenliDosya.yaz(dosya, JSON.stringify(en_iyiler))
 
 
 ## Dosya yoksa ya da bozuksa hiçbir mücadele oynanmamış sayılır.

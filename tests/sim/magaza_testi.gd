@@ -104,3 +104,17 @@ func sina_kilitli_tema_uygulanmaz() -> String:
 	if kilitliyken != "standart" or alininca != "gece":
 		return "Kilitli tema standarda düşmeli, alınınca uygulanmalı: %s / %s" % [kilitliyken, alininca]
 	return ""
+
+
+func sina_satis_kapaliyken_her_sey_acik() -> String:
+	_hazirla()
+	Magaza.satis_acik = false
+	var kapali: Array[String] = []
+	for u: Dictionary in Magaza.urunler():
+		var acar: Dictionary = u["acar"]
+		for tur: String in acar:
+			for id: Variant in (acar[tur] as Array):
+				if not Magaza.acik_mi(tur, str(id)):
+					kapali.append(str(id))
+	Magaza.satis_acik = true
+	return "" if kapali.is_empty() else "Satış kapalıyken kilitli kalan: %s" % str(kapali)

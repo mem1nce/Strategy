@@ -50,12 +50,7 @@ static func denetle(oyun: Oyun) -> Array[Dictionary]:
 
 
 static func kaydet() -> void:
-	var f: FileAccess = FileAccess.open(dosya, FileAccess.WRITE)
-	if f == null:
-		push_error("Başarım dosyası yazılamadı: %s (hata %d)" % [dosya, FileAccess.get_open_error()])
-		return
-	f.store_string(JSON.stringify(acilanlar))
-	f.close()
+	GuvenliDosya.yaz(dosya, JSON.stringify(acilanlar))
 
 
 ## Dosya yoksa ya da bozuksa hiç başarım açılmamış sayılır.

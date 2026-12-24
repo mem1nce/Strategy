@@ -84,12 +84,7 @@ static func kaydet(oyun: Oyun, zaman_durumu: Dictionary) -> void:
 	var veri: Dictionary = oyun.kaydet_icin_veri()
 	veri["surum"] = SURUM
 	veri["zaman"] = zaman_durumu
-	var dosya: FileAccess = FileAccess.open(kayit_dosyasi, FileAccess.WRITE)
-	if dosya == null:
-		push_error("Kayıt dosyası yazılamadı: %s (hata %d)" % [kayit_dosyasi, FileAccess.get_open_error()])
-		return
-	dosya.store_string(JSON.stringify(veri))
-	dosya.close()
+	GuvenliDosya.yaz(kayit_dosyasi, JSON.stringify(veri))
 
 
 ## Kayıt yoksa, okunamazsa ya da sürümü uyuşmazsa boş sözlük döner. Bulunursa

@@ -16,7 +16,15 @@ const LISANS_DOSYALARI: Array[String] = ["NaturalEarth.txt", "flag-icons_MIT.txt
 ## Lisans metninin giriş satırları (her biri ayrı çevrilir).
 const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu malı).",
 		"Bayraklar: lipis/flag-icons (MIT).", "Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).",
-		"Simgeler bu oyun için çizilmiştir."]
+		"Simgeler bu oyun için çizilmiştir.",
+		"Oyun motoru: Godot Engine (MIT)."]
+## Gizlilik politikasının oyun içindeki hâli; mağazadaki sayfası docs/play-store/gizlilik.html.
+const GIZLILIK_METNI: Array[String] = [
+		"Yerküre hiçbir kişisel veri toplamaz, saklamaz ve kimseyle paylaşmaz.",
+		"Oyun internete bağlanmaz; reklam, hesap ve izleme içermez.",
+		"Kayıtların ve ayarların yalnızca bu cihazda durur. Oyunu kaldırınca ya da uygulama verilerini silince hepsi silinir.",
+		"Tek izin titreşimdir; Ayarlar → Ses bölümünden kapatılabilir.",
+		"Soruların için Google Play sayfasındaki geliştirici e-postasına yazabilirsin."]
 const TEMA_SUTUNU: int = 4
 const SEKME_YUKSEKLIGI: float = 68.0
 const SATIR_ARALIGI: int = 12
@@ -178,8 +186,24 @@ func _oyun_bolumu() -> Control:
 
 func _hakkinda_bolumu() -> Control:
 	var bolum: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_3)
+	bolum.add_child(Bilesenler.ikincil_yazi(Dil.m("Yerküre · Sürüm %s")
+			% str(ProjectSettings.get_setting("application/config/version", ""))))
+	bolum.add_child(Bilesenler.baslik("Gizlilik", ArayuzTemasi.YAZI_ALT_BASLIK))
+	bolum.add_child(Bilesenler.aciklama(_satirlar(GIZLILIK_METNI)))
 	bolum.add_child(Bilesenler.baslik("Lisanslar", ArayuzTemasi.YAZI_ALT_BASLIK))
 	bolum.add_child(Bilesenler.aciklama(_lisans_metni()))
+	bolum.add_child(Bilesenler.aciklama("— Godot Engine —\n" + Engine.get_license_text().strip_edges())) # metin-degil
+	# Kütüphane lisansları çok uzundur; yalnızca istenince kurulur.
+	var dugme: Button = Bilesenler.ikincil_dugme("Kullanılan kütüphaneler", "bilgi", Vector2(420.0, ArayuzTemasi.DOKUNMA))
+	dugme.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	dugme.pressed.connect(func() -> void:
+		dugme.queue_free()
+		for metin: String in _kutuphane_lisanslari():
+			var yazi: Label = Bilesenler.aciklama(metin)
+			yazi.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+			bolum.add_child(yazi)
+		Bilesenler.kaydirilabilir_yap(bolum))
+	bolum.add_child(dugme)
 	return bolum
 
 
@@ -275,10 +299,30 @@ func _sahneyi_yenile() -> void:
 
 ## lisanslar/ klasöründeki her metni başlığıyla birlikte tek metinde toplar.
 static func _lisans_metni() -> String:
-	var parcalar: PackedStringArray = ["\n".join(PackedStringArray(LISANS_GIRISI.map(func(m: String) -> String: return Dil.m(m))))]
+	var parcalar: PackedStringArray = [_satirlar(LISANS_GIRISI)]
 	for dosya: String in LISANS_DOSYALARI:
 		var metin: String = FileAccess.get_file_as_string(LISANS_KLASORU.path_join(dosya))
 		if metin == "":
 			metin = Dil.m("(lisans dosyası bulunamadı: %s)") % dosya
 		parcalar.append(Dil.m("— %s —\n%s") % [dosya.get_basename().replace("_", " "), metin.strip_edges()])
 	return "\n\n".join(parcalar)
+
+
+static func _satirlar(metinler: Array[String]) -> String:
+	return "\n".join(PackedStringArray(metinler.map(func(m: String) -> String: return Dil.m(m))))
+
+
+## Godot'nun içindeki kütüphanelerin telif satırları ve lisans metinleri (motorun kendi listesinden).
+static func _kutuphane_lisanslari() -> PackedStringArray:
+	var sonuc: PackedStringArray = []
+	for bilesen: Dictionary in Engine.get_copyright_info():
+		var satirlar: PackedStringArray = [str(bilesen["name"])]
+		for parca: Dictionary in (bilesen["parts"] as Array):
+			for telif: String in (parca["copyright"] as PackedStringArray):
+				satirlar.append("© " + telif)
+			satirlar.append("[%s]" % str(parca["license"]))
+		sonuc.append("\n".join(satirlar))
+	var lisanslar: Dictionary = Engine.get_license_info()
+	for ad: String in lisanslar:
+		sonuc.append("— %s —\n%s" % [ad, str(lisanslar[ad]).strip_edges()])
+	return sonuc

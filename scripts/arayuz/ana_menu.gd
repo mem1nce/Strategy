@@ -252,7 +252,7 @@ func _menu_dugmesi(metin: String, simge: String, basilinca: Callable) -> Button:
 	return dugme
 
 
-## Sağ altta günün mücadelesi, altında Başarımlar ve Mağaza.
+## Sağ altta günün mücadelesi, altında Başarımlar ve (satış açıksa) Mağaza.
 func _sag_sutunu_kur() -> VBoxContainer:
 	var sutun: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_2)
 	sutun.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -265,7 +265,8 @@ func _sag_sutunu_kur() -> VBoxContainer:
 	var ikili: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
 	sutun.add_child(ikili)
 	ikili.add_child(_menu_dugmesi("Başarımlar", "basarim", func() -> void: sayfa_ac(basarimlar)))
-	ikili.add_child(_menu_dugmesi("Mağaza", "magaza", func() -> void: sayfa_ac(magaza)))
+	if Magaza.satis_acik:
+		ikili.add_child(_menu_dugmesi("Mağaza", "magaza", func() -> void: sayfa_ac(magaza)))
 	return sutun
 
 

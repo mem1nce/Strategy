@@ -302,6 +302,10 @@ def ulkeleri_oku(kaynak_yolu):
 # 2. Şehirler ve tohum seçimi
 # =============================================================================
 
+# Natural Earth'ün Türkçe ad alanındaki yazım hataları.
+SEHIR_ADI_DUZELTMELERI = {"hüişlkç": "Higüey"}
+
+
 def sehirleri_oku(kaynak_yolu):
     with open(kaynak_yolu, encoding="utf-8") as dosya:
         kaynak = json.load(dosya)
@@ -314,7 +318,7 @@ def sehirleri_oku(kaynak_yolu):
         kod = ozellik(o, "ADM0_A3") or ""
         boylam, enlem = kayit["geometry"]["coordinates"][:2]
         sehirler.append({
-            "ad": ozellik(o, "NAME_TR", "NAME") or "?",
+            "ad": SEHIR_ADI_DUZELTMELERI.get(ozellik(o, "NAME_TR")) or ozellik(o, "NAME_TR", "NAME") or "?",
             "ad_en": ozellik(o, "NAME_EN", "NAME") or "?",
             "ulke": ULKE_KODU_ESLEMESI.get(kod, kod),
             "nufus": int(ozellik(o, "POP_MAX") or 0),

@@ -11,6 +11,9 @@ const DENEME_DOSYASI: String = "user://deneme_satin_alimlar.json"
 ## Sahiplik dosyası. Sınamalar bunu ayrı bir dosyaya çevirir (bkz. tests/calistirici.gd).
 static var dosya: String = GERCEK_DOSYA
 static var odeme: Odeme = null
+## Satış var mı? false iken bütün içerik herkese açıktır ve mağaza hiç görünmez (ilk sürüm tamamen
+## ücretsiz). Google Play ödemesi eklenince true yapılır. Sınamalar kilitleri denemek için açar.
+static var satis_acik: bool = false
 ## Sahip olunan ürün id'si -> true.
 static var sahip_olunanlar: Dictionary[String, bool] = {}
 static var _urunler: Array[Dictionary] = []
@@ -44,8 +47,10 @@ static func sahip_mi(urun_id: String) -> bool:
 
 
 ## `tur` ("senaryo", "tema" ya da "mucadele") içindeki öğe kullanılabilir mi: hiçbir ürün kilitlemiyorsa ya
-## da açan ürünlerden biri alındıysa.
+## da açan ürünlerden biri alındıysa. Satış kapalıysa her şey açıktır.
 static func acik_mi(tur: String, oge_id: String) -> bool:
+	if not satis_acik:
+		return true
 	var kilitli: bool = false
 	for u: Dictionary in urunler():
 		if ((u.get("acar", {}) as Dictionary).get(tur, []) as Array).has(oge_id):
@@ -97,12 +102,7 @@ static func sahiplik_ver(urun_id: String) -> void:
 
 
 static func kaydet() -> void:
-	var f: FileAccess = FileAccess.open(dosya, FileAccess.WRITE)
-	if f == null:
-		push_error("Satın alım dosyası yazılamadı: %s (hata %d)" % [dosya, FileAccess.get_open_error()])
-		return
-	f.store_string(JSON.stringify(sahip_olunanlar.keys()))
-	f.close()
+	GuvenliDosya.yaz(dosya, JSON.stringify(sahip_olunanlar.keys()))
 
 
 ## Dosya yoksa ya da bozuksa hiçbir ürün alınmamış sayılır.

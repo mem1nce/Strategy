@@ -43,11 +43,7 @@ static var yazi_buyuk: bool = false
 
 
 static func kaydet() -> void:
-	var dosya: FileAccess = FileAccess.open(ayar_dosyasi, FileAccess.WRITE)
-	if dosya == null:
-		push_error("Ayar dosyası yazılamadı: %s (hata %d)" % [ayar_dosyasi, FileAccess.get_open_error()])
-		return
-	dosya.store_string(JSON.stringify({
+	GuvenliDosya.yaz(ayar_dosyasi, JSON.stringify({
 		"animasyonlar_azaltilmis": animasyonlar_azaltilmis,
 		"ses_duzeyi": ses_duzeyi,
 		"sessiz": sessiz,
@@ -63,7 +59,6 @@ static func kaydet() -> void:
 		"kayit_yuvasi": kayit_yuvasi,
 		"yazi_buyuk": yazi_buyuk,
 	}))
-	dosya.close()
 
 
 ## Dosya yoksa ya da bozuksa varsayılanlar kullanılır.

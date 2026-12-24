@@ -15,3 +15,7 @@ builds/
 tools/kaynak/SR_50M.zip
 tools/kaynak/ne_10m_geography_regions_polys.geojson
 tools/kaynak/ne_10m_rivers_lake_centerlines.geojson
+
+# Yayın anahtarı depoya asla girmez.
+*.keystore
+*.jks

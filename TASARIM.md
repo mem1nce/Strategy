@@ -311,7 +311,8 @@ data/handbook.json'dadır; bir kuralın sayısı değişince oradaki sayı da g�
   düşük hız pili korur), 3B modeller (10d-1), animasyonlar, yazı boyutu (10h).
 - **Ses:** ses düzeyi, ses paketi (10e-3), müzik, sessiz, titreşim.
 - **Oyun:** dil (10g), rehber (10e-1), kaydı sil (onaylı; seçili kayıt).
-- **Hakkında:** dış kaynakların lisans metinleri (`lisanslar/`).
+- **Hakkında:** sürüm, gizlilik metni, dış kaynakların ve Godot'nun lisans metinleri (`lisanslar/`); motorun
+  kütüphanelerinin lisansları düğmeyle açılır.
 
 Menü kapanınca (Yeni oyun ya da Devam et) aşağıdaki ülke seçimi akışı başlar:
 
@@ -1612,6 +1613,9 @@ data/tutorial.json'da (başlık, metin, simge, bitiren olay).
 
 ## 10e-2. Mağaza ve satın alımlar
 
+**İlk sürümde satış kapalıdır** (`Magaza.satis_acik = false`): bütün içerik herkese açık, mağaza düğmesi ve
+kilitler görünmez. Aşağıdaki kurallar satış açılınca geçerlidir; sınamalar onları satış açıkken dener.
+
 Oyun ücretsizdir; satın alımlar tek seferlik ve kalıcıdır. **Satılmayanlar:** hazine, asker,
 hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilirlik seçenekleri.
 
@@ -1745,6 +1749,9 @@ Bonusu yapay zekâ ülkeleri de kullanır (aynı hesaplar herkese uygulanır).
   tümen sayıları) değişmez; onları yakınlaştırma büyütür.
 
 ## 11. Kayıt
+
+**Güvenli yazma** (`GuvenliDosya`): `user://` dosyaları önce `.yeni` uzantılı geçici dosyaya yazılır, bitince asıl
+dosyanın yerine geçer; oyun yazarken kapanırsa eski kayıt sağlam kalır.
 
 **Üç kayıt yuvası** (14b D4): 1. yuva `user://kayit.json` (eski tek kayıt olduğu gibi 1. yuvada
 açılır), 2. ve 3. yuva `user://kayit_2.json`, `user://kayit_3.json`. Seçili yuva ayarlarda
