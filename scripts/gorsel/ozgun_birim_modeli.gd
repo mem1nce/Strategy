@@ -54,7 +54,7 @@ const ESYALAR: Array[String] = ["agac", "cam", "palmiye", "kaktus", "baobab", "k
 	"koyun", "kopek", "sedir", "kum_torbasi", "ates", "sandik", "muz", "buz", "volkan"]
 ## Kaidenin önünde duran eşyalar; ötekiler arkadadır.
 const ALCAK_ESYALAR: Array[String] = ["penguen", "koyun", "kopek", "kum_torbasi", "ates", "sandik", "kaya"]
-## Askerler araçların yanında seçilsin diye gerçek orandan büyüktür (ModelAtolyesi ile aynı).
+## Askerler araçların yanında seçilsin diye gerçek orandan büyüktür.
 const ASKER_OLCEGI: float = 1.4
 const KAIDE_USTU: float = 0.17
 

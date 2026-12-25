@@ -7,7 +7,7 @@ const BOYUT: Vector2i = Vector2i(340, 230)
 ## Modelin baktığı yön ve her modelin kareye sığdığı görüş yüksekliği ile orta noktası.
 const ACI: float = -0.6
 const GORUS: Dictionary[String, float] = {
-	"piyade": 2.5, "zirhli": 2.0, "topcu": 2.1, "gemi": 2.2, "ucak": 1.9,
+	"piyade": 2.5, "zirhli": 2.0, "topcu": 2.25, "gemi": 2.2, "ucak": 1.9,
 }
 const ORTA: Dictionary[String, float] = {
 	"piyade": 0.85, "zirhli": 0.5, "topcu": 0.7, "gemi": 0.55, "ucak": 0.1,

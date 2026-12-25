@@ -1550,8 +1550,14 @@ Harita 2B kalır; yakınlaşınca (`ModelKatmani.GORUNME_YAKINLIGI`) tümen kart
 kartlarının altında ve hava görevi olan bölgelerin üstünde küçük 3B modeller belirir. Yalnızca
 sunumdur, simülasyonu etkilemez; bilgi yine kartlardadır.
 
-- **Modeller** (`gorsel/model_atolyesi.gd`): asker grubu, tank, top, savaş gemisi, uçak. Kodda
-  basit şekillerden kurulur; dışarıdan model yoktur. Gövde ülke renginde, ayrıntılar koyu metal.
+- **Modeller:** asker grubu, tank, top, savaş gemisi, uçak, başkent, fabrika, liman ve kale (1-3). Önce
+  Gemini'ye dört yönden çizdirilmiş referans resimleri (`docs/gorsel/modeller/`) hazırlanmış, modeller bunlara
+  bakılarak Blender'da kurulmuştur (`tools/modeller/`). Oyun `assets/models/*.res` ağlarını kullanır; her model tek
+  yüzeydir (1.300-5.000 üçgen). Köşe rengine ortam gölgesi işlenmiştir; ülke renginde boyanan yüzeyi rengin
+  dördüncü bileşeni söyler (`model.gdshader`), kontur yumuşak normal boyunca şişirilir (`model_kontur.gdshader`).
+  Malzemeyi ve yerdeki gölgeyi `gorsel/model_atolyesi.gd` ekler.
+- **Modeli değiştirmek:** `tools/modeller/birimler.py` ya da `binalar.py` düzenlenir; `pip install bpy`, sonra
+  `python birimler.py <klasör> zirhli` ve `Godot --headless --path . --script res://tools/modeller/agi_kaydet.gd -- <klasör>`.
 - **Çizim** (`gorsel/model_katmani.gd`): saydam bir SubViewport'taki tek ortografik kamera; her
   model türü tek bir MultiMesh'tir. Ekranda model yokken hiç çizilmez, hareket yokken yalnızca
   bir şey değişince çizilir.

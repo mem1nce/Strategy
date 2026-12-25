@@ -25,7 +25,7 @@ const TAM_OLCEK_YAKINLIGI: float = 7.0
 ## Duran birliğin baktığı yön: sağ öne, hafif kameraya.
 const DURUS_ACISI: float = -0.55
 const NAMLU_UCU: Dictionary[String, Vector3] = {
-	"piyade": Vector3(1.4, 1.1, 0.74), "zirhli": Vector3(1.5, 0.88, 0.0), "topcu": Vector3(1.4, 1.35, 0.0),
+	"piyade": Vector3(1.52, 0.8, -0.5), "zirhli": Vector3(1.55, 0.87, 0.0), "topcu": Vector3(1.42, 1.46, 0.0),
 }
 const ATES_ARALIGI_SN: float = 1.1
 const ATES_SURESI_SN: float = 0.12
