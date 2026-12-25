@@ -42,6 +42,10 @@
 					"metin": "Kara ya da deniz komşunun bir bölgesine dokunup \"Savaş ilan et\"e bas. Müttefikleri varsa onlar da sana karşı savaşa girer."
 				},
 				{
+					"baslik": "Cephe",
+					"metin": "Tümen yalnızca senin ve müttefiklerinin toprağından geçer. Düşmanın gerisine doğrudan gidemez; önce sınırdaki bölgeyi al."
+				},
+				{
 					"baslik": "Saldırı",
 					"metin": "Tümenlerinin olduğu bölgeye, sonra hedef bölgeye dokun. Orada düşman tümeni varsa muharebe başlar; yoksa bölge hemen senin olur."
 				},
@@ -51,7 +55,7 @@
 				},
 				{
 					"baslik": "Nehir ve deniz",
-					"metin": "Nehri geçerek saldıran tümen %20, denizden çıkan tümen %30 zayıf savaşır. Lojistik araştırması deniz cezasını azaltır."
+					"metin": "Uzak kıyıya çıkarma için oraya ya da kendi kıyına filo götür. Nehri geçerek saldıran tümen %20, denizden çıkan tümen %30 zayıf savaşır. Lojistik araştırması deniz cezasını azaltır."
 				},
 				{
 					"baslik": "İkmal",

@@ -20,7 +20,8 @@
 		"kara_asgari_saat": 8,
 		"kara_azami_saat": 48,
 		"deniz_taban_saat": 48,
-		"deniz_saat_birim_basi": 1.5
+		"deniz_saat_birim_basi": 1.5,
+		"cikarma_menzili": 100
 	},
 	"savas": {
 		"savunan_avantaji": 1.25,
@@ -219,7 +220,7 @@
 		"uzak_savas_baris_gun": 60,
 		"seyrek_karar_araligi_gun": 3,
 		"baris_ordu_carpani": 1.0,
-		"savas_ilani_olasiligi": 0.025,
+		"savas_ilani_olasiligi": 0.018,
 		"azami_eszamanli_savas": 2,
 		"oyuncuya_dokunulmazlik_gun": 90,
 		"tur_agirliklari": {"piyade": 0.45, "zirhli": 0.3, "topcu": 0.25},

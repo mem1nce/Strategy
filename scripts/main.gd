@@ -659,6 +659,9 @@ func _bolgeyi_sec(bolge_id: String, bolge_sekmesi: bool = false) -> void:
 			_harita.birlik_secimini_ayarla("")
 			_arayuz.bolgeyi_goster(null, false)
 			return
+		var engel: String = _oyun.yurume_engeli(_secili_birlikler[0].sahip, bolge_id)
+		if engel != "":
+			_arayuz.bildirim_goster(engel, bolge_id)
 
 	var bolge: Bolge = _oyun.dunya.bolgeler.get(bolge_id)
 	_secili_bolge_id = bolge_id if bolge != null else ""

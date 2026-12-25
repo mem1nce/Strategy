@@ -184,6 +184,8 @@ var _yz_terhis_borc_orani: float = 0.5
 var _yz_gunluk_azami_terhis: int = 3
 ## Toplanmada uzaklığın ihtiyacı ne kadar azalttığı (harita birimi; bkz. _cepheye_topla).
 var _yz_toplanma_mesafe_olcegi: float = 200.0
+## Bundan (harita birimi) uzak düşman kıyısına çıkarma için filo gerekir (bkz. cikarma_yapilabilir_mi).
+var _cikarma_menzili: float = 100.0
 ## Net açıksa ve bu kadar gün içinde borç limitine ulaşacaksa da terhis eder.
 var _yz_terhis_ongoru_gun: int = 60
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -375,6 +377,8 @@ func _init(yeni_dunya: Dunya) -> void:
 	_yz_uretim_net_payi = float(yz_ayarlari.get("uretim_net_payi", _yz_uretim_net_payi))
 	_yz_terhis_borc_orani = float(yz_ayarlari.get("terhis_borc_orani", _yz_terhis_borc_orani))
 	_yz_gunluk_azami_terhis = int(yz_ayarlari.get("gunluk_azami_terhis", _yz_gunluk_azami_terhis))
+	_cikarma_menzili = float((VeriOkuyucu.sozluk_oku(DENGE_DOSYASI).get("hareket", {}) as Dictionary)
+			.get("cikarma_menzili", _cikarma_menzili))
 	_yz_toplanma_mesafe_olcegi = float(yz_ayarlari.get("toplanma_mesafe_olcegi", _yz_toplanma_mesafe_olcegi))
 	_yz_terhis_ongoru_gun = int(yz_ayarlari.get("terhis_ongoru_gun", _yz_terhis_ongoru_gun))
 	_ulke_birlik_bolgelerini_hesapla()
@@ -396,7 +400,8 @@ func bolgedeki_birlikler(bolge_id: String) -> Array[Birlik]:
 
 ## Verilen tümenleri (hepsi aynı bölgede olmalı) hedef bölgeye yürütür. Süre, YolBulucu'dan
 ## (kara komşuluğu mesafeyle orantılı, deniz yolu daha yavaş) gelir. Hedef kendi toprağın değilse,
-## yalnızca hedefin sahibiyle savaştaysan kabul edilir. `su_anki_saat`, Zaman.toplam_saat
+## yalnızca hedefin sahibiyle savaştaysan kabul edilir. Tümen yalnızca kendi ve müttefik toprağından
+## geçer; cepheyi atlayıp düşmanın gerisine inemez (bkz. _asker_yolu). `su_anki_saat`, Zaman.toplam_saat
 ## değeridir; Oyun'un Zaman autoload'ına bağlı olmadan sınanabilmesi için parametre olarak
 ## alınır. `tasinacaklar` boşsa ya da yürütme kabul edilmezse false döner.
 func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_anki_saat: int) -> bool:
@@ -410,7 +415,7 @@ func birlikleri_yurut(tasinacaklar: Array[Birlik], hedef_bolge_id: String, su_an
 		return false
 	if sahip != hedef_sahibi.id and not savasta_mi(sahip, hedef_sahibi.id):
 		return false
-	var yol: Array[String] = _gecitleri_gozeterek_yol(sahip, kaynak_bolge_id, hedef_bolge_id)
+	var yol: Array[String] = _asker_yolu(sahip, kaynak_bolge_id, hedef_bolge_id)
 	if yol.size() < 2:
 		return false
 	_yola_cikar(tasinacaklar, yol, su_anki_saat)
@@ -502,12 +507,60 @@ func _en_yakin_kendi_bolgesi(ulke_id: String, bolge_id: String) -> String:
 	return secilen
 
 
+## Bir tümen `kaynak`tan komşusu olan düşman bölgesi `hedef`e girebilir mi? Kara komşusuna her zaman;
+## denizden `_cikarma_menzili` içindeyse ya da iki kıyıdan birinde kendi filosu duruyorsa.
+func cikarma_yapilabilir_mi(ulke_id: String, kaynak: Bolge, hedef: Bolge) -> bool:
+	if kaynak.kara_komsulari.has(hedef.id) or kaynak.konum.distance_to(hedef.konum) <= _cikarma_menzili:
+		return true
+	for filo: Filo in donanma.filolar:
+		if filo.sahip == ulke_id and not filo.yuruyor_mu() and (filo.bolge_id == kaynak.id or filo.bolge_id == hedef.id):
+			return true
+	return false
+
+
+## Emir kabul edilmediyse nedeni (oyuncuya gösterilir); hedef zaten gidilecek bir yer değilse boş.
+func yurume_engeli(sahip: String, hedef_bolge_id: String) -> String:
+	var hedef: Bolge = dunya.bolgeler.get(hedef_bolge_id)
+	if hedef == null:
+		return ""
+	if hedef.sahip == sahip:
+		return Dil.m("Yol yok: yalnızca kendi ve müttefik toprağından geçilir.")
+	if not savasta_mi(sahip, hedef.sahip):
+		return ""
+	for komsu: Bolge in dunya.bolgenin_deniz_gecisleri(hedef_bolge_id):
+		if komsu.sahip == sahip and not cikarma_yapilabilir_mi(sahip, komsu, hedef):
+			return Dil.m("Kıyı çok uzak: çıkarma için filo götür.")
+	return Dil.m("Ulaşılamıyor: önce sınırdaki bölgeyi al.")
+
+
+## Askerin yolu: yalnızca kendi ve müttefik toprağından geçer; hedef düşman bölgesiyse yolun son adımı
+## sınırdan ya da menzil içindeki denizden olur. Kendi toprağının iki kopuk parçası arasında (ör.
+## Alaska) kıyıdan kıyıya deniz nakliyesi yapılır.
+func _asker_yolu(ulke_id: String, kaynak_id: String, hedef_id: String) -> Array[String]:
+	var gecilebilir: Dictionary[String, bool] = {ulke_id: true}
+	for muttefik: Variant in diplomasi.muttefikleri(ulke_id):
+		gecilebilir[str(muttefik)] = true
+	var hedef: Bolge = dunya.bolgeler[hedef_id]
+	var kapali: Array[Vector2i] = []
+	if hedef.sahip != ulke_id:
+		for komsu: Bolge in dunya.bolgenin_deniz_gecisleri(hedef_id):
+			if gecilebilir.has(komsu.sahip) and not cikarma_yapilabilir_mi(ulke_id, komsu, hedef):
+				kapali.append(dunya.yol_bulucu.bolge_cifti(komsu.id, hedef_id))
+	var yol: Array[String] = _gecitleri_gozeterek_yol(ulke_id, kaynak_id, hedef_id, gecilebilir, kapali)
+	if yol.is_empty() and hedef.sahip == ulke_id and dunya.bolgeler[kaynak_id].kiyi and hedef.kiyi:
+		var abluka: Dictionary[String, bool] = donanma.abluka_bolgeleri(self, ulke_id)
+		if not abluka.has(kaynak_id) and not abluka.has(hedef_id):
+			yol = [kaynak_id, hedef_id]
+	return yol
+
+
 ## Askeri hareket yolu: savaştığı bir ülkenin tuttuğu geçitten (bkz. Ticaret) geçemez. Böyle
 ## geçitlerin kontrol bölgeleri (yolun başı ya da sonu değilse) ve geçitten geçen deniz kenarları
-## bu arama için kapatılır; yol daha uzun yoldan dolaşır ya da bulunamaz.
-func _gecitleri_gozeterek_yol(ulke_id: String, kaynak_bolge_id: String, hedef_bolge_id: String) -> Array[String]:
+## bu arama için kapatılır; yol daha uzun yoldan dolaşır ya da bulunamaz. `gecilebilir`: toprağından
+## geçilebilen ülkeler; `ciftler`: ayrıca kapatılacak bölge çiftleri.
+func _gecitleri_gozeterek_yol(ulke_id: String, kaynak_bolge_id: String, hedef_bolge_id: String,
+		gecilebilir: Dictionary[String, bool], ciftler: Array[Vector2i]) -> Array[String]:
 	var bolgeler: Array[String] = []
-	var ciftler: Array[Vector2i] = []
 	for gecit: Dictionary in ticaret.gecitler:
 		var dusman: bool = false
 		for sahip: String in ticaret.gecit_sahipleri(self, gecit["id"]):
@@ -526,9 +579,9 @@ func _gecitleri_gozeterek_yol(ulke_id: String, kaynak_bolge_id: String, hedef_bo
 		for komsu_id: String in dunya.bolgeler[bolge_id].deniz_gecisleri:
 			ciftler.append(dunya.yol_bulucu.bolge_cifti(bolge_id, komsu_id))
 	if bolgeler.is_empty() and ciftler.is_empty():
-		return dunya.yol_bulucu.en_kisa_yol(kaynak_bolge_id, hedef_bolge_id)
+		return dunya.yol_bulucu.izinli_yol(kaynak_bolge_id, hedef_bolge_id, gecilebilir)
 	var kayit: Dictionary = dunya.yol_bulucu.gecici_kapat(bolgeler, ciftler)
-	var yol: Array[String] = dunya.yol_bulucu.en_kisa_yol(kaynak_bolge_id, hedef_bolge_id)
+	var yol: Array[String] = dunya.yol_bulucu.izinli_yol(kaynak_bolge_id, hedef_bolge_id, gecilebilir)
 	dunya.yol_bulucu.geri_ac(kayit)
 	return yol
 
@@ -1149,14 +1202,19 @@ func _olenleri_temizle(liste: Array[Birlik]) -> void:
 		i -= 1
 
 
-## Listedeki her tümeni kendi ülkesine ait en yakın (ilk bulunan) komşu bölgeye çeker;
-## öyle bir komşu yoksa tümen yok olur.
+## Listedeki her tümeni kendi ülkesine ait en yakın komşu bölgeye çeker (önce karadan, yoksa
+## denizden); öyle bir komşu yoksa tümen yok olur.
 func _geri_cek(liste: Array[Birlik], bolge_id: String) -> void:
 	for birlik: Birlik in liste.duplicate():
 		var hedef: Bolge = null
-		for komsu: Bolge in dunya.bolgenin_komsulari(bolge_id):
-			if komsu.sahip == birlik.sahip:
-				hedef = komsu
+		for adaylar: Array[Bolge] in [dunya.bolgenin_kara_komsulari(bolge_id), dunya.bolgenin_deniz_gecisleri(bolge_id)]:
+			var en_yakin: float = INF
+			for komsu: Bolge in adaylar:
+				var uzaklik: float = dunya.bolgeler[bolge_id].konum.distance_squared_to(komsu.konum)
+				if komsu.sahip == birlik.sahip and uzaklik < en_yakin:
+					en_yakin = uzaklik
+					hedef = komsu
+			if hedef != null:
 				break
 		if hedef != null:
 			birlik.bolge_id = hedef.id
@@ -1319,7 +1377,7 @@ func _yz_baris_dusun(ulke_id: String, su_anki_saat: int) -> void:
 		if not _savaslar.has(anahtar):
 			continue
 		var sure: int = su_anki_saat - _savaslar[anahtar]
-		if not dunya.ulkeler_komsu_mu(ulke_id, diger):
+		if not dunya.ulkeler_komsu_mu(ulke_id, diger, _cikarma_menzili):
 			if sure >= _yz_uzak_savas_baris_gun * 24:
 				_barisi_uygula(ulke_id, diger, su_anki_saat)
 			continue
@@ -2020,7 +2078,8 @@ func _savastaki_ulke_dusun(ulke_id: String, su_anki_saat: int, birlik_dizini: Di
 		if not buradakiler.is_empty() and not dusman_icerde:
 			yiginlar[bolge.id] = buradakiler
 		for komsu: Bolge in dunya.bolgenin_komsulari(bolge.id):
-			if komsu.sahip == ulke_id or not savasta_mi(ulke_id, komsu.sahip):
+			if komsu.sahip == ulke_id or not savasta_mi(ulke_id, komsu.sahip) \
+					or not cikarma_yapilabilir_mi(ulke_id, bolge, komsu):
 				continue
 			if not hedefler.has(komsu.id):
 				var savunan_guc: float = 0.0
@@ -2109,20 +2168,27 @@ func _cepheye_topla(ulke: Ulke, yiginlar: Dictionary[String, Array], kullanilan:
 		var kaynak: Bolge = dunya.bolgeler[kaynak_id]
 		if kaynak.ev_sahibi != ulke.id or kaynak.isyan > 0.0:
 			continue
-		var en_iyi: String = ""
-		var en_iyi_puan: float = 0.0
-		for cephe_id: String in ihtiyac:
-			var uzaklik: float = kaynak.konum.distance_to(dunya.bolgeler[cephe_id].konum)
-			var puan: float = ihtiyac[cephe_id] / (1.0 + uzaklik / _yz_toplanma_mesafe_olcegi)
-			if puan > en_iyi_puan:
-				en_iyi_puan = puan
-				en_iyi = cephe_id
-		if en_iyi == "":
-			continue
 		var yigin: Array[Birlik] = _birlik_dizisi(yiginlar[kaynak_id])
-		if birlikleri_yurut(yigin, en_iyi, su_anki_saat):
-			# Gelen güç o cephenin ihtiyacını azaltır; sonraki yığınlar başka cepheye gidebilir.
-			ihtiyac[en_iyi] = maxf(0.0, ihtiyac[en_iyi] - 1.0 - _toplam_guc(yigin)) + 1.0
+		var yolsuzlar: Dictionary[String, bool] = {}
+		# En uygun cepheye yol yoksa (kopuk toprak) sıradaki iki cephe daha denenir.
+		for deneme: int in 3:
+			var en_iyi: String = ""
+			var en_iyi_puan: float = 0.0
+			for cephe_id: String in ihtiyac:
+				if yolsuzlar.has(cephe_id):
+					continue
+				var uzaklik: float = kaynak.konum.distance_to(dunya.bolgeler[cephe_id].konum)
+				var puan: float = ihtiyac[cephe_id] / (1.0 + uzaklik / _yz_toplanma_mesafe_olcegi)
+				if puan > en_iyi_puan:
+					en_iyi_puan = puan
+					en_iyi = cephe_id
+			if en_iyi == "":
+				break
+			if birlikleri_yurut(yigin, en_iyi, su_anki_saat):
+				# Gelen güç o cephenin ihtiyacını azaltır; sonraki yığınlar başka cepheye gidebilir.
+				ihtiyac[en_iyi] = maxf(0.0, ihtiyac[en_iyi] - 1.0 - _toplam_guc(yigin)) + 1.0
+				break
+			yolsuzlar[en_iyi] = true
 
 
 static func _birlik_dizisi(liste: Array) -> Array[Birlik]:
@@ -2475,7 +2541,8 @@ func _savas_ilanini_degerlendir(ulke_id: String, su_anki_saat: int) -> void:
 			continue
 		if diger.id == oyuncu_ulkesi and su_anki_saat < dokunulmazlik_saati:
 			continue
-		if not dunya.ulkeler_komsu_mu(ulke_id, diger.id):
+		# Yapay zekâ ancak askerinin varabileceği (kara ya da menzil içi deniz) komşusuna savaş açar.
+		if not dunya.ulkeler_komsu_mu(ulke_id, diger.id, _cikarma_menzili):
 			continue
 		if not diplomasi.savas_ilan_edilebilir_mi(ulke_id, diger.id, su_anki_saat):
 			continue

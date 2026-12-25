@@ -267,7 +267,7 @@ func sina_dusmanin_tuttugu_gecitten_birlik_gecemez() -> String:
 	var karadeniz: String = _havza_bolgesi(oyun, "RUS", "Karadeniz")
 	var hedef: String = _havza_bolgesi(oyun, "GRC", "Akdeniz")
 	_savas(oyun, "RUS", "TUR")
-	var yol: Array[String] = oyun._gecitleri_gozeterek_yol("RUS", karadeniz, hedef)
+	var yol: Array[String] = oyun._gecitleri_gozeterek_yol("RUS", karadeniz, hedef, _hepsi(oyun), [])
 	if yol.has("TUR_2"):
 		return "Türkiye ile savaşan Rusya'nın birlikleri İstanbul'dan geçmemeli: %s" % [yol]
 	return ""
@@ -291,3 +291,10 @@ func sina_ticaret_kayitta_korunur() -> String:
 	if eskiden.ticaret.anlasmalar.is_empty():
 		return "Ticareti olmayan eski kayıtta başlangıç anlaşmaları kalmalı."
 	return ""
+
+## Her ülkenin toprağından geçilebilir sayılır; yalnızca geçit ve abluka denenir.
+func _hepsi(oyun: Oyun) -> Dictionary[String, bool]:
+	var sonuc: Dictionary[String, bool] = {}
+	for ulke_id: String in oyun.dunya.ulkeler:
+		sonuc[ulke_id] = true
+	return sonuc

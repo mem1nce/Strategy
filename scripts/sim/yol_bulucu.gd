@@ -5,8 +5,8 @@ extends AStar2D
 ## Kara komşuluğu geçişi, iki bölgenin yerleri (Bolge.konum) arasındaki mesafeyle orantılıdır
 ## (alt ve üst sınırla); böylece sık bölgeli ülkelerde yürümek anlamsızca yavaşlamaz. Deniz
 ## yolu da mesafeyle orantılıdır ama taban süresi yüzünden belirgin biçimde daha yavaştır (bkz. TASARIM.md 7. Birlikler, data/balance.json → "hareket").
-## Yalnızca coğrafyaya bakar; "savaşta olmadığın ülkeye giremezsin" gibi kurallar bunun
-## üstüne, hareket emrini veren kod tarafından uygulanır (henüz yok).
+## en_kisa_yol() yalnızca coğrafyaya bakar; izinli_yol() verilen ülkelerin toprağından çıkmaz
+## (askerin nereden geçebileceğini Oyun.birlikleri_yurut söyler).
 
 const DENGE_DOSYASI: String = "res://data/balance.json"
 
@@ -14,6 +14,12 @@ var _bolge_id: Dictionary[String, int] = {}
 var _id_bolge: PackedStringArray = PackedStringArray()
 ## (küçük sıra, büyük sıra) -> saat.
 var _saat: Dictionary[Vector2i, float] = {}
+var _bolgeler: Array[Bolge] = []
+var _deniz_taban_saat: float = 48.0
+var _deniz_saat_birim_basi: float = 1.5
+## izinli_yol() araması sürerken: toprağından geçilebilen ülkeler ve hedefin sırası.
+var _gecilebilir: Dictionary[String, bool] = {}
+var _hedef_sira: int = -1
 
 
 static func kur(dunya: Dunya) -> YolBulucu:
@@ -29,6 +35,9 @@ static func kur(dunya: Dunya) -> YolBulucu:
 		"col": float(arazi_ayari.get("col_hareket", 1.2))}
 
 	var yb: YolBulucu = YolBulucu.new()
+	yb._deniz_taban_saat = deniz_taban_saat
+	yb._deniz_saat_birim_basi = deniz_saat_birim_basi
+	yb._bolgeler = dunya.bolge_listesi
 	for i: int in dunya.bolge_listesi.size():
 		var bolge: Bolge = dunya.bolge_listesi[i]
 		yb._id_bolge.append(bolge.id)
@@ -62,6 +71,17 @@ func en_kisa_yol(bolge_a: String, bolge_b: String) -> Array[String]:
 	return sonuc
 
 
+## en_kisa_yol() gibi, ama ara bölgelerin sahibi `gecilebilir` ülkelerden biri olmalıdır (başlangıç ve
+## hedef kimin olursa olsun). Böyle bir yol yoksa boş dizi döner.
+func izinli_yol(bolge_a: String, bolge_b: String, gecilebilir: Dictionary[String, bool]) -> Array[String]:
+	_gecilebilir = gecilebilir
+	_hedef_sira = _bolge_id.get(bolge_b, -1)
+	neighbor_filter_enabled = true
+	var yol: Array[String] = en_kisa_yol(bolge_a, bolge_b)
+	neighbor_filter_enabled = false
+	return yol
+
+
 ## İki bölge arasındaki en hızlı yolun toplam süresi (saat). Yol yoksa -1 döner.
 func en_kisa_sure(bolge_a: String, bolge_b: String) -> float:
 	if bolge_a == bolge_b:
@@ -81,11 +101,16 @@ func yol_suresi(yol: Array[String]) -> float:
 	return toplam
 
 
-## İki komşu bölge arasındaki tek adımın süresi (saat; bağlantı yoksa 0).
+## İki bölge arasındaki tek adımın süresi (saat). Aralarında bağlantı yoksa deniz nakliyesidir
+## (bkz. Oyun._nakliye_yolu); bilinmeyen bölgede 0.
 func adim_suresi(bolge_a: String, bolge_b: String) -> float:
 	if not _bolge_id.has(bolge_a) or not _bolge_id.has(bolge_b):
 		return 0.0
-	return _compute_cost(_bolge_id[bolge_a], _bolge_id[bolge_b])
+	var a: int = _bolge_id[bolge_a]
+	var b: int = _bolge_id[bolge_b]
+	if not _saat.has(Vector2i(mini(a, b), maxi(a, b))):
+		return _deniz_taban_saat + _bolgeler[a].konum.distance_to(_bolgeler[b].konum) * _deniz_saat_birim_basi
+	return _compute_cost(a, b)
 
 
 ## Verilen bölgeleri (geçilemez) ve bölge çiftleri arasındaki bağlantıları geçici olarak kapatır;
@@ -122,6 +147,11 @@ func _baglanti_ekle(a: int, b: int, saat: float) -> void:
 	if not are_points_connected(a, b):
 		connect_points(a, b)
 	_saat[Vector2i(mini(a, b), maxi(a, b))] = saat
+
+
+## izinli_yol() sırasında true dönen komşu atlanır.
+func _filter_neighbor(_from_id: int, neighbor_id: int) -> bool:
+	return neighbor_id != _hedef_sira and not _gecilebilir.has(_bolgeler[neighbor_id].sahip)
 
 
 ## AStar2D'nin varsayılan (iki nokta arası Öklid uzaklığı) maliyetini, gerçek saat

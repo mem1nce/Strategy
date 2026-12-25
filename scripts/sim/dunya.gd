@@ -204,11 +204,16 @@ func komsu_ulkeler(ulke_id: String) -> Dictionary[String, Array]:
 
 ## İki ülkenin kara ya da deniz yoluyla doğrudan komşu olup olmadığını, o anki bölge
 ## sahipliklerine bakarak söyler (savaş yalnızca doğrudan komşu ülkelere ilan edilebilir;
-## üçüncü bir ülkenin toprağından "geçerek" ulaşmak sayılmaz).
-func ulkeler_komsu_mu(ulke_a: String, ulke_b: String) -> bool:
+## üçüncü bir ülkenin toprağından "geçerek" ulaşmak sayılmaz). `deniz_menzili` verilirse (0'dan
+## büyük) ondan uzun deniz geçişleri komşuluk sayılmaz.
+func ulkeler_komsu_mu(ulke_a: String, ulke_b: String, deniz_menzili: float = 0.0) -> bool:
 	for bolge: Bolge in ulkenin_bolgeleri(ulke_a):
-		for komsu: Bolge in bolgenin_komsulari(bolge.id):
-			if komsu.sahip == ulke_b:
+		for komsu_id: String in bolge.kara_komsulari:
+			if bolgeler[komsu_id].sahip == ulke_b:
+				return true
+		for komsu_id: String in bolge.deniz_gecisleri:
+			if bolgeler[komsu_id].sahip == ulke_b and (deniz_menzili <= 0.0
+					or bolge.konum.distance_to(bolgeler[komsu_id].konum) <= deniz_menzili):
 				return true
 	return false
 

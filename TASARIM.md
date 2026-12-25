@@ -666,8 +666,15 @@ vardır (`sim/birlik_turleri.gd`, sayılar data/balance.json → "birlik_turleri
   arasındaki mesafe × `hareket.kara_saat_birim_basi` (0,33) saat sürer, en az 8 en çok 48
   saat (eski haritadaki ortalama komşu uzaklığı 74 birim ≈ 24 saat); böylece sık bölgeli
   ülkelerde yürümek anlamsızca yavaşlamaz. Deniz yolu daha yavaştır; yürürken
-  kaynak-hedef arası sarı bir çizgi görünür. Savaş henüz olmadığından yalnızca kendi
-  toprağın içinde hareket edilebilir.
+  kaynak-hedef arası sarı bir çizgi görünür.
+- **Nereden geçilir:** tümen yalnızca kendi ve müttefik toprağından geçer (`Oyun._asker_yolu`);
+  tarafsız ülkeden ve düşman toprağından geçemez. Hedef düşman bölgesiyse yolun son adımı sınırdan ya da
+  denizden olur, yani cephe atlanamaz. Kural yapay zekâ için de aynıdır. Emir kabul edilmezse
+  nedeni bildirim olarak çıkar. Tek istisna eve dönüştür (bkz. 8).
+- **Çıkarma menzili:** düşman kıyısına denizden en çok `hareket.cikarma_menzili` (100 harita birimi, yaklaşık
+  900 km) uzaktan çıkılır. Daha uzağı için kalkış ya da varış kıyısında kendi filon durmalıdır.
+- **Deniz nakliyesi:** ülkenin kopuk iki parçası (Alaska, Kaliningrad, Sardinya) arasında, ikisi de kıyıysa ve
+  ablukada değilse asker denizden taşınır (48 saat + uzaklık × 1,5).
 - **Yarısını ayır:** birlik kartındaki düğme, gösterilen tümenleri yarıya ayırır (tek
   tümende gücü ikiye böler, birden çok tümende sayıca yarısını ayırır); ayrılan yarı bir
   sonraki hedef seçiminde yürütülür, kalan yarı yerinde durur.
@@ -706,7 +713,7 @@ savaş varsa her iki yönde de `savasta_mi()` doğru döner.
     hasap edilirken bu oranda azalır. Lojistik teknolojisi cezayı seviye başına 0,1 hafifletir.
   - Gücü `ASGARI_GUC`'un altına düşen tümen yok sayılır (silinir).
   - Bir taraf tükenirse ya da karşı tarafın gücünün `cekilme_esigi`'nin (×0,25) altına
-    düşerse **geri çekilir**: en yakın dost komşu (kara ya da deniz) bölgeye taşınır; öyle
+    düşerse **geri çekilir**: en yakın dost komşu bölgeye (önce kara, yoksa deniz) taşınır; öyle
     bir komşu yoksa yok olur. Savunan tükenir ya da çekilirse bölgede artık savunan
     kalmadığından bölge hemen saldırganın olur.
   - Yalnızca bölgenin sahibiyle **savaşta** olan ülkelerin tümenleri saldırgan sayılır; barış
@@ -1425,14 +1432,14 @@ Oyuncunun ülkesi dışındaki her ülke, kendi kendine karar verir.
   - **Savunmasız bölge:** en kalabalık komşu yığından tek bir tümen gönderilir (yığının geri
     kalanı yerinde kalır).
   - **Toplanma:** cephede olmayan (savaştığı bir ülkeye komşu olmayan) kendi bölgelerindeki
-    yığınlar cepheye yürür. Hedef, ihtiyacı en büyük cephe bölgesidir: ihtiyaç = komşu düşman
+    yığınlar cepheye yürür (oraya yol yoksa sıradaki iki cephe daha denenir). Hedef, ihtiyacı en büyük cephe bölgesidir: ihtiyaç = komşu düşman
     gücü − oradaki kendi gücü (en az 0) + 1, uzaklıkla (`yapay_zeka.toplanma_mesafe_olcegi`, 200
     harita birimi) bölünür. Başkentteki, başka bir ülkenin asıl toprağındaki (işgal edilmiş,
     isyanı önlemek için) ve isyandaki bölgelerdeki tümenler yerinde kalır.
 - **Savaş ilanı:** yaklaşık ayda bir (`yapay_zeka.savas_ilani_gun_araligi`, 30 gün)
   değerlendirilir. Zaten `yapay_zeka.azami_eszamanli_savas` (2) savaştaysa ya da zar
-  (`yapay_zeka.savas_ilani_olasiligi`, ×0,025 — "küçük bir olasılık") tutmazsa hiçbir şey
-  yapmaz. Tutarsa, doğrudan komşu olup kendisinden `yapay_zeka.savas_ilani_esigi` (×2) kat
+  (`yapay_zeka.savas_ilani_olasiligi`, ×0,018 — "küçük bir olasılık") tutmazsa hiçbir şey
+  yapmaz. Tutarsa, kara komşusu ya da çıkarma menzilinde (bkz. 7) olup kendisinden `yapay_zeka.savas_ilani_esigi` (×2) kat
   güçsüz, henüz savaşılmayan ilk ülkeye ilan eder. Oyuncu, oyunun ilk
   `dokunulmazlik_gun` (Normal'de 90; bkz. 5b) günü boyunca aday sayılmaz
   (`Oyun._savas_ilanini_degerlendir`). Ekonomi: günlük neti eksiyse ya da hazinesinde

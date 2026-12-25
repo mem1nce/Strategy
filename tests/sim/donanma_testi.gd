@@ -133,13 +133,13 @@ func sina_abluka_deniz_gecisini_keser() -> String:
 	if kiyi == null:
 		return "Deniz geçişli Yunan kıyısı bulunamadı."
 	var karsi: String = kiyi.deniz_gecisleri[0]
-	var yol_once: Array[String] = oyun._gecitleri_gozeterek_yol("GRC", kiyi.id, karsi)
+	var yol_once: Array[String] = oyun._gecitleri_gozeterek_yol("GRC", kiyi.id, karsi, _hepsi(oyun), [])
 	if yol_once.size() != 2:
 		return "Abluka yokken deniz geçişi doğrudan olmalı (%s)." % str(yol_once)
 	d.filo_ekle("TUR", kiyi.id)
 	if not d.abluka_bolgeleri(oyun, "GRC").has(kiyi.id):
 		return "Üstün düşman filosu kıyıyı ablukaya almalı."
-	var yol_sonra: Array[String] = oyun._gecitleri_gozeterek_yol("GRC", kiyi.id, karsi)
+	var yol_sonra: Array[String] = oyun._gecitleri_gozeterek_yol("GRC", kiyi.id, karsi, _hepsi(oyun), [])
 	if yol_sonra.size() == 2:
 		return "Ablukadaki kıyıdan deniz yoluyla doğrudan geçilmemeli."
 	d.filo_ekle("GRC", kiyi.id, 200.0)
@@ -196,3 +196,10 @@ func sina_filo_bakimi_teslim_ve_kayit() -> String:
 	if not d.ulkenin_filolari("TUR").is_empty():
 		return "Teslim olan ülkenin filoları silinmeli."
 	return ""
+
+## Her ülkenin toprağından geçilebilir sayılır; yalnızca geçit ve abluka denenir.
+func _hepsi(oyun: Oyun) -> Dictionary[String, bool]:
+	var sonuc: Dictionary[String, bool] = {}
+	for ulke_id: String in oyun.dunya.ulkeler:
+		sonuc[ulke_id] = true
+	return sonuc
