@@ -118,3 +118,57 @@ func sina_satis_kapaliyken_her_sey_acik() -> String:
 					kapali.append(str(id))
 	Magaza.satis_acik = true
 	return "" if kapali.is_empty() else "Satış kapalıyken kilitli kalan: %s" % str(kapali)
+
+
+## Premium her şeyi, her koleksiyon da kendi sekmesindeki bütün paketleri açar (TASARIM 10e-2).
+func sina_premium_ve_koleksiyonlar_eksiksiz() -> String:
+	var urunler: Dictionary[String, Dictionary] = {}
+	for u: Dictionary in Magaza.urunler():
+		urunler[str(u["id"])] = u
+	var premium: Array = Magaza.icindekiler(urunler[Magaza.PREMIUM]).map(func(u: Dictionary) -> String: return u["id"])
+	for id: String in urunler:
+		if id != Magaza.PREMIUM and id != "destek" and not premium.has(id):
+			return "Premium %s ürününü kapsamalı." % id
+	for cift: Array in [["oynanis_koleksiyonu", "oynanis"], ["gorunum_koleksiyonu", "gorunum"]]:
+		var icinde: Array = Magaza.icindekiler(urunler[cift[0]]).map(func(u: Dictionary) -> String: return u["id"])
+		for id: String in urunler:
+			if (urunler[id]["grup"] == cift[1]) != icinde.has(id):
+				return "%s, %s sekmesiyle aynı paketleri açmalı: %s" % [cift[0], cift[1], id]
+	return ""
+
+
+## Yalnızca Premium'da olanlar başka hiçbir ürünle açılmaz; ücretsizler hiçbir üründe geçmez.
+func sina_premiuma_ozel_ve_ucretsiz_gorunumler() -> String:
+	_hazirla()
+	for u: Dictionary in Magaza.urunler():
+		if u["id"] != Magaza.PREMIUM:
+			Magaza.sahip_olunanlar[str(u["id"])] = true
+	var ozel_acik: bool = Magaza.acik_mi("ordu", "altin") or Magaza.acik_mi("tema", "obsidyen")
+	var premium_zaten_acik: bool = false
+	for u: Dictionary in Magaza.urunler():
+		if u["id"] == Magaza.PREMIUM:
+			premium_zaten_acik = Magaza.zaten_acik_mi(u)
+	_hazirla()
+	if ozel_acik or premium_zaten_acik:
+		return "Altın muhafız ve Obsidyen yalnızca Premium'la açılmalı."
+	return "" if Magaza.acik_mi("ordu", "standart") and Magaza.acik_mi("ordu", "orman") else "Ülke rengi ve Orman ücretsiz olmalı."
+
+
+func sina_ordu_gorunumu_kilidi_ve_ayari() -> String:
+	_hazirla()
+	var idler: Array = OrduGorunumleri.tanimlar().map(func(t: Dictionary) -> String: return t["id"])
+	for u: Dictionary in Magaza.urunler():
+		for id: Variant in ((u["acar"] as Dictionary).get("ordu", []) as Array):
+			if not idler.has(id):
+				return "%s bilinmeyen ordu görünümü açıyor: %s" % [u["id"], id]
+	Ayarlar.ordu_gorunumu = "kis"
+	Ayarlar.kaydet()
+	Ayarlar.ordu_gorunumu = "standart"
+	Ayarlar.yukle()
+	var kilitliyken: String = OrduGorunumleri.secili()["id"]
+	Magaza.odeme.satin_al("ordu_gorunumleri")
+	var alininca: String = OrduGorunumleri.secili()["id"]
+	_hazirla()
+	Ayarlar.ordu_gorunumu = "standart"
+	Ayarlar.kaydet()
+	return "" if kilitliyken == "standart" and alininca == "kis" else "Kilitli görünüm ülke rengine düşmeli: %s / %s" % [kilitliyken, alininca]

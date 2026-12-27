@@ -14,7 +14,8 @@ Eksik olan tek şey dışa aktarma şablonları. Godot bu yüzden şu hatayla AP
 `Beklenen yolda herhangi bir dışa aktarma şablonu bulunamadı: .../4.7.2.stable/android_debug.apk`.
 
 Projede iki ön ayar hazır (`export_presets.cfg`): telefonda denemek için **Android** (APK) ve mağaza için
-**Google Play** (AAB). İkisinde de tek izin titreşim; internet yok, yatay ekran, tam ekran, yalnızca arm64, paket
+**Google Play** (AAB). İkisinde de yatay ekran, tam ekran, yalnızca arm64 ve titreşim izni; Google Play ön ayarında
+satın alımlar için internet izni de var. Paket
 adı `com.yerkure.strateji`, simge `icons/` (klasik, uyarlanabilir
 ve Android 13+ temalı simgeler için tek renkli).
 
@@ -78,7 +79,7 @@ Godot'un sağ üstündeki Android simgesine (Bir tıkla dağıt) basmak da aynı
 
 ## 4. Google Play'e yükle
 
-İlk sürüm tamamen ücretsizdir: mağaza gizli, bütün içerik açık. Metinler, görseller, gizlilik sayfası ve form
+Oyun ücretsiz indirilir, içinde tek seferlik satın alımlar vardır. Metinler, görseller, gizlilik sayfası ve form
 cevapları `docs/play-store/` klasöründedir.
 
 ### 4a. Yayın anahtarını oluştur (bir kez)
@@ -118,17 +119,23 @@ Her yeni yüklemede **Sürüm → Kod** (version/code) bir artmalı: 1, 2, 3…
 5. Hesabın kişisel ve 13 Kasım 2023'ten sonra açıldıysa: **Kapalı test**te en az 12 kişi kesintisiz 14 gün kalmalı.
    Sonra **Üretime erişim için başvur**.
 
-## 5. Satış eklemek istersen (sonraki sürüm)
+## 5. Satın alımları aç
 
-Satış kodu projede duruyor ama kapalı (`Magaza.satis_acik = false`; TASARIM.md 10e-2). Açmak için:
+Oyunun kodu hazır: Google Play ödeme eklentisi `addons/GodotGooglePlayBilling` altında ve etkin. Kalanlar
+Play Console'da senin yapacakların:
 
-1. Play Console'da **ödeme profili** aç ve `data/store.json`'daki 13 ürünü aynı id'lerle tek seferlik ürün olarak oluştur.
-2. [GodotGooglePlayBilling](https://github.com/godot-sdk-integrations/godot-google-play-billing) eklentisi
-   `addons/` altına kurulur (Play Billing Library 8 ya da üstü gerekir).
-3. `Odeme` sınıfından bir Google Play sağlayıcısı yazılır: fiyatı Play'den okur, satın alımı **onaylar**, bekleyen
-   ödemede ürünü vermez, açılışta sahipliği Play'den tazeler.
-4. `satis_acik` true yapılır. Dikkat: ücretsiz açılan içerik eski oyunculara da kilitlenir; onlara ne verileceğine
-   önce karar ver. Gizlilik sayfası ve form cevapları da güncellenir.
+1. **Ödeme profili:** Play Console → **Ayarlar → Ödeme profili**. Ad, adres ve banka bilgilerini sen gir.
+2. **AAB'yi yükle:** 4. bölümdeki gibi **Dahili test**e bir AAB yükle. Eklentili bir paket yüklenmeden ürün sayfası açılmaz.
+3. **Ürünleri oluştur:** **Play ile para kazanma → Ürünler → Tek seferlik ürünler**. `docs/play-store/urunler.md`'deki 19 ürünü
+   aynı kimliklerle ekle, fiyatlarını gir ve her birini **etkinleştir**. Kimlik sonradan değişmez.
+4. **Lisans testi:** Play Console → **Ayarlar → Lisans testi**ne kendi Gmail adresini ekle. Böylece denerken para çekilmez.
+5. **Telefonda dene** (oyunu dahili test bağlantısından yükle):
+   - Mağazada fiyatlar görünmeli. Görünmüyorsa ürün etkin değildir ya da yeni eklenmiştir; birkaç saat bekle.
+   - Bir paket al: hemen açılmalı. Oyunu silip yeniden yükle: paket kendiliğinden geri gelmeli.
+   - "Test kartı, reddeder" ile dene: paket açılmamalı.
+   - Play Console → **Sipariş yönetimi**nden iade et (erişimi kaldır): oyunu yeniden açınca paket kilitlenmeli.
+
+Düzenleyicide ve hata ayıklama APK'sında gerçek ödeme yoktur: mağaza "Deneme modu"nda çalışır, para çekmez.
 
 Kaynaklar: [test zorunluluğu](https://support.google.com/googleplay/android-developer/answer/14151465),
 [hedef Android sürümü](https://support.google.com/googleplay/android-developer/answer/11926878),

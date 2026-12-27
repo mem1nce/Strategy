@@ -1,0 +1,11 @@
+{
+	"not": "Ordu görünümleri (bkz. TASARIM.md 10e-4): oyuncunun kendi tümen, filo ve uçak modellerinin boyası. desen: yok, kamuflaj (üç renkli leke), kare (köşeli leke), metal (parlak). olcek: lekenin sıklığı. Kilitliler data/store.json'da (acar.ordu).",
+	"gorunumler": [
+		{"id": "standart", "ad": "Ülke rengi", "desen": "yok", "renkler": [], "olcek": 1.0},
+		{"id": "orman", "ad": "Orman", "desen": "kamuflaj", "renkler": ["#6F7F45", "#3F5234", "#7A5B3C"], "olcek": 2.6},
+		{"id": "kis", "ad": "Kış", "desen": "kamuflaj", "renkler": ["#F2F5F8", "#C3CEDA", "#7F8DA0"], "olcek": 2.4},
+		{"id": "col", "ad": "Çöl", "desen": "kamuflaj", "renkler": ["#D9B77C", "#B98A50", "#8A6238"], "olcek": 2.2},
+		{"id": "gece", "ad": "Gece", "desen": "kare", "renkler": ["#3B4A66", "#222C42", "#64789C"], "olcek": 5.0},
+		{"id": "altin", "ad": "Altın muhafız", "desen": "metal", "renkler": ["#F2BC46", "#B77A1E", "#FFE9A8"], "olcek": 1.0}
+	]
+}

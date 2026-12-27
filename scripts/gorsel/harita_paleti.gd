@@ -11,6 +11,9 @@ extends RefCounted
 const TEMA_DOSYASI: String = "res://data/map_themes.json"
 const VARSAYILAN_TEMA: String = "standart"
 
+## Mağaza ve ayar kartlarındaki örnek modellerin ülke rengi.
+const VITRIN_RENGI: Color = Color("#5B7FB5")
+
 static var _temalar: Array[Dictionary] = []
 static var _dil: String = ""
 ## Seçili temanın ülke renkleri; temayi_uygula() doldurur.

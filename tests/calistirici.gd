@@ -51,6 +51,7 @@ const SINAMA_SINIFLARI: Array[Script] = [
 	preload("res://tests/sim/senaryo_testi.gd"),
 	preload("res://tests/sim/hava_testi.gd"),
 	preload("res://tests/sim/magaza_testi.gd"),
+	preload("res://tests/sim/google_play_testi.gd"),
 	preload("res://tests/sim/zorluk_testi.gd"),
 	preload("res://tests/sim/haber_testi.gd"),
 	preload("res://tests/sim/mucadele_testi.gd"),
@@ -92,8 +93,6 @@ func _init() -> void:
 	Basarimlar.dosya = SINAMA_BASARIM_DOSYASI
 	Basarimlar.acilanlar = {}
 	Magaza.dosya = SINAMA_SATIN_ALIM_DOSYASI
-	# Kilitler ve satın alım, satış kapalıyken de sınanır (bkz. Magaza.satis_acik).
-	Magaza.satis_acik = true
 	Mucadele.dosya = SINAMA_MUCADELE_DOSYASI
 	Mucadele.en_iyiler = {}
 	var toplam: int = 0

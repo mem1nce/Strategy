@@ -1,5 +1,5 @@
 {
-	"not": "Başlangıç senaryoları (bkz. TASARIM.md 5a). Kurallarla tanımlanır; gerçek bir çatışmayı canlandırmaz. Alanlar isteğe bağlıdır: hazine_carpani, ordu_carpani, istikrar, olay (data/events.json id'si), rastgele_savas (komşu çifti sayısı), otomatik_ittifak, buyuk_gucler ({sayi, ordu_carpani, hazine_carpani}: yalnızca güç sıralamasının ilk sayi ülkesine).",
+	"not": "Başlangıç senaryoları (bkz. TASARIM.md 5a). Kurallarla tanımlanır; gerçek bir çatışmayı canlandırmaz. Alanlar isteğe bağlıdır: hazine_carpani, ordu_carpani, istikrar, olay (data/events.json id'si), rastgele_savas (komşu çifti sayısı), otomatik_ittifak, buyuk_gucler ({sayi, ordu_carpani, hazine_carpani}: yalnızca güç sıralamasının ilk sayi ülkesine), kucuk_gucler (aynısı, sıralamanın son sayi ülkesine).",
 	"senaryolar": [
 		{"id": "serbest", "ad": "Serbest oyun", "aciklama": "Herkes barışta, olağan ordu ve hazineyle başlar."},
 		{"id": "buyuk_kriz", "ad": "Büyük kriz", "aciklama": "Hazineler yarıya inmiş, istikrar 50; petrol krizi başlıyor.", "hazine_carpani": 0.5, "istikrar": 50, "olay": "petrol_krizi"},
@@ -8,6 +8,21 @@
 		{"id": "ittifaklar", "ad": "İttifaklar dünyası", "aciklama": "Ülkelerin çoğu en güçlü komşusuyla ittifak kurmuş olarak başlar.", "otomatik_ittifak": true},
 		{"id": "altin_cag", "ad": "Altın çağ", "aciklama": "Hazineler üç kat, istikrar 90; ticaret patlaması başlıyor. Barışçıl bir ekonomi yarışı.", "hazine_carpani": 3.0, "istikrar": 90, "olay": "ticaret_patlamasi"},
 		{"id": "kirilgan_baris", "ad": "Kırılgan barış", "aciklama": "Rastgele 6 komşu ülke çifti savaşta, istikrar 40; küresel durgunluk başlıyor.", "rastgele_savas": 6, "istikrar": 40, "olay": "kuresel_durgunluk"},
-		{"id": "devler", "ad": "Devler çağı", "aciklama": "En güçlü 8 ülke iki kat ordu ve hazineyle başlar. Küçükler için zor bir dünya.", "buyuk_gucler": {"sayi": 8, "ordu_carpani": 2.0, "hazine_carpani": 2.0}}
+		{"id": "devler", "ad": "Devler çağı", "aciklama": "En güçlü 8 ülke iki kat ordu ve hazineyle başlar. Küçükler için zor bir dünya.", "buyuk_gucler": {"sayi": 8, "ordu_carpani": 2.0, "hazine_carpani": 2.0}},
+		{
+			"id": "bloklar", "ad": "Bloklar çağı",
+			"aciklama": "Dünya ittifaklara bölünmüş ve silahlanmış: ordular yarı yarıya büyük, hazineler bir buçuk kat.",
+			"otomatik_ittifak": true, "ordu_carpani": 1.5, "hazine_carpani": 1.5
+		},
+		{
+			"id": "kucukler", "ad": "Küçüklerin çağı",
+			"aciklama": "En zayıf 120 ülke iki kat ordu ve üç kat hazineyle başlar. Küçük bir ülkeyle büyümek için.",
+			"kucuk_gucler": {"sayi": 120, "ordu_carpani": 2.0, "hazine_carpani": 3.0}
+		},
+		{
+			"id": "firtina", "ad": "Büyük fırtına",
+			"aciklama": "Rastgele 20 komşu ülke çifti savaşta, petrol krizi başlıyor; hazineler bir buçuk kat.",
+			"rastgele_savas": 20, "olay": "petrol_krizi", "hazine_carpani": 1.5
+		}
 	]
 }

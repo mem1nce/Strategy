@@ -398,6 +398,10 @@ func _notification(what: int) -> void:
 		# Telefonda arka plana geçince oyun durur ve kaydedilir.
 		Zaman.durdur()
 		_otomatik_kaydet()
+	elif what == NOTIFICATION_APPLICATION_RESUMED:
+		# Oyun dışında tamamlanan ya da iade edilen ödeme burada fark edilir.
+		if Magaza.odeme != null:
+			Magaza.odeme.tazele()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_otomatik_kaydet()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:

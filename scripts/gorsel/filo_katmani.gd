@@ -113,9 +113,8 @@ func _draw() -> void:
 
 ## Kartın altında duracak gemi modeli.
 func _model_ekle(sahip: String, konum: Vector2, kayma: Vector2, aci: float) -> void:
-	var ulke: Ulke = _dunya.ulkeler.get(sahip)
 	_model_yerleri.append({"tur": "gemi", "konum": konum, "kayma": kayma + MODEL_PAYI, "aci": aci,
-		"renk": HaritaPaleti.ulke_rengi(ulke) if ulke != null else Color.GRAY})
+		"renk": modeller.birlik_rengi(sahip) if modeller != null else Color.WHITE})
 
 
 func _filolari_ciz() -> void:

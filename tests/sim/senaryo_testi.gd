@@ -122,6 +122,27 @@ func sina_senaryo_paketi_2() -> String:
 	return hata
 
 
+func sina_senaryo_paketi_3() -> String:
+	var duz: Oyun = Oyun.new(Dunya.yukle())
+	var bloklar: Oyun = _oyun("bloklar")
+	if bloklar.diplomasi.ittifaklar.is_empty() or not is_equal_approx(bloklar.hazineler["TUR"], duz.hazineler["TUR"] * 1.5) \
+			or bloklar.birlikler.size() <= duz.birlikler.size():
+		return "Bloklar çağı: ittifaklar, hazine ×1,5 ve daha büyük ordular."
+	var firtina: Oyun = _oyun("firtina")
+	if firtina._savaslar.size() != 20 or firtina.ekonomi.olaylar.suren.get("id", "") != "petrol_krizi":
+		return "Büyük fırtına: 20 savaş (%d) ve petrol krizi." % firtina._savaslar.size()
+	var kucukler: Oyun = _oyun("kucukler")
+	var sira: Array[Dictionary] = duz.guc_siralamasi()
+	var buyuk: String = str(sira[0]["ulke_id"])
+	var kucuk: String = str(sira[-1]["ulke_id"])
+	if not is_equal_approx(kucukler.hazineler[kucuk], duz.hazineler[kucuk] * 3.0) \
+			or not is_equal_approx(kucukler.hazineler[buyuk], duz.hazineler[buyuk]) \
+			or _tumen_sayisi(kucukler, buyuk) != _tumen_sayisi(duz, buyuk) \
+			or _tumen_sayisi(kucukler, kucuk) != 2 * _tumen_sayisi(duz, kucuk):
+		return "Küçüklerin çağı: yalnızca en zayıf 120 ülke güçlenmeli."
+	return ""
+
+
 func _tumen_sayisi(oyun: Oyun, ulke_id: String) -> int:
 	var sayi: int = 0
 	for b: Birlik in oyun.birlikler:

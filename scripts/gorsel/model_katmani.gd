@@ -197,7 +197,7 @@ func _yeri_ekle(yer: Dictionary, ornekler: Dictionary[String, Array]) -> void:
 	var adimli: bool = tur == "piyade"
 	var namlu: Vector3 = NAMLU_UCU.get(tur, Vector3.ZERO)
 	if tur.begins_with(OZGUN_BIRIM) or tur.begins_with(OZGUN_BINA):
-		if _ozgun_hazir_mi(tur, renk):
+		if _ozgun_hazir_mi(tur, Color(renk, 1.0)):
 			var gorunum: Dictionary = {}
 			if tur.begins_with(OZGUN_BIRIM):
 				gorunum = Ozgun.birim_gorunumu(tur.get_slice(":", 1))
@@ -245,7 +245,14 @@ func _ucaklari_ekle(ornekler: Dictionary[String, Array]) -> void:
 		var konum: Vector3 = _yer(bolge.etiket, Vector2.ZERO) + Vector3.UP * UCAK_YUKSEKLIGI * olcek \
 				+ Vector3(cos(a), 0.0, -sin(a)) * UCAK_YARICAPI * olcek + _kamera.basis.z * UCAK_ONE_PAYI
 		_ornek(ornekler, "ucak", Transform3D(yon.scaled(Vector3.ONE * olcek), konum),
-				HaritaPaleti.ulke_rengi(_dunya.ulkeler[k.sahip]))
+				birlik_rengi(k.sahip))
+
+
+## Birliğin gövde rengi: ülkesinin rengi; oyuncununkiler seçili ordu görünümüyle boyanır (10e-4).
+func birlik_rengi(ulke_id: String) -> Color:
+	var ulke: Ulke = _dunya.ulkeler.get(ulke_id)
+	var renk: Color = HaritaPaleti.ulke_rengi(ulke) if ulke != null else Color.GRAY
+	return OrduGorunumleri.oyuncu_rengi(renk) if _oyun != null and ulke_id == _oyun.oyuncu_ulkesi else renk
 
 
 func _ornek(ornekler: Dictionary[String, Array], tur: String, donusum: Transform3D, renk: Color) -> void:

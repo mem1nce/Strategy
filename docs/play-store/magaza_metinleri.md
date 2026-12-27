@@ -44,7 +44,7 @@ HER OYUN FARKLI
 
 RAHAT OYNA
 • İnternetsiz oynanır
-• Reklam ve satın alma yok
+• Reklam yok; isteğe bağlı paketler bir kez alınır, oyun gücü satılmaz
 • Kişisel veri toplamaz
 • Türkçe ve İngilizce
 
@@ -93,7 +93,7 @@ EVERY GAME IS DIFFERENT
 
 PLAY IN COMFORT
 • Works offline
-• No ads and no purchases
+• No ads; optional packs are one-time purchases and never sell game power
 • Collects no personal data
 • English and Turkish
 

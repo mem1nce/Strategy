@@ -3,6 +3,8 @@ extends RefCounted
 ## Mağaza (TASARIM.md 10e-2): ürünler, sahiplik ve kilitler. Ürünler data/store.json'da;
 ## sahiplik oyun kaydından ayrı bir dosyada durur. Para işi Odeme'nindir.
 
+## Her şeyi açan ürün.
+const PREMIUM: String = "tam_surum"
 const URUN_DOSYASI: String = "res://data/store.json"
 const GERCEK_DOSYA: String = "user://satin_alimlar.json"
 ## Deneme ödemesinin sahiplik dosyası; yayın sürümü bunu hiç okumaz.
@@ -11,9 +13,8 @@ const DENEME_DOSYASI: String = "user://deneme_satin_alimlar.json"
 ## Sahiplik dosyası. Sınamalar bunu ayrı bir dosyaya çevirir (bkz. tests/calistirici.gd).
 static var dosya: String = GERCEK_DOSYA
 static var odeme: Odeme = null
-## Satış var mı? false iken bütün içerik herkese açıktır ve mağaza hiç görünmez (ilk sürüm tamamen
-## ücretsiz). Google Play ödemesi eklenince true yapılır. Sınamalar kilitleri denemek için açar.
-static var satis_acik: bool = false
+## Satış var mı? false yapılırsa bütün içerik herkese açılır ve mağaza hiç görünmez.
+static var satis_acik: bool = true
 ## Sahip olunan ürün id'si -> true.
 static var sahip_olunanlar: Dictionary[String, bool] = {}
 static var _urunler: Array[Dictionary] = []
@@ -21,15 +22,22 @@ static var _dil: String = ""
 
 
 ## Açılışta bir kez: ödeme sağlayıcısını seçer ve sahipliği okur. Deneme ödemesi yalnızca hata
-## ayıklama derlemesinde kullanılır; yayın sürümünde sağlayıcı yoksa mağaza kapalı kalır.
+## ayıklama derlemesinde kullanılır; yayın sürümünde Google Play eklentisi yoksa mağaza kapalı kalır.
 static func baslat() -> void:
+	yukle()
 	if OS.is_debug_build():
 		odeme = DenemeOdeme.new()
 		if dosya == GERCEK_DOSYA:
 			dosya = DENEME_DOSYASI
+		yukle()
+	elif GooglePlayOdeme.var_mi():
+		# Sahne yeniden kurulunca (ana menüye dönüş) bağlantı korunur.
+		if odeme is GooglePlayOdeme:
+			odeme.tazele()
+		else:
+			odeme = GooglePlayOdeme.new()
 	else:
 		odeme = Odeme.new()
-	yukle()
 
 
 static func urunler() -> Array[Dictionary]:
@@ -46,7 +54,7 @@ static func sahip_mi(urun_id: String) -> bool:
 	return sahip_olunanlar.has(urun_id)
 
 
-## `tur` ("senaryo", "tema" ya da "mucadele") içindeki öğe kullanılabilir mi: hiçbir ürün kilitlemiyorsa ya
+## `tur` ("senaryo", "tema", "mucadele", "ordu"…) içindeki öğe kullanılabilir mi: hiçbir ürün kilitlemiyorsa ya
 ## da açan ürünlerden biri alındıysa. Satış kapalıysa her şey açıktır.
 static func acik_mi(tur: String, oge_id: String) -> bool:
 	if not satis_acik:
@@ -99,6 +107,38 @@ static func sahiplik_ver(urun_id: String) -> void:
 			kaydet()
 			return
 	push_error("Bilinmeyen ürün: %s" % urun_id)
+
+
+## Sahipliği ödeme sağlayıcısının bildirdiği listeye eşitler; listede olmayan ürün düşer (ör. iade).
+static func sahipligi_esitle(idler: Array[String]) -> void:
+	var yeni: Dictionary[String, bool] = {}
+	for u: Dictionary in urunler():
+		if idler.has(str(u["id"])):
+			yeni[str(u["id"])] = true
+	if yeni != sahip_olunanlar:
+		sahip_olunanlar = yeni
+		kaydet()
+
+
+static func premium_mu() -> bool:
+	return sahip_mi(PREMIUM)
+
+
+## Bu paketin içinde satılan başka ürünler (ör. koleksiyonun içindeki paketler).
+static func icindekiler(urun: Dictionary) -> Array[Dictionary]:
+	var sonuc: Array[Dictionary] = []
+	for u: Dictionary in urunler():
+		if u["id"] != urun["id"] and not (u["acar"] as Dictionary).is_empty() and _kapsar_mi(urun["acar"], u["acar"]):
+			sonuc.append(u)
+	return sonuc
+
+
+static func _kapsar_mi(genis: Dictionary, dar: Dictionary) -> bool:
+	for tur: String in dar:
+		for id: Variant in (dar[tur] as Array):
+			if not (genis.get(tur, []) as Array).has(id):
+				return false
+	return true
 
 
 static func kaydet() -> void:

@@ -12,7 +12,7 @@ durdurulabilir ve üç hızda akar; bitiş tarihi yoktur.
 
 Dünya haritası, bölgeler, birlikler, savaş, ekonomi, ticaret, diplomasi, yapay zekâ, kayıt/yükleme,
 zafer/kaybetme koşulları, senaryolar, mücadeleler ve Android ön ayarı vardır; gerçek telefonda deneme
-ve mağaza ödemesi beklemektedir (bkz. 14. Yol haritası).
+ve Google Play'de satın alma denemesi beklemektedir (bkz. 14. Yol haritası).
 
 "Yerküre" geçici bir çalışma adıdır; kalıcı ad sonra seçilecek.
 
@@ -376,12 +376,16 @@ canlandırmaz.
     kurar (ülkeler güçten zayıfa sırayla).
   - `buyuk_gucler`: {`sayi`, `ordu_carpani`, `hazine_carpani`}; başlangıçta güç sıralamasının ilk
     `sayi` ülkesine (sıralama paneliyle aynı güç) yalnızca onlara uygulanan ordu ve hazine çarpanı.
+  - `kucuk_gucler`: aynısı, sıralamanın son `sayi` ülkesine.
 - Senaryolar: **Serbest oyun** (herkes barışta), **Büyük kriz** (hazineler ×0,5, istikrar 50,
   petrol krizi), **Silahlanma yarışı** (ordular ×1,5, hazineler ×2), **Ateş çemberi** (12 komşu
   çifti savaşta), **İttifaklar dünyası** (otomatik ittifaklar).
-- **Senaryo paketi 2** (`senaryo_paketi_2`; tam sürümde de var): **Altın çağ** (hazineler ×3,
+- **Senaryo paketi 2** (`senaryo_paketi_2`; Premium'da da var): **Altın çağ** (hazineler ×3,
   istikrar 90, ticaret patlaması; barışçıl bir ekonomi yarışı), **Kırılgan barış** (6 komşu çifti
   savaşta, istikrar 40, küresel durgunluk), **Devler çağı** (en güçlü 8 ülkenin ordusu ve hazinesi ×2).
+- **Senaryo paketi 3** (`senaryo_paketi_3`; Premium'da da var): **Bloklar çağı** (otomatik ittifaklar,
+  ordular ×1,5, hazineler ×1,5), **Küçüklerin çağı** (en zayıf 120 ülkenin ordusu ×2, hazinesi ×3),
+  **Büyük fırtına** (20 komşu çifti savaşta, petrol krizi, hazineler ×1,5).
 - Kayıtta senaryonun id'si saklanır (yalnızca bilgi; etkileri zaten oyun durumundadır).
 
 ## 5b. Zorluk seviyesi
@@ -435,7 +439,7 @@ canlandırmaz.
 - **En iyi yıldızlar** oyunlar arasında kalıcıdır: `user://mucadeleler.json` (başarımlar gibi
   kayıttan ayrı; sınamalar ayrı dosya kullanır). Yalnızca daha iyisi yazılır.
 - **Kilit:** bir mağaza ürününün `acar.mucadele` listesinde geçen mücadele kilitlidir (10e-2).
-  P1'deki iki mücadele ücretsizdir. Paketteki her mücadele tam sürümde de vardır.
+  P1'deki iki mücadele ücretsizdir. Paketteki her mücadele Premium'da da vardır.
 - **Başlangıç:** senaryo ve zorluk uygulanır, oyuncunun ülkesi seçilir (ülke seçme adımı yok),
   başlangıç bölgeleri ve saati saklanır; `savas_gun` 0 ise savaşlar hemen başlar.
 - **Arayüz:**
@@ -443,7 +447,7 @@ canlandırmaz.
     en iyi yıldızlar ve "Başla" (kilitliyse "Mağazada gör"). Kartlar pakete göre gruplanır
     ("Ücretsiz", "Mücadele paketi 1"…); grup başlığında kilitliyse "Kilitli" rozeti ve gruptaki
     toplam yıldız ("4 / 18") yazar. Grubun paketi, mücadeleyi açan ürünlerin en dar olanıdır
-    (`Magaza.paketi`; tam sürüm değil, paketin kendisi). Kayıtlı oyun varken başlamak, yeni
+    (`Magaza.paketi`; Premium değil, paketin kendisi). Kayıtlı oyun varken başlamak, yeni
     oyundaki gibi eski kaydın silineceğini sorar.
   - Oyunda üst çubuğun altında hedef göstergesi: yıldızlar, ölçü ve kalan gün; dokunulmaz. Ölçü
     "7 / 9 bölge", "Gelir: 12,4 / 15,0", "Güç sırası: 31 (hedef ilk 25)", "Alınan: 2 / 4 bölge"
@@ -457,7 +461,7 @@ canlandırmaz.
   - **Küçük ülke, büyük hayal:** Macaristan (5 bölge) ile 3 yılda büyü (`bolge`; 9 / 12 / 16 bölge).
   - **Dayan:** Finlandiya; Norveç 90 gün sonra savaş açacak, bir yıl barışa yanaşmayacak; hazırlan
     ve savaş başladıktan sonra 2 yıl topraklarını koru (`kayip`; en çok 6 / 3 / 1 bölge kaybı).
-- **Mücadele paketi 1** (`mucadele_paketi_1`; tam sürümde de var), kolaydan zora:
+- **Mücadele paketi 1** (`mucadele_paketi_1`; Premium'da da var), kolaydan zora:
   - **Kalkınma hamlesi:** Vietnam, 2 yıl; günlük gelir 13 / 16 / 20 (başta ~9,4). Yapay zekâ
     sonda 10-12,5'te kalıyor.
   - **Kriz yılı:** İspanya, Büyük kriz senaryosu, 1 yıl; günlük gelir 90 / 100 / 110. Yapay zekâ 82-86.
@@ -473,7 +477,7 @@ canlandırmaz.
     savaş başladıktan sonra 2 yıl (`kayip`; en çok 10 / 5 / 2). Yapay zekâ 11-17 kaybediyor.
     (90 gün hazırlıkla yapay zekâ 20-24 kaybedip teslim oluyordu; Kenya'ya Etiyopya ve Somali
     birlikte saldırınca 3 koşunun 2'sinde teslim; Mısır ve Tayland'da iki komşu fazla zayıf.)
-- **Mücadele paketi 2** (`mucadele_paketi_2`; tam sürümde de var), kolaydan zora:
+- **Mücadele paketi 2** (`mucadele_paketi_2`; Premium'da da var), kolaydan zora:
   - **Petrol fırtınası:** Suudi Arabistan, Büyük kriz senaryosu, 2 yıl; günlük gelir 120 / 135 / 150
     (başta ~13). Yapay zekâ 107-113.
   - **Batı Afrika'nın yükselişi:** Nijerya (19 bölge), 3 yıl; 28 / 38 / 48 bölge. Yapay zekâ hiç
@@ -489,6 +493,19 @@ canlandırmaz.
   - **Üç cephe:** Zimbabve; Mozambik, Botsvana ve Zambiya 180 gün sonra birlikte savaş açar, bir yıl
     barış yok; savaş başladıktan sonra 2 yıl (`kayip`; en çok 6 / 3 / 1). Yapay zekâ 4 koşunun
     ikisinde teslim oldu, ikisinde savaşı kazandı. (İki saldırganla 2 koşuda hiç kayıp yoktu.)
+- **Mücadele paketi 3** (`mucadele_paketi_3`; Premium'da da var):
+  - **Ada ekonomisi:** Endonezya, 2 yıl; günlük gelir 125 / 145 / 165 (başta 15). Yapay zekâ 108-121.
+  - **Dağların ülkesi:** Peru (16 bölge), 3 yıl; 26 / 34 / 42 bölge. Saldırgan yapay zekâ bir koşuda 43'e
+    çıkıp 26'da bitirdi, ötekinde 28'den 2'ye düştü.
+  - **Bloklar arasında:** Kolombiya (17 bölge), Bloklar çağı senaryosu, 3 yıl; 30 / 36 / 44 bölge. Saldırgan
+    yapay zekâ 26-31.
+  - **Küçüğün yükselişi:** Uruguay (güç sırası 126), Küçüklerin çağı senaryosu, 3 yıl; sonda ilk
+    100 / 80 / 60. Yapay zekâ sonda 129-131 (en iyi anı 82); saldırgan yapay zekâ iki koşuda da teslim oldu.
+  - **Fırtınanın gözü:** Tayland (13 bölge), Büyük fırtına senaryosu, 2 yıl; 20 / 26 / 32 bölge. Saldırgan
+    yapay zekâ 21-31'e çıkıp elinde tutamadı.
+  - **İki komşu:** Tanzanya; Mozambik ve Zambiya 180 gün sonra birlikte savaş açar, bir yıl barış yok; savaş
+    başladıktan sonra 2 yıl (`kayip`; en çok 6 / 3 / 1). Yapay zekâ bir koşuda kazandı, birinde hemen teslim oldu.
+    (Avusturya'ya iki komşu saldırınca hep teslim oluyordu; Romanya'da hiç kayıp yoktu.)
   Ülkeler ve eşikler ölçüm koşularıyla seçilir (`tests/mucadele_olc.gd`): oyuncu ülkesini yapay
   zekâ yönetir; `--saldirgan` ayrıca barıştayken en zayıf komşuya savaş açar, `--pasif` hiçbir
   şey yapmaz. Bir yıldız, yapay zekânın ulaştığından biraz iyisi; üç yıldız, iyi bir oyunu ister.
@@ -526,7 +543,7 @@ oynanır.
 
 - **Başarımlar:** varsayılandan farklı en az bir kural varsa o oyunda başarım açılmaz. Kurallar
   panelinde "Özel kurallarla başarım açılmaz." yazar.
-- **Kilit:** "Ekonomi hızı" ücretsizdir; öteki üç kural `ozel_kurallar` ürünüyle (ya da tam sürümle)
+- **Kilit:** "Ekonomi hızı" ücretsizdir; öteki üç kural `ozel_kurallar` ürünüyle (ya da Premium'la)
   açılır (`acar.kural`). Kilitli kuralda seçenekler yerine "Mağazada gör" çıkar; mağaza kapanınca
   kurallar sayfasına dönülür.
 - Yeni oyun sayfasındaki satır "Hepsi olağan" ya da "2 kural değişik" yazar.
@@ -542,7 +559,7 @@ tek bir ülke ağır basar); Güneydoğu Asya'yla birlikte bölgesel seferdir.
 - **Seferin ülkeleri:** tanımda `kita` varsa o kıtanın ülkeleri; `ulkeler` (ülke id listesi) varsa
   yalnızca onlar (birden çok kıtaya yayılan bölgesel sefer). Aşağıda "kıta" denen her yerde bölgesel
   seferde bu ülkeler anlaşılır. Kendi ülken (5f) seferin içindedir.
-- **Bölgesel seferler** (`kita_seferleri_2` ürünü; tam sürümde de var):
+- **Bölgesel seferler** (`kita_seferleri_2` ürünü; Premium'da da var):
   - **Akdeniz** (19 ülke): İspanya'dan Türkiye'ye ve Mısır'dan Fas'a kıyıdaş ülkeler.
   - **İpek Yolu** (12 ülke): Türkiye, Kafkasya, İran, Orta Asya, Afganistan ve Moğolistan.
   - **Güneydoğu Asya ve Okyanusya** (17 ülke): Myanmar'dan Yeni Zelanda'ya; adalar arası deniz savaşı.
@@ -561,7 +578,7 @@ tek bir ülke ağır basar); Güneydoğu Asya'yla birlikte bölgesel seferdir.
 - **Sıralama:** güç sıralaması yalnızca seferin ülkelerini sayar.
 - **Kayıt:** `Oyun.sefer` (sefer id'si, boşsa bütün dünya) kayıtta saklanır.
 - **Kilit:** Güney Amerika ücretsizdir; öteki dört kıta `kita_seferleri` ürünüyle, bölgesel seferler
-  `kita_seferleri_2` ürünüyle (ya da tam sürümle) açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
+  `kita_seferleri_2` ürünüyle (ya da Premium'la) açılır (`acar.sefer`). Kilitli seferde "Başla" düğmesi "Mağazada gör" olur.
 - Mücadeleler bütün dünyada geçer; sefer seçimi onları etkilemez.
 
 ## 5f. Serbest mod ve kendi ülken
@@ -578,7 +595,7 @@ bölgeyi fırçanın ülkesine verir.
   şerit, sonra paletten renk seçilir. Solda bayrağın ve adın haritadaki renkle önizlemesi vardır.
   Desenler data/custom_country.json'da (`desenler`: id, ad, renk sayısı):
   - Ücretsiz: **Yatay şeritler** ve **Dikey şeritler** (üç eşit şerit), 8 renk.
-  - **Bayrak atölyesi** ürünüyle (`acar.desen`, `acar.renk: ["ek_renkler"]`; tam sürümde de var):
+  - **Bayrak atölyesi** ürünüyle (`acar.desen`, `acar.renk: ["ek_renkler"]`; Premium'da da var):
     **Haç** (zemin, haç, haçın içindeki ince haç; haç direğe yakın), **Çapraz** (zemin, köşeden
     köşeye iki şerit), **Üçgen** (üst ve alt yarı, direkten çıkan üçgen), **Yıldız** (zemin, ortada beş
     köşeli yıldız), **Daire** (zemin, ortada daire) ve 8 ek bayrak rengi (`ek_renkler`; harita rengi
@@ -593,7 +610,7 @@ bölgeyi fırçanın ülkesine verir.
   herhangi bir ülkenin sınırları değiştirilebilir.
 - **Kurallar:** bir ülkenin son bölgesi alınamaz. Kıta seferinde yalnızca seferin ülkelerinin bölgeleri
   düzenlenir. Ücretsiz sürümde kendi ülken en çok 8 bölge alır ve "Fırça seç" kilitlidir; ikisi de
-  `serbest_mod` ürünüyle (ya da tam sürümle) açılır (`acar.ozellik: ["serbest_mod"]`).
+  `serbest_mod` ürünüyle (ya da Premium'la) açılır (`acar.ozellik: ["serbest_mod"]`).
 - **Etkisi:** verilen bölgenin hem sahibi hem "ev sahibi" yeni ülke olur (yeni başlangıç haritası;
   isyan ve zafer buna göre). Bölgenin sanayisi değişmez: taban sanayi, bölgenin özgün ülkesinin
   (`Bolge.koken`, id öneki) verisinden hesaplanır. Ülkelerin nüfus ve GSYH'si ev sahipliğine göre
@@ -1626,29 +1643,24 @@ data/tutorial.json'da (başlık, metin, simge, bitiren olay).
 
 ## 10e-2. Mağaza ve satın alımlar
 
-**İlk sürümde satış kapalıdır** (`Magaza.satis_acik = false`): bütün içerik herkese açık, mağaza düğmesi ve
-kilitler görünmez. Aşağıdaki kurallar satış açılınca geçerlidir; sınamalar onları satış açıkken dener.
-
 Oyun ücretsizdir; satın alımlar tek seferlik ve kalıcıdır. **Satılmayanlar:** hazine, asker,
 hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilirlik seçenekleri.
 
-- **Ürünler** data/store.json'da: ad, açıklama, simge ve `acar` (açtığı senaryo, tema ve mücadele
-  id'leri). Bir ürünün `acar` listesinde geçen senaryo, tema ya da mücadele, onu açan ürünlerden en az biri alınana
-  kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır.
-  - **Tam sürüm** (`tam_surum`): Serbest oyun dışındaki bütün senaryolar, bütün harita temaları, bütün
-    mücadele paketleri, özel kurallar, kıta seferleri, serbest mod ve ses paketleri.
-  - **Mücadele paketi 1** (`mucadele_paketi_1`): 6 mücadele (bkz. 5c).
-  - **Mücadele paketi 2** (`mucadele_paketi_2`): 6 mücadele (bkz. 5c).
-  - **Özel kurallar** (`ozel_kurallar`): ücretsiz "Ekonomi hızı" dışındaki kurallar (bkz. 5d).
-  - **Kıta seferleri** (`kita_seferleri`): Güney Amerika dışındaki dört sefer (bkz. 5e).
-  - **Kıta seferleri 2** (`kita_seferleri_2`): Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya (bkz. 5e).
-  - **Serbest mod** (`serbest_mod`): haritada her ülkenin sınırını düzenleme ve sınırsız kendi ülken
-    (bkz. 5f).
-  - **Harita temaları** (`tema_paketi`): Eski kâğıt ve Gece.
-  - **Senaryo paketi 2** (`senaryo_paketi_2`): Altın çağ, Kırılgan barış, Devler çağı (bkz. 5a).
-  - **Bayrak atölyesi** (`bayrak_atolyesi`): kendi ülkene 5 yeni bayrak deseni ve 8 ek renk (bkz. 5f).
-  - **Görünüm paketi** (`gorunum_paketi`): Buzul ve Çöl temaları ile "Seyir" ses paketi (bkz. 10e-3).
+- **Ürünler** data/store.json'da: ad, açıklama, simge, `grup` (mağaza sekmesi) ve `acar` (açtığı
+  içerik id'leri). Bir ürünün `acar` listesinde geçen içerik, onu açan ürünlerden en az biri alınana
+  kadar kilitlidir; hiçbir üründe geçmeyen herkese açıktır. Üç kademe vardır:
+  - **Yerküre Premium** (`tam_surum`): her şey, artı yalnızca Premium'da olan **Altın muhafız** ordu
+    görünümü ve **Obsidyen** harita teması. Çıkacak senaryo ve mücadele paketleri de dahildir.
+  - **Koleksiyonlar:** **Oynanış** (`oynanis_koleksiyonu`: bütün senaryolar, mücadeleler, seferler, özel
+    kurallar, serbest mod) ve **Görünüm** (`gorunum_koleksiyonu`: kamuflajlar, temalar, ses paketleri,
+    Bayrak atölyesi). Yeni bir paket, sekmesinin koleksiyonuna ve Premium'a da eklenir (sınanır).
+  - **Oynanış paketleri:** `senaryo_paketi_1` (Büyük kriz, Silahlanma yarışı, Ateş çemberi, İttifaklar
+    dünyası), `senaryo_paketi_2`, `senaryo_paketi_3` (5a), `mucadele_paketi_1`, `_2`, `_3` (5c),
+    `kita_seferleri`, `kita_seferleri_2` (5e), `ozel_kurallar` (5d), `serbest_mod` (5f).
+  - **Görünüm paketleri:** `ordu_gorunumleri` (10e-4), `tema_paketi` (Eski kâğıt, Gece),
+    `gorunum_paketi`, `gorunum_paketi_2` (10e-3), `bayrak_atolyesi` (5f).
   - **Geliştiriciye destek** (`destek`): kilit açmaz; ana menüde teşekkür yazısı gösterir.
+- Paketin bir kısmı zaten alınmışsa kartında kaçının oyuncuda olduğu yazar; hepsi açıksa satılmaz.
 - `sim/magaza.gd` (Magaza): ürünler, sahiplik ve kilit sorusu (`acik_mi`). Sahiplik oyun
   kaydından ayrı dosyadadır; kayıt silinse de kalır.
 - **Ödeme** `sim/odeme.gd` (Odeme) arkasındadır; arayüz yalnızca bunu bilir. Fiyatı ödeme
@@ -1656,12 +1668,17 @@ hızlandırma gibi oyun gücü; şans kutusu; temel özellikler ve erişilebilir
   - `DenemeOdeme`: yalnızca hata ayıklama derlemesinde; para çekmeden hemen onaylar, ekranda
     "Deneme modu" yazar. Sahipliği ayrı dosyadadır (`user://deneme_satin_alimlar.json`), yayın
     sürümü bu dosyayı hiç okumaz.
-  - Yayın sürümünde sağlayıcı yoksa mağaza "şu an kullanılamıyor" der ve hiçbir şey satmaz.
-    Google Play sağlayıcısı, geliştirici hesabı açılınca yazılacak (bkz. ANDROID_KURULUM.md).
-- **Mağaza sayfası** (ana menüde sağ altta "Mağaza"): en üstte tam sürüm, altında iki sütunda öteki
-  ürünler (simge, ad, açıklama, temalar için renk örnekleri, fiyat düğmesi ya da "Alındı"; içeriği
-  başka ürünle zaten açıksa "Sende zaten var" yazar ve satılmaz), başlıkta "Satın alımları geri
-  yükle".
+  - `GooglePlayOdeme`: yayın sürümünde, `addons/GodotGooglePlayBilling` eklentisiyle (Play Billing 8.3).
+    Fiyatlar Google Play'den gelir. Ödenen ürün hemen verilir ve **onaylanır** (onaylanmayan alımı Google
+    üç gün sonra iade eder). Bekleyen ödemede ürün verilmez; tamamlanınca kendiliğinden açılır. Sahiplik
+    açılışta, mağaza açılınca ve oyun ön plana dönünce Google Play'e eşitlenir: yeni telefonda geri
+    gelir, iade edilen ürün düşer. İnternet yokken cihazdaki son bilinen sahiplik geçerlidir.
+  - Eklenti yoksa mağaza "şu an kullanılamıyor" der ve hiçbir şey satmaz.
+- **Mağaza sayfası** (ana menüde sağ altta "Mağaza"): üç sekme. **Öne çıkan**: Premium vitrini (altın
+  modeller, içindekiler, ekrandaki tek ana düğme), iki koleksiyon ve destek. **Oynanış** ve **Görünüm**:
+  iki sütunda paketler; görünüm paketlerinde renk ve kamuflaj örnekleri. Kilitli bir içerikten gelen
+  oyuncu ilgili sekmede başlar. Başlıkta "Satın alımları geri yükle". Premium sahibinin ana menüsünde
+  oyunun adının altında "Premium" yazar.
 - Yeni oyun sayfasında kilitli bir seçenek seçilince "Kilitli: … ile açılır." yazar ve
   "Başla" yerine "Mağazada gör" çıkar; mağaza kapanınca yeni oyun sayfasına dönülür.
   Başlamış bir oyun, senaryosu kilitli olsa da sürdürülebilir.
@@ -1682,14 +1699,26 @@ Premium P7. Oyunun gücünü değiştirmez; yalnızca görünüm ve ses.
   daha yumuşak, tok efektler (`tools/ses_uret.py` standart efektleri pesleştirip yumuşatır ve hafif
   yankı ekler). Paket Ayarlar → Ses'te seçilir; çalan müzik hemen yeni paketten sürer. Kilitli
   pakete dokunmak mağazayı açar (`acar.ses`).
-- Ürün `gorunum_paketi` (`acar.tema: [buzul, col]`, `acar.ses: [seyir]`); tam sürüm de açar.
+- Ürün `gorunum_paketi` (`acar.tema: [buzul, col]`, `acar.ses: [seyir]`); Premium da açar.
 - **Görünüm paketi 2** (Premium P12; `gorunum_paketi_2`, `acar.tema: [gun_batimi, orman]`,
-  `acar.ses: [bozkir]`; tam sürüm de açar):
+  `acar.ses: [bozkir]`; Premium da açar):
   - **Gün batımı** teması: sıcak mercan, kehribar, erik ve gül tonları; koyu mor deniz.
   - **Orman** teması: yosun, çam, toprak ve yaban mersini tonları; koyu yeşil-mavi deniz.
   - **Bozkır** ses paketi (music/bozkir/, sounds/bozkir/): üç yeni parça; ezgi flüte benzer (yumuşak
     giriş, hafif titreşim ve nefes sesi), pad yerine uzun tutulan beşli (dem). Efektler standart
     efektlerden biraz pesleştirilip kısa, ahşap oda yansımalarıyla üretilir (Seyir'den daha kuru).
+
+## 10e-4. Ordu görünümleri
+
+Premium P13. Yalnızca görünüştür. Oyuncunun kendi piyade, zırhlı, topçu, filo ve uçak modelleri seçilen
+boyayla çizilir; başka ülkelerin modelleri, özgün tümenler ve binalar değişmez.
+
+- Tanımlar data/army_skins.json'da: `desen` (yok, kamuflaj, kare, metal), üç renk ve lekenin sıklığı.
+  Boyamayı `model.gdshader` yapar; modellerin yalnızca ülke renginde boyanan yerleri değişir. Oyuncunun
+  örnekleri, örnek renginin saydamlık değerinden tanınır (`OrduGorunumleri.oyuncu_rengi`).
+- **Ücretsiz:** Ülke rengi, Orman. **Ordu görünümleri** paketi (`ordu_gorunumleri`, `acar.ordu`): Kış, Çöl,
+  Gece. **Yalnızca Premium:** Altın muhafız.
+- Ayarlar → Görüntü → "Ordu görünümü"nde boyanmış tank resimleriyle seçilir; kilitliye dokunmak mağazayı açar.
 
 ## 10f. Ülke bonusları
 
@@ -1964,7 +1993,7 @@ istenen aşama yapılır.
 | 7i | ✅ | **Görevler ve başarımlar** | Ödüllü, kendini yenileyen 3 görev ve görev paneli; oyunlar arası kalıcı başarımlar ve ana menüde listesi (bkz. 8g, 8h) |
 | 7j | ✅ | **Senaryolar, müzik ve sesler** | 5 kurala dayalı başlangıç senaryosu; sentezlenmiş menü/barış/savaş müziği ve yumuşak geçiş; 6 yeni ses efekti (bkz. 5a, 10d) |
 | 7k | ✅ | **Hava kuvvetleri** | Hava kanatları, menzil, görev (destek, bombardıman), hava muharebesi ve üstünlük, YZ'nin kullanması (bkz. 8f-1) |
-| 7l | ◐ | **Mağaza** | Ürünler, kilitler, mağaza ekranı, harita temaları ve deneme ödemesi hazır; Google Play ödemesi bekliyor (bkz. 10e-2) |
+| 7l | ✅ | **Mağaza** | Ürünler, kilitler, mağaza ekranı ve Google Play ödemesi; gerçek satın alım Play Console dahili testinde denenmeli (bkz. 10e-2) |
 | 7m | ✅ | **Zorluk seviyesi** | Kolay, Normal, Zor; yalnızca oyuncuyu etkileyen çarpanlar (bkz. 5b) |
 | 7n | ✅ | **Dünya haberleri ve oyun özeti** | Haber günlüğü, okunmamış rozeti ve haber şeridi; zafer/kaybetme ekranında ve Sıralama panelinde grafikli oyun özeti (bkz. 12, 12a) |
 | 7o | ✅ | **3B modeller ve şehir binaları** | Yakın görünümde birlik modelleri; başkent, fabrika, liman ve kale binaları (bkz. 10d-1) |
@@ -1984,20 +2013,20 @@ Kapsam dışı (istenmedikçe eklenmez): odak ağacı,
 
 Satılan her şey 10e-2'deki kurala uyar: oyun gücü, hızlandırma ve şans kutusu satılmaz; alımlar
 tek seferlik ve kalıcıdır. Her aşama önce ücretsiz bir parçayla gelir ki oyuncu neyi aldığını
-bilsin. **Tam sürüm**, çıkan ve çıkacak bütün senaryo ve mücadele paketlerini kapsar. Gerçek satış,
+bilsin. **Premium**, çıkan ve çıkacak bütün senaryo ve mücadele paketlerini kapsar. Gerçek satış,
 Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp deneme ödemesiyle sınanır.
 
 | # | Durum | Aşama | İçerik |
 |---|---|---|---|
 | P1 | ✅ | **Mücadeleler** | Hedefli, süreli, 1-3 yıldızlı bölümler; mücadele ekranı, oyun içi hedef göstergesi, sonuç ekranı, kalıcı en iyi yıldızlar; 2 ücretsiz bölüm (bkz. 5c) |
-| P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; tam sürüme dahil |
+| P2 | ✅ | **İlk mücadele paketi** | 6 yeni bölüm ve gerektirdiği yeni hedef türleri; mağaza ürünü ve kilit; Premium'a dahil |
 | P3 | ✅ | **Özel kurallar** | Yeni oyunda değiştirilebilen kurallar (ekonomi hızı, savaş sıklığı, eşit başlangıç, barışsız dünya…); bu oyunlarda başarım açılmaz |
 | P4 | ✅ | **Oyun tekrarı** | Oyun sonunda sınırların yıl yıl değişimini hızlandırılmış izleme ve görüntüsünü paylaşma |
 | P5 | ✅ | **Kıta seferleri** | Yalnızca bir kıtada geçen kısa oyunlar |
 | P6 | ✅ | **Serbest mod ve kendi ülken** | Haritayı başlamadan düzenleme; bölgelerden ad, renk ve basit bayrakla kendi ülkeni kurma |
 | P7 | ✅ | **Görünüm paketleri** | Yeni harita temaları, müzik ve ses paketi |
 
-**İkinci dalga** (aynı kurallar; her aşama tam sürüme de eklenir):
+**İkinci dalga** (aynı kurallar; her aşama Premium'a da eklenir):
 
 | # | Durum | Aşama | İçerik |
 |---|---|---|---|
@@ -2006,6 +2035,14 @@ Google Play ödemesine (7l) bağlıdır; aşamalar ondan bağımsız yapılıp d
 | P10 | ✅ | **Senaryo paketi 2** | 3 yeni başlangıç senaryosu |
 | P11 | ✅ | **Kıta seferleri 2** | Birden çok kıtaya yayılan bölgesel seferler: Akdeniz, İpek Yolu, Güneydoğu Asya ve Okyanusya |
 | P12 | ✅ | **Görünüm paketi 2** | İki yeni harita teması ve ikinci ses paketi |
+
+**Üçüncü dalga:**
+
+| # | Durum | Aşama | İçerik |
+|---|---|---|---|
+| P13 | ✅ | **Ordu görünümleri** | Oyuncunun modellerine kamuflaj; Premium'a özel altın görünüm (bkz. 10e-4) |
+| P14 | ✅ | **Senaryo paketi 3 ve Mücadele paketi 3** | 3 başlangıç senaryosu, 6 mücadele; ilk dört senaryo da ayrı paket |
+| P15 | ✅ | **Premium vitrini ve koleksiyonlar** | Sekmeli mağaza, iki koleksiyon, Premium'a özel içerik (bkz. 10e-2) |
 
 **Denge hedefleri** (`tests/uzun_kosu.gd`, 5 yıllık tam YZ oyunu): 5-30 ülke teslim olur,
 hiçbir ülke dünyadaki bölgelerin %40'ını geçmez, üç tümen türünün her biri üretimin en az

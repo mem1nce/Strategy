@@ -49,7 +49,9 @@ static func uygula(oyun: Oyun, id: String) -> void:
 	if bool(t.get("otomatik_ittifak", false)):
 		_otomatik_ittifaklar(oyun)
 	if t.has("buyuk_gucler"):
-		_buyuk_gucler(oyun, t["buyuk_gucler"])
+		_guc_dilimi(oyun, t["buyuk_gucler"], false)
+	if t.has("kucuk_gucler"):
+		_guc_dilimi(oyun, t["kucuk_gucler"], true)
 	oyun._dizini_gecersiz_kil()
 
 
@@ -110,10 +112,13 @@ static func _rastgele_savaslar(oyun: Oyun, sayi: int) -> void:
 		kalan -= 1
 
 
-## Güç sıralamasının ilk `ayar.sayi` ülkesine ordu ve hazine çarpanı (TASARIM 5a).
-static func _buyuk_gucler(oyun: Oyun, ayar: Dictionary) -> void:
+## Güç sıralamasının ilk (`sondan` ise son) `ayar.sayi` ülkesine ordu ve hazine çarpanı (TASARIM 5a).
+static func _guc_dilimi(oyun: Oyun, ayar: Dictionary, sondan: bool) -> void:
 	var secilen: Dictionary = {}
-	for satir: Dictionary in oyun.guc_siralamasi().slice(0, int(ayar.get("sayi", 0))):
+	var siralama: Array = oyun.guc_siralamasi()
+	if sondan:
+		siralama.reverse()
+	for satir: Dictionary in siralama.slice(0, int(ayar.get("sayi", 0))):
 		secilen[str(satir["ulke_id"])] = true
 	if secilen.is_empty():
 		return

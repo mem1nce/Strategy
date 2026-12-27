@@ -26,6 +26,8 @@ const KARE_HIZLARI: Array[int] = [30, 60, 0]
 static var rehber_adimi: int = 0
 ## Seçili harita teması (data/map_themes.json id'si; bkz. HaritaPaleti).
 static var harita_temasi: String = "standart"
+## Seçili ordu görünümü (data/army_skins.json id'si; bkz. OrduGorunumleri).
+static var ordu_gorunumu: String = "standart"
 ## Seçili ses paketi (data/sound_packs.json id'si; bkz. SesPaketleri).
 static var ses_paketi: String = "standart"
 ## Yakınlaşınca haritada 3B birlik modelleri (bkz. ModelKatmani).
@@ -52,6 +54,7 @@ static func kaydet() -> void:
 		"kare_hizi": kare_hizi,
 		"rehber_adimi": rehber_adimi,
 		"harita_temasi": harita_temasi,
+		"ordu_gorunumu": ordu_gorunumu,
 		"ses_paketi": ses_paketi,
 		"modeller_3b": modeller_3b,
 		"titresim": titresim,
@@ -71,6 +74,7 @@ static func yukle() -> void:
 	kare_hizi = 60
 	rehber_adimi = 0
 	harita_temasi = "standart"
+	ordu_gorunumu = "standart"
 	ses_paketi = "standart"
 	modeller_3b = true
 	titresim = true
@@ -93,6 +97,7 @@ static func yukle() -> void:
 	if not KARE_HIZLARI.has(kare_hizi):
 		kare_hizi = 60
 	rehber_adimi = int(sozluk.get("rehber_adimi", 0))
+	ordu_gorunumu = str(sozluk.get("ordu_gorunumu", "standart"))
 	harita_temasi = str(sozluk.get("harita_temasi", "standart"))
 	ses_paketi = str(sozluk.get("ses_paketi", "standart"))
 	modeller_3b = bool(sozluk.get("modeller_3b", true))

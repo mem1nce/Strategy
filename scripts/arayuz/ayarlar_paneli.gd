@@ -12,7 +12,8 @@ signal magaza_istendi
 signal kayit_silme_istendi
 
 const LISANS_KLASORU: String = "res://lisanslar"
-const LISANS_DOSYALARI: Array[String] = ["NaturalEarth.txt", "flag-icons_MIT.txt", "Cinzel_OFL.txt", "Inter_OFL.txt"]
+const LISANS_DOSYALARI: Array[String] = ["NaturalEarth.txt", "flag-icons_MIT.txt", "Cinzel_OFL.txt", "Inter_OFL.txt",
+		"GodotGooglePlayBilling_MIT.txt"]
 ## Lisans metninin giriş satırları (her biri ayrı çevrilir).
 const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu malı).",
 		"Bayraklar: lipis/flag-icons (MIT).", "Yazı tipleri: Cinzel ve Inter (SIL Open Font License 1.1).",
@@ -20,12 +21,15 @@ const LISANS_GIRISI: Array[String] = ["Harita ve kabartma: Natural Earth (kamu m
 		"Oyun motoru: Godot Engine (MIT)."]
 ## Gizlilik politikasının oyun içindeki hâli; mağazadaki sayfası docs/play-store/gizlilik.html.
 const GIZLILIK_METNI: Array[String] = [
-		"Yerküre hiçbir kişisel veri toplamaz, saklamaz ve kimseyle paylaşmaz.",
-		"Oyun internete bağlanmaz; reklam, hesap ve izleme içermez.",
+		"Yerküre'nin geliştiricisi hiçbir kişisel verini toplamaz, saklamaz ve kimseyle paylaşmaz.",
+		"Oyunda reklam, hesap ve izleme yoktur; oynamak için internet gerekmez.",
+		"Satın alımları Google Play yapar: kart bilgini görmeyiz, yalnızca hangi paketlerin sende olduğunu öğreniriz.",
 		"Kayıtların ve ayarların yalnızca bu cihazda durur. Oyunu kaldırınca ya da uygulama verilerini silince hepsi silinir.",
-		"Tek izin titreşimdir; Ayarlar → Ses bölümünden kapatılabilir.",
+		"Titreşim Ayarlar → Ses bölümünden kapatılabilir; internet izni yalnızca Google Play satın alımları içindir.",
 		"Soruların için Google Play sayfasındaki geliştirici e-postasına yazabilirsin."]
 const TEMA_SUTUNU: int = 4
+const ORDU_SUTUNU: int = 3
+const ORDU_RESMI: Vector2 = Vector2(136.0, 92.0)
 const SEKME_YUKSEKLIGI: float = 68.0
 const SATIR_ARALIGI: int = 12
 ## Ses düzeyi yazısının genişliği (sürgü kayarken yeri oynamasın).
@@ -34,6 +38,7 @@ const SES_YAZISI_GENISLIGI: float = 72.0
 var _bolumler: Array[Control] = []
 var _yan_menu: YanMenu = null
 var _tema_izgarasi: GridContainer = null
+var _ordu_izgarasi: GridContainer = null
 var _ses_yazisi: Label = null
 var _ses_paketi: SekmeGrubu = null
 var _rehber: Anahtar = null
@@ -73,6 +78,7 @@ func bolumu_goster(sira: int) -> void:
 ## Sayfa açılırken ve satın alımdan sonra: kilitler, seçili tema, rehber durumu.
 func yenile() -> void:
 	_temalari_doldur()
+	_ordulari_doldur()
 	_ses_paketlerini_doldur()
 	_rehber.ayarla(Ayarlar.rehber_adimi >= 0)
 
@@ -89,6 +95,11 @@ func _goruntu_bolumu() -> Control:
 	tema.add_child(Bilesenler.deger_yazisi("Harita teması", ArayuzTemasi.YAZI_KUCUK, ArayuzTemasi.IKINCIL_YAZI))
 	_tema_izgarasi = _izgara(TEMA_SUTUNU)
 	tema.add_child(_tema_izgarasi)
+	var ordu: VBoxContainer = Bilesenler.yigin(ArayuzTemasi.BOSLUK_1)
+	bolum.add_child(ordu)
+	ordu.add_child(Bilesenler.deger_yazisi("Ordu görünümü", ArayuzTemasi.YAZI_KUCUK, ArayuzTemasi.IKINCIL_YAZI))
+	_ordu_izgarasi = _izgara(ORDU_SUTUNU)
+	ordu.add_child(_ordu_izgarasi)
 	var satirlar: GridContainer = _izgara(2)
 	bolum.add_child(satirlar)
 	satirlar.add_child(_secenekli_satir("ekran", "Grafik", "Düşük: zayıf telefonlar için", ["Düşük", "Yüksek"],
@@ -241,6 +252,49 @@ func _temalari_doldur() -> void:
 			tema_degisti.emit())
 		_tema_izgarasi.add_child(kart)
 	Bilesenler.kaydirilabilir_yap(_tema_izgarasi)
+
+
+## Ordu görünümleri (TASARIM.md 10e-4): boyanmış tank resmi ve ad; kilitliye dokunmak mağazayı açar.
+func _ordulari_doldur() -> void:
+	Bilesenler.bosalt(_ordu_izgarasi)
+	var grup: ButtonGroup = ButtonGroup.new()
+	for t: Dictionary in OrduGorunumleri.tanimlar():
+		var id: String = t["id"]
+		var acik: bool = Magaza.acik_mi("ordu", id)
+		var kart: SecenekKarti = SecenekKarti.new("", Vector2(0.0, 108.0), grup)
+		kart.kilitle(not acik)
+		var icerik: HBoxContainer = Bilesenler.sira(ArayuzTemasi.BOSLUK_2)
+		icerik.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icerik.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		icerik.offset_left = 12.0
+		icerik.offset_right = -12.0 if acik else -60.0
+		kart.add_child(icerik)
+		var resim: ModelResmi = ModelResmi.new("zirhli", HaritaPaleti.VITRIN_RENGI, t)
+		kart.add_child(resim)
+		var goruntu: TextureRect = TextureRect.new()
+		goruntu.texture = resim.get_texture()
+		goruntu.custom_minimum_size = ORDU_RESMI
+		goruntu.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		goruntu.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		goruntu.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		icerik.add_child(goruntu)
+		var ad: Label = Bilesenler.deger_yazisi(str(t["ad"]), ArayuzTemasi.YAZI_KUCUK,
+				ArayuzTemasi.YAZI if acik else ArayuzTemasi.IKINCIL_YAZI)
+		ad.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ad.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		ad.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		icerik.add_child(ad)
+		kart.set_pressed_no_signal(id == str(OrduGorunumleri.secili()["id"]))
+		kart.pressed.connect(func() -> void:
+			if not Magaza.acik_mi("ordu", id):
+				yenile()
+				magaza_istendi.emit()
+				return
+			Ayarlar.ordu_gorunumu = id
+			Ayarlar.kaydet()
+			modeller_degisti.emit())
+		_ordu_izgarasi.add_child(kart)
+	Bilesenler.kaydirilabilir_yap(_ordu_izgarasi)
 
 
 func _ses_paketlerini_doldur() -> void:

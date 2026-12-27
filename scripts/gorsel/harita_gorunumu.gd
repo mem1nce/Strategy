@@ -476,6 +476,7 @@ func grafigi_uygula() -> void:
 
 ## "3B modeller" ayarı değişti.
 func modelleri_uygula() -> void:
+	ModelAtolyesi.ordu_gorunumunu_uygula()
 	_model_katmani.guncelle()
 	_ust_katmani_yenile()
 	_filo_katmani.yenile()
@@ -997,8 +998,7 @@ func _modelleri_diz(yerler: Array[Dictionary], ozet: Dictionary, sahip: String, 
 		var a_ozgun: bool = a.begins_with(ModelKatmani.OZGUN_BIRIM)
 		return a_ozgun if a_ozgun != b.begins_with(ModelKatmani.OZGUN_BIRIM) else int(sayilar[a]) > int(sayilar[b]))
 	turler = turler.slice(0, azami)
-	var ulke: Ulke = _dunya.ulkeler.get(sahip)
-	var renk: Color = ulke_rengi(ulke) if ulke != null else Color.GRAY
+	var renk: Color = _model_katmani.birlik_rengi(sahip)
 	for i: int in turler.size():
 		yerler.append({"tur": turler[i], "yedek": Ozgun.birim_turu(sahip), "konum": konum, "renk": renk, "aci": aci,
 				"yuruyor": yuruyor, "ates": ates, "kayma": kayma,

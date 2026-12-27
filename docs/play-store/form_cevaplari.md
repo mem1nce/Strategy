@@ -1,6 +1,6 @@
 # Play Console formları: ne yazacaksın?
 
-Oyunun 1.0.0 sürümüne göre hazırlandı. Reklam, internet ya da satın alma eklenirse bu cevaplar değişir.
+Oyunun 1.0.0 sürümüne göre hazırlandı. Oyunda satın alma var; reklam yok. Reklam ya da çevrim içi özellik eklenirse bu cevaplar değişir.
 Soruların sırası ve yazılışı Play Console'da biraz farklı olabilir; formu gönderen sensin, okuyarak doldur.
 
 | Form | Cevap |
@@ -11,7 +11,8 @@ Soruların sırası ve yazılışı Play Console'da biraz farklı olabilir; form
 | Reklam | **Hayır**, reklam yok |
 | Uygulama erişimi | Bütün özellikler girişsiz açık |
 | Reklam kimliği (Advertising ID) | **Hayır** |
-| Veri güvenliği: veri topluyor ya da paylaşıyor mu? | **Hayır** |
+| Uygulama içi satın alma | **Evet** |
+| Veri güvenliği: veri topluyor ya da paylaşıyor mu? | **Hayır**: ödemeyi Google Play yapar, oyun satın alma bilgisini cihaz dışına göndermez |
 | Hedef yaş | Önerim **13 ve üstü** (13 altı seçilirse Aile politikası kuralları da uygulanır) |
 | Haber, sağlık, finans, devlet uygulaması | **Hayır** |
 | Ülkeler | İlk sürümde **Hindistan'ı çıkar** (Keşmir sınırı) |
@@ -27,9 +28,10 @@ Soruların sırası ve yazılışı Play Console'da biraz farklı olabilir; form
 | Kumar, şans kutusu | Hayır |
 | Oyuncular birbiriyle konuşuyor mu, içerik paylaşıyor mu? | Hayır |
 | Konum paylaşımı | Hayır |
-| Dijital satın alma | Hayır |
+| Dijital satın alma | **Evet** (tek seferlik paketler; şans kutusu ve oyun parası yok) |
 
 ## Satıcı beyanı
 
-Oyun ücretsiz ve reklamsız. Beyanı kendi durumuna göre sen vermelisin; emin değilsen
+Oyunda para kazandıran satın alımlar var; bu, satıcı ("trader") sayılmanda etkili olabilir ve adresin mağaza sayfasında
+görünebilir. Beyanı kendi durumuna göre sen vermelisin; emin değilsen
 [Google'ın sayfasını](https://support.google.com/googleplay/android-developer/answer/17594752) oku.

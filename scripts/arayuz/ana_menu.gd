@@ -40,7 +40,7 @@ var yeni_oyun: YeniOyunPaneli:
 			_yeni_oyun = YeniOyunPaneli.new()
 			_yeni_oyun.dunya = dunya
 			_yeni_oyun.basla_istendi.connect(_basla_basildi)
-			_yeni_oyun.magaza_istendi.connect(func() -> void: sayfa_ac(magaza))
+			_yeni_oyun.magaza_istendi.connect(_magazayi_ac.bind("oynanis"))
 			_yeni_oyun.kurallar_istendi.connect(func() -> void: sayfa_ac(kurallar))
 			_sayfa_ekle(_yeni_oyun)
 		return _yeni_oyun
@@ -48,7 +48,7 @@ var kurallar: KurallarPaneli:
 	get:
 		if _kurallar == null:
 			_kurallar = KurallarPaneli.new()
-			_kurallar.magaza_istendi.connect(func() -> void: sayfa_ac(magaza))
+			_kurallar.magaza_istendi.connect(_magazayi_ac.bind("oynanis"))
 			_kurallar.degisti.connect(_kural_sayisini_yaz)
 			_sayfa_ekle(_kurallar)
 		return _kurallar
@@ -61,7 +61,7 @@ var ayarlar: AyarlarPaneli:
 			_ayarlar.tema_degisti.connect(tema_degisti.emit)
 			_ayarlar.ses_paketi_degisti.connect(ses_paketi_degisti.emit)
 			_ayarlar.kare_hizi_degisti.connect(kare_hizi_degisti.emit)
-			_ayarlar.magaza_istendi.connect(func() -> void: sayfa_ac(magaza))
+			_ayarlar.magaza_istendi.connect(_magazayi_ac.bind("gorunum"))
 			_ayarlar.kayit_silme_istendi.connect(func() -> void: _kaydi_sil_onayi.sor("Seçili kayıttaki oyun silinecek. Bu geri alınamaz."))
 			_sayfa_ekle(_ayarlar)
 		return _ayarlar
@@ -69,7 +69,7 @@ var mucadeleler: MucadelePaneli:
 	get:
 		if _mucadeleler == null:
 			_mucadeleler = MucadelePaneli.new(dunya)
-			_mucadeleler.magaza_istendi.connect(func() -> void: sayfa_ac(magaza))
+			_mucadeleler.magaza_istendi.connect(_magazayi_ac.bind("oynanis"))
 			_mucadeleler.basla_istendi.connect(_mucadele_basla_basildi)
 			_sayfa_ekle(_mucadeleler)
 		return _mucadeleler
@@ -266,7 +266,7 @@ func _sag_sutunu_kur() -> VBoxContainer:
 	sutun.add_child(ikili)
 	ikili.add_child(_menu_dugmesi("Başarımlar", "basarim", func() -> void: sayfa_ac(basarimlar)))
 	if Magaza.satis_acik:
-		ikili.add_child(_menu_dugmesi("Mağaza", "magaza", func() -> void: sayfa_ac(magaza)))
+		ikili.add_child(_menu_dugmesi("Mağaza", "magaza", _magazayi_ac.bind("one_cikan")))
 	return sutun
 
 
@@ -352,7 +352,7 @@ func goster(yuva: int, ozet: Dictionary) -> void:
 	# Ekrandaki tek ana eylem: kayıt varsa "Devam et", yoksa "Yeni oyun".
 	_yeni_oyun_dugmesi.theme_type_variation = &"" if _kayit_var else ArayuzTemasi.BIRINCIL_DUGME
 	_kayit_silinebilir = not bool(ozet["bos"])
-	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
+	_alt_basligi_yaz()
 	_kok.show()
 
 
@@ -412,9 +412,27 @@ func _sahiplik_degisti() -> void:
 		if sayfa != _magaza:
 			sayfa.yenile()
 	_kural_sayisini_yaz()
-	_alt_baslik.text = "Desteğin için teşekkürler!" if Magaza.sahip_mi("destek") else ALT_BASLIK
+	_alt_basligi_yaz()
 	tema_degisti.emit()
+	modeller_degisti.emit()
 	ses_paketi_degisti.emit()
+
+
+## Oyunun adının altı: Premium ya da destek sahibine kısa bir selam.
+func _alt_basligi_yaz() -> void:
+	_alt_baslik.text = ALT_BASLIK
+	if Magaza.premium_mu():
+		_alt_baslik.text = "Premium"
+	elif Magaza.sahip_mi("destek"):
+		_alt_baslik.text = "Desteğin için teşekkürler!"
+	_alt_baslik.add_theme_color_override("font_color",
+			ArayuzTemasi.VURGU if Magaza.premium_mu() else ArayuzTemasi.IKINCIL_YAZI)
+
+
+## Mağazayı kilitli içeriği açan paketin sekmesinde açar.
+func _magazayi_ac(grup: String) -> void:
+	magaza.sekme_ac(grup)
+	sayfa_ac(magaza)
 
 
 func _kural_sayisini_yaz() -> void:

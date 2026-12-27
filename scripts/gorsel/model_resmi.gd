@@ -20,8 +20,9 @@ var _ag: MultiMesh = null
 var _kamera: Camera3D = null
 
 
-## `tur`: ModelAtolyesi modeli; boş bırakılırsa model sonra agi_goster() ile verilir.
-func _init(tur: String = "", renk: Color = Color.WHITE) -> void:
+## `tur`: ModelAtolyesi modeli; boş bırakılırsa model sonra agi_goster() ile verilir. `gorunum`: ordu görünümü
+## vitrini (TASARIM.md 10e-4); boşsa seçili görünüm.
+func _init(tur: String = "", renk: Color = Color.WHITE, gorunum: Dictionary = {}) -> void:
 	size = BOYUT
 	_kamera = ModelAtolyesi.kamera_ve_isik_ekle(self)
 	_ag = MultiMesh.new()
@@ -33,7 +34,7 @@ func _init(tur: String = "", renk: Color = Color.WHITE) -> void:
 	add_child(dugum)
 	if tur == "":
 		return
-	_ag.mesh = ModelAtolyesi.model(tur)
+	_ag.mesh = ModelAtolyesi.model(tur, gorunum)
 	_kamera.size = GORUS[tur]
 	_ag.set_instance_transform(0, Transform3D(Basis(Vector3.UP, ACI), Vector3(0.0, -ORTA[tur], 0.0)))
 	renk_ayarla(renk)
@@ -59,7 +60,7 @@ func agi_goster(model: ArrayMesh) -> void:
 	renk_ayarla(Color.WHITE)
 
 
-## Gövde rengi (ülkenin haritadaki rengi).
+## Gövde rengi (oyuncunun ülkesinin haritadaki rengi).
 func renk_ayarla(renk: Color) -> void:
-	_ag.set_instance_color(0, renk)
+	_ag.set_instance_color(0, OrduGorunumleri.oyuncu_rengi(renk))
 	render_target_update_mode = SubViewport.UPDATE_ONCE

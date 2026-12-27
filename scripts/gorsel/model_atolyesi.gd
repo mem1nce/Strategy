@@ -54,12 +54,17 @@ static func kamera_ve_isik_ekle(tuval: SubViewport) -> Camera3D:
 	return kamera
 
 
-static func model(ad: String) -> ArrayMesh:
+## `gorunum` verilirse model o ordu görünümüyle (vitrin için), verilmezse seçili olanla boyanır.
+static func model(ad: String, gorunum: Dictionary = {}) -> ArrayMesh:
 	if ad == "alev":
 		return _alev()
 	# Dosyadaki ağ paylaşılır; malzeme ve gölge kopyasına eklenir.
 	var m: ArrayMesh = (load(MODEL_KLASORU + ad + ".res") as ArrayMesh).duplicate()
-	m.surface_set_material(0, _model_malzemesi())
+	var malzeme: ShaderMaterial = _model_malzemesi()
+	if not gorunum.is_empty():
+		malzeme = malzeme.duplicate()
+		OrduGorunumleri.malzemeye_yaz(malzeme, gorunum)
+	m.surface_set_material(0, malzeme)
 	if GOLGELER.has(ad):
 		_golge_ekle(m, GOLGELER[ad])
 	return m
@@ -75,7 +80,13 @@ static func _model_malzemesi() -> ShaderMaterial:
 		_malzeme = ShaderMaterial.new()
 		_malzeme.shader = preload("res://scripts/gorsel/model.gdshader")
 		_malzeme.next_pass = kontur
+		ordu_gorunumunu_uygula()
 	return _malzeme
+
+
+## Seçili ordu görünümünü haritadaki bütün modellerin malzemesine yazar (TASARIM.md 10e-4).
+static func ordu_gorunumunu_uygula() -> void:
+	OrduGorunumleri.malzemeye_yaz(_model_malzemesi(), OrduGorunumleri.secili())
 
 
 ## Yerde düz, elips biçimli gölge (yarıçaplar x ve z).
